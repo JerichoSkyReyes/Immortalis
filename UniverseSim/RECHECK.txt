@@ -1,0 +1,71 @@
+test_bad_input (tests.test_field.FieldTests.test_bad_input) ... ok
+test_camb_field (tests.test_field.FieldTests.test_camb_field) ... ok
+test_ensemble_power (tests.test_field.FieldTests.test_ensemble_power) ... ok
+test_replay_and_phase (tests.test_field.FieldTests.test_replay_and_phase) ... ok
+test_shell_parseval (tests.test_field.FieldTests.test_shell_parseval) ... ok
+test_single_pair (tests.test_field.FieldTests.test_single_pair) ... ok
+test_units (tests.test_field.FieldTests.test_units) ... ok
+test_bad_input (tests.test_displacement.DisplacementTests.test_bad_input) ... ok
+test_curl_free (tests.test_displacement.DisplacementTests.test_curl_free) ... ok
+test_divergence_recovers_delta (tests.test_displacement.DisplacementTests.test_divergence_recovers_delta) ... ok
+test_plane_wave_sign (tests.test_displacement.DisplacementTests.test_plane_wave_sign) ... ok
+test_replay (tests.test_displacement.DisplacementTests.test_replay) ... ok
+test_scale_dependent_f (tests.test_displacement.DisplacementTests.test_scale_dependent_f) ... ok
+test_velocity_is_aHf_psi (tests.test_displacement.DisplacementTests.test_velocity_is_aHf_psi) ... ok
+test_zeldovich_particles_reproduce_delta (tests.test_displacement.DisplacementTests.test_zeldovich_particles_reproduce_delta) ... ok
+test_against_immortalis_growth_ode (tests.test_displacement.GrowthRateTests.test_against_immortalis_growth_ode) ... ok
+test_f_falls_toward_small_scales (tests.test_displacement.GrowthRateTests.test_f_falls_toward_small_scales) ... ok
+test_physical_range (tests.test_displacement.GrowthRateTests.test_physical_range) ... ok
+test_power_matches_linear_power (tests.test_displacement.GrowthRateTests.test_power_matches_linear_power) ... ok
+test_step_convergence (tests.test_displacement.GrowthRateTests.test_step_convergence) ... ok
+test_velocity_scale (tests.test_displacement.GrowthRateTests.test_velocity_scale) ... ok
+test_hbar (tests.test_constants.TestExactConstants.test_hbar) ... ok
+test_radiation_constant (tests.test_constants.TestExactConstants.test_radiation_constant) ... ok
+test_si_defining_constants_are_exact (tests.test_constants.TestExactConstants.test_si_defining_constants_are_exact) ... ok
+test_stefan_boltzmann_from_exact_constants (tests.test_constants.TestExactConstants.test_stefan_boltzmann_from_exact_constants) ... ok
+test_alpha_and_its_inverse_agree (tests.test_constants.TestOverdeterminedRelations.test_alpha_and_its_inverse_agree)
+alpha and alpha^-1 are tabulated separately and each is rounded to ... ok
+test_bohr_radius_from_alpha_and_electron_mass (tests.test_constants.TestOverdeterminedRelations.test_bohr_radius_from_alpha_and_electron_mass) ... ok
+test_epsilon0_reproduces_coulomb_constant (tests.test_constants.TestOverdeterminedRelations.test_epsilon0_reproduces_coulomb_constant) ... ok
+test_higgs_vev_from_fermi_constant (tests.test_constants.TestOverdeterminedRelations.test_higgs_vev_from_fermi_constant) ... ok
+test_mass_kg_and_MeV_entries_agree (tests.test_constants.TestOverdeterminedRelations.test_mass_kg_and_MeV_entries_agree)
+kg and MeV/c^2 entries for the same particle must be consistent. ... ok
+test_neutron_proton_mass_difference (tests.test_constants.TestOverdeterminedRelations.test_neutron_proton_mass_difference)
+Q_np drives the n/p ratio at weak freeze-out and hence Y_p. ... ok
+test_proton_electron_mass_ratio (tests.test_constants.TestOverdeterminedRelations.test_proton_electron_mass_ratio) ... ok
+test_rydberg_energy (tests.test_constants.TestOverdeterminedRelations.test_rydberg_energy) ... ok
+test_rydberg_from_alpha_and_electron_mass (tests.test_constants.TestOverdeterminedRelations.test_rydberg_from_alpha_and_electron_mass) ... ok
+test_planck_length_time_mass (tests.test_constants.TestPlanckUnits.test_planck_length_time_mass) ... ok
+test_planck_uncertainty_is_dominated_by_G (tests.test_constants.TestPlanckUnits.test_planck_uncertainty_is_dominated_by_G)
+Half the relative uncertainty of G, because of the square root. ... ok
+test_planck_values_match_codata_printed (tests.test_constants.TestPlanckUnits.test_planck_values_match_codata_printed) ... ok
+test_reduced_planck_mass (tests.test_constants.TestPlanckUnits.test_reduced_planck_mass) ... ok
+test_G_is_the_worst_known_CODATA_constant (tests.test_constants.TestProvenanceDiscipline.test_G_is_the_worst_known_CODATA_constant)
+G is the worst-known of the CODATA fundamental constants. ... ok
+test_disputed_entries_record_their_alternatives (tests.test_constants.TestProvenanceDiscipline.test_disputed_entries_record_their_alternatives) ... ok
+test_every_non_exact_entry_has_a_source (tests.test_constants.TestProvenanceDiscipline.test_every_non_exact_entry_has_a_source) ... ok
+test_measured_entries_carry_an_uncertainty (tests.test_constants.TestProvenanceDiscipline.test_measured_entries_carry_an_uncertainty) ... ok
+test_neutron_lifetime_puzzle_is_represented (tests.test_constants.TestProvenanceDiscipline.test_neutron_lifetime_puzzle_is_represented) ... ok
+test_pdg_masses_are_less_precise_than_codata_constants (tests.test_constants.TestProvenanceDiscipline.test_pdg_masses_are_less_precise_than_codata_constants)
+Records the contrast, so the exclusion above is not a loophole. ... ok
+test_iau_nominal (tests.test_provenance.Provenance.test_iau_nominal) ... ok
+test_mismatch (tests.test_provenance.Provenance.test_mismatch) ... ok
+test_missing_and_wrong_edition (tests.test_provenance.Provenance.test_missing_and_wrong_edition) ... ok
+test_snapshot (tests.test_provenance.Provenance.test_snapshot) ... ok
+test_spectrum_variant (tests.test_provenance.Provenance.test_spectrum_variant) ... ok
+test_bad_units (tests.test_sources.Sources.test_bad_units) ... ok
+test_selected_display_values_and_warning (tests.test_sources.Sources.test_selected_display_values_and_warning) ... ok
+test_bad_step (tests.test_particles.ParticleTests.test_bad_step) ... ok
+test_free_drift (tests.test_particles.ParticleTests.test_free_drift) ... ok
+test_growing_wave (tests.test_particles.ParticleTests.test_growing_wave) ... ok
+test_period_and_mass (tests.test_particles.ParticleTests.test_period_and_mass) ... ok
+test_reject_invalid_fourier_inputs (tests.test_particles.ParticleTests.test_reject_invalid_fourier_inputs) ... ok
+test_replay_and_bulk_momentum (tests.test_particles.ParticleTests.test_replay_and_bulk_momentum) ... ok
+test_self_force_and_momentum (tests.test_particles.ParticleTests.test_self_force_and_momentum) ... ok
+test_static_lattice (tests.test_particles.ParticleTests.test_static_lattice) ... ok
+test_cell_centre_phase (tests.test_refinement.GridRefinement.test_cell_centre_phase) ... ok
+
+----------------------------------------------------------------------
+Ran 60 tests in 1.428s
+
+OK

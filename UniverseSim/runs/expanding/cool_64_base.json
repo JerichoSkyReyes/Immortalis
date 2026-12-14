@@ -1,0 +1,39 @@
+{
+  "backend": "native",
+  "times": [
+    0.05,
+    0.07071067811865475,
+    0.1
+  ],
+  "steps": 24,
+  "n": 64,
+  "options": {
+    "closure": "dual",
+    "eta": 0.001,
+    "adaptive": true,
+    "use_expansion": true
+  },
+  "diagnostics": {
+    "mass": 1.1102230246251565e-16,
+    "bulk": 3.1622108860086675e-15,
+    "motion": 0.05420436079792792,
+    "cfl": 0.10122071863727028,
+    "min_density": 0.745292927972673,
+    "min_pressure": 0.00032118771216782245,
+    "limited_faces": 0,
+    "limited_stages": 0,
+    "global_retries": 0,
+    "shock_guard": 0,
+    "shear_proxy": 0,
+    "dual_replacements": 12582912,
+    "dual_updates": 12582912,
+    "dual_nonpositive_recovered": 0,
+    "energy_adjustment": -4.8652989271878914e-05,
+    "absolute_adjustment": 5.517407383939377e-05,
+    "accepted_steps": 24,
+    "max_substep_motion": 0.054204360797927814
+  },
+  "transfer_sha256": null,
+  "spectra_sha256": "17eee7d23246345196a0fc7c438ad919f3555c7be611e721862693b5b04ee8c9",
+  "case": "cool"
+}

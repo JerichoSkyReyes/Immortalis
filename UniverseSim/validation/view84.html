@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Immortalis · Gravity</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1440px;padding:0 4vw 28px;background:#080d14;color:#e6f1f8;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}
+header,.row,footer,.buttons,.transport,.labels{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:19px 0;border-bottom:1px solid #23313e}
+.brand{display:flex;gap:12px;align-items:center;letter-spacing:.22em;font-weight:650}
+small,footer,.label{font:12px/1.5 Consolas,monospace;color:#9db0c2}
+.label{letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+.green{color:#74e8d0}.amber{color:#ffc087}
+h1{font:normal clamp(32px,4vw,50px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:22px 0 6px}
+h2{font-size:16px;margin:0 0 8px;font-weight:550}
+p{font-size:14px;color:#9db0c2;margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:18px;margin:22px 0 15px}
+article,aside{border:1px solid #24313f;border-radius:14px;overflow:hidden;background:#0d141e}
+article{display:flex;flex-direction:column}
+#space{position:relative;flex:1;min-height:470px;background:radial-gradient(ellipse at center,#0e2032,#040810 74%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+.top,.bottom{position:absolute;left:16px;right:16px;pointer-events:none}
+.top{top:16px}.bottom{bottom:14px}
+button, input{pointer-events:auto;cursor:pointer}button{border:1px solid #263644;color:#bdd0e1;background:#0b121aed;font:500 13px system-ui;padding:9px 14px;border-radius:7px}
+button:hover,button[aria-pressed=true]{background:#183139;border-color:#42766e;color:#82e6d5}
+.buttons{gap:6px}.controls,section{padding:18px 20px}.controls,section+section{border-top:1px solid #24313f}
+input{accent-color:#74e8d0;width:100%;min-width:0}
+#play{color:#06161e;background:#74e8d0;font-weight:650;min-width:95px}
+.labels{padding-left:107px;margin-top:3px}
+#age{font:38px Georgia,serif;padding-bottom:13px;margin-top:5px}
+strong{font:18px Consolas,monospace;display:block}
+#plot{width:100%;height:100px;display:block;margin-top:8px}
+aside p{font-size:13px}footer{flex-wrap:wrap}details{margin-top:18px;padding:12px 0;border-top:1px solid #24313f}
+summary{cursor:pointer}details p{margin:12px 0;max-width:870px}
+@media(max-width:940px){main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}section+section{border:0}section:last-child{grid-column:1/-1}}
+@media(max-width:600px){body{padding:0 10px 18px}.brand{font-size:12px;gap:6px}header .label{font-size:10px;letter-spacing:0}#space{min-height:390px}.top,.bottom{left:10px;right:10px}button{font-size:12px;padding:7px 9px}aside{display:block}section+section{border-top:1px solid #24313f}.controls{padding:12px}.labels{padding-left:0}.bottom small,.labels small{font-size:11px}}
+</style>
+<header><div class="brand"><svg width="32" height="32" viewBox="-17 -17 34 34" fill="none" stroke="#74e8d0"><circle r="12"/><ellipse rx="17" ry="5" transform="rotate(-37)"/><circle cx="9" cy="-8" r="2" fill="#74e8d0"/></svg>IMMORTALIS</div><span class="label green">Gravity &nbsp; / &nbsp; 8.4 dev</span></header>
+<h1>The growth of cosmic structure</h1>
+<p>A 160 Mpc region evolved with second-order initial conditions. Drag to rotate or press Replay to start at redshift 19.</p>
+<main><article><div id="space">
+<canvas id="scene" tabindex="0" aria-label="3D particle positions. Arrow keys rotate the cube."></canvas>
+<div class="top row"><div class="buttons"><button id="paths" aria-pressed="false">Trails</button><button id="slice" aria-pressed="false">Slab</button><button id="spin" aria-pressed="false">Spin</button></div><button id="home">Reset</button></div>
+<div class="bottom row"><small id="step"></small><small id="extent">160 Mpc · comoving side</small></div></div>
+<div class="controls"><div class="transport"><button id="play">▶ Replay</button><input id="time" type="range" min="0" max="24" value="24" aria-label="Stored snapshot"></div>
+<div class="labels"><small>0.19 Gyr</small><small>Log scale factor</small><small>3.28 Gyr</small></div></div></article>
+<aside><section><div class="label">Cosmic age</div><div id="age"></div>
+<div class="row"><div><small>Redshift z</small><strong id="red"></strong></div><div><small>Scale factor</small><strong id="factor"></strong></div></div></section>
+<section><h2>Clustering over time</h2>
+<div class="row"><div><small>RMS contrast</small><strong class="green" id="rms"></strong></div><div><small>RMS speed</small><strong class="amber" id="speed"></strong></div></div>
+<canvas id="plot" role="img" aria-label="Density contrast history against scale factor"></canvas>
+<p>Higher contrast means more uneven density across the grid. Speeds exclude the expansion of the box.</p></section>
+<section><h2>What the dots mean</h2><p>The viewer tracks 32,768 of 262,144 equal-mass particles. All particles contribute to the chart. Overlap adds brightness. Slab selects the middle quarter along the box z-axis. Gold trails follow a subset of the selected particles.</p><p style="margin-top:9px">The mesh spacing is 2.5 Mpc. This run cannot resolve individual galaxies.</p></section></aside></main>
+<footer><span id="meta"></span><span>Particle mesh &nbsp; / &nbsp; Planck 2018 + BAO</span></footer>
+<details><summary>Resolution, engine checks and limitations</summary>
+<p id="checks"></p><p>__RESOLUTION__</p><p>Positions are in comoving coordinates, which remove uniform expansion. The simulation uses periodic boundaries and a kick–drift–kick integrator. Replay advances through 25 saved states at equal intervals in log scale factor. The displayed positions are quantized to 16 bits per coordinate. Trail segments that cross a periodic boundary are omitted.</p>
+<p>The second-order correction uses an Einstein–de Sitter approximation. Neutrinos affect expansion but their perturbations are omitted from the force. The model uses a Newtonian approximation without a gauge transformation. The separate gas experiment is excluded here. There is no gas physics, star formation or catalog of observed objects.</p></details>
+<script>
+const run=__RUN__, bytes=atob('__POSITIONS__'), $=id=>document.getElementById(id);
+const xyz=new Uint16Array(bytes.length/2);
+for(let i=0;i<xyz.length;i++)xyz[i]=bytes.charCodeAt(2*i)+256*bytes.charCodeAt(2*i+1);
+const count=run.shown,frames=run.frames,last=frames.length-1,scene=$('scene');
+let slab=false,index=last,yaw=-.61,pitch=.36,paths=false,spin=false,playing=false,drag,prev=0,next=0;
+$('meta').textContent=(run.n**3).toLocaleString('en-US')+' particles  ·  '+run.n+'³ mesh  ·  Seed '+run.seed;
+const checks=run.diagnostics;
+$('checks').textContent='Peak saved fractional mass error '+checks.mass_fraction_error_max.toExponential(2)+'. Maximum drift in mean a × velocity '+checks.mean_av_drift_kms.toExponential(2)+' km/s. RMS difference in final positions between 24 and 48 steps '+checks.position_rms_24_48_Mpc.toFixed(4)+' Mpc. These are numerical checks for this run.';
+function setup(canvas){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio);
+ if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){canvas.width=w*d;canvas.height=h*d}
+ const c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+ return [c,w,h]
+}
+function chart(){
+ const [c,w,h]=setup($('plot')),x=i=>9+(w-19)*i/last,top=Math.ceil(10*Math.max(...frames.map(e=>e.rms)))/10,y=t=>h-19-(h-29)*t/top;
+ c.fillStyle='#92abc0';c.font='11px Consolas,monospace';c.fillText('0',4,h-3);c.fillText('a = 0.333',w-62,h-3);c.fillText(top.toFixed(1),4,10);
+ c.strokeStyle='#2d3f50';c.beginPath();c.moveTo(x(0),y(0));c.lineTo(x(last),y(0));c.moveTo(x(index),y(0));c.lineTo(x(index),y(frames[index].rms));c.stroke();
+ c.strokeStyle='#74e8d0';c.lineWidth=1.8;c.beginPath();frames.forEach((e,i)=>c.lineTo(x(i),y(e.rms)));c.stroke();
+ c.fillStyle='#74e8d0';c.beginPath();c.arc(x(index),y(frames[index].rms),4,0,Math.PI*2);c.fill()
+}
+const sprite=document.createElement('canvas');sprite.width=sprite.height=24;
+const sc=sprite.getContext('2d'),g=sc.createRadialGradient(12,12,0,12,12,12);
+g.addColorStop(0,'#c6f9ff');g.addColorStop(.26,'#61cfdcc0');g.addColorStop(.5,'#3294d454');g.addColorStop(1,'#18569400');sc.fillStyle=g;sc.fillRect(0,0,24,24);
+$('slice').onclick=()=>{
+ slab=!slab;$('slice').setAttribute('aria-pressed',slab);
+ $('extent').textContent=slab?'Central 40 Mpc slab':'160 Mpc · comoving side';draw()
+};
+function visible(i){
+ return !slab||Math.abs(xyz[(3*index+2)*count+i]-32768)<8192
+}
+function draw(){
+ const [c,w,h]=setup(scene),s=Math.min((w-22)/1.75,(h-83)/1.75);
+ c.save();c.translate(w/2,h/2+6);
+ const a=Math.cos(yaw),b=Math.sin(yaw),d=Math.cos(pitch),f=Math.sin(pitch);
+ function project(x,y,z){const t=z*a-x*b;return [(x*a+z*b)*s,(-y*d+t*f)*s,y*f+t*d]}
+ function at(j,i){const o=j*3*count+i;return project(xyz[o]/65536-.5,xyz[o+count]/65536-.5,xyz[o+2*count]/65536-.5)}
+ const corner=i=>project(i&1?.5:-.5,i&2?.5:-.5,i&4?.5:-.5);
+ c.strokeStyle='#496581';c.lineWidth=.8;
+ for(let i=0;i<8;i++)for(let m of [1,2,4])if(!(i&m)){
+ c.beginPath();c.moveTo(...corner(i));c.lineTo(...corner(i|m));c.stroke()}
+ c.globalCompositeOperation='lighter';
+ const radius=Math.max(1.35,s*.0066);
+ for(let i=0;i<count;i++){
+ if(!visible(i))continue; const [x,y,z]=at(index,i);c.globalAlpha=(paths?.26:.48)*(.84+.5*z)*(slab?1.6:1);
+ c.drawImage(sprite,x-radius,y-radius,radius*2,radius*2)}
+ if(paths){
+ c.strokeStyle='#ffad61';c.lineWidth=1.15;c.fillStyle='#ffd479';c.globalAlpha=.85;
+ for(let i=0;i<count;i+=71){
+ if(!visible(i))continue; let prior;c.beginPath();
+ for(let j=0;j<=index;j++){
+ const p=at(j,i),o=j*3*count+i;
+ if(!prior||[o,o+count,o+2*count].some(t=>Math.abs(xyz[t]-xyz[t-3*count])>32768))c.moveTo(...p);else c.lineTo(...p);prior=p}
+ c.stroke();c.fillRect(prior[0]-1,prior[1]-1,2,2)}
+ }
+ c.restore()
+}
+function show(i){
+ index=i;$('time').value=i;const r=frames[i];$('step').textContent='Step '+r.step+' / '+run.steps;
+ $('age').textContent=r.age.toFixed(3)+' Gyr';$('red').textContent=r.z.toFixed(2);$('factor').textContent=r.a.toFixed(4);
+ $('rms').textContent=r.rms.toFixed(4);$('speed').textContent=r.speed.toFixed(1)+' km/s';
+ $('play').textContent=playing?'Ⅱ Pause':i===last?'▶ Replay':'▶ Play';chart();draw();
+}
+function tick(t){
+ scheduled=false;
+ if(spin){yaw+=Math.min(50,t-prev)*.00025;if(!playing||t<next)draw()}prev=t;
+ if(playing&&t>=next){next=t+230;playing=index+1<last;show(Math.min(index+1,last))}
+ if(spin||playing)start()
+}
+let scheduled=false;function start(){if(!scheduled){scheduled=true;requestAnimationFrame(tick)}}
+$('play').onclick=()=>{start();playing=!playing;show(playing&&index===last?0:index);next=performance.now()+(index===0?800:230)};
+$('time').oninput=e=>{playing=false;show(+e.target.value)};
+$('paths').onclick=()=>{paths=!paths;$('paths').setAttribute('aria-pressed',paths);draw()};
+$('spin').onclick=()=>{start();spin=!spin;$('spin').setAttribute('aria-pressed',spin)};
+$('home').onclick=()=>{yaw=-.61;pitch=.36;spin=false;$('spin').setAttribute('aria-pressed',false);draw()};
+scene.onpointerdown=e=>{scene.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+scene.onlostpointercapture=()=>drag=null;
+scene.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch+=(e.clientY-drag[1])*.008;drag=[e.clientX,e.clientY];draw()};
+scene.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();if(e.key==='ArrowLeft'||e.key==='ArrowRight')yaw+=e.key==='ArrowLeft'?-.1:.1;else pitch+=e.key==='ArrowUp'?.1:-.1;draw()};
+show(last);new ResizeObserver(()=>{chart();draw()}).observe($('space'))
+</script></html>

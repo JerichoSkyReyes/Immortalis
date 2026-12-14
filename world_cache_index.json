@@ -1,0 +1,54 @@
+{
+  "A306_GLDELEV_005.tif": {
+    "bytes": 20953350,
+    "sha256": "c914e52bf1e46c08b9c409d6ebd6a3605ad33756373571138b8d473dadaeddd0"
+  },
+  "eph/de421.bsp": {
+    "bytes": 16788480,
+    "sha256": "a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc"
+  },
+  "eph/moon_080317.tf": {
+    "bytes": 21437,
+    "sha256": "78732477b96f9863e7b0d65bcee3c22b8707ca5ed0db56d1173319cb2e8c7993"
+  },
+  "eph/moon_pa_de421_1900-2050.bpc": {
+    "bytes": 1770496,
+    "sha256": "656f90616403d75a75f0cd6c8830fc5b44f8cb4facb5ccb8915e752b397520cf"
+  },
+  "m20.f32": {
+    "bytes": 16032016,
+    "sha256": "381880a66c805f863d8d2a409bbc9c014c1d329f209d6739c2e71d5378ddd11a"
+  },
+  "m20.f32.json": {
+    "bytes": 298,
+    "sha256": "6a6d55408cc74c7f40d94a6ca78a6f320221fc20cdb9e15a77c01794c3fa7263"
+  },
+  "m5.f32": {
+    "bytes": 10265616,
+    "sha256": "45f99c09eb47f5d41f2692e8c7753a0ab1ce7858c05ff561acb8ab664dddf799"
+  },
+  "m5.f32.json": {
+    "bytes": 295,
+    "sha256": "6311e4542373b16e91c4ee7595f58423ab340ed72eafb0a324ee9962d24303a6"
+  },
+  "m80.f32": {
+    "bytes": 231040000,
+    "sha256": "26657ff6a7ad7b5d29a61db464bc1190262e38a6de703bf6024318e43d881b54"
+  },
+  "m80.f32.json": {
+    "bytes": 204,
+    "sha256": "fb13968e1a97b3e1c9b426379a4ffdd9be38a13c9ce44412a6893ca668bd1d3c"
+  },
+  "regolith_db.csv": {
+    "bytes": 59548,
+    "sha256": "7823aca66c92d139d9847f5f9094038b8174e5250603b517d4e7eaf74ef61d06"
+  },
+  "sfs_cr.f32": {
+    "bytes": 40960000,
+    "sha256": "8d7a4a2036d73555da50e682b9385e3ed96b3e66d628b50af88ae9d9aa66134c"
+  },
+  "sfs_cr.f32.json": {
+    "bytes": 270,
+    "sha256": "c1a9f2449508fec8e7cbe69d7fdcd56dd46163992159b6edadb53aa8113c4171"
+  }
+}

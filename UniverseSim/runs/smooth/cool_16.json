@@ -1,0 +1,26 @@
+{
+  "backend": "native",
+  "times": [
+    0.05,
+    0.07071067811865475,
+    0.1
+  ],
+  "steps": 24,
+  "n": 16,
+  "options": {
+    "closure": "isentropic"
+  },
+  "diagnostics": {
+    "mass": 1.1102230246251565e-16,
+    "bulk": 3.36567373225757e-15,
+    "motion": 0.013155362492602398,
+    "cfl": 0.024858379115799235,
+    "min_density": 0.7430885286204734,
+    "min_pressure": 0.0003196059455207255,
+    "limited_faces": 0,
+    "limited_stages": 0,
+    "global_retries": 0,
+    "energy_adjustment": -0.000703467670262615,
+    "absolute_adjustment": 0.0007953144516842457
+  }
+}

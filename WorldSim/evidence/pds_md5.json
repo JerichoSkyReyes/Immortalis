@@ -1,0 +1,13 @@
+{
+  "list_url": "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx_261020.md5",
+  "list_sha256": "95f7ae9688846bc068003d03cca977309169557060cea7ced7c4c6ff90f39490",
+  "subfolder": "lrolol_1xxx/data/lola_gdr/cylindrical/float_img/",
+  "md5": {
+    "ldem_16_float.img": "31db199dcebf3c0452d88845ee1f3fbc",
+    "ldem_16_float.lbl": "57bd43eb637b8d99fc71732f8a539909",
+    "ldem_4_float.img": "a1e9987c95f4ab5668b0fb744510826c",
+    "ldem_4_float.lbl": "fe3fb8a5c824ad1f78d83787601a7071",
+    "ldem_8_float.img": "a68f0b439557c5f7901586d11e203dbc",
+    "ldem_8_float.lbl": "cb00452036a93985d6141bfcb644bc15"
+  }
+}

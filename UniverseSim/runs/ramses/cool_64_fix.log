@@ -1,0 +1,236 @@
+ _/_/_/       _/_/     _/    _/    _/_/_/   _/_/_/_/    _/_/_/  
+ _/    _/    _/  _/    _/_/_/_/   _/    _/  _/         _/    _/ 
+ _/    _/   _/    _/   _/ _/ _/   _/        _/         _/       
+ _/_/_/     _/_/_/_/   _/    _/     _/_/    _/_/_/       _/_/   
+ _/    _/   _/    _/   _/    _/         _/  _/               _/ 
+ _/    _/   _/    _/   _/    _/   _/    _/  _/         _/    _/ 
+ _/    _/   _/    _/   _/    _/    _/_/_/   _/_/_/_/    _/_/_/  
+                         Version 3.0                            
+        written by Romain Teyssier (Princeton University)       
+            (c) CEA 1999-2007, UZH 2008-2021, PU 2022           
+  
+ Working with nproc =     1 for ndim = 3
+ Using solver = hydro with nvar =  5
+  
+ compile date    = 2026-12-12
+ compile command = gfortran -O2 -ffree-line-length-none -fimplicit-none -cpp -DNVECTOR=32 -DNDIM=3 -DNPRE=8 -DNENER=0 -DNVAR=5 -DNHYDRO=5 -DSOLVERhydro -DWITHOUTMPI -fallow-argument-mismatch
+ patch dir       = 
+ remote repo     = https://github.com/ramses-organisation/ramses
+ local branch    = 2026.05
+ last commit     = 7050a55b57a71ab85d7cae0710254c80aaaa403e
+  
+ Reading file ic/ic_velcx
+ Cosmological parameters:
+ aexp= 5.000E-02 H0= 6.766E+01 km s-1 Mpc-1
+ omega_m=  1.000 omega_l=  0.000 omega_b=  0.160
+ box size= 1.083E+02 h-1 Mpc
+ Initial conditions for level =   6
+ dx= 1.692E+00 h-1 Mpc
+ n1=  64 n2=  64 n3=  64
+ xoff= 0.000E+00 yoff= 0.000E+00 zoff= 0.000E+00 h-1 Mpc
+ Computing Friedman model
+ Building initial AMR grid
+ Reading file ic/ic_deltab
+ Reading file ic/ic_velbx
+ Reading file ic/ic_velby
+ Reading file ic/ic_velbz
+ Reading file ic/ic_tempb
+ Reading file ic/ic_poscx
+ Reading file ic/ic_velcx
+ Reading file ic/ic_poscy
+ Reading file ic/ic_velcy
+ Reading file ic/ic_poscz
+ Reading file ic/ic_velcz
+ Initial mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Starting time integration
+   ==> Level=    6 Step=    8 Error= 1.620E-09
+ Fine step=      0 t=-6.94427E+00 dt= 2.954E-01 a= 5.000E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 1.652E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=      1 mcons= 0.00E+00 econs= 0.00E+00 epot=-5.02E-06 ekin= 3.35E-06 eint= 4.93E-09
+ Fine step=      1 t=-6.64889E+00 dt= 2.699E-01 a= 5.347E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 1.686E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=      2 mcons=-1.13E-14 econs= 3.59E-04 epot=-6.07E-06 ekin= 4.05E-06 eint= 4.93E-09
+ Fine step=      2 t=-6.37900E+00 dt= 2.477E-01 a= 5.697E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 1.721E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=      3 mcons= 2.01E-14 econs= 5.93E-04 epot=-7.27E-06 ekin= 4.85E-06 eint= 4.93E-09
+ Fine step=      3 t=-6.13134E+00 dt= 2.282E-01 a= 6.050E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 1.759E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=      4 mcons= 1.04E-14 econs= 7.67E-04 epot=-8.62E-06 ekin= 5.76E-06 eint= 4.93E-09
+ Fine step=      4 t=-5.90315E+00 dt= 2.110E-01 a= 6.404E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 1.797E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=      5 mcons= 3.47E-16 econs= 8.28E-04 epot=-1.01E-05 ekin= 6.77E-06 eint= 4.94E-09
+ Fine step=      5 t=-5.69214E+00 dt= 1.709E-01 a= 6.760E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 1.832E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=      6 mcons=-4.16E-15 econs= 8.35E-04 epot=-1.16E-05 ekin= 7.75E-06 eint= 4.94E-09
+ Fine step=      6 t=-5.52125E+00 dt= 3.760E-05 a= 7.071E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 1.832E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=      7 mcons= 6.94E-15 econs= 8.35E-04 epot=-1.16E-05 ekin= 7.76E-06 eint= 4.94E-09
+ Fine step=      7 t=-5.52121E+00 dt= 1.838E-01 a= 7.071E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 1.873E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=      8 mcons=-6.07E-15 econs= 8.81E-04 epot=-1.35E-05 ekin= 9.00E-06 eint= 4.94E-09
+ Fine step=      8 t=-5.33740E+00 dt= 1.715E-01 a= 7.430E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 1.915E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=      9 mcons=-5.72E-15 econs= 8.88E-04 epot=-1.55E-05 ekin= 1.04E-05 eint= 4.94E-09
+ Fine step=      9 t=-5.16592E+00 dt= 1.604E-01 a= 7.790E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 1.958E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=     10 mcons= 1.23E-14 econs= 8.40E-04 epot=-1.78E-05 ekin= 1.19E-05 eint= 4.95E-09
+ Fine step=     10 t=-5.00549E+00 dt= 1.505E-01 a= 8.150E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 2.003E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=     11 mcons=-1.86E-14 econs= 8.24E-04 epot=-2.03E-05 ekin= 1.36E-05 eint= 4.95E-09
+ Fine step=     11 t=-4.85501E+00 dt= 1.415E-01 a= 8.512E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 2.049E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=     12 mcons= 0.00E+00 econs= 8.25E-04 epot=-2.30E-05 ekin= 1.54E-05 eint= 4.95E-09
+ Fine step=     12 t=-4.71353E+00 dt= 1.333E-01 a= 8.875E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 2.096E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=     13 mcons= 1.21E-14 econs= 7.92E-04 epot=-2.60E-05 ekin= 1.73E-05 eint= 4.95E-09
+ Fine step=     13 t=-4.58022E+00 dt= 1.259E-01 a= 9.238E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 2.143E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=     14 mcons= 7.98E-15 econs= 7.40E-04 epot=-2.92E-05 ekin= 1.95E-05 eint= 4.96E-09
+ Fine step=     14 t=-4.45434E+00 dt= 1.191E-01 a= 9.602E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 2.191E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=     15 mcons=-7.63E-15 econs= 6.92E-04 epot=-3.26E-05 ekin= 2.18E-05 eint= 4.96E-09
+ Fine step=     15 t=-4.33524E+00 dt= 1.065E-02 a= 9.966E-02 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 2.196E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=     16 mcons= 1.51E-14 econs= 6.78E-04 epot=-3.30E-05 ekin= 2.20E-05 eint= 4.96E-09
+ Fine step=     16 t=-4.32459E+00 dt= 3.158E-05 a= 1.000E-01 mem=49.6% 49.5%
+   ==> Level=    6 Step=    8 Error= 2.196E-09
+ Mesh structure
+ Level  1 has          1 grids (       1,       1,       1,)
+ Level  2 has          8 grids (       8,       8,       8,)
+ Level  3 has         64 grids (      64,      64,      64,)
+ Level  4 has        512 grids (     512,     512,     512,)
+ Level  5 has       4096 grids (    4096,    4096,    4096,)
+ Level  6 has      32768 grids (   32768,   32768,   32768,)
+ Main step=     17 mcons=-1.39E-14 econs= 6.78E-04 epot=-3.30E-05 ekin= 2.20E-05 eint= 4.96E-09
+ Fine step=     17 t=-4.32456E+00 dt= 1.123E-01 a= 1.000E-01 mem=49.6% 49.5%
+ Run completed
+
+     seconds         %    STEP (rank=      1)
+       2.500      11.3    particles               
+       0.358       1.6    io                      
+      10.065      45.6    poisson                 
+       1.376       6.2    rho                     
+       0.437       2.0    courant                 
+       0.063       0.3    hydro - set unew        
+       7.032      31.8    hydro - godunov         
+       0.185       0.8    hydro - rev ghostzones  
+       0.078       0.4    hydro - set uold        
+      22.094     100.0    TOTAL

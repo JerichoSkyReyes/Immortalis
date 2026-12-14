@@ -1,0 +1,1086 @@
+{
+ "task": "T10",
+ "main_terrain": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+ "terrain_sets": [
+  "nasa2023",
+  "nasa_5m_mosaic",
+  "sfs_2025"
+ ],
+ "dated_sun": {
+  "model": "JPL DE421 + Moon PA DE421 orientation (worldsim.ephem), hourly; 'any sun' = some part of the solar disk above the horizon",
+  "published_one_year_p1_2m": {
+   "longest_dark_d": 4.58,
+   "longest_light_d": 231.833,
+   "source": "S-MARCOFIGUERA-2014 sec. 5.4.1"
+  },
+  "rows": [
+   {
+    "observer_m": 2.0,
+    "from_utc": "2026-01-01",
+    "to_utc": "2046-01-01",
+    "sun_pct": 87.84,
+    "any_sun_pct": 91.76,
+    "longest_dark_d": 4.71,
+    "longest_light_d": 233.8,
+    "darkest_periods": [
+     {
+      "start_utc": "2044-06-04 19:00",
+      "end_utc": "2044-06-09 12:00",
+      "days": 4.71
+     },
+     {
+      "start_utc": "2037-10-18 01:00",
+      "end_utc": "2037-10-22 18:00",
+      "days": 4.71
+     },
+     {
+      "start_utc": "2043-06-16 10:00",
+      "end_utc": "2043-06-21 02:00",
+      "days": 4.67
+     },
+     {
+      "start_utc": "2036-10-28 17:00",
+      "end_utc": "2036-11-02 09:00",
+      "days": 4.67
+     },
+     {
+      "start_utc": "2026-05-25 12:00",
+      "end_utc": "2026-05-30 04:00",
+      "days": 4.67
+     }
+    ],
+    "per_year": [
+     {
+      "year": 2026,
+      "sun_pct": 88.14,
+      "any_sun_pct": 91.7,
+      "longest_dark_d": 4.67,
+      "longest_light_d": 156.2
+     },
+     {
+      "year": 2027,
+      "sun_pct": 88.44,
+      "any_sun_pct": 92.16,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 169.1
+     },
+     {
+      "year": 2028,
+      "sun_pct": 88.49,
+      "any_sun_pct": 92.38,
+      "longest_dark_d": 4.5,
+      "longest_light_d": 181.0
+     },
+     {
+      "year": 2029,
+      "sun_pct": 88.4,
+      "any_sun_pct": 92.43,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 218.4
+     },
+     {
+      "year": 2030,
+      "sun_pct": 88.22,
+      "any_sun_pct": 92.2,
+      "longest_dark_d": 4.62,
+      "longest_light_d": 231.2
+     },
+     {
+      "year": 2031,
+      "sun_pct": 86.41,
+      "any_sun_pct": 90.64,
+      "longest_dark_d": 4.62,
+      "longest_light_d": 205.4
+     },
+     {
+      "year": 2032,
+      "sun_pct": 87.66,
+      "any_sun_pct": 91.66,
+      "longest_dark_d": 4.62,
+      "longest_light_d": 205.3
+     },
+     {
+      "year": 2033,
+      "sun_pct": 86.32,
+      "any_sun_pct": 90.59,
+      "longest_dark_d": 4.62,
+      "longest_light_d": 231.8
+     },
+     {
+      "year": 2034,
+      "sun_pct": 86.61,
+      "any_sun_pct": 90.72,
+      "longest_dark_d": 4.54,
+      "longest_light_d": 233.8
+     },
+     {
+      "year": 2035,
+      "sun_pct": 87.98,
+      "any_sun_pct": 91.89,
+      "longest_dark_d": 4.54,
+      "longest_light_d": 205.5
+     },
+     {
+      "year": 2036,
+      "sun_pct": 86.57,
+      "any_sun_pct": 91.1,
+      "longest_dark_d": 4.67,
+      "longest_light_d": 231.7
+     },
+     {
+      "year": 2037,
+      "sun_pct": 88.07,
+      "any_sun_pct": 91.82,
+      "longest_dark_d": 4.71,
+      "longest_light_d": 231.8
+     },
+     {
+      "year": 2038,
+      "sun_pct": 88.33,
+      "any_sun_pct": 91.96,
+      "longest_dark_d": 4.62,
+      "longest_light_d": 193.1
+     },
+     {
+      "year": 2039,
+      "sun_pct": 88.3,
+      "any_sun_pct": 92.42,
+      "longest_dark_d": 4.54,
+      "longest_light_d": 182.2
+     },
+     {
+      "year": 2040,
+      "sun_pct": 88.4,
+      "any_sun_pct": 92.16,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 171.1
+     },
+     {
+      "year": 2041,
+      "sun_pct": 88.28,
+      "any_sun_pct": 92.01,
+      "longest_dark_d": 4.62,
+      "longest_light_d": 159.2
+     },
+     {
+      "year": 2042,
+      "sun_pct": 87.95,
+      "any_sun_pct": 91.79,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 120.0
+     },
+     {
+      "year": 2043,
+      "sun_pct": 87.8,
+      "any_sun_pct": 91.72,
+      "longest_dark_d": 4.67,
+      "longest_light_d": 108.9
+     },
+     {
+      "year": 2044,
+      "sun_pct": 88.13,
+      "any_sun_pct": 91.79,
+      "longest_dark_d": 4.71,
+      "longest_light_d": 145.9
+     },
+     {
+      "year": 2045,
+      "sun_pct": 88.4,
+      "any_sun_pct": 92.09,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 158.8
+     }
+    ],
+    "point": "p1"
+   },
+   {
+    "observer_m": 10.0,
+    "from_utc": "2026-01-01",
+    "to_utc": "2046-01-01",
+    "sun_pct": 92.1,
+    "any_sun_pct": 95.03,
+    "longest_dark_d": 3.71,
+    "longest_light_d": 261.6,
+    "darkest_periods": [
+     {
+      "start_utc": "2037-10-18 06:00",
+      "end_utc": "2037-10-21 23:00",
+      "days": 3.71
+     },
+     {
+      "start_utc": "2036-10-28 21:00",
+      "end_utc": "2036-11-01 14:00",
+      "days": 3.71
+     },
+     {
+      "start_utc": "2026-05-25 16:00",
+      "end_utc": "2026-05-29 09:00",
+      "days": 3.71
+     },
+     {
+      "start_utc": "2044-06-05 00:00",
+      "end_utc": "2044-06-08 16:00",
+      "days": 3.67
+     },
+     {
+      "start_utc": "2043-06-16 14:00",
+      "end_utc": "2043-06-20 06:00",
+      "days": 3.67
+     }
+    ],
+    "per_year": [
+     {
+      "year": 2026,
+      "sun_pct": 92.06,
+      "any_sun_pct": 95.08,
+      "longest_dark_d": 3.71,
+      "longest_light_d": 156.2
+     },
+     {
+      "year": 2027,
+      "sun_pct": 92.46,
+      "any_sun_pct": 95.15,
+      "longest_dark_d": 3.12,
+      "longest_light_d": 195.7
+     },
+     {
+      "year": 2028,
+      "sun_pct": 92.73,
+      "any_sun_pct": 95.4,
+      "longest_dark_d": 3.08,
+      "longest_light_d": 207.4
+     },
+     {
+      "year": 2029,
+      "sun_pct": 92.65,
+      "any_sun_pct": 95.51,
+      "longest_dark_d": 3.17,
+      "longest_light_d": 218.4
+     },
+     {
+      "year": 2030,
+      "sun_pct": 92.49,
+      "any_sun_pct": 95.51,
+      "longest_dark_d": 3.67,
+      "longest_light_d": 231.2
+     },
+     {
+      "year": 2031,
+      "sun_pct": 91.12,
+      "any_sun_pct": 94.25,
+      "longest_dark_d": 3.62,
+      "longest_light_d": 261.1
+     },
+     {
+      "year": 2032,
+      "sun_pct": 91.8,
+      "any_sun_pct": 94.85,
+      "longest_dark_d": 3.17,
+      "longest_light_d": 235.4
+     },
+     {
+      "year": 2033,
+      "sun_pct": 91.09,
+      "any_sun_pct": 94.47,
+      "longest_dark_d": 3.21,
+      "longest_light_d": 233.3
+     },
+     {
+      "year": 2034,
+      "sun_pct": 91.05,
+      "any_sun_pct": 94.2,
+      "longest_dark_d": 3.12,
+      "longest_light_d": 257.9
+     },
+     {
+      "year": 2035,
+      "sun_pct": 92.42,
+      "any_sun_pct": 95.1,
+      "longest_dark_d": 3.12,
+      "longest_light_d": 261.3
+     },
+     {
+      "year": 2036,
+      "sun_pct": 91.43,
+      "any_sun_pct": 94.66,
+      "longest_dark_d": 3.71,
+      "longest_light_d": 233.1
+     },
+     {
+      "year": 2037,
+      "sun_pct": 92.07,
+      "any_sun_pct": 95.15,
+      "longest_dark_d": 3.71,
+      "longest_light_d": 232.8
+     },
+     {
+      "year": 2038,
+      "sun_pct": 92.41,
+      "any_sun_pct": 95.02,
+      "longest_dark_d": 3.17,
+      "longest_light_d": 222.2
+     },
+     {
+      "year": 2039,
+      "sun_pct": 92.46,
+      "any_sun_pct": 95.27,
+      "longest_dark_d": 3.12,
+      "longest_light_d": 211.2
+     },
+     {
+      "year": 2040,
+      "sun_pct": 92.49,
+      "any_sun_pct": 95.42,
+      "longest_dark_d": 3.12,
+      "longest_light_d": 172.5
+     },
+     {
+      "year": 2041,
+      "sun_pct": 92.47,
+      "any_sun_pct": 95.32,
+      "longest_dark_d": 3.17,
+      "longest_light_d": 160.1
+     },
+     {
+      "year": 2042,
+      "sun_pct": 92.27,
+      "any_sun_pct": 95.02,
+      "longest_dark_d": 3.12,
+      "longest_light_d": 149.3
+     },
+     {
+      "year": 2043,
+      "sun_pct": 91.98,
+      "any_sun_pct": 94.86,
+      "longest_dark_d": 3.67,
+      "longest_light_d": 133.8
+     },
+     {
+      "year": 2044,
+      "sun_pct": 92.06,
+      "any_sun_pct": 95.09,
+      "longest_dark_d": 3.67,
+      "longest_light_d": 145.9
+     },
+     {
+      "year": 2045,
+      "sun_pct": 92.43,
+      "any_sun_pct": 95.16,
+      "longest_dark_d": 3.12,
+      "longest_light_d": 185.4
+     }
+    ],
+    "point": "p1"
+   },
+   {
+    "observer_m": 2.0,
+    "from_utc": "2026-01-01",
+    "to_utc": "2046-01-01",
+    "sun_pct": 88.06,
+    "any_sun_pct": 92.27,
+    "longest_dark_d": 4.62,
+    "longest_light_d": 233.9,
+    "darkest_periods": [
+     {
+      "start_utc": "2044-06-04 17:00",
+      "end_utc": "2044-06-09 08:00",
+      "days": 4.62
+     },
+     {
+      "start_utc": "2037-10-17 23:00",
+      "end_utc": "2037-10-22 14:00",
+      "days": 4.62
+     },
+     {
+      "start_utc": "2026-05-25 10:00",
+      "end_utc": "2026-05-30 01:00",
+      "days": 4.62
+     },
+     {
+      "start_utc": "2043-06-16 08:00",
+      "end_utc": "2043-06-20 22:00",
+      "days": 4.58
+     },
+     {
+      "start_utc": "2036-10-28 15:00",
+      "end_utc": "2036-11-02 05:00",
+      "days": 4.58
+     }
+    ],
+    "per_year": [
+     {
+      "year": 2026,
+      "sun_pct": 88.37,
+      "any_sun_pct": 92.25,
+      "longest_dark_d": 4.62,
+      "longest_light_d": 156.2
+     },
+     {
+      "year": 2027,
+      "sun_pct": 88.63,
+      "any_sun_pct": 92.74,
+      "longest_dark_d": 4.54,
+      "longest_light_d": 169.3
+     },
+     {
+      "year": 2028,
+      "sun_pct": 88.72,
+      "any_sun_pct": 92.81,
+      "longest_dark_d": 4.46,
+      "longest_light_d": 181.4
+     },
+     {
+      "year": 2029,
+      "sun_pct": 88.63,
+      "any_sun_pct": 92.84,
+      "longest_dark_d": 4.5,
+      "longest_light_d": 218.4
+     },
+     {
+      "year": 2030,
+      "sun_pct": 88.41,
+      "any_sun_pct": 92.69,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 231.2
+     },
+     {
+      "year": 2031,
+      "sun_pct": 86.71,
+      "any_sun_pct": 91.14,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 205.5
+     },
+     {
+      "year": 2032,
+      "sun_pct": 87.92,
+      "any_sun_pct": 92.24,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 231.6
+     },
+     {
+      "year": 2033,
+      "sun_pct": 86.42,
+      "any_sun_pct": 91.08,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 231.6
+     },
+     {
+      "year": 2034,
+      "sun_pct": 86.77,
+      "any_sun_pct": 91.37,
+      "longest_dark_d": 4.5,
+      "longest_light_d": 233.9
+     },
+     {
+      "year": 2035,
+      "sun_pct": 88.13,
+      "any_sun_pct": 92.31,
+      "longest_dark_d": 4.5,
+      "longest_light_d": 205.6
+     },
+     {
+      "year": 2036,
+      "sun_pct": 86.95,
+      "any_sun_pct": 91.53,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 231.6
+     },
+     {
+      "year": 2037,
+      "sun_pct": 88.27,
+      "any_sun_pct": 92.39,
+      "longest_dark_d": 4.62,
+      "longest_light_d": 231.7
+     },
+     {
+      "year": 2038,
+      "sun_pct": 88.55,
+      "any_sun_pct": 92.59,
+      "longest_dark_d": 4.54,
+      "longest_light_d": 193.2
+     },
+     {
+      "year": 2039,
+      "sun_pct": 88.57,
+      "any_sun_pct": 92.72,
+      "longest_dark_d": 4.5,
+      "longest_light_d": 182.0
+     },
+     {
+      "year": 2040,
+      "sun_pct": 88.61,
+      "any_sun_pct": 92.6,
+      "longest_dark_d": 4.54,
+      "longest_light_d": 171.0
+     },
+     {
+      "year": 2041,
+      "sun_pct": 88.41,
+      "any_sun_pct": 92.65,
+      "longest_dark_d": 4.54,
+      "longest_light_d": 159.1
+     },
+     {
+      "year": 2042,
+      "sun_pct": 88.1,
+      "any_sun_pct": 92.18,
+      "longest_dark_d": 4.54,
+      "longest_light_d": 119.9
+     },
+     {
+      "year": 2043,
+      "sun_pct": 88.04,
+      "any_sun_pct": 92.24,
+      "longest_dark_d": 4.58,
+      "longest_light_d": 133.8
+     },
+     {
+      "year": 2044,
+      "sun_pct": 88.37,
+      "any_sun_pct": 92.28,
+      "longest_dark_d": 4.62,
+      "longest_light_d": 145.9
+     },
+     {
+      "year": 2045,
+      "sun_pct": 88.59,
+      "any_sun_pct": 92.71,
+      "longest_dark_d": 4.54,
+      "longest_light_d": 159.0
+     }
+    ],
+    "point": "p2"
+   },
+   {
+    "observer_m": 10.0,
+    "from_utc": "2026-01-01",
+    "to_utc": "2046-01-01",
+    "sun_pct": 92.1,
+    "any_sun_pct": 95.03,
+    "longest_dark_d": 3.71,
+    "longest_light_d": 261.6,
+    "darkest_periods": [
+     {
+      "start_utc": "2044-06-04 23:00",
+      "end_utc": "2044-06-08 16:00",
+      "days": 3.71
+     },
+     {
+      "start_utc": "2037-10-18 06:00",
+      "end_utc": "2037-10-21 23:00",
+      "days": 3.71
+     },
+     {
+      "start_utc": "2036-10-28 21:00",
+      "end_utc": "2036-11-01 14:00",
+      "days": 3.71
+     },
+     {
+      "start_utc": "2026-05-25 16:00",
+      "end_utc": "2026-05-29 09:00",
+      "days": 3.71
+     },
+     {
+      "start_utc": "2043-06-16 14:00",
+      "end_utc": "2043-06-20 06:00",
+      "days": 3.67
+     }
+    ],
+    "per_year": [
+     {
+      "year": 2026,
+      "sun_pct": 92.07,
+      "any_sun_pct": 95.07,
+      "longest_dark_d": 3.71,
+      "longest_light_d": 156.2
+     },
+     {
+      "year": 2027,
+      "sun_pct": 92.47,
+      "any_sun_pct": 95.15,
+      "longest_dark_d": 3.17,
+      "longest_light_d": 195.7
+     },
+     {
+      "year": 2028,
+      "sun_pct": 92.73,
+      "any_sun_pct": 95.36,
+      "longest_dark_d": 3.12,
+      "longest_light_d": 207.4
+     },
+     {
+      "year": 2029,
+      "sun_pct": 92.66,
+      "any_sun_pct": 95.59,
+      "longest_dark_d": 3.21,
+      "longest_light_d": 218.4
+     },
+     {
+      "year": 2030,
+      "sun_pct": 92.5,
+      "any_sun_pct": 95.53,
+      "longest_dark_d": 3.67,
+      "longest_light_d": 231.6
+     },
+     {
+      "year": 2031,
+      "sun_pct": 91.13,
+      "any_sun_pct": 94.27,
+      "longest_dark_d": 3.67,
+      "longest_light_d": 261.1
+     },
+     {
+      "year": 2032,
+      "sun_pct": 91.8,
+      "any_sun_pct": 94.82,
+      "longest_dark_d": 3.21,
+      "longest_light_d": 235.4
+     },
+     {
+      "year": 2033,
+      "sun_pct": 91.09,
+      "any_sun_pct": 94.47,
+      "longest_dark_d": 3.25,
+      "longest_light_d": 233.3
+     },
+     {
+      "year": 2034,
+      "sun_pct": 91.05,
+      "any_sun_pct": 94.2,
+      "longest_dark_d": 3.17,
+      "longest_light_d": 257.9
+     },
+     {
+      "year": 2035,
+      "sun_pct": 92.42,
+      "any_sun_pct": 95.09,
+      "longest_dark_d": 3.12,
+      "longest_light_d": 261.3
+     },
+     {
+      "year": 2036,
+      "sun_pct": 91.43,
+      "any_sun_pct": 94.76,
+      "longest_dark_d": 3.71,
+      "longest_light_d": 233.1
+     },
+     {
+      "year": 2037,
+      "sun_pct": 92.07,
+      "any_sun_pct": 95.22,
+      "longest_dark_d": 3.71,
+      "longest_light_d": 233.5
+     },
+     {
+      "year": 2038,
+      "sun_pct": 92.42,
+      "any_sun_pct": 95.03,
+      "longest_dark_d": 3.21,
+      "longest_light_d": 222.2
+     },
+     {
+      "year": 2039,
+      "sun_pct": 92.47,
+      "any_sun_pct": 95.26,
+      "longest_dark_d": 3.12,
+      "longest_light_d": 211.2
+     },
+     {
+      "year": 2040,
+      "sun_pct": 92.5,
+      "any_sun_pct": 95.41,
+      "longest_dark_d": 3.17,
+      "longest_light_d": 172.5
+     },
+     {
+      "year": 2041,
+      "sun_pct": 92.47,
+      "any_sun_pct": 95.31,
+      "longest_dark_d": 3.17,
+      "longest_light_d": 160.1
+     },
+     {
+      "year": 2042,
+      "sun_pct": 92.28,
+      "any_sun_pct": 95.0,
+      "longest_dark_d": 3.17,
+      "longest_light_d": 149.2
+     },
+     {
+      "year": 2043,
+      "sun_pct": 91.99,
+      "any_sun_pct": 94.84,
+      "longest_dark_d": 3.67,
+      "longest_light_d": 133.8
+     },
+     {
+      "year": 2044,
+      "sun_pct": 92.07,
+      "any_sun_pct": 95.07,
+      "longest_dark_d": 3.71,
+      "longest_light_d": 145.9
+     },
+     {
+      "year": 2045,
+      "sun_pct": 92.43,
+      "any_sun_pct": 95.14,
+      "longest_dark_d": 3.17,
+      "longest_light_d": 185.4
+     }
+    ],
+    "point": "p2"
+   }
+  ]
+ },
+ "sun_model": "mean-motion (worldsim.site.sun_vector), obliquity 1.543 deg",
+ "azimuths": 720,
+ "rows": [
+  {
+   "site": "CR1 point 1",
+   "lat": -89.4394,
+   "lon_e": 222.8065,
+   "grid_cell_lat": -89.43947,
+   "grid_cell_lon_e": 222.80656,
+   "ground_m": 1958.64,
+   "observer_m": 2.0,
+   "years": 20,
+   "model_pct": 87.86,
+   "published_pct": 88.0819,
+   "diff_points": -0.22,
+   "source": "S-MARCOFIGUERA-2014 Table 5.2 (Glaser 2014b: 88.1)"
+  },
+  {
+   "site": "CR1 point 1",
+   "lat": -89.4394,
+   "lon_e": 222.8065,
+   "grid_cell_lat": -89.43947,
+   "grid_cell_lon_e": 222.80656,
+   "ground_m": 1958.64,
+   "observer_m": 2.0,
+   "years": 1,
+   "model_pct": 88.29,
+   "published_pct": 88.6445,
+   "diff_points": -0.36,
+   "source": "S-MARCOFIGUERA-2014 Table 5.5 (one year)"
+  },
+  {
+   "site": "CR1 point 2",
+   "lat": -89.4399,
+   "lon_e": 222.8524,
+   "grid_cell_lat": -89.43996,
+   "grid_cell_lon_e": 222.85241,
+   "ground_m": 1958.86,
+   "observer_m": 2.0,
+   "years": 20,
+   "model_pct": 88.06,
+   "published_pct": 87.9122,
+   "diff_points": 0.15,
+   "source": "S-MARCOFIGUERA-2014 Table 5.2 (Glaser 2014b: 87.9)"
+  },
+  {
+   "site": "CR1 point 2",
+   "lat": -89.4399,
+   "lon_e": 222.8524,
+   "grid_cell_lat": -89.43996,
+   "grid_cell_lon_e": 222.85241,
+   "ground_m": 1958.86,
+   "observer_m": 2.0,
+   "years": 1,
+   "model_pct": 88.51,
+   "published_pct": 88.5094,
+   "diff_points": -0.0,
+   "source": "S-MARCOFIGUERA-2014 Table 5.5 (one year)"
+  }
+ ],
+ "variants": [
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p1",
+   "observer_m": 2.0,
+   "years": 20,
+   "model_pct": 87.86
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p1",
+   "observer_m": 3.0,
+   "years": 20,
+   "model_pct": 89.96
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p1",
+   "observer_m": 4.0,
+   "years": 20,
+   "model_pct": 90.99
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p1",
+   "observer_m": 6.0,
+   "years": 20,
+   "model_pct": 91.63
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p1",
+   "observer_m": 10.0,
+   "years": 20,
+   "model_pct": 92.17
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p1",
+   "observer_m": 20.0,
+   "years": 20,
+   "model_pct": 92.81
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p2",
+   "observer_m": 2.0,
+   "years": 20,
+   "model_pct": 88.06
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p2",
+   "observer_m": 3.0,
+   "years": 20,
+   "model_pct": 90.39
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p2",
+   "observer_m": 4.0,
+   "years": 20,
+   "model_pct": 91.26
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p2",
+   "observer_m": 6.0,
+   "years": 20,
+   "model_pct": 91.77
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p2",
+   "observer_m": 10.0,
+   "years": 20,
+   "model_pct": 92.17
+  },
+  {
+   "terrain": "nasa2023",
+   "terrain_label": "NASA LOLA 2023 maps, 20 m + 80 m (Barker et al. 2023)",
+   "point": "p2",
+   "observer_m": 20.0,
+   "years": 20,
+   "model_pct": 92.83
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p1",
+   "observer_m": 2.0,
+   "years": 20,
+   "model_pct": 86.87
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p1",
+   "observer_m": 3.0,
+   "years": 20,
+   "model_pct": 89.65
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p1",
+   "observer_m": 4.0,
+   "years": 20,
+   "model_pct": 90.8
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p1",
+   "observer_m": 6.0,
+   "years": 20,
+   "model_pct": 91.58
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p1",
+   "observer_m": 10.0,
+   "years": 20,
+   "model_pct": 92.15
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p1",
+   "observer_m": 20.0,
+   "years": 20,
+   "model_pct": 92.81
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p2",
+   "observer_m": 2.0,
+   "years": 20,
+   "model_pct": 85.51
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p2",
+   "observer_m": 3.0,
+   "years": 20,
+   "model_pct": 89.19
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p2",
+   "observer_m": 4.0,
+   "years": 20,
+   "model_pct": 90.89
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p2",
+   "observer_m": 6.0,
+   "years": 20,
+   "model_pct": 91.65
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p2",
+   "observer_m": 10.0,
+   "years": 20,
+   "model_pct": 92.12
+  },
+  {
+   "terrain": "nasa_5m_mosaic",
+   "terrain_label": "NASA LOLA 5 m mosaic near the site (Barker et al. 2021), then 2023 maps",
+   "point": "p2",
+   "observer_m": 20.0,
+   "years": 20,
+   "model_pct": 92.8
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p1",
+   "observer_m": 2.0,
+   "years": 20,
+   "model_pct": 79.48
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p1",
+   "observer_m": 3.0,
+   "years": 20,
+   "model_pct": 86.43
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p1",
+   "observer_m": 4.0,
+   "years": 20,
+   "model_pct": 89.4
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p1",
+   "observer_m": 6.0,
+   "years": 20,
+   "model_pct": 91.29
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p1",
+   "observer_m": 10.0,
+   "years": 20,
+   "model_pct": 91.99
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p1",
+   "observer_m": 20.0,
+   "years": 20,
+   "model_pct": 92.76
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p2",
+   "observer_m": 2.0,
+   "years": 20,
+   "model_pct": 84.77
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p2",
+   "observer_m": 3.0,
+   "years": 20,
+   "model_pct": 88.37
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p2",
+   "observer_m": 4.0,
+   "years": 20,
+   "model_pct": 90.44
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p2",
+   "observer_m": 6.0,
+   "years": 20,
+   "model_pct": 91.6
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p2",
+   "observer_m": 10.0,
+   "years": 20,
+   "model_pct": 92.05
+  },
+  {
+   "terrain": "sfs_2025",
+   "terrain_label": "5 m shape-from-shading terrain near the site (Bertone et al. 2025), then 2023 maps",
+   "point": "p2",
+   "observer_m": 20.0,
+   "years": 20,
+   "model_pct": 92.79
+  }
+ ],
+ "seconds": 372.5
+}

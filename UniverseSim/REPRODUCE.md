@@ -1,0 +1,140 @@
+# Reproducing the UniverseSim 8.5 development experiments
+
+Start in **UniverseSim**. The first section checks the supplied evidence. The later sections describe a fresh integration, which takes considerably more CPU time, memory and disk space.
+
+## Review the recorded experiments offline
+
+Use a separate Python environment. The recorded Windows run used 64-bit CPython 3.15 and the versions in [requirements-field.txt](requirements-field.txt). Package installation may require network access. Once the dependencies are present, the two checks below work locally.
+
+    python -m pip install -r requirements-field.txt
+    python -m validation.verify_release
+    python -m unittest discover -s tests -t .
+
+The [numerical verifier](validation/verify_release.py) checks the HTML digest, the compact RAMSES allocation control, CLASS transfers, the pilot, spectral and volume comparisons, plane collapse, entropy controls and cold-volume sensitivity. It recomputes decisions from reduced measurements. It does not integrate the large three-dimensional trajectories again.
+
+The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [recorded Windows run](TESTS_85.txt) passed 219 tests with the native library available. The optional native test skips without that library.
+
+To repeat the comparison with the stored pmwd fields, use the following command in a working copy. It rewrites the summary in [runs/lpt_check.json](runs/lpt_check.json).
+
+    python -m validation.lpt_check
+
+If the six uncompressed local series are available under `runs/arrays/`, the following additional check reads all density frames and reconstructs the endpoint statistics. See the [data inventory](../DATA.md) for archive layouts. The offline HTML replay works without those files.
+
+    python -m validation.verify_release --archives
+
+## Rebuild the independent codes
+
+Use a disposable copy of UniverseSim with an empty `runs/` directory. Leave the supplied evidence intact in the original checkout. The commands below write new measurements and assume a fresh sibling directory named `scratch`. RAMSES creates a directory for each case and refuses to overwrite it. Keep the case directories through the tracking and endpoint checks.
+
+The examples use PowerShell on Windows. Keep GNU Fortran, GCC, G++ and their OpenMP runtime on the command search path. The recorded builds used MSYS2 GCC 16.2.0. The download step checks pinned upstream archives and the [source file hashes](validation/source_files.json) for RAMSES and CLASS. Build dates and compilers may change the executable hashes.
+
+    $env:OMP_NUM_THREADS = '2'
+    $env:PYTHONUTF8 = '1'
+    $exe = '../scratch/bin/ramses3d.exe'
+    $lib = '../scratch/bin/imm.dll'
+    $cases = '../scratch/cases'
+    python -m validation.upstream ../scratch
+    python -m validation.ramses.build ../scratch/ramses ../scratch/bin
+    python -m validation.class_build ../scratch/class
+    python -m immortalis.native $lib
+    $env:IMMORTALIS_KERNELS = (Resolve-Path $lib).Path
+    python -m unittest discover -s tests -t .
+
+## Establish the pilot and transfer checks
+
+Run the sections in order and stop on an unexpected error. The reducer records the rejected 16³ and 32³ cold controls. The [pilot decision](validation/qualification.py) uses the smooth waves and forced cold-matter response. Keep the rejected cases for the separate pressure analysis.
+
+    python -m validation.ramses.cases $exe $cases
+    python -m validation.ramses.cases $exe $cases --tests pilot forcing --grids 64 --slow
+    python -m validation.ramses.cases $exe $cases --tests cool --pressure-fix
+    python -m validation.bench --out runs/check
+    python -m validation.bench --out runs/check --tests pilot forcing --grids 64 --slow
+    python -m validation.bench --out runs/mc --limiter mc --tests cool pilot
+    python -m validation.linear_gas
+    python -m validation.ramses.reduce $cases --local runs/check
+    python -m validation.ramses.reduce $cases --local runs/check --tests pilot forcing --grids 64 --slow
+    python -m validation.ramses.reduce $cases --local runs/check --tests cool --pressure-fix
+    Copy-Item ../scratch/bin/build.json runs/ramses/build.json
+    python -m validation.qualification
+    python -m validation.class_check --camb --class-root ../scratch/class
+    python -m validation.parity $lib --reference
+    python -m validation.spectral --native $lib
+
+## Run the 160 comoving Mpc volumes
+
+The primary run starts at redshift 19 with an artificial 400 km/s sound speed and ends at redshift 2. Use the matched background for comparisons with RAMSES. The full background is a separate local experiment. The shorter thermal controls end at redshift 9. The quoted decimal below preserves the sound speed in the recorded RAMSES settings.
+
+    python -m validation.cosmic $exe $cases --grids 32 64 128
+    python -m validation.cosmic $exe $cases --grids 64 --label volume_slow --courant .15
+    python -m validation.cosmic $exe $cases --grids 32 --label compact --compact
+    python -m validation.cosmic $exe $cases --grids 32 64 --label thermal --cs '0.308098757501136' --z1 9 --pressure-fix
+    python -m validation.cosmic $exe $cases --grids 32 64 --label thermal_slow --cs '0.308098757501136' --z1 9 --pressure-fix --courant .04
+    python -m validation.cold --native $lib
+    python -m validation.volume --native $lib --archive
+    python -m validation.volume --native $lib --matched --label matched --archive
+    python -m validation.sensitivity --native $lib --tests time first zelmap combined earlier mc band lower
+    python -m validation.sensitivity --summarize
+    python -m validation.volume_check --raw $cases --archives
+    python -m validation.sampling --native $lib
+    python -m validation.tracks $cases
+    python -m validation.energy
+
+The sensitivity command reuses the existing archived matched run. Including `matched` in the rerun would replace its 64³ record without the array hashes. Keep the archive and corresponding metadata together.
+
+## Refine the grid, time step and seed comparison
+
+The first two runs isolate spatial and temporal changes for seed 42 in the full background. The remaining pairs extend the matched comparison to three seeds. The final command writes [extended_128.json](runs/extended_128.json).
+
+    python -m validation.volume --native $lib --threads 4 --grids 192 --steps 288
+    python -m validation.volume --native $lib --threads 3 --grids 128 --steps 384 --label fine_time --fixed
+    python -m validation.cosmic $exe $cases --grids 64 128 --seed 43 --label seed43
+    python -m validation.volume --native $lib --threads 3 --grids 64 128 --matched --seed 43 --label seed43
+    python -m validation.cosmic $exe $cases --grids 64 128 --seed 44 --label seed44
+    python -m validation.volume --native $lib --threads 3 --grids 64 128 --matched --seed 44 --label seed44
+    python -m validation.extended --through128
+
+## Check second-order growth
+
+The 64³ experiment varies the common quadratic coefficient. The independent pmwd field comparison concerns a single pressureless component. To regenerate those fields, install [the additional dependencies](requirements-crosscheck.txt), put the unmodified [pinned pmwd checkout](https://github.com/eelregit/pmwd/tree/0552bc0131755367574d8d51ae4fc08d6c29ecf1) on `PYTHONPATH` and preserve its original line endings. The generator checks the imported package against [the source manifest](validation/pmwd_sources.json).
+
+    python -m validation.volume --native $lib --threads 2 --grids 64 --label ratio --kernel flat_ratio
+    python -m pip install -r requirements-crosscheck.txt
+    python -m validation.lpt_check --generate
+
+## Stress the pressure treatment
+
+The first command retains a rejected switch as a control. The plane test compares the local symmetry reduction, a separate moving-layer method and three-dimensional RAMSES. The finest moving-layer run uses 4,096 layers. The final group follows unheated gas through redshift 2 and varies the time step, pressure correction and energy treatment.
+
+    python -m validation.dual_check --native $lib --peculiar-only
+    python -m validation.dual_check --native $lib
+    python -m validation.dual_check --native $lib --incoming
+    python -m validation.pancake $exe $cases
+    python -m validation.pancake $exe $cases --grids 64 --slow
+    python -m validation.pancake $exe $cases --grids 32 64 --variants pc_b001 pc_b100 pc_energy
+    python -m validation.pancake_check --native $lib
+    python -m validation.layer_check
+    python -m validation.plane_controls
+    python -m validation.cold_volume --reference $exe --scratch $cases
+    python -m validation.cold_volume --reference $exe --scratch $cases --beta
+    python -m validation.cold_volume --native $lib --local cold_late cold_slow cold_dual cold_energy
+    python -m validation.cold_volume --summarize --through64
+
+## Rebuild and check the replay
+
+The viewer builder reads the archived local frames and RAMSES density maps produced above. The final browser check is optional and requires Python Playwright and Chrome. Compare the newly generated values with [the recorded results](RESULTS.md) separately. A successful self-check only establishes consistency within the selected output folder.
+
+    python -m validation.lab
+    python -m validation.verify_release --archives
+    python -m validation.browser_check --shots ../scratch/screenshots
+
+## Unfinished extensions
+
+The following commands describe proposed follow-up runs. No completed three-seed 192³ matched refinement or late cold 128³ comparison is claimed in this snapshot. The 192³ extension adds local refinement only. The independent RAMSES volumes in the seed comparison remain at 64³ and 128³.
+
+    python -m validation.volume --native $lib --grids 192 --steps 288 --matched --seed 42 --label matched
+    python -m validation.volume --native $lib --grids 192 --steps 288 --matched --seed 43 --label seed43
+    python -m validation.volume --native $lib --grids 192 --steps 288 --matched --seed 44 --label seed44
+    python -m validation.extended
+    python -m validation.cold_volume --reference $exe --scratch $cases --fine
+    python -m validation.cold_volume --native $lib --local cold_late --fine
+    python -m validation.cold_volume --summarize

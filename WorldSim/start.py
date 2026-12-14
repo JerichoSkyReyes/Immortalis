@@ -1,0 +1,349 @@
+"""One-click run of Jericho WorldSim: tests, Earth and Moon model, south-pole sunlight, results page.
+
+Double-click START_HERE.bat (Windows) or run:   python3 start.py
+
+What it does, in order:
+  1. Runs every test.
+  2. Runs the Earth and Moon model and writes outputs/*.csv and summary.json.
+  3. Checks for the NASA lunar maps in data/nasa/ and fetches them if missing
+     (NASA's 2023 LOLA maps, only the parts needed: about 0.2 GB of network and
+     0.26 GB on disk, once; asks first unless --yes).
+  4. Runs the Connecting Ridge sunlight check against published values.
+  5. Writes outputs/report.html and opens it in your browser.
+
+Options: --yes (download without asking), --no-download, --no-open, --quick (skip step 4).
+Standard library only. Python 3.10 or newer.
+"""
+
+import datetime
+import html
+import io
+import json
+import os
+import sys
+import time
+import unittest
+import webbrowser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+DATA = ROOT / "data" / "nasa"
+OUT = ROOT / "outputs"
+
+
+def say(msg=""):
+    print(msg, flush=True)
+
+
+def step_tests():
+    say("[1/6] Running tests ...")
+    stream = io.StringIO()
+    suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"), top_level_dir=str(ROOT))
+    res = unittest.TextTestRunner(stream=stream, verbosity=0).run(suite)
+    failed = [str(t) for t, _ in res.failures + res.errors]
+    say(f"      {res.testsRun} run, {len(failed)} failed, {len(res.skipped)} skipped")
+    for name in failed:
+        say(f"      FAILED: {name}")
+    return {"ran": res.testsRun, "skipped": len(res.skipped), "failed": failed, "log": stream.getvalue() if failed else ""}
+
+
+def step_model():
+    say("[2/6] Running the Earth and Moon model ...")
+    from worldsim.report import run_all, write_outputs
+    result = run_all()
+    write_outputs(result, OUT)
+    say(f"      outputs written to {OUT}")
+    return {k: v for k, v in result.items() if k != "_objects"}
+
+
+def step_data(assume_yes, allow_download):
+    say("[3/6] Checking NASA lunar maps ...")
+    import fetch_maps
+    missing = fetch_maps.needed(str(DATA))
+    if not missing:
+        say("      all present")
+        return True
+    size = "about 19 MB" if missing == ["eph"] else "about 0.2 GB"
+    say(f"      missing: {', '.join(missing)} ({size} from NASA, fetched once into data/nasa)")
+    if not allow_download:
+        say("      skipped (--no-download): the sunlight check will not run")
+        return False
+    if not assume_yes:
+        try:
+            ans = input("      Download now? [Y/n] ").strip().lower()
+        except EOFError:
+            ans = "n"
+        if ans not in ("", "y", "yes"):
+            say("      skipped: the sunlight check will not run")
+            return False
+    try:
+        fetch_maps.main([str(DATA)])
+    except Exception as exc:  # network trouble should not hide the rest of the results
+        say(f"      download failed: {exc}")
+        return False
+    return not fetch_maps.needed(str(DATA))
+
+
+def step_sunlight(have_data):
+    say("[4/6] South-pole sunlight check, including 20 years of real dated Sun (2 to 5 minutes) ...")
+    if not have_data:
+        say("      skipped (maps missing)")
+        return None
+    import site_validation
+    out = site_validation.run(str(DATA), out_path=str(OUT / "site_cr1.json"))
+    for r in out["rows"]:
+        say(f"      {r['site']} {r['years']:>2} y: model {r['model_pct']:.2f}%  published {r['published_pct']:.2f}%")
+    for r in out.get("dated_sun", {}).get("rows", []):
+        say(f"      real Sun {r['point']} {r['observer_m']:.0f} m, 2026-2045: {r['sun_pct']:.2f}%, longest dark {r['longest_dark_d']:.2f} d")
+    return out
+
+
+def step_regolith(allow_download):
+    say("[5/6] Regolith (lunar soil) mechanics vs Apollo, Surveyor and Luna data ...")
+    import regolith_validation
+    try:
+        out = regolith_validation.run(str(DATA), out_dir=str(OUT), allow_download=allow_download)
+    except Exception as exc:
+        say(f"      failed: {exc}")
+        return None
+    for c in out["checks"]:
+        say(f"      [{c['verdict']}] {c['name']}")
+    return out
+
+
+# --- results page -------------------------------------------------------------
+
+CSS = """
+body{font:15px/1.5 system-ui,Segoe UI,sans-serif;max-width:980px;margin:2em auto;padding:0 1em;color:#1d1d1f}
+h1{font-size:1.6em;margin-bottom:.2em} h2{margin-top:1.8em;border-bottom:1px solid #ddd;padding-bottom:.2em}
+table{border-collapse:collapse;width:100%;margin:.6em 0} th,td{text-align:left;padding:.35em .6em;border-bottom:1px solid #eee;vertical-align:top}
+th{background:#f6f6f7} .ok{color:#0a7f3f;font-weight:600} .warn{color:#a15c00;font-weight:600} .bad{color:#b00020;font-weight:600}
+.muted{color:#666;font-size:.9em} code{background:#f3f3f3;padding:0 .3em;border-radius:3px}
+"""
+
+
+def _row(cells, head=False):
+    tag = "th" if head else "td"
+    return "<tr>" + "".join(f"<{tag}>{c}</{tag}>" for c in cells) + "</tr>"
+
+
+def _status(model, ref, tol_rel=None, band=None):
+    if band is not None:
+        lo, hi = band
+        return '<span class="ok">inside band</span>' if lo <= ref <= hi else '<span class="warn">outside band</span>'
+    rel = abs(model - ref) / abs(ref)
+    if rel <= tol_rel:
+        return f'<span class="ok">{rel * 100:.3f}% off</span>'
+    return f'<span class="warn">{rel * 100:.3f}% off</span>'
+
+
+def build_page(tests, model, sun, reg=None):
+    from worldsim.constants import (GM_EARTH_M3_S2, GM_MOON_M3_S2, M_MOON_KG, R_MOON_M,
+                                    surface_gravity_from_gm, moon_i_mr2_grail_at)
+    e, m, s = model["earth"], model["moon"], model["earth_moon_system"]
+    ind = m["independent_check_T15"]
+    g_ref, g_sig = surface_gravity_from_gm(GM_MOON_M3_S2, R_MOON_M, 1e6, 100.0)
+    parts = [f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Jericho WorldSim results</title>"
+             f"<style>{CSS}</style></head><body>",
+             f"<h1>Jericho WorldSim</h1><div class='muted'>version {html.escape(model['worldsim_version'])}, "
+             f"run {datetime.datetime.now():%Y-%m-%d %H:%M}</div>"]
+    ok = not tests["failed"]
+    parts.append(f"<h2>Tests</h2><p class='{'ok' if ok else 'bad'}'>{tests['ran']} run, "
+                 f"{len(tests['failed'])} failed, {tests['skipped']} skipped</p>")
+    if not ok:
+        parts.append("<pre>" + html.escape(tests["log"][-6000:]) + "</pre>")
+
+    audit = model["lunar_audit"]
+    parts.append(f"<h2>Moon interior</h2><p><a href='Moon.html'>Explore all {audit['cases']} lunar models</a>"
+                 f" · <a href='Surface.html'>Explore the LOLA surface</a> · <a href='Crust.html'>Compare four GRAIL crust maps</a> · {audit['t15']['rows']} supplied T15 scenarios reproduced.</p>"
+                 "<p>The alternative mantles fit mass and solid inertia by construction. The main simulation "
+                 "retains the original mass-fitted Moon. Both GRAIL comparisons exclude the fluid core. "
+                 "The input ranges used below include assumed spreads.</p><table>")
+    parts.append(_row(["Quantity", "Model", "Reference", "Check"], True))
+    parts.append(_row(["Mass", f"{m['solid_mass_kg']:.5e} kg", f"{M_MOON_KG:.5e} kg (JPL GM / CODATA G)",
+                       "<span class='muted'>fitted to this (mantle density solved)</span>"]))
+    lo, _, hi = ind["mass_ratio_band_95"]
+    parts.append(_row(["Mass, unfitted scaffold", f"{ind['mass_ratio_to_gm_over_g']:.4f} x GM/G",
+                       f"model 95% band {lo:.4f} to {hi:.4f}", _status(0, 1.0, band=(lo, hi))]))
+    parts.append(_row(["Surface gravity", f"{m['surface_gravity_m_s2']:.5f} m/s2",
+                       f"{g_ref:.5f} +/- {g_sig:.5f} (GM/R2)", _status(m['surface_gravity_m_s2'], g_ref, 2e-4)]))
+    gi = moon_i_mr2_grail_at(R_MOON_M)
+    parts.append(_row(["Solid Is/MR², mass-fitted model", f"{m['solid_I_over_MR2']:.5f}", f"{gi:.5f} +/- 0.000012 (GRAIL)",
+                       _status(m['solid_I_over_MR2'], gi, 1e-4) + " <span class='muted'>(task T15b)</span>"]))
+    lo, _, hi = ind["i_mr2_band_95"]
+    parts.append(_row(["Solid Is/MR², unfitted scaffold", f"{ind['i_mr2_using_measured_mass']:.5f}", f"GRAIL {gi:.5f}",
+                       _status(0, gi, band=(lo, hi))]))
+    parts.append(_row(["Mantle density (solved)", f"{m['mantle_density_kg_m3']:.1f} kg/m3", "not measured directly", ""]))
+    parts.append(_row(["Central pressure", f"{m['central_pressure_GPa']:.2f} GPa", "no direct measurement", ""]))
+    parts.append("</table>")
+
+    parts.append("<h2>Earth</h2><table>")
+    parts.append(_row(["Quantity", "Model", "Reference", "Check"], True))
+    parts.append(_row(["Mass", f"{e['solid_mass_kg']:.4e} kg", f"{GM_EARTH_M3_S2 / 6.6743e-11:.4e} kg (GM/G)",
+                       _status(e['solid_mass_kg'], GM_EARTH_M3_S2 / 6.6743e-11, 1e-3)]))
+    parts.append(_row(["Central pressure", f"{e['central_pressure_GPa']:.1f} GPa", "363.85 GPa (PREM)",
+                       _status(e['central_pressure_GPa'], 363.85, 5e-3)]))
+    parts.append(_row(["C/MR2", f"{e['c_over_mr2']:.4f}", "0.3307", _status(e['c_over_mr2'], 0.3307, 1e-3)]))
+    parts.append("</table>")
+
+    parts.append("<h2>Earth-Moon system</h2><table>")
+    parts.append(_row(["Barycentre from Earth centre", f"{s['barycenter_from_earth_centre_km']:.0f} km"]))
+    parts.append(_row(["Two-body orbital period", f"{s['orbital_period_days']:.2f} days "
+                       "<span class='muted'>(27.32 d sidereal observed; Sun's pull not modelled yet, T11)</span>"]))
+    parts.append("</table>")
+
+    parts.append("<h2>South-pole sunlight: Connecting Ridge</h2>")
+    if sun is None:
+        parts.append("<p class='warn'>Sunlight calculation skipped or terrain unavailable for this run.</p>")
+    else:
+        parts.append("<table>" + _row(["Point", "Height", "Years", "Model", "Published", "Difference", "Source"], True))
+        for r in sun["rows"]:
+            parts.append(_row([r["site"], f"{r['observer_m']:.0f} m", r["years"], f"{r['model_pct']:.2f}%",
+                               f"{r['published_pct']:.2f}%", f"{r['diff_points']:+.2f} pts", html.escape(r["source"])]))
+        parts.append("</table>")
+        parts.append(f"<p class='muted'>Main terrain: {html.escape(sun['main_terrain'])}</p>")
+        heights = sorted({v["observer_m"] for v in sun["variants"]})
+        parts.append("<h3>Sunlight vs mast height on every terrain map (percent of time lit, 20 years)</h3><table>"
+                     + _row(["Terrain", "Point"] + [f"{h:.0f} m" for h in heights], True))
+        seen = []
+        for v in sun["variants"]:
+            key = (v["terrain"], v["point"])
+            if key in seen:
+                continue
+            seen.append(key)
+            vals = {w["observer_m"]: w["model_pct"] for w in sun["variants"]
+                    if (w["terrain"], w["point"]) == key}
+            parts.append(_row([html.escape(v["terrain_label"]), v["point"]]
+                              + [f"{vals[h]:.1f}%" for h in heights]))
+        parts.append("</table><p class='muted'>At 2 m the answer depends on metre-scale ground detail that only "
+                     "the sharpest map resolves; from about 6 m up all maps agree within 0.3 points.</p>")
+        items = []
+        clones = OUT / "site_cr1_clones.json"
+        if clones.exists():
+            c = json.loads(clones.read_text())
+            v = sorted(r[0] for r in c["per_clone"])
+            n = len(v)
+            mean = sum(v) / n
+            sd = (sum((a - mean) ** 2 for a in v) / n) ** 0.5
+            items.append(f"Terrain uncertainty (100 NASA clone maps of the 2021 5 m Site01 map, point 1, 2 m): "
+                         f"{mean:.1f}% +/- {sd:.1f} (95%: {v[int(.025 * n)]:.1f} to {v[int(.975 * n)]:.1f}%). "
+                         "At 10 m the spread is +/- 0.03 points.")
+        if items:
+            parts.append("<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>")
+        ds = sun.get("dated_sun", {})
+        if ds.get("rows"):
+            pub = ds["published_one_year_p1_2m"]
+            parts.append("<h3>Real dated Sun, 2026 to 2045 (NASA JPL DE421 ephemeris, hourly)</h3><table>"
+                         + _row(["Point", "Height", "Sun (disk-weighted)", "Any part of Sun up", "Longest dark",
+                                 "Longest dark, per year", "Longest sunlit", "Darkest stretch (UTC)"], True))
+            for r in ds["rows"]:
+                ys = r["per_year"]
+                lo, hi = min(y["longest_dark_d"] for y in ys), max(y["longest_dark_d"] for y in ys)
+                dp = r["darkest_periods"][0] if r["darkest_periods"] else None
+                parts.append(_row([r["point"], f"{r['observer_m']:.0f} m", f"{r['sun_pct']:.2f}%",
+                                   f"{r['any_sun_pct']:.2f}%", f"{r['longest_dark_d']:.2f} d",
+                                   f"{lo:.2f} to {hi:.2f} d", f"{r['longest_light_d']:.0f} d",
+                                   f"{dp['start_utc']} ({dp['days']:.2f} d)" if dp else "-"]))
+            parts.append("</table>")
+            p1 = next((r for r in ds["rows"] if r["point"] == "p1" and r["observer_m"] == 2.0), None)
+            if p1:
+                ys = p1["per_year"]
+                lo, hi = min(y["longest_dark_d"] for y in ys), max(y["longest_dark_d"] for y in ys)
+                inside = lo <= pub["longest_dark_d"] <= hi
+                parts.append(f"<p><span class='{'ok' if inside else 'warn'}'>{'Inside' if inside else 'Outside'}</span> "
+                             f"published one-year longest darkness at point 1, 2 m: {pub['longest_dark_d']} d "
+                             f"(model, per year 2026-2045: {lo:.2f} to {hi:.2f} d). Published longest sunlit stretch "
+                             f"{pub['longest_light_d']:.0f} d (model's 20-year longest: {p1['longest_light_d']:.0f} d). "
+                             f"Source: {html.escape(pub['source'])}.</p>")
+                parts.append("<details><summary>Point 1, 2 m, year by year</summary><table>"
+                             + _row(["Year", "Sun", "Any part up", "Longest dark", "Longest sunlit"], True)
+                             + "".join(_row([y["year"], f"{y['sun_pct']:.2f}%", f"{y['any_sun_pct']:.2f}%",
+                                             f"{y['longest_dark_d']:.2f} d", f"{y['longest_light_d']:.0f} d"]) for y in ys)
+                             + "</table></details>")
+            parts.append("<p class='muted'>Sun (disk-weighted) = average fraction of the Sun's disk above the "
+                         "horizon, as in the published percentages above. Any part up = the definition behind the "
+                         "published longest-darkness figure.</p>")
+        else:
+            parts.append("<p class='muted'>Dated Sun not run (NASA JPL files missing). Tables above use the "
+                         "mean-motion Sun.</p>")
+
+    parts.append("<h2>Ground: lunar soil (regolith) mechanics</h2>")
+    if reg is None:
+        parts.append("<p class='warn'>Not run.</p>")
+    else:
+        parts.append("<p>Mature regolith, top 3 m. Reference strength = NASA engineering curve "
+                     "(Connolly and Carrier 2022); low = lower quartile of every measured lunar value, "
+                     "as an illustrative sensitivity case. This model has no site-specific strength data. "
+                     "Do not use it for construction decisions. Rows in <i>italics</i> are below "
+                     "0.8 m, where the published strength curves end.</p><table>"
+                     + _row(["Depth", "Density", "Porosity", "Overburden", "Cohesion", "Friction",
+                             "Shear strength", "1 m footing, reference", "1 m footing, low"], True))
+        for r in reg["column"]:
+            cells = [f"{r['depth_m']:.2f} m", f"{r['density_kg_m3'] / 1000:.2f} g/cm3", f"{r['porosity_pct']:.0f}%",
+                     f"{r['overburden_kpa']:.2f} kPa", f"{r['cohesion_kpa']:.2f} kPa", f"{r['friction_deg']:.0f} deg",
+                     f"{r['shear_strength_kpa']:.2f} kPa",
+                     f"{r['bearing_1m_footing_at_this_depth_kpa_reference'] / 1000:.1f} MPa",
+                     f"{r['bearing_1m_footing_at_this_depth_kpa_low']:.0f} kPa"]
+            if r["extrapolated"]:
+                cells = [f"<i>{c}</i>" for c in cells]
+            parts.append(_row(cells))
+        parts.append("</table><h3>Checks against measurements and published numbers</h3><ul>")
+        for c in reg["checks"]:
+            cls = {"ok": "ok", "warn": "warn"}.get(c["verdict"], "muted")
+            extra = {k: v for k, v in c.items() if k not in ("name", "verdict", "note", "rows", "source")}
+            txt = ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in extra.items())
+            parts.append(f"<li><span class='{cls}'>{html.escape(c['verdict'])}</span> {html.escape(c['name'])}: "
+                         f"{html.escape(txt)}. {html.escape(c.get('note', ''))}</li>")
+            if c.get("rows"):
+                parts.append("<table>" + _row(["Mission", "What", "Pressure", "Measured depth", "Model (median)",
+                                               "Model (soft spot, 5%)"], True)
+                             + "".join(_row([html.escape(x["mission"]), html.escape(x["test"]),
+                                             f"{x['pressure_kpa']:.1f} kPa",
+                                             f"{x['measured_cm'][0]:g} to {x['measured_cm'][1]:g} cm",
+                                             f"{x['model_cm_median']:.1f} cm", f"{x['model_cm_soft5pct']:.1f} cm"])
+                                       for x in c["rows"]) + "</table>")
+        parts.append("</ul>")
+
+    tasks = []
+    tp = ROOT / "TASKS.md"
+    if tp.exists():
+        for line in tp.read_text(encoding="utf-8").splitlines():
+            if line.startswith("- [ ]"):
+                t = line[6:]
+                tasks.append(html.escape(t[:220] + ("..." if len(t) > 220 else "")))
+    parts.append("<h2>Open tasks</h2><ul>" + "".join(f"<li>{t}</li>" for t in tasks) + "</ul>")
+    files = sorted(p.name for p in OUT.iterdir() if p.suffix in (".csv", ".json") and (sun or not p.name.startswith("site_")))
+    from urllib.parse import quote
+    parts.append("<h2>Output files</h2><ul>" + "".join(f"<li><a href='{quote(f)}'>{html.escape(f)}</a></li>" for f in files) + "</ul>")
+    parts.append("<p class='muted'>See DATA_SOURCES.md for provenance and MOON_REPORT.md for numerical limits.</p></body></html>")
+    return "\n".join(parts)
+
+
+def main(argv):
+    t0 = time.time()
+    if sys.version_info < (3, 10):
+        say("Python 3.10 or newer is needed. Get it from https://www.python.org/downloads/")
+        return 1
+    say("Jericho WorldSim")
+    tests = step_tests()
+    model = step_model()
+    allow = "--no-download" not in argv
+    have = False if "--quick" in argv else step_data("--yes" in argv, allow)
+    sun = None if "--quick" in argv else step_sunlight(have)
+    reg = step_regolith(allow and "--yes" in argv)
+    say("[6/6] Writing results page ...")
+    OUT.mkdir(exist_ok=True)
+    page = OUT / "report.html"
+    page.write_text(build_page(tests, model, sun, reg), encoding="utf-8")
+    say(f"      {page}")
+    if "--no-open" not in argv:
+        webbrowser.open(page.as_uri())
+    say(f"Done in {time.time() - t0:.0f} s. Tests failed {len(tests['failed'])}, skipped {tests['skipped']}.")
+    return 0 if not tests["failed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

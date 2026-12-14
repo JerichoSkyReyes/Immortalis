@@ -1,0 +1,25 @@
+# Verification by independent calculations
+
+## Division of responsibility
+
+| Calculation | Independent part | Shared inputs or limitations |
+|---|---|---|
+| [CAMB and CLASS](runs/transfer_check.json) | Linear spectra and growth for baryons and cold matter | Common parameters, selected wavenumbers and epochs. No relativistic gauge conversion in the evolved box. |
+| [pmwd](runs/lpt_check.json) | Pressureless quadratic fields on an independent growth solution | One-fluid checks isolate the time coefficient. The mixed correction remains approximate. |
+| [Earlier pmwd and JaxPM](history/8.4/runs/engines.json) | Particle trajectories on a controlled matter-only problem | The JaxPM order-two initial-condition attempt failed. It contributed forces and evolution, as detailed in [the earlier report](CROSSCHECK.v8.4.md). |
+| [RAMSES](runs/ramses) | Third-party Fortran evolution of both fluids under common gravity | Serial uniform mesh with no AMR, chemistry or cooling. Matched runs share initial phases and physical expansion. |
+| [Spectral reference](runs/spectral.json) | A separately integrated smooth nonlinear line | Limited to the specified smooth flow. |
+| [Moving layers](validation/moving_layers.py) | Independent mass-coordinate gas solver and sorted cold sheets without production gas or gravity imports | Locally written numerical reference in plane symmetry. The 1D Eulerian reduction shares the production flux. |
+| [Native parity](runs/parity.json) | Optional compiled kernels versus the Python/NumPy implementation | Implementation consistency only. Both use the same discretization. |
+
+## RAMSES conventions and rejection rules
+
+The input adapter writes single-precision GRAFIC fields. The half-cell coordinate shift is undone when reading the output. The reducer checks the initial density, velocity, momentum and pressure after the Fortran read. It rejects nonpositive gas, unexpected output geometry, mismatched backgrounds and incomplete output sequences. Two closely spaced outputs near each comparison time limit the offset between gravity kicks and output velocities. Only the initial, central and final measurements enter the reported spectral errors.
+
+The upstream revision, compile flags, source hashes and executable digest are in [the build record](runs/ramses/build.json). Per-run records retain the input digests, namelist, raw snapshot hashes, diagnostics and steps. The code compares the measured complex coefficients, including phase differences. Compact allocations only change the number of slots allocated to particles and octs. A separate 32³ control compares all gas and particle dumps and the reduced modes.
+
+The smooth acceptance criteria in [criteria.py](validation/criteria.py) exclude the cold controls. The exploratory experiments vary the correction only for interpretation. No selection of the closest reference setting is used to turn pressure into a pass.
+
+## How to recheck
+
+Run `python -m validation.verify_release` to recompute the pilot decision, transfer comparisons, primary refinement, matched ensemble, plane controls, moving-layer estimates, entropy comparisons and cold-volume diagnostics from the measurements in this repository. Use [REPRODUCE.md](REPRODUCE.md) for regeneration with the external codes. Earlier results retain their original version labels.

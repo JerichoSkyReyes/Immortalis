@@ -1,0 +1,721 @@
+{
+ "task": "T16 regolith mechanics",
+ "gravity_m_s2": 1.6242,
+ "column": [
+  {
+   "depth_m": 0.0,
+   "density_kg_m3": 1301.3,
+   "porosity_pct": 58.0,
+   "overburden_kpa": 0.0,
+   "cohesion_kpa": 0.0,
+   "friction_deg": 48.6,
+   "shear_strength_kpa": 0.0,
+   "extrapolated": false,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 7172,
+   "bearing_1m_footing_at_this_depth_kpa_low": 39
+  },
+  {
+   "depth_m": 0.05,
+   "density_kg_m3": 1435.8,
+   "porosity_pct": 53.7,
+   "overburden_kpa": 0.112,
+   "cohesion_kpa": 1.027,
+   "friction_deg": 52.9,
+   "shear_strength_kpa": 1.175,
+   "extrapolated": false,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 8191,
+   "bearing_1m_footing_at_this_depth_kpa_low": 43
+  },
+  {
+   "depth_m": 0.1,
+   "density_kg_m3": 1522.3,
+   "porosity_pct": 50.9,
+   "overburden_kpa": 0.232,
+   "cohesion_kpa": 1.773,
+   "friction_deg": 54.6,
+   "shear_strength_kpa": 2.099,
+   "extrapolated": false,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 8902,
+   "bearing_1m_footing_at_this_depth_kpa_low": 46
+  },
+  {
+   "depth_m": 0.15,
+   "density_kg_m3": 1582.5,
+   "porosity_pct": 49.0,
+   "overburden_kpa": 0.358,
+   "cohesion_kpa": 2.231,
+   "friction_deg": 55.1,
+   "shear_strength_kpa": 2.745,
+   "extrapolated": false,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 9482,
+   "bearing_1m_footing_at_this_depth_kpa_low": 50
+  },
+  {
+   "depth_m": 0.2,
+   "density_kg_m3": 1626.9,
+   "porosity_pct": 47.5,
+   "overburden_kpa": 0.489,
+   "cohesion_kpa": 2.512,
+   "friction_deg": 55.7,
+   "shear_strength_kpa": 3.229,
+   "extrapolated": false,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 9989,
+   "bearing_1m_footing_at_this_depth_kpa_low": 54
+  },
+  {
+   "depth_m": 0.3,
+   "density_kg_m3": 1688.0,
+   "porosity_pct": 45.5,
+   "overburden_kpa": 0.758,
+   "cohesion_kpa": 2.841,
+   "friction_deg": 56.0,
+   "shear_strength_kpa": 3.964,
+   "extrapolated": false,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 10870,
+   "bearing_1m_footing_at_this_depth_kpa_low": 62
+  },
+  {
+   "depth_m": 0.5,
+   "density_kg_m3": 1756.2,
+   "porosity_pct": 43.3,
+   "overburden_kpa": 1.319,
+   "cohesion_kpa": 3.148,
+   "friction_deg": 56.0,
+   "shear_strength_kpa": 5.105,
+   "extrapolated": false,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 12448,
+   "bearing_1m_footing_at_this_depth_kpa_low": 79
+  },
+  {
+   "depth_m": 0.8,
+   "density_kg_m3": 1806.4,
+   "porosity_pct": 41.7,
+   "overburden_kpa": 2.188,
+   "cohesion_kpa": 3.342,
+   "friction_deg": 55.8,
+   "shear_strength_kpa": 6.565,
+   "extrapolated": false,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 14785,
+   "bearing_1m_footing_at_this_depth_kpa_low": 104
+  },
+  {
+   "depth_m": 1.0,
+   "density_kg_m3": 1825.6,
+   "porosity_pct": 41.1,
+   "overburden_kpa": 2.778,
+   "cohesion_kpa": 3.343,
+   "friction_deg": 55.8,
+   "shear_strength_kpa": 7.435,
+   "extrapolated": true,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 16380,
+   "bearing_1m_footing_at_this_depth_kpa_low": 121
+  },
+  {
+   "depth_m": 2.0,
+   "density_kg_m3": 1868.9,
+   "porosity_pct": 39.7,
+   "overburden_kpa": 5.786,
+   "cohesion_kpa": 3.343,
+   "friction_deg": 55.8,
+   "shear_strength_kpa": 11.865,
+   "extrapolated": true,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 24466,
+   "bearing_1m_footing_at_this_depth_kpa_low": 209
+  },
+  {
+   "depth_m": 3.0,
+   "density_kg_m3": 1885.0,
+   "porosity_pct": 39.2,
+   "overburden_kpa": 8.836,
+   "cohesion_kpa": 3.343,
+   "friction_deg": 55.8,
+   "shear_strength_kpa": 16.357,
+   "extrapolated": true,
+   "bearing_1m_footing_at_this_depth_kpa_reference": 32643,
+   "bearing_1m_footing_at_this_depth_kpa_low": 298
+  }
+ ],
+ "checks": [
+  {
+   "name": "Bulk density over Apollo core intervals (model minus measured)",
+   "n": 47,
+   "mean": -0.043,
+   "median": 0.005,
+   "sd": 0.195,
+   "unit": "g/cm3",
+   "verdict": "ok",
+   "note": "Unbiased on average; one site differs from another by about +/- 0.2 g/cm3."
+  },
+  {
+   "name": "Cohesion: all measured values (kPa)",
+   "n": 82,
+   "lower_quartile": 0.425,
+   "median": 0.912,
+   "upper_quartile": 1.563,
+   "reference_0_30cm": 1.95,
+   "low_profile": 0.425,
+   "verdict": "warn",
+   "note": "The NASA reference curve is above three quarters of the measured values."
+  },
+  {
+   "name": "Friction angle: all measured values (deg)",
+   "n": 83,
+   "lower_quartile": 30.0,
+   "median": 35.0,
+   "upper_quartile": 40.5,
+   "reference_0_30cm": 54.4,
+   "low_profile": 30.0,
+   "verdict": "warn",
+   "note": "Reference angles (49-56 deg) sit above most published values, many of which were assumed or back-fitted with low angles; bearing capacity depends steeply on this."
+  },
+  {
+   "name": "Sinkage of footpads, boots and rover wheels (static model vs measured depth)",
+   "rows": [
+    {
+     "mission": "Surveyor III",
+     "test": "Spacecraft touchdown analysis",
+     "pressure_kpa": 4.949999999999999,
+     "measured_cm": [
+      2.5,
+      5.0
+     ],
+     "model_cm_median": 0.63,
+     "model_cm_soft5pct": 1.68
+    },
+    {
+     "mission": "Surveyor VI",
+     "test": "Spacecraft touchdown analysis",
+     "pressure_kpa": 4.949999999999999,
+     "measured_cm": [
+      2.0,
+      5.0
+     ],
+     "model_cm_median": 0.63,
+     "model_cm_soft5pct": 1.68
+    },
+    {
+     "mission": "Surveyor VII",
+     "test": "Trench experiment",
+     "pressure_kpa": 4.949999999999999,
+     "measured_cm": [
+      2.0,
+      5.0
+     ],
+     "model_cm_median": 0.63,
+     "model_cm_soft5pct": 1.68
+    },
+    {
+     "mission": "Apollo 11",
+     "test": "Spacecraft touchdown analysis",
+     "pressure_kpa": 10.0,
+     "measured_cm": [
+      5.0,
+      7.6
+     ],
+     "model_cm_median": 0.91,
+     "model_cm_soft5pct": 2.46
+    },
+    {
+     "mission": "Apollo 11",
+     "test": "Footprint analysis",
+     "pressure_kpa": 6.9,
+     "measured_cm": [
+      0.3,
+      3.0
+     ],
+     "model_cm_median": 0.75,
+     "model_cm_soft5pct": 2.01
+    },
+    {
+     "mission": "Apollo 12",
+     "test": "Spacecraft touchdown analysis",
+     "pressure_kpa": 6.55,
+     "measured_cm": [
+      10.0,
+      12.0
+     ],
+     "model_cm_median": 0.73,
+     "model_cm_soft5pct": 1.96
+    },
+    {
+     "mission": "Apollo 16",
+     "test": "Rover tracks",
+     "pressure_kpa": 5.0,
+     "measured_cm": [
+      0.0,
+      5.0
+     ],
+     "model_cm_median": 0.63,
+     "model_cm_soft5pct": 1.69
+    },
+    {
+     "mission": "Apollo 16",
+     "test": "Footprint analysis",
+     "pressure_kpa": 7.0,
+     "measured_cm": [
+      0.0,
+      10.0
+     ],
+     "model_cm_median": 0.75,
+     "model_cm_soft5pct": 2.03
+    }
+   ],
+   "verdict": "info",
+   "note": "Lander footpad depths include the landing impact, so a static model should come out shallower there; boots and wheels are near-static."
+  },
+  {
+   "name": "Ultimate bearing capacity of a 1 m footing on the surface (kPa)",
+   "model": 7172,
+   "published": 6000,
+   "source": "S-CONNOLLY-CARRIER-2022 (Lunar Sourcebook p. 518)",
+   "phi_sensitivity_kpa": {
+    "-2": 4581,
+    "0": 7172,
+    "2": 11740
+   },
+   "low_profile": 39,
+   "verdict": "ok",
+   "note": "Within the spread that +/- 2 deg of friction angle gives."
+  },
+  {
+   "name": "Height a vertical trench wall stands (m)",
+   "model": 7.03,
+   "model_no_tension_crack": 14.04,
+   "low_profile": 0.55,
+   "published": 3.0,
+   "source": "S-CONNOLLY-CARRIER-2022 (about 3 m)",
+   "verdict": "warn",
+   "note": "The paper's 3 m implies about 1.3 kPa cohesion, less than its own Fig. 7 curve; the low profile gives 0.55 m. Treat cut heights as unsure by a factor of 5."
+  }
+ ],
+ "density_rows": [
+  {
+   "mission": "Apollo 11",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 10.0,
+   "measured_g_cm3": 1.66,
+   "model_g_cm3": 1.428,
+   "diff": -0.232
+  },
+  {
+   "mission": "Apollo 11",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 13.5,
+   "measured_g_cm3": 1.54,
+   "model_g_cm3": 1.458,
+   "diff": -0.082
+  },
+  {
+   "mission": "Apollo 11",
+   "test": "Drive tube",
+   "from_cm": 10.0,
+   "to_cm": 22.86,
+   "measured_g_cm3": 1.645,
+   "model_g_cm3": 1.593,
+   "diff": -0.052
+  },
+  {
+   "mission": "Apollo 11",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 10.0,
+   "measured_g_cm3": 1.66,
+   "model_g_cm3": 1.428,
+   "diff": -0.232
+  },
+  {
+   "mission": "Apollo 12",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 9.3,
+   "measured_g_cm3": 1.97,
+   "model_g_cm3": 1.421,
+   "diff": -0.549
+  },
+  {
+   "mission": "Apollo 12",
+   "test": "Drive tube",
+   "from_cm": 19.4,
+   "to_cm": 31.5,
+   "measured_g_cm3": 1.97,
+   "model_g_cm3": 1.662,
+   "diff": -0.308
+  },
+  {
+   "mission": "Apollo 12",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 19.4,
+   "measured_g_cm3": 1.73,
+   "model_g_cm3": 1.5,
+   "diff": -0.23
+  },
+  {
+   "mission": "Apollo 14",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 36.0,
+   "measured_g_cm3": 1.75,
+   "model_g_cm3": 1.58,
+   "diff": -0.17
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 35.0,
+   "measured_g_cm3": 1.3599999999999999,
+   "model_g_cm3": 1.576,
+   "diff": 0.216
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drive tube",
+   "from_cm": 35.0,
+   "to_cm": 70.0,
+   "measured_g_cm3": 1.665,
+   "model_g_cm3": 1.759,
+   "diff": 0.094
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 35.0,
+   "measured_g_cm3": 1.35,
+   "model_g_cm3": 1.576,
+   "diff": 0.226
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 23.0,
+   "measured_g_cm3": 1.69,
+   "model_g_cm3": 1.521,
+   "diff": -0.169
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drive tube",
+   "from_cm": 23.0,
+   "to_cm": 68.0,
+   "measured_g_cm3": 1.85,
+   "model_g_cm3": 1.737,
+   "diff": -0.113
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drill stem",
+   "from_cm": 0.0,
+   "to_cm": 236.0,
+   "measured_g_cm3": 1.79,
+   "model_g_cm3": 1.795,
+   "diff": 0.005
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drill stem",
+   "from_cm": 0.0,
+   "to_cm": 236.0,
+   "measured_g_cm3": 1.84,
+   "model_g_cm3": 1.795,
+   "diff": -0.045
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drill stem",
+   "from_cm": 0.0,
+   "to_cm": 236.0,
+   "measured_g_cm3": 1.75,
+   "model_g_cm3": 1.795,
+   "diff": 0.045
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drill stem",
+   "from_cm": 0.0,
+   "to_cm": 236.0,
+   "measured_g_cm3": 1.79,
+   "model_g_cm3": 1.795,
+   "diff": 0.005
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drill stem",
+   "from_cm": 0.0,
+   "to_cm": 236.0,
+   "measured_g_cm3": 1.62,
+   "model_g_cm3": 1.795,
+   "diff": 0.175
+  },
+  {
+   "mission": "Apollo 15",
+   "test": "Drill stem",
+   "from_cm": 0.0,
+   "to_cm": 236.0,
+   "measured_g_cm3": 2.15,
+   "model_g_cm3": 1.795,
+   "diff": -0.355
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drill stem",
+   "from_cm": 0.0,
+   "to_cm": 218.0,
+   "measured_g_cm3": 1.75,
+   "model_g_cm3": 1.789,
+   "diff": 0.039
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 32.0,
+   "measured_g_cm3": 1.47,
+   "model_g_cm3": 1.564,
+   "diff": 0.094
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drive tube",
+   "from_cm": 32.0,
+   "to_cm": 65.0,
+   "measured_g_cm3": 1.72,
+   "model_g_cm3": 1.749,
+   "diff": 0.029
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 28.0,
+   "measured_g_cm3": 1.48,
+   "model_g_cm3": 1.547,
+   "diff": 0.067
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drive tube",
+   "from_cm": 29.0,
+   "to_cm": 63.0,
+   "measured_g_cm3": 1.63,
+   "model_g_cm3": 1.742,
+   "diff": 0.112
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 32.0,
+   "measured_g_cm3": 1.39,
+   "model_g_cm3": 1.564,
+   "diff": 0.174
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drive tube",
+   "from_cm": 32.0,
+   "to_cm": 66.0,
+   "measured_g_cm3": 1.66,
+   "model_g_cm3": 1.75,
+   "diff": 0.09
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 27.0,
+   "measured_g_cm3": 1.59,
+   "model_g_cm3": 1.542,
+   "diff": -0.048
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drive tube",
+   "from_cm": 27.0,
+   "to_cm": 61.0,
+   "measured_g_cm3": 1.8,
+   "model_g_cm3": 1.736,
+   "diff": -0.064
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drill stem",
+   "from_cm": 0.0,
+   "to_cm": 20.0,
+   "measured_g_cm3": 1.46,
+   "model_g_cm3": 1.504,
+   "diff": 0.044
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drill stem",
+   "from_cm": 23.0,
+   "to_cm": 53.0,
+   "measured_g_cm3": 1.43,
+   "model_g_cm3": 1.716,
+   "diff": 0.286
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drill stem",
+   "from_cm": 60.0,
+   "to_cm": 100.0,
+   "measured_g_cm3": 1.56,
+   "model_g_cm3": 1.805,
+   "diff": 0.245
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drill stem",
+   "from_cm": 100.0,
+   "to_cm": 150.0,
+   "measured_g_cm3": 1.66,
+   "model_g_cm3": 1.841,
+   "diff": 0.181
+  },
+  {
+   "mission": "Apollo 16",
+   "test": "Drill stem",
+   "from_cm": 150.0,
+   "to_cm": 223.0,
+   "measured_g_cm3": 1.75,
+   "model_g_cm3": 1.865,
+   "diff": 0.115
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 22.0,
+   "measured_g_cm3": 1.6,
+   "model_g_cm3": 1.516,
+   "diff": -0.084
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drive tube",
+   "from_cm": 22.0,
+   "to_cm": 70.0,
+   "measured_g_cm3": 1.73,
+   "model_g_cm3": 1.737,
+   "diff": 0.007
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 33.0,
+   "measured_g_cm3": 2.04,
+   "model_g_cm3": 1.569,
+   "diff": -0.471
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drive tube",
+   "from_cm": 33.0,
+   "to_cm": 71.0,
+   "measured_g_cm3": 2.29,
+   "model_g_cm3": 1.757,
+   "diff": -0.533
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 16.0,
+   "measured_g_cm3": 1.57,
+   "model_g_cm3": 1.477,
+   "diff": -0.093
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 20.0,
+   "measured_g_cm3": 1.67,
+   "model_g_cm3": 1.504,
+   "diff": -0.166
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drive tube",
+   "from_cm": 20.0,
+   "to_cm": 71.0,
+   "measured_g_cm3": 1.74,
+   "model_g_cm3": 1.734,
+   "diff": -0.006
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drive tube",
+   "from_cm": 0.0,
+   "to_cm": 28.0,
+   "measured_g_cm3": 1.77,
+   "model_g_cm3": 1.547,
+   "diff": -0.223
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drill stem",
+   "from_cm": 0.0,
+   "to_cm": 90.0,
+   "measured_g_cm3": 1.99,
+   "model_g_cm3": 1.698,
+   "diff": -0.292
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drill stem",
+   "from_cm": 90.0,
+   "to_cm": 130.0,
+   "measured_g_cm3": 1.8,
+   "model_g_cm3": 1.832,
+   "diff": 0.032
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drill stem",
+   "from_cm": 130.0,
+   "to_cm": 150.0,
+   "measured_g_cm3": 1.85,
+   "model_g_cm3": 1.849,
+   "diff": -0.001
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drill stem",
+   "from_cm": 150.0,
+   "to_cm": 190.0,
+   "measured_g_cm3": 1.84,
+   "model_g_cm3": 1.861,
+   "diff": 0.021
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drill stem",
+   "from_cm": 190.0,
+   "to_cm": 230.0,
+   "measured_g_cm3": 1.83,
+   "model_g_cm3": 1.871,
+   "diff": 0.041
+  },
+  {
+   "mission": "Apollo 17",
+   "test": "Drill stem",
+   "from_cm": 230.0,
+   "to_cm": 305.0,
+   "measured_g_cm3": 1.74,
+   "model_g_cm3": 1.881,
+   "diff": 0.141
+  }
+ ],
+ "database": {
+  "url": "https://raw.githubusercontent.com/leoniegasteiner/lunar-regolith-database/122201322a71f8eac3e53172505b2cd77955c4ef/Dataset_Regolith.csv",
+  "sha256": "7823aca66c92d139d9847f5f9094038b8174e5250603b517d4e7eaf74ef61d06",
+  "rows": 191
+ }
+}

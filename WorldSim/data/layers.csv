@@ -1,0 +1,22 @@
+body,name,r_in_km,r_out_km,model,p0,p1,p2,p3,zone,source_id,confidence,note
+earth,inner_core,0,1221.5,poly_x,13.0885,0,-8.8381,0,earth_core,S-PREM,high,PREM density polynomial; x=r/6371 km; density in g/cm3
+earth,outer_core,1221.5,3480,poly_x,12.5815,-1.2638,-3.6426,-5.5281,earth_core,S-PREM,high,
+earth,lower_mantle,3480,5701,poly_x,7.9565,-6.4761,5.5283,-3.0807,earth_mantle,S-PREM,high,PREM uses one polynomial from 3480 to 5701 km
+earth,mantle_depth_670_600,5701,5771,poly_x,5.3197,-1.4836,0,0,earth_mantle,S-PREM,high,depth below surface in km
+earth,mantle_depth_600_400,5771,5971,poly_x,11.2494,-8.0298,0,0,earth_mantle,S-PREM,high,
+earth,mantle_depth_400_220,5971,6151,poly_x,7.1089,-3.8045,0,0,earth_mantle,S-PREM,high,
+earth,mantle_depth_220_24,6151,6346.6,poly_x,2.691,0.6924,0,0,earth_mantle,S-PREM,high,
+earth,crust_lower,6346.6,6356,poly_x,2.9,0,0,0,earth_crust,S-PREM,high,Moho at 24.4 km depth
+earth,crust_upper,6356,6368,poly_x,2.6,0,0,0,earth_crust,S-PREM,high,
+earth,ocean,6368,6371,poly_x,1.02,0,0,0,earth_ocean,S-PREM,medium,PREM models a global 3 km ocean shell; real ocean covers 71% of surface
+earth,atmosphere,6371,6471,exp_h,1.225,8.5,0,0,earth_atmosphere,S-STD-ATMOS,medium,exponential: p0=sea-level density kg/m3; p1=scale height km; top at 100 km
+moon,inner_core,0,240,const,8000,0,0,0,moon_core,S-WEBER-2011,medium,radius 240+/-10 km; 8.0 g/cm3 (Weber 2011 p.3)
+moon,outer_core,240,330,const,5100,0,0,0,moon_core,S-WEBER-2011,medium,fluid; radius 330+/-20 km; 5.1 g/cm3 (Weber 2011 p.3)
+moon,partial_melt_layer,330,480,const,3360,0,0,0,moon_mantle,S-ASSUMED,low,top 480+/-15 km (S-WEBER-2011); density NOT given there; set to the GRAIL mantle grain density 3360 as a placeholder (T15b)
+moon,mantle,480,1698.9,solve,,,,,moon_mantle,SOLVED,derived,density solved so total mass equals GM/G; compare build_moon_independent() (T15)
+moon,crust,1698.9,1737.4,const,2550,0,0,0,moon_crust,S-GRAIL-CRUST,medium,bulk density 2550 kg/m3 (+/-18 per estimate; lateral +/-250); thickness 38.5 km = middle of the published 34-43 km average range
+moon_independent,inner_core,0,240,const,8000,0,0,0,moon_core,S-WEBER-2011,medium,as moon
+moon_independent,outer_core,240,330,const,5100,0,0,0,moon_core,S-WEBER-2011,medium,as moon
+moon_independent,partial_melt_layer,330,480,const,3360,0,0,0,moon_mantle,S-ASSUMED,low,as moon
+moon_independent,mantle,480,1698.9,const,3360,0,0,0,moon_mantle,S-GRAIL-CRUST,medium,mantle grain density 3360 kg/m3 used by Wieczorek 2013; NOT fitted to the mass
+moon_independent,crust,1698.9,1737.4,const,2550,0,0,0,moon_crust,S-GRAIL-CRUST,medium,as moon

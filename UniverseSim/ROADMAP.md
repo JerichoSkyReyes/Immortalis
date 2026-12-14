@@ -1,0 +1,27 @@
+# UniverseSim research roadmap
+
+This development snapshot covers a periodic box from redshift 19 to 2. The immediate goal is to determine which spatial scales and gas quantities the numerical methods can resolve. [Measured results](RESULTS.md) describe the current limits. The steps below are proposed work.
+
+## 1. Separate gravity resolution from particle sampling
+
+Repeat the matched 128³ → 192³ local refinement for all three seeds. Hold the initial phases, bandwidth, volume and expansion history fixed. Repeat selected runs at higher particle counts with the same mesh, then change the mesh at fixed particle count. Track mass drift, momentum, step rejection, particle displacement and complex Fourier errors.
+
+Keep the 20–40 comoving Mpc band visible even when a test fails. The 64³ → 128³ comparison fails there in both codes. The single 192³ full-background result gives useful evidence for seed 42 only. Before attempting 256³, measure memory use and repeat the allocation check on a smaller grid.
+
+## 2. Test second-order initial conditions for two species
+
+Extend the pressureless growth checks to species with distinct initial transfer functions and velocities. Isolate the quadratic part by reversing the sign of the linear perturbation. Compare against an independent two-component calculation and test sensitivity to the starting epoch and the mapping from particle displacements to cell averages. Keep the present shared growth coefficient as a control.
+
+## 3. Extend independent comparisons
+
+Repeat matched runs at a finer resolution supported by both solvers. The current RAMSES input path requires a power-of-two mesh. For each engine, report changes under time and mesh refinement alongside the differences between engines. Retain the [existing criteria](validation/criteria.py) and explicitly document any new criteria before the run. Test the impact of additional background species separately.
+
+## 4. Resolve the cold-gas discrepancy
+
+Keep total energy as the baseline. Measure pre-collapse entropy, shock width, pressure integrals, signed and absolute energy corrections, and the sensitivity to time step and pressure correction. Use the independent layer solver for plane symmetry and seek another three-dimensional comparison. Require pressure convergence and agreement on the controlled problems before interpreting temperatures or adding cooling, reionization and feedback.
+
+## Eventual link with WorldSim
+
+Keep each project independently runnable. The [exchange](../Exchange/README.md) compares epochs, units and source identities. A physical link would require intervening evolution to the same epoch, a justified mapping across spatial scales and tests of the transferred quantities. There is no present-day Earth or Moon trajectory in this box.
+
+See [current questions](OPEN_QUESTIONS.md), the [reproduction guide](REPRODUCE.md) and the [historical roadmap](history/8.4/ROADMAP.md).

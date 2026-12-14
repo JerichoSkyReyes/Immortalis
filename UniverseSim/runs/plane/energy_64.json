@@ -1,0 +1,29 @@
+{
+  "n": 64,
+  "steps": 128,
+  "closure": "energy",
+  "cfl": 0.1914935546088001,
+  "motion": 0.1704138700652245,
+  "mass": 2.220446049250313e-16,
+  "bulk": 4.593547764386585e-17,
+  "stats": {
+    "limited_stages": 160,
+    "limited_faces": 412,
+    "global_retries": 0
+  },
+  "settings": {
+    "length_Mpc": 20.0,
+    "start": 0.04,
+    "crossing": 0.1,
+    "stop": 0.16,
+    "sound_kms": 5.0,
+    "baryon_fraction": 0.16
+  },
+  "times": [
+    0.04,
+    0.08,
+    0.16
+  ],
+  "eta": null,
+  "profile_sha256": "595cd24becc3e8c4bc81ea883ef4a7322de46c5deeea7b622007db483889fe3a"
+}

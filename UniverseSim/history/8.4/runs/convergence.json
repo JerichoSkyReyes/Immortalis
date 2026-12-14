@@ -1,0 +1,55 @@
+{
+  "bands_fundamental": [
+    "(0,2]",
+    "(2,4]",
+    "(4,8]"
+  ],
+  "spatial_32_64": [
+    0.024091134424014997,
+    0.050641939611470434,
+    0.17504764465998265
+  ],
+  "spatial_64_128": [
+    0.007604700447347748,
+    0.014729711067459737,
+    0.04506843246022465
+  ],
+  "step_rms_Mpc_24_48": 0.005992604313874885,
+  "step_rms_Mpc_48_96": 0.0015011167570204292,
+  "order1_vs_order2_rms_Mpc": 0.09486225866172225,
+  "order1_vs_order2": [
+    0.011319327743450019,
+    0.02145288762648807,
+    0.036772594836077976
+  ],
+  "diagnostics_96": [
+    {
+      "n": 32,
+      "mass_error_saved": 1.1102230246251565e-16,
+      "bulk_av_drift": 6.665461884949944e-15,
+      "max_jump_cells": 0.05710411880734604
+    },
+    {
+      "n": 64,
+      "mass_error_saved": 0.0,
+      "bulk_av_drift": 4.645065754624364e-15,
+      "max_jump_cells": 0.14339344316989733
+    },
+    {
+      "n": 128,
+      "mass_error_saved": 0.0,
+      "bulk_av_drift": 8.938850831160856e-15,
+      "max_jump_cells": 0.37397477592762396
+    }
+  ],
+  "checks": {
+    "equal_time_forces": true,
+    "long_waves": true,
+    "refinement": true,
+    "time": true,
+    "conservation": true,
+    "eds_2lpt": true,
+    "eds_evolution": true
+  },
+  "allow_smooth_gas": true
+}

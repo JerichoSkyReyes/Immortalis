@@ -1,0 +1,22 @@
+{
+  "16": {
+    "pmwd_second_only": 2.270493953141597e-09,
+    "pmwd_lpt_velocity": 1.5406513162824644e-11,
+    "pmwd_force": 5.856414512537231e-16,
+    "jaxpm_force": 0.0007801012758654498,
+    "pmwd_final_displacement": 1.0550171398986801e-05,
+    "pmwd_final_speed_vector": 3.5250624608796294e-06,
+    "jaxpm_final_displacement": 0.0001548400960383,
+    "jaxpm_final_speed_vector": 0.0005512315752191875
+  },
+  "32": {
+    "pmwd_second_only": 2.27049460939321e-09,
+    "pmwd_lpt_velocity": 1.540651065119203e-11,
+    "pmwd_force": 3.692833936177872e-16,
+    "jaxpm_force": 4.955050159997912e-05,
+    "pmwd_final_displacement": 1.1163675474304064e-05,
+    "pmwd_final_speed_vector": 3.260612243070266e-06,
+    "jaxpm_final_displacement": 9.659062394426696e-07,
+    "jaxpm_final_speed_vector": 3.8335014697198365e-05
+  }
+}

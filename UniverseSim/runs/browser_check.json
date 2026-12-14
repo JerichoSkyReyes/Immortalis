@@ -1,0 +1,150 @@
+{
+  "browser": "chrome",
+  "version": "158.0.8127.109",
+  "viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      1280,
+      800
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      925,
+      740
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      612,
+      850
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      720
+    ]
+  ],
+  "samples": [
+    {
+      "case": "endpoint",
+      "field": "gas",
+      "cut": 0,
+      "error": 2.4480572463965923e-05
+    },
+    {
+      "case": "endpoint",
+      "field": "cold",
+      "cut": 0,
+      "error": 2.9776164017198807e-05
+    },
+    {
+      "case": "start",
+      "field": "gas",
+      "cut": 8,
+      "error": 3.3048728548515215e-09
+    },
+    {
+      "case": "start",
+      "field": "cold",
+      "cut": 8,
+      "error": 3.448278122203343e-09
+    },
+    {
+      "case": "midpoint",
+      "field": "gas",
+      "cut": 4,
+      "error": 2.3328506503542443e-09
+    },
+    {
+      "case": "midpoint",
+      "field": "cold",
+      "cut": 4,
+      "error": 2.9629475598895187e-09
+    },
+    {
+      "case": "compare_32",
+      "field": "gas",
+      "cut": 0,
+      "error": 9.542884072090265e-06
+    },
+    {
+      "case": "compare_32",
+      "field": "gas",
+      "cut": 0,
+      "error": 1.0854262357931488e-05
+    },
+    {
+      "case": "compare_32",
+      "field": "cold",
+      "cut": 2,
+      "error": 4.796830173546497e-09
+    },
+    {
+      "case": "compare_32",
+      "field": "cold",
+      "cut": 2,
+      "error": 5.25637878873273e-09
+    },
+    {
+      "case": "compare_64",
+      "field": "gas",
+      "cut": 0,
+      "error": 1.4745269244297439e-05
+    },
+    {
+      "case": "compare_64",
+      "field": "gas",
+      "cut": 0,
+      "error": 1.9738645546145337e-05
+    },
+    {
+      "case": "compare_64",
+      "field": "cold",
+      "cut": 2,
+      "error": 4.155421052279114e-09
+    },
+    {
+      "case": "compare_64",
+      "field": "cold",
+      "cut": 2,
+      "error": 4.479978290316455e-09
+    },
+    {
+      "case": "compare_128",
+      "field": "gas",
+      "cut": 0,
+      "error": 2.0361882467676885e-05
+    },
+    {
+      "case": "compare_128",
+      "field": "gas",
+      "cut": 0,
+      "error": 2.490160648174385e-05
+    },
+    {
+      "case": "compare_128",
+      "field": "cold",
+      "cut": 2,
+      "error": 3.7951484629224715e-09
+    },
+    {
+      "case": "compare_128",
+      "field": "cold",
+      "cut": 2,
+      "error": 4.3514529844879465e-09
+    }
+  ],
+  "worst": 2.9776164017198807e-05,
+  "page_errors": []
+}

@@ -1,0 +1,38 @@
+{
+  "backend": "native",
+  "times": [
+    0.05,
+    0.07071067811865475,
+    0.1
+  ],
+  "steps": 48,
+  "n": 64,
+  "options": {
+    "closure": "dual",
+    "eta": 0.0001,
+    "adaptive": true
+  },
+  "diagnostics": {
+    "mass": 1.1102230246251565e-16,
+    "bulk": 8.076972424293159e-16,
+    "motion": 0.024212320511220485,
+    "cfl": 0.06164533179166679,
+    "min_density": 0.6326451854706958,
+    "min_pressure": 4.428543758557465e-12,
+    "limited_faces": 569814,
+    "limited_stages": 96,
+    "global_retries": 0,
+    "shock_guard": 20938769,
+    "shear_proxy": 1135,
+    "dual_replacements": 3311708,
+    "dual_updates": 25165824,
+    "dual_nonpositive_recovered": 538120,
+    "energy_adjustment": -6.441947558796049e-07,
+    "absolute_adjustment": 1.1901251017634149e-06,
+    "accepted_steps": 48,
+    "max_substep_motion": 0.0242123205112219
+  },
+  "transfer_sha256": "964957a8a7556f2a6d1277104b7e7d3936d00030d48678df6d855a892cb5b039",
+  "spectra_sha256": "52fdf8f313ac2624d30b7066b3e79406d4e0a5204fe4cf061afda32c1c60c173",
+  "case": "thermal"
+}

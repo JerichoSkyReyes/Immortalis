@@ -1,0 +1,315 @@
+{
+  "worldsim_version": "0.5.0",
+  "earth": {
+    "solid_mass_kg": 5.973176981998018e+24,
+    "total_model_mass_kg": 5.973182307161655e+24,
+    "surface_gravity_m_s2": 9.821908779865623,
+    "central_pressure_GPa": 364.0900973275461,
+    "c_over_mr2": 0.3308000836481626,
+    "layer_masses_kg": {
+      "inner_core": 9.843332605898166e+22,
+      "outer_core": 1.841115463468703e+24,
+      "lower_mantle": 2.9402342364694555e+24,
+      "mantle_depth_670_600": 1.153039358048189e+23,
+      "mantle_depth_600_400": 3.3341173291206746e+23,
+      "mantle_depth_400_220": 2.8993606862973544e+23,
+      "mantle_depth_220_24": 3.234945654787154e+23,
+      "crust_lower": 1.3818504634932176e+22,
+      "crust_upper": 1.5869086095187785e+22,
+      "ocean": 1.5600624454160692e+21,
+      "atmosphere": 5.325163649474043e+18
+    },
+    "zone_masses_kg": {
+      "earth_core": 1.939548789527684e+24,
+      "earth_mantle": 4.0023805392947994e+24,
+      "earth_crust": 2.9687590730119963e+22,
+      "earth_ocean": 1.5600624454160692e+21,
+      "earth_atmosphere": 5.325163649474043e+18
+    },
+    "total_atoms": 1.37864270837104e+50,
+    "untracked_mass_kg": 1.2432443576139605e+22
+  },
+  "moon": {
+    "solid_mass_kg": 7.345789071513276e+22,
+    "total_model_mass_kg": 7.345789071513276e+22,
+    "surface_gravity_m_s2": 1.6242188374693443,
+    "central_pressure_GPa": 5.588520558565761,
+    "c_over_mr2": 0.3937099045694141,
+    "layer_masses_kg": {
+      "inner_core": 4.6324668632773657e+20,
+      "outer_core": 4.7239626077205135e+20,
+      "partial_melt_layer": 1.0507194860007819e+21,
+      "mantle": 6.782943471797106e+22,
+      "crust": 3.64209356406113e+21
+    },
+    "zone_masses_kg": {
+      "moon_core": 9.356429470997882e+20,
+      "moon_mantle": 6.888015420397186e+22,
+      "moon_crust": 3.64209356406113e+21
+    },
+    "total_atoms": 2.0164814682111773e+48,
+    "untracked_mass_kg": 1.1113475129302866e+21,
+    "mantle_density_kg_m3": 3378.572861457057,
+    "solid_I_over_MR2": 0.39358977329899586,
+    "independent_check_T15": {
+      "interpretation": "Unfitted local scaffold. Assumed input distributions, no calibrated confidence level.",
+      "samples": 4000,
+      "seed": 20261212,
+      "numerator": "solid, fluid outer core excluded",
+      "mass_kg": 7.308501531910407e+22,
+      "mass_ratio_to_gm_over_g": 0.9949239572168888,
+      "mass_ratio_band_95": [
+        0.9790763885822619,
+        0.9948558968366136,
+        1.0114154504851771
+      ],
+      "whole_i_mr2_using_measured_mass": 0.39172725569262484,
+      "i_mr2_using_measured_mass": 0.39160712442219797,
+      "i_mr2_band_95": [
+        0.38546763077997376,
+        0.391671381002751,
+        0.3981715674584909
+      ],
+      "i_mr2_grail_at_model_radius": 0.3929992990535655
+    }
+  },
+  "earth_moon_system": {
+    "barycenter_from_earth_centre_km": 4669.905457384907,
+    "orbital_period_days": 27.28233016287907,
+    "earth_gravity_at_moon_m_s2": 0.002698014929475708,
+    "force_on_moon_N": 1.981904858372232e+20,
+    "lunar_tidal_acceleration_at_earth_m_s2": 1.0998453960215417e-06
+  },
+  "hemispheres_earth": [
+    {
+      "hemisphere": "north",
+      "cells": 324,
+      "area_fraction": 0.5,
+      "mass_kg": 2.986591153580828e+24,
+      "atoms": 6.8932135418552e+49
+    },
+    {
+      "hemisphere": "south",
+      "cells": 324,
+      "area_fraction": 0.5,
+      "mass_kg": 2.986591153580828e+24,
+      "atoms": 6.8932135418552e+49
+    },
+    {
+      "hemisphere": "east",
+      "cells": 324,
+      "area_fraction": 0.5,
+      "mass_kg": 2.986591153580828e+24,
+      "atoms": 6.8932135418552e+49
+    },
+    {
+      "hemisphere": "west",
+      "cells": 324,
+      "area_fraction": 0.5,
+      "mass_kg": 2.986591153580828e+24,
+      "atoms": 6.8932135418552e+49
+    },
+    {
+      "hemisphere": "pole@47.2,-1.6",
+      "cells": 324,
+      "area_fraction": 0.5,
+      "mass_kg": 2.986591153580828e+24,
+      "atoms": 6.8932135418552e+49
+    }
+  ],
+  "moon_base": {
+    "moon_surface_gravity_m_s2": 1.6242188374693443,
+    "shield_depth_m_for_20_g_cm2": 0.11534025374855825,
+    "habitat_loads": [
+      {
+        "depth_m": 0.5,
+        "regolith_cover_kPa": 1.4081977320859214,
+        "habitat_pressure_kPa": 101.3,
+        "net_outward_kPa": 99.89180226791407
+      },
+      {
+        "depth_m": 1,
+        "regolith_cover_kPa": 2.8163954641718427,
+        "habitat_pressure_kPa": 101.3,
+        "net_outward_kPa": 98.48360453582815
+      },
+      {
+        "depth_m": 2,
+        "regolith_cover_kPa": 5.632790928343685,
+        "habitat_pressure_kPa": 101.3,
+        "net_outward_kPa": 95.66720907165632
+      },
+      {
+        "depth_m": 3,
+        "regolith_cover_kPa": 8.449186392515529,
+        "habitat_pressure_kPa": 101.3,
+        "net_outward_kPa": 92.85081360748447
+      },
+      {
+        "depth_m": 5,
+        "regolith_cover_kPa": 14.081977320859215,
+        "habitat_pressure_kPa": 101.3,
+        "net_outward_kPa": 87.21802267914079
+      }
+    ]
+  },
+  "zones": {
+    "earth_bulk": {
+      "tracked": 0.999597,
+      "confidence": [
+        "medium"
+      ]
+    },
+    "earth_mantle": {
+      "tracked": 0.997005,
+      "confidence": [
+        "medium"
+      ]
+    },
+    "earth_crust": {
+      "tracked": 0.985,
+      "confidence": [
+        "low"
+      ]
+    },
+    "earth_ocean": {
+      "tracked": 1.0,
+      "confidence": [
+        "medium"
+      ]
+    },
+    "earth_atmosphere": {
+      "tracked": 0.9999999999999999,
+      "confidence": [
+        "medium"
+      ]
+    },
+    "moon_crust": {
+      "tracked": 0.9880000000000001,
+      "confidence": [
+        "low"
+      ]
+    },
+    "moon_mantle": {
+      "tracked": 0.9845000000000002,
+      "confidence": [
+        "low"
+      ]
+    },
+    "moon_core": {
+      "tracked": 1.0,
+      "confidence": [
+        "low"
+      ]
+    },
+    "earth_core": {
+      "tracked": 1.0,
+      "confidence": [
+        "derived"
+      ]
+    }
+  },
+  "lunar_audit": {
+    "t15": {
+      "rows": 15,
+      "exact_bytes": true,
+      "input_sha256": "6e21f08b7f7feb60745190123326f9d76ad788d8dcb5bbd99eaa594348843a42",
+      "output_sha256": "6e21f08b7f7feb60745190123326f9d76ad788d8dcb5bbd99eaa594348843a42"
+    },
+    "cases": 84,
+    "comparison_range_kg_m3": [
+      3150.0,
+      3360.0
+    ],
+    "in_range_and_denser_inward": 76,
+    "scaffold": {
+      "surface_radius_km": 1737.4,
+      "mass_kg": 7.3457890715131135e+22,
+      "mass_misfit_pct": -6.661338147750939e-14,
+      "mean_density_kg_m3": 3343.8777607925877,
+      "I_over_MR2_whole_at_surface": 0.39370990456941435,
+      "Is_over_MR2_at_1738km": 0.39331806662356533,
+      "Is_misfit_sigma": 49.17221863044256,
+      "Is_misfit_pct": 0.15024816757789328,
+      "fluid_core_mass_fraction": 0.006430844340521549,
+      "core_mass_fraction": 0.012737133315305783,
+      "fluid_inertia_fraction": 0.00030512636088794146,
+      "mantle_top_density_kg_m3": 3378.572861457057,
+      "mantle_bottom_density_kg_m3": 3360.0,
+      "central_pressure_GPa": 5.588520558565565
+    },
+    "corrected_garcia": {
+      "nodes": 21,
+      "checks": 17,
+      "reference_radius_m": 1737100.0,
+      "max_abs_g_m_s2": 0.00485612490727072,
+      "max_abs_P_GPa": 0.025358595801149963,
+      "peak_radius_g_km": 1467.1,
+      "peak_radius_P_km": 1467.1,
+      "mass_ratio": 0.9999949028254103,
+      "P0_GPa": 5.3053181594132655,
+      "solid_I_over_MR2_at_1738km": 0.39248809708962595,
+      "fluid_over_whole": 0.0007876560935160717,
+      "fluid_over_solid": 0.0007882769846864385,
+      "fluid_over_measured_solid": 0.0007877914401002178,
+      "Williams_2014_Table6_Garcia_If_over_Im": 0.00077,
+      "unresolved": true,
+      "diagnostic_only": {
+        "listed_km": 1467.1,
+        "inverted_g_radius_km": 1461.6856412760403,
+        "inverted_P_radius_km": 1461.6917987371094,
+        "other_max_abs_g_m_s2": 5.56542247287517e-05,
+        "other_max_abs_P_GPa": 0.00018184058673487158
+      }
+    },
+    "null_family": [
+      {
+        "top_shift_kg_m3": -5.0,
+        "mantle_bottom_kg_m3": 3437.7633992076844,
+        "mantle_middle_kg_m3": 3403.4891879300285,
+        "mantle_top_kg_m3": 3315.2453831417506,
+        "central_pressure_GPa": 5.630453694561,
+        "mass_residual": 6.661338147750939e-16,
+        "solid_inertia_residual": 4.440892098500626e-16
+      },
+      {
+        "top_shift_kg_m3": 0.0,
+        "mantle_bottom_kg_m3": 3467.7129047827293,
+        "mantle_middle_kg_m3": 3393.97914396224,
+        "mantle_top_kg_m3": 3320.2453831417506,
+        "central_pressure_GPa": 5.637684534629208,
+        "mass_residual": 6.661338147750939e-16,
+        "solid_inertia_residual": 6.661338147750939e-16
+      },
+      {
+        "top_shift_kg_m3": 5.0,
+        "mantle_bottom_kg_m3": 3497.662410357774,
+        "mantle_middle_kg_m3": 3384.4690999944514,
+        "mantle_top_kg_m3": 3325.2453831417506,
+        "central_pressure_GPa": 5.6449434143014106,
+        "mass_residual": 6.661338147750939e-16,
+        "solid_inertia_residual": 6.661338147750939e-16
+      }
+    ],
+    "interpretation": "All inverted cases fit mass and solid inertia by construction.",
+    "peak_constraint_residual": 3.1086244689504383e-15,
+    "max_mesh_residual_250m": {
+      "mass_rel": 1.488580814168472e-09,
+      "solid_moment_rel": 4.591810931486862e-09,
+      "central_pressure_rel": 5.550912285379184e-09
+    },
+    "max_ode_pressure_residual_128": 1.683255515272375e-05
+  },
+  "grail_crust": {
+    "archive": "https://doi.org/10.5281/zenodo.997347",
+    "fits": 8,
+    "model_count": 4,
+    "far_minus_near_km": {
+      "1": 7.9540831114587505,
+      "2": 8.333583113033779,
+      "3": 8.522060300210192,
+      "4": 8.840489369507281
+    },
+    "interpretation": "Gravity-derived models. Mass and solid moment are fit inputs."
+  }
+}

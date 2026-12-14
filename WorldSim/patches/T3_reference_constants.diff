@@ -1,0 +1,279 @@
+--- a/worldsim/constants.py
++++ b/worldsim/constants.py
+@@ -1,20 +1,69 @@
+ """Physical constants and reference values. SI units; the suffix names the unit.
+ 
+-These are standard reference values entered from general knowledge, not fetched
+-during the session that wrote this file. Sources of truth are listed in DATA_SOURCES.md.
++Masses are DERIVED, not entered: spacecraft tracking measures GM (gravitational
++constant times mass) far more precisely than G itself, so GM is the primary input
++and mass = GM / G. Every sourced value lists its source_id (see DATA_SOURCES.md)
++and its standard uncertainty as *_SIGMA. An uncertainty that is not known is left
++out, never set to zero.
+ """
+ 
+-G = 6.67430e-11               # m^3 kg^-1 s^-2
+-N_A = 6.02214076e23           # 1/mol
++import math
+ 
+-M_EARTH_KG = 5.9722e24
+-R_EARTH_M = 6.371e6           # volumetric mean radius; PREM surface
+-M_MOON_KG = 7.342e22          # NASA fact sheet lists 7.346e22; sources differ by 0.05%
+-R_MOON_M = 1.7374e6
+-EARTH_MOON_DISTANCE_M = 3.844e8   # mean distance, centre to centre
+-MOON_SIDEREAL_PERIOD_DAYS = 27.3217
+-
+-# Reference values used only by tests as cross-checks.
+-PREM_CENTRAL_PRESSURE_GPA = 363.85
+-EARTH_C_OVER_MR2 = 0.3307
+-MOON_C_OVER_MR2 = 0.393
++# --- Fundamental constants -------------------------------------------------
++G = 6.67430e-11               # m^3 kg^-1 s^-2   S-CODATA-2022 (same value as CODATA 2018)
++G_SIGMA = 0.00015e-11         # standard uncertainty, relative 2.2e-5
++N_A = 6.02214076e23           # 1/mol, exact by SI definition (S-SI-2019)
++
++# --- Moon ------------------------------------------------------------------
++GM_MOON_M3_S2 = 4902.800e9        # S-JPL-SAT-PHYS: 4902.800 +/- 0.001 km^3/s^2, ephemeris DE440
++GM_MOON_SIGMA_M3_S2 = 0.001e9
++R_MOON_M = 1737.4e3               # S-JPL-SAT-PHYS: volumetric mean radius 1737.4 +/- 0.1 km
++R_MOON_SIGMA_M = 0.1e3
++MOON_MEAN_DENSITY_REF_KG_M3 = 3344.0  # S-JPL-SAT-PHYS: 3.344 +/- 0.001 g/cm^3
++MOON_MEAN_DENSITY_REF_SIGMA_KG_M3 = 1.0
++
++M_MOON_KG = GM_MOON_M3_S2 / G     # 7.345789e22 kg (derived)
++
++# Kept as records, not used by the model. Do not average them in.
++M_MOON_LEGACY_KG = 7.342e22           # v0.1.0 value; source unknown; 0.052% below GM/G
++M_MOON_NASA_FACTSHEET_KG = 7.346e22   # S-NASA-MOON-FACT, rounded to 4 figures (agrees with GM/G)
++
++# --- Earth -----------------------------------------------------------------
++GM_EARTH_M3_S2 = 398600.435507e9  # S-JPL-ASTRO-PAR: DE440 Earth GM, km^3/s^2 (no sigma on that page)
++R_EARTH_M = 6.371e6               # volumetric mean radius; PREM surface (S-PREM)
++M_EARTH_KG = GM_EARTH_M3_S2 / G   # 5.97217e24 kg (derived); NASA Earth fact sheet: 5.9722e24
++
++# --- Earth-Moon system -----------------------------------------------------
++EARTH_MOON_DISTANCE_M = 3.844e8   # mean distance, centre to centre (general knowledge; T3 follow-up)
++MOON_SIDEREAL_PERIOD_DAYS = 27.3217  # general knowledge; T3 follow-up
++
++# --- Reference values used only by tests as cross-checks -------------------
++PREM_CENTRAL_PRESSURE_GPA = 363.85   # S-PREM
++EARTH_C_OVER_MR2 = 0.3307            # general knowledge
++MOON_C_OVER_MR2 = 0.393              # general knowledge; NASA fact sheet rounds to 0.394
++
++
++def mass_from_gm(gm, gm_sigma=None, g=G, g_sigma=G_SIGMA):
++    """Mass = GM / G, with its standard uncertainty when gm_sigma is given.
++
++    Assumes the GM and G uncertainties are independent (they come from unrelated
++    measurements), so relative uncertainties add in quadrature.
++    Returns (mass_kg, sigma_kg or None).
++    """
++    mass = gm / g
++    if gm_sigma is None:
++        return mass, None
++    rel = math.hypot(gm_sigma / gm, g_sigma / g)
++    return mass, mass * rel
++
++
++def surface_gravity_from_gm(gm, radius_m, gm_sigma=None, radius_sigma_m=None):
++    """g = GM / R^2. Uses GM directly, so G's uncertainty never enters.
++
++    Returns (g_m_s2, sigma or None). The sigma needs both input sigmas.
++    """
++    g_surface = gm / radius_m**2
++    if gm_sigma is None or radius_sigma_m is None:
++        return g_surface, None
++    rel = math.hypot(gm_sigma / gm, 2.0 * radius_sigma_m / radius_m)
++    return g_surface, g_surface * rel
+--- a/worldsim/bodies.py
++++ b/worldsim/bodies.py
+@@ -10,5 +10,8 @@
+ 
+ 
+ def build_moon():
+-    """Moon with the mantle density solved so the total mass matches M_MOON_KG."""
++    """Moon with the mantle density solved so the total mass matches M_MOON_KG (= JPL GM / G).
++
++    The match is a closure fit, not a test of the mantle density (task T15).
++    """
+     return Body("moon", layers_from_csv("moon"), R_MOON_M, mass_target_kg=M_MOON_KG)
+--- a/worldsim/__init__.py
++++ b/worldsim/__init__.py
+@@ -1,3 +1,3 @@
+ """Jericho WorldSim: a layered Earth-to-Moon simulation, standard library only."""
+ 
+-__version__ = "0.1.0"
++__version__ = "0.1.0+t3"
+--- a/tests/test_worldsim.py
++++ b/tests/test_worldsim.py
+@@ -19,8 +19,20 @@
+ )
+ from worldsim.constants import (
+     EARTH_C_OVER_MR2,
++    G,
++    GM_EARTH_M3_S2,
++    GM_MOON_M3_S2,
++    GM_MOON_SIGMA_M3_S2,
+     M_EARTH_KG,
+     M_MOON_KG,
++    M_MOON_LEGACY_KG,
++    M_MOON_NASA_FACTSHEET_KG,
++    MOON_MEAN_DENSITY_REF_KG_M3,
++    MOON_MEAN_DENSITY_REF_SIGMA_KG_M3,
++    R_MOON_M,
++    R_MOON_SIGMA_M,
++    mass_from_gm,
++    surface_gravity_from_gm,
+     MOON_C_OVER_MR2,
+     MOON_SIDEREAL_PERIOD_DAYS,
+     PREM_CENTRAL_PRESSURE_GPA,
+@@ -159,6 +171,39 @@
+             )
+ 
+ 
++class TestReferenceConstants(unittest.TestCase):
++    """T3: masses come from JPL GM divided by CODATA G."""
++
++    def test_moon_mass_is_gm_over_g(self):
++        self.assertAlmostEqual(M_MOON_KG / (GM_MOON_M3_S2 / G), 1.0, places=12)
++        self.assertAlmostEqual(M_MOON_KG / 7.34578907e22, 1.0, places=8)
++
++    def test_moon_mass_uncertainty_dominated_by_g(self):
++        _, sigma = mass_from_gm(GM_MOON_M3_S2, GM_MOON_SIGMA_M3_S2)
++        self.assertAlmostEqual(sigma / 1e18, 1.65, delta=0.01)
++
++    def test_moon_mass_agrees_with_nasa_factsheet_rounding(self):
++        # Fact sheet gives 0.07346e24 kg: four significant figures, so +/- 0.00005e24.
++        self.assertLess(abs(M_MOON_KG - M_MOON_NASA_FACTSHEET_KG), 0.0005e22)
++
++    def test_legacy_mass_is_recorded_as_different(self):
++        self.assertAlmostEqual(1.0 - M_MOON_LEGACY_KG / M_MOON_KG, 0.000516, delta=0.000002)
++
++    def test_moon_gravity_from_gm(self):
++        g, sigma = surface_gravity_from_gm(GM_MOON_M3_S2, R_MOON_M, GM_MOON_SIGMA_M3_S2, R_MOON_SIGMA_M)
++        self.assertAlmostEqual(g, 1.624219, places=6)
++        self.assertAlmostEqual(sigma, 0.000187, delta=0.000002)
++
++    def test_moon_mean_density_matches_jpl(self):
++        rho = M_MOON_KG / (4.0 / 3.0 * math.pi * R_MOON_M**3)
++        self.assertLess(abs(rho - MOON_MEAN_DENSITY_REF_KG_M3), 2 * MOON_MEAN_DENSITY_REF_SIGMA_KG_M3)
++
++    def test_earth_mass_matches_nasa_factsheet(self):
++        # Earth fact sheet: 5.9722e24 kg, four decimals in 1e24 kg.
++        self.assertLess(abs(M_EARTH_KG - 5.9722e24), 0.00005e24)
++        self.assertAlmostEqual(M_EARTH_KG * G / GM_EARTH_M3_S2, 1.0, places=12)
++
++
+ class TestMoon(unittest.TestCase):
+     def test_mass_matches_target(self):
+         self.assertAlmostEqual(MOON.solid_mass / M_MOON_KG, 1.0, places=9)
+@@ -166,6 +211,11 @@
+     def test_surface_gravity(self):
+         self.assertAlmostEqual(MOON.surface_gravity, 1.62, delta=0.02)
+ 
++    def test_surface_gravity_matches_gm_over_r2(self):
++        # Integrated model mass is closed to GM/G, so g must equal GM/R^2 closely.
++        expected, _ = surface_gravity_from_gm(GM_MOON_M3_S2, R_MOON_M)
++        self.assertAlmostEqual(MOON.surface_gravity / expected, 1.0, places=6)
++
+     def test_solved_mantle_density_is_physical(self):
+         density = next(l.p[0] for l in MOON.layers if l.name == "mantle")
+         self.assertTrue(3200 < density < 3500, density)
+--- a/TASKS.md
++++ b/TASKS.md
+@@ -6,7 +6,10 @@
+ ## Verify (highest value: these make the Moon trustworthy)
+ - [ ] T1 [high] Moon crust thickness and density: find GRAIL results (Wieczorek et al. 2013; Williams et al. 2014, JGR Planets) and update `data/layers.csv` moon rows. Sources read so far disagree (40, 50, 60-100 km).
+ - [ ] T2 [high] Moon composition: replace the `S-ASSUMED` rows for `moon_crust`, `moon_mantle`, `moon_core` in `data/composition_inputs.csv` with a published bulk model; add the citation to DATA_SOURCES.md.
+-- [ ] T3 [high] Reference constants: verify `worldsim/constants.py` against the NASA Earth and Moon fact sheets (Moon mass is 7.342e22 or 7.346e22 depending on source).
++- [x] T3 [high] Reference constants. DONE (2026-12-12, Claude Opus 5.5): Moon and Earth GM from JPL DE440 are primary; masses = GM/G with CODATA G; uncertainties carried; legacy 7.342e22 kept as a record. See CHANGELOG.
++- [ ] T3b [medium] Remaining unsourced constants: Earth-Moon mean distance (3.844e8 m), sidereal period (27.3217 d), Earth and Moon C/MR2 references (0.3307, 0.393). Find a primary source for each and add a sigma.
++- [ ] T3c [low] NASA "Moon By the Numbers" page shows 7.34767e22 kg, 0.03% above GM/G and outside the fact sheet's rounding. Find where that figure comes from; keep it as a separate record until explained.
++- [ ] T15 [high] Make the Moon mass an independent check: replace the solved mantle with the seismic layering (Weber 2011 / Garcia 2011) and compare the integrated mass with GM/G instead of fitting it. Spreadsheet check from 2026-11-16 shows the seismic layers land within -0.35% to +0.10%.
+ - [ ] T4 [medium] Earth core light elements: replace the derived core with a published core model (Fischer and McDonough) including oxygen, silicon, sulfur, carbon, hydrogen.
+ - [ ] T13 [medium] Confirm the bulk Earth table caption: the arXiv 2505.02641 table was labelled "BSE" in its header but captioned bulk Earth. Read the paper and fix the `source_id` note if needed.
+ 
+--- a/HANDOFF.md
++++ b/HANDOFF.md
+@@ -12,12 +12,12 @@
+ ## Run it (Python 3.10+, standard library only, no installs)
+ ```
+ python3 -m worldsim                              # full run, prints a report, writes outputs/
+-python3 -m unittest discover -s tests -t .       # 33 tests, must stay green
++python3 -m unittest discover -s tests -t .       # 41 tests, must stay green
+ python3 tools/update_state.py                    # refresh project_state.json before handoff
+ python3 tools/make_bundle.py                     # one pasteable text file of the project
+ ```
+ 
+-## Where things stand (v0.1.0)
++## Where things stand (v0.1.0 + T3 patch)
+ | Check | Model | Accepted value |
+ | --- | --- | --- |
+ | Earth mass | 5.9732e24 kg | 5.9722e24 kg |
+@@ -25,8 +25,8 @@
+ | Earth central pressure | 364.1 GPa | 363.85 GPa (PREM) |
+ | Earth C/MR2 | 0.3308 | 0.3307 |
+ | Earth atoms, tracked | 1.38e50 | order 1e50 |
+-| Moon mass | 7.342e22 kg | solved to match, so NOT an independent check |
+-| Moon surface gravity | 1.623 m/s2 | about 1.62 |
++| Moon mass | 7.3458e22 kg | = JPL GM / CODATA G; the model is solved to match it, so NOT an independent check |
++| Moon surface gravity | 1.6242 m/s2 | GM/R2 = 1.62422 +/- 0.00019 (JPL DE440) |
+ | Earth-Moon period | 27.28 days | 27.32 days sidereal |
+ 
+ Earth is solid. The Moon is a scaffold: its layer sizes, densities and compositions are
+@@ -71,7 +71,7 @@
+   (rounding noise in the published tables), clamped to zero. Real cores probably hold light elements.
+   Result: Fe 86%, Ni 5%, S 3%, Si 3%. Task T4.
+ - **PREM models a global 3 km ocean.** The real ocean covers 71% of the surface. Mass is close (1.56e21 kg).
+-- **Reference constants** (masses, G, distances) are standard values entered from general knowledge. NASA fact sheets could not be fetched when this was written.
++- **Reference constants.** Moon and Earth masses are derived from JPL DE440 GM divided by CODATA G (T3, verified 2026-12-12). The Earth-Moon distance, sidereal period and C/MR2 reference values are still from general knowledge (T3b).
+ - **Moon crust thickness is disputed** across the sources found (about 40, 50, 60-100 km). 40 km is a placeholder.
+ 
+ ## Passing the project to an AI that cannot read files
+--- a/DATA_SOURCES.md
++++ b/DATA_SOURCES.md
+@@ -11,13 +11,20 @@
+ | S-GEOLOGY-COM | Moon core structure from a NASA-led study: solid inner core about 240 km, fluid outer core about 330 km, partial-melt layer about 480 km radius. Also an Apollo-era 65 km crust. | Read. Page gives no densities. | https://geology.com/nasa/moon-internal-structure |
+ | S-CAVAC | Moon crust about 50 km, core 350 km or less, liquid outer core about 5 g/cm3 with up to 6% sulfur, mean density 3346.4 kg/m3 | Read. Unreliable page: it contains unsupported lines the reader dropped. Use only as a pointer to verify. | https://cavac.at/cavacopedia/Internal%20structure%20of%20the%20Moon |
+ | S-BRITANNICA | Moon crust 60-100 km, core 350 km or less | Read. Older figures. | https://www.britannica.com/explore/space/the-lunar-interior/ |
++| S-JPL-SAT-PHYS | Moon GM 4902.800 +/- 0.001 km3/s2 (DE440), mean radius 1737.4 +/- 0.1 km, mean density 3.344 +/- 0.001 g/cm3 | Read the Moon row on 2026-12-12 (via search result of the live page). | https://ssd.jpl.nasa.gov/sats/phys_par/ |
++| S-JPL-ASTRO-PAR | DE440 Earth GM 398600.435507 km3/s2 (and Moon 4902.800118, consistent with the row above) | Read the planetary GM table on 2026-12-12 (via search result). No sigma given there. | https://ssd.jpl.nasa.gov/astro_par.html |
++| S-NASA-MOON-FACT | Moon mass 0.07346e24 kg (rounded) | Read the bulk-parameters header, page dated 11 January 2024. Its notes say masses are GM/G. Kept as a record, not used. | https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html |
++| S-NASA-EARTH-FACT | Earth mass 5.9722e24 kg, GM 0.39860e6 km3/s2 | Read, page dated 15 November 2024. Used only as a test cross-check. Note: the Moon fact sheet's Earth column says 5.9724e24. | https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html |
++| S-CODATA-2022 | G = 6.67430(15)e-11 m3 kg-1 s-2 | General knowledge, not fetched this session; value and sigma also quoted in the 2026-11-16 number audit. Unchanged from CODATA 2018. | https://physics.nist.gov/constants |
++| S-SI-2019 | Avogadro constant 6.02214076e23 /mol, exact | General knowledge (SI definition). | https://www.bipm.org/en/publications/si-brochure/ |
++| S-NUMBER-AUDIT-2026-11-16 | Independent arithmetic review that found the 7.342e22 vs GM/G discrepancy and proposed using GM directly | Read in full. A review, not a primary source; every number it relied on was re-checked against the rows above. | supplied by Jericho (NUMBER_AUDIT.md) |
+ | S-STD-ATMOS | Sea-level air density 1.225 kg/m3, scale height 8.5 km, 100 km top | General knowledge, not fetched. Check passes: gives 101 kPa at the surface. | none |
+ | S-STD-DRY-AIR | Dry air mole fractions N2 0.78084, O2 0.20946, Ar 0.00934, CO2 about 0.00042 | General knowledge, not fetched. CO2 changes yearly. | none |
+ | S-ASSUMED | Placeholder values entered to make the Moon run. Includes Moon oxide percentages, 40 km crust, 2550 kg/m3 crust density. | Not from a source. UNVERIFIED. Tasks T1 and T2 replace them. | none |
+ 
+-Not fetched (blocked or unreadable when written): NASA Earth and Moon fact sheets, Wikipedia PREM page,
+-the GRAIL papers. Atomic masses in `elements.csv` and physical constants in `worldsim/constants.py`
+-are standard values entered from general knowledge.
++Not fetched (blocked or unreadable when written): Wikipedia PREM page, the GRAIL papers. Atomic masses in
++`elements.csv` are rounded values from general knowledge (compare with CIAAW 2024, task T5). Constants in
++`worldsim/constants.py` carry their source_id inline.
+ 
+ The moon base lists in `data/moon_base/` carry their sources inside the CSV; the original write-up is the
+ "Jericho Moon Base Build Package" doc.
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,18 @@
+ 
+ Newest first. Every AI adds an entry: date, which AI, what changed, tests status.
+ 
++## 0.1.0+t3 (2026-12-12) Claude (Opus 5.5), task T3: reference constants
++Built on the 0.1.0 copy (Jericho chose this; the master is v0.1.2/0.1.3). Use `patches/T3_reference_constants.diff` to apply to the master.
++- `constants.py`: Moon GM (JPL DE440, 4902.800 +/- 0.001 km3/s2) and Earth GM (DE440, 398600.435507 km3/s2) are now the primary inputs. `M_MOON_KG` and `M_EARTH_KG` are derived as GM/G with CODATA G = 6.67430(15)e-11. Added sigmas for G, Moon GM, Moon radius, and JPL's Moon mean density.
++- Added `mass_from_gm()` and `surface_gravity_from_gm()`, which carry standard uncertainties (independent inputs, quadrature).
++- Moon mass 7.342e22 -> 7.345789e22 kg (+0.0516%). Old value kept as `M_MOON_LEGACY_KG`; NASA fact sheet 7.346e22 kept as `M_MOON_NASA_FACTSHEET_KG`. Neither is used by the model.
++- Earth mass 5.9722e24 -> 5.97217e24 kg (GM/G). Earth model outputs unchanged (the Earth model is not tied to this constant).
++- Moon outputs moved: surface gravity 1.62338 -> 1.62422 m/s2 (now equals GM/R2), solved mantle density 3380.21 -> 3382.11 kg/m3, central pressure 5.498 -> 5.503 GPa, C/MR2 0.39370 (unchanged to 5 digits), barycentre 4667.5 -> 4669.9 km.
++- The mantle density is still SOLVED to close the mass, so the mass match is not a test of the interior (T15).
++- Tests: 8 new (GM/G, mass sigma 1.65e18 kg, fact-sheet agreement, legacy offset, g = GM/R2 = 1.624219 +/- 0.000187, JPL density within 2 sigma, Earth mass, model g vs GM/R2). 41 run, 41 pass. No existing tolerance changed.
++- Sources verified this session: JPL satellite physical parameters and astrodynamic parameters pages, NASA Moon and Earth fact sheets. CODATA G not re-fetched.
++- New tasks T3b (remaining unsourced constants), T3c (NASA "By the Numbers" mass), T15 written out.
++
+ ## 0.1.0 (2026-11-14) Claude (Sonnet 5.5), first build
+ - Built the layered body model, composition conversion, atom counting, hemispheres, Earth-Moon geometry and moon base hooks.
+ - Earth uses PREM density polynomials plus a 100 km exponential atmosphere. Moon is a placeholder scaffold with the mantle density solved to match the Moon's mass.

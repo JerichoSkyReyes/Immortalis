@@ -1,0 +1,128 @@
+{
+  "times": [
+    0.0399999991059303,
+    0.08,
+    0.16
+  ],
+  "steps": [
+    0,
+    35,
+    36,
+    109,
+    110
+  ],
+  "n": 128,
+  "initial": {
+    "gas": 1.2239129614968804e-08,
+    "gas_u": 2.617613376054706e-08,
+    "pressure": 1.7175038839999926e-12,
+    "cold": 5.82337006652028e-07,
+    "cold_momentum": 2.3545227684218517e-07
+  },
+  "diagnostics": [
+    {
+      "a": 0.0399999991059303,
+      "mass": 0.9999999996944098,
+      "min_density": 0.7142961621284485,
+      "min_pressure": 2.992340858787023e-06,
+      "pressure_mean": 5.50138325579437e-06
+    },
+    {
+      "a": 0.0799992,
+      "mass": 0.9999999996944098,
+      "min_density": 0.5452112325593766,
+      "min_pressure": 1.9108600248936117e-06,
+      "pressure_mean": 6.824558381136773e-06
+    },
+    {
+      "a": 0.08,
+      "mass": 0.9999999996944099,
+      "min_density": 0.545208587290239,
+      "min_pressure": 1.9108445730089813e-06,
+      "pressure_mean": 6.824619747632947e-06
+    },
+    {
+      "a": 0.1599984,
+      "mass": 0.9999999996944098,
+      "min_density": 0.36491162221794754,
+      "min_pressure": 9.792238958658649e-07,
+      "pressure_mean": 0.17952349677715354
+    },
+    {
+      "a": 0.16,
+      "mass": 0.9999999996944099,
+      "min_density": 0.36490915678752406,
+      "min_pressure": 9.792128694470789e-07,
+      "pressure_mean": 0.179529258137933
+    }
+  ],
+  "inputs": {
+    "params.nml": "74c200e0dcdebecf8b8a480d5153e65ec75fc7529596b032601958f87246d607",
+    "ic/ic_deltab": "cdbbacf817bdb9822ded2ee90c2ce619698b201088cb9dc81565f01d1ef0ffd5",
+    "ic/ic_poscx": "4a61dfb34625b7ba13867460df2c9e05c6324fa482ccde021d81a80c834ddbfb",
+    "ic/ic_poscy": "d3b123e58578b9a52f7129798f22d5e2994758624a621b25fcb30f3a62b61198",
+    "ic/ic_poscz": "d3b123e58578b9a52f7129798f22d5e2994758624a621b25fcb30f3a62b61198",
+    "ic/ic_tempb": "7c9757fa2dd8ea9423c7b3493505840aab791aac973daa72665f2d8458aaa7cc",
+    "ic/ic_velbx": "aa49c9f327c227e48458171b0db1265368511d37e8e68e5ab6c5a0abbf5e5194",
+    "ic/ic_velby": "3ca13721a1d304f7b7d714c6f0ced7357bfa9a5e3f2d5f1ed5486110a6e43db4",
+    "ic/ic_velbz": "3ca13721a1d304f7b7d714c6f0ced7357bfa9a5e3f2d5f1ed5486110a6e43db4",
+    "ic/ic_velcx": "804777cb4d3b42aa2dd101da9ca2a03053424c9d2237583ce73ea20f669a9ed0",
+    "ic/ic_velcy": "3ca13721a1d304f7b7d714c6f0ced7357bfa9a5e3f2d5f1ed5486110a6e43db4",
+    "ic/ic_velcz": "3ca13721a1d304f7b7d714c6f0ced7357bfa9a5e3f2d5f1ed5486110a6e43db4"
+  },
+  "outputs": {
+    "output_00001/info_00001.txt": "f55556d2eb49b117eca6d2e073044e8c2fc08455b75f2ed5f9b458894a8c9c94",
+    "output_00001/amr_00001.out00001": "09922c805e33ecff8873ee4070965ccbe73d9facb9588ffc24d99b322788a685",
+    "output_00001/hydro_00001.out00001": "61772034e4f104c56034b143496b5917e979148cba091649a0cdd97f86bc3b95",
+    "output_00001/part_00001.out00001": "47700c850f99ae2fbba019f0032c8760ebd4bf949ce64d082053f983698d4420",
+    "output_00002/info_00002.txt": "e2d79e947e529faf942a83e9d864d20f4a735343c8804d8b626d76c1fec396fd",
+    "output_00002/amr_00002.out00001": "499325d48cb989fa0d3a88ec54576918339a0e2f4253f8a81324993c474411c4",
+    "output_00002/hydro_00002.out00001": "0b1eb7850e9d0f808b66c6f684e3f4356b11975c7f78950f95bb358ede765e92",
+    "output_00002/part_00002.out00001": "e3a7c5adedefd220c4cbb91857eae45f7ca8a7a912718b51207a7a084f6934fb",
+    "output_00003/info_00003.txt": "8e981b43c40fcb7b8d20aa3e74bf066a1aa48bd19ce64beb012a0732cd331875",
+    "output_00003/amr_00003.out00001": "7f829a10d010a626aee57a004603cda95bd4cbc39cc0a07c3607059284b70b37",
+    "output_00003/hydro_00003.out00001": "92eb62293b8f9c89c739275ee8595779d9c734d9d73a95eaf519efb2a404579f",
+    "output_00003/part_00003.out00001": "5707b5c50ab102b53d3f359d128769e8c3b1ccfc051701ec7bec100f5eecbbe4",
+    "output_00004/info_00004.txt": "5552010484ce8c225676d14ffde6c5d766b202f5a36675ef8ac32a70bd3ba823",
+    "output_00004/amr_00004.out00001": "3ba1321032c1e8be49044c550531a4bde89c016d16b67024518581243076c5dc",
+    "output_00004/hydro_00004.out00001": "50f7a2cd1793a9a53264de1a809f7c0e862d1e35310000638661f9c6c14e51db",
+    "output_00004/part_00004.out00001": "fb0acc1043689f5c1d75f12e138967f92a9adb121d42a3d9582bac989037a17d",
+    "output_00005/info_00005.txt": "a1ac94cbab2e1c8f657d020ab197208c03ef477dad9099d9bef278cc51dd4746",
+    "output_00005/amr_00005.out00001": "c031ff83d9bb5a196f516c1502f4c6937f8e13632924bf36f2de5b375a5629da",
+    "output_00005/hydro_00005.out00001": "1c6318bcfd57bbe35aa4e1cac316cc5afa273da5a76888d52c7118fa751d3d8e",
+    "output_00005/part_00005.out00001": "5d0e29a50a8817ea7c22c278de3dbfd7530795a8fe3126420409f89e217738bc"
+  },
+  "exe": "2585f43c0a514ec9d44681fe06d68c24dbb5f0d0160c612384127a8e3bb6f4c1",
+  "namelist": "&RUN_PARAMS\ncosmo=.true.\npic=.true.\npoisson=.true.\nhydro=.true.\nnrestart=0\nncontrol=1\nnsubcycle=1\nnstepmax=20000\n/\n&OUTPUT_PARAMS\nnoutput=4\naout=0.07999920000000001,0.08,0.1599984,0.16\nexact_output_time=.true.\n/\n&INIT_PARAMS\nfiletype='grafic'\ninitfile(1)='ic'\nomega_b=0.16\n/\n&AMR_PARAMS\nlevelmin=7\nlevelmax=7\nngridtot=534288\nnparttot=4199304\nnexpand=1\n/\n&HYDRO_PARAMS\ngamma=1.666666666666667\ncourant_factor=0.24\nriemann='hllc'\nslope_type=1\npressure_fix=.true.\nbeta_fix=0.01\n/\n&POISSON_PARAMS\nepsilon=1.d-8\n/\n&COOLING_PARAMS\ncooling=.false.\n/\n",
+  "log_sha256": "d64ddfe287091d29acaf3ab0e7e62765739f0b955ba27e2f635ee98f0afeaeb1",
+  "settings": {
+    "length_Mpc": 20.0,
+    "start": 0.04,
+    "crossing": 0.1,
+    "stop": 0.16,
+    "sound_kms": 5.0,
+    "baryon_fraction": 0.16
+  },
+  "courant_factor": 0.24,
+  "profile_sha256": "dad4ec236985b9027694a055c0eac4b743743e84f958634925b06b53ea1b0c73",
+  "max_transverse_change": [
+    [
+      0.0,
+      1.2212453270876722e-14,
+      1.1102230246251565e-16,
+      5.082197683525802e-21
+    ],
+    [
+      5.2031268182872736e-11,
+      2.4794388764348696e-11,
+      3.759131894653933e-12,
+      1.0034697682168026e-15
+    ],
+    [
+      7.881340025051031e-10,
+      3.178115548507776e-10,
+      2.191583819387175e-11,
+      2.625668571454298e-10
+    ]
+  ]
+}

@@ -1,0 +1,2750 @@
+PROJECT BUNDLE for Jericho WorldSim.
+Read HANDOFF.md first, then TASKS.md. To work on it: save each file below at its path,
+run `python3 -m unittest discover -s tests -t .`, make your changes, run the tests again,
+and reply with ONLY the files you changed, in this same BEGIN/END format, plus a new
+entry at the top of CHANGELOG.md. Do not invent data: mark unverified values confidence=low.
+
+=== BEGIN FILE: HANDOFF.md ===
+# HANDOFF: read this first
+
+You are one of several AIs working on the same project, passed hand to hand by a
+human (Jericho). This file tells you what exists, what to trust, and how to return work.
+
+## The goal
+Simulate Earth first, layer by layer and element by element (core, mantle, crust,
+ocean, atmosphere, hemispheres), then the Moon, then use both as the foundation for
+the first Jericho moon base. Earth comes first because every Moon method (layers,
+composition, gravity, pressure) is built and tested on Earth, where the reference data is best.
+
+## Run it (Python 3.10+, standard library only, no installs)
+```
+python3 -m worldsim                              # full run, prints a report, writes outputs/
+python3 -m unittest discover -s tests -t .       # 67 tests, must stay green
+python3 tools/update_state.py                    # refresh project_state.json before handoff
+python3 tools/make_bundle.py                     # one pasteable text file of the project
+```
+
+## Where things stand (v0.1.0 + T3 patch)
+| Check | Model | Accepted value |
+| --- | --- | --- |
+| Earth mass | 5.9732e24 kg | 5.9722e24 kg |
+| Earth surface gravity | 9.822 m/s2 | about 9.82 |
+| Earth central pressure | 364.1 GPa | 363.85 GPa (PREM) |
+| Earth C/MR2 | 0.3308 | 0.3307 |
+| Earth atoms, tracked | 1.38e50 | order 1e50 |
+| Moon mass | 7.3458e22 kg | = JPL GM / CODATA G; the model is solved to match it, so NOT an independent check |
+| Moon surface gravity | 1.6242 m/s2 | GM/R2 = 1.62422 +/- 0.00019 (JPL DE440) |
+| Moon solid moment Is/MR2 (R = 1738 km) | 0.39331 (scaffold) | 0.392728 +/- 0.000012 (GRAIL); scaffold is 48 sigma off (T15) |
+| Earth-Moon period | 27.28 days | 27.32 days sidereal |
+
+Earth is solid. The Moon is a scaffold that FAILS the moment-of-inertia test (T15, see `python3 -m worldsim.moon_interior`): its layer sizes, densities and compositions are
+placeholders marked `confidence=low`. Do not present Moon numbers as verified.
+
+## Map
+| Path | What it is |
+| --- | --- |
+| `data/layers.csv` | radial layers per body: radii, density model, zone, source, confidence |
+| `data/composition_inputs.csv` | element/compound tables per zone, with source and confidence |
+| `data/elements.csv` | the 19 elements tracked so far, with molar masses |
+| `data/moon_base/` | the earlier moon base master list (58 rows) and gravity-loads script |
+| `worldsim/body.py` | layered sphere: mass, gravity, pressure, moment of inertia |
+| `worldsim/composition.py` | table to element mass fractions; derives the Earth core by mass balance |
+| `worldsim/atoms.py` | atoms per element per zone |
+| `worldsim/hemispheres.py` | lat/lon grid, hemisphere splits, `lateral_scale` hook for 3D data |
+| `worldsim/earthmoon.py` | barycentre, orbital period, tides |
+| `worldsim/moon_interior.py` | T15: tests a layered Moon against mass AND GRAIL moment of inertia; two-constraint mantle solve; `python3 -m worldsim.moon_interior` |
+| `data/moon_crust_scenarios.csv` | crust density profiles (uniform 2550, uniform 2760, porosity closing with depth per Han 2014 and Besserer 2014) tested by the mantle solver |
+| `data/moon_interior_models.csv` | Weber 2011 and Garcia 2011 interior models as linear-density shells, with source and confidence |
+| `worldsim/moonbase.py` | regolith cover, shielding depth, habitat loads from the Moon's own gravity |
+| `tests/test_worldsim.py` | checks against accepted values |
+| `TASKS.md` | open work, numbered T1... pick one |
+| `DATA_SOURCES.md` | every source id used in the CSVs, with what it did and did not give us |
+| `CHANGELOG.md` | add an entry every time you change anything |
+
+## Rules for every AI
+1. **No invented data.** Every number in a CSV has `source_id` and `confidence`
+   (`high`, `medium`, `low`, `derived`). If you cannot verify a value, mark it `low`
+   and add a task. Never raise a confidence level without reading the source.
+2. **Tests stay green.** If a test fails, find out why before changing a tolerance and
+   write the reason in CHANGELOG.md. Tolerances come from the reference value's precision.
+3. **Standard library only** unless a task says otherwise. Any AI must be able to run this with no setup.
+4. **SI units** in code. Unit suffixes in names (`_m`, `_kg`, `_km`, `_GPa`). CSV columns that are not SI say so in the name.
+5. **Do not rename or move files** without recording it in CHANGELOG.md; other AIs hold copies.
+6. **Handoff checklist:** tests green, `tools/update_state.py` run, CHANGELOG entry added, TASKS.md updated.
+
+## Known limits (be honest about these)
+- **"Every atom" means counted, not placed.** Earth has about 1e50 atoms. The model counts atoms per
+  element per zone from composition tables; it does not place atoms. Only the 19 listed elements are
+  tracked. Untracked mass is reported: about 0.2% of Earth overall (mantle 0.3%, crust 1.5%, core 0%).
+- **The model is spherically symmetric.** Every hemisphere comes out as exactly half. 3D variation
+  goes in `hemispheres.lateral_scale` (task T6).
+- **The derived core has no oxygen.** Subtracting the mantle from bulk Earth gave negative oxygen
+  (rounding noise in the published tables), clamped to zero. Real cores probably hold light elements.
+  Result: Fe 86%, Ni 5%, S 3%, Si 3%. Task T4.
+- **PREM models a global 3 km ocean.** The real ocean covers 71% of the surface. Mass is close (1.56e21 kg).
+- **Reference constants.** Moon and Earth masses are derived from JPL DE440 GM divided by CODATA G (T3, verified 2026-12-12). The Earth-Moon distance, sidereal period and C/MR2 reference values are still from general knowledge (T3b).
+- **Moon crust thickness is disputed** across the sources found (about 40, 50, 60-100 km). 40 km is a placeholder.
+
+## Passing the project to an AI that cannot read files
+Use `tools/make_bundle.py`, paste `PROJECT_BUNDLE.txt` plus `PROMPT_FOR_NEXT_AI.md` into the chat.
+Ask it to reply with only changed files in the same `=== BEGIN FILE ===` format. Rebuild with
+`python3 tools/unbundle.py reply.txt --dest merged_folder`, review the diff yourself, run the tests,
+and copy over what you accept. The unbundler refuses unsafe paths and will not overwrite without `--force`.
+=== END FILE: HANDOFF.md ===
+
+=== BEGIN FILE: README.md ===
+# Jericho WorldSim
+
+Simulate Earth first, then the Moon, as the foundation for the first Jericho moon base.
+Pure Python, no installs.
+
+```
+python3 -m worldsim                            # run, print a report, write outputs/
+python3 -m unittest discover -s tests -t .     # 67 checks against accepted values
+python3 -m worldsim.moon_interior              # T15: Moon models vs mass and moment of inertia
+```
+
+## What it does now
+- **Earth, core to sky:** inner core, outer core, five mantle bands, two crust layers, ocean and a 100 km atmosphere, using PREM density.
+- **Every element:** 19 elements tracked per layer. Gives mass and atom counts, about 1.4e50 atoms in total.
+- **Hemispheres:** north, south, east, west and any custom pole, on a 10 degree grid. Symmetric for now. If you meant "atmosphere" by hemisphere, that layer is also in.
+- **The Moon:** layered scaffold with gravity, pressure and composition, tied to Earth through orbit, barycentre and tides.
+- **Moon base link:** regolith cover and shielding depth computed from the Moon's own gravity, plus the earlier 58-row master list in `data/moon_base/`.
+
+## What to open
+| File | Why |
+| --- | --- |
+| `outputs/earth_profile.csv`, `moon_profile.csv` | radius, density, gravity, pressure per step |
+| `outputs/earth_atoms_by_zone_element.csv` | atoms of every element in every layer |
+| `outputs/earth_grid_10deg.csv` | one row per 10 degree cell: mass and atoms in that column |
+| `outputs/summary.json` | all headline numbers in one file |
+
+## Passing it between AIs
+Read `HANDOFF.md`. Run `python3 tools/make_bundle.py` to get one pasteable file, and give the next AI
+`PROMPT_FOR_NEXT_AI.md` with it. The Moon numbers are placeholders until tasks T1 to T3 are done.
+=== END FILE: README.md ===
+
+=== BEGIN FILE: TASKS.md ===
+# Open tasks
+
+Pick ONE. Tick it only when tests are green and CHANGELOG.md has an entry. Format:
+`- [ ] T# [priority] title: what done looks like`.
+
+## Verify (highest value: these make the Moon trustworthy)
+- [ ] T1 [high] Moon crust thickness and density: find GRAIL results (Wieczorek et al. 2013; Williams et al. 2014, JGR Planets) and update `data/layers.csv` moon rows. Sources read so far disagree (40, 50, 60-100 km).
+- [ ] T2 [high] Moon composition: replace the `S-ASSUMED` rows for `moon_crust`, `moon_mantle`, `moon_core` in `data/composition_inputs.csv` with a published bulk model; add the citation to DATA_SOURCES.md.
+- [x] T3 [high] Reference constants. DONE (2026-12-12, Claude Opus 5.5): Moon and Earth GM from JPL DE440 are primary; masses = GM/G with CODATA G; uncertainties carried; legacy 7.342e22 kept as a record. See CHANGELOG.
+- [ ] T3b [medium] Remaining unsourced constants: Earth-Moon mean distance (3.844e8 m), sidereal period (27.3217 d), Earth and Moon C/MR2 references (0.3307, 0.393). Find a primary source for each and add a sigma.
+- [ ] T3c [low] NASA "Moon By the Numbers" page shows 7.34767e22 kg, 0.03% above GM/G and outside the fact sheet's rounding. Find where that figure comes from; keep it as a separate record until explained.
+- [x] T15 [high] Moon interior test, part 1. DONE (2026-12-13, Claude Opus 5.5): `worldsim/moon_interior.py` tests any layered Moon against BOTH the mass (GM/G) and GRAIL's solid-Moon moment of inertia (Williams 2014), and solves a two-parameter mantle from those two observations. Finding: the scaffold matches the mass by construction but misses the moment of inertia by 48 GRAIL sigmas. Correction to the 2026-11-16 spreadsheet: the Weber and Garcia models were themselves tuned to the mass, so their mass match is NOT an independent check.
+- [ ] T15b [high] APPROVAL GATE for Jericho: switch the default Moon in `data/layers.csv` from the one-number solved mantle to the two-constraint mantle (Weber core, 40 km crust). Changes every Moon output (pressure, atoms). Crust question answered 2026-12-13 (`data/moon_crust_scenarios.csv`): GRAIL's 2550 describes the fractured top few km; every published porosity-closing profile (Han 2014, Besserer 2014) averages 2740-2786 over the whole crust and keeps the solved mantle in the ISSI range. Recommended: crust that rises from about 2400 at the surface to grain density (2800-2900) at 10-20 km, or uniform 2760 as its simple equivalent. Uniform 2550 at 40-43 km is the one choice that fails.
+- [ ] T15c [high] Read the primary tables the mantle rows still rely on: Weber 2011 Table S2 and Garcia 2011 Table 6 (relayed by Perplexity, confidence=low). Also explain Garcia's If/Im: our rows give 7.9e-4, Williams Table 6 prints 7.7e-4.
+- [ ] T15d [medium] Radius convention: the project uses 1737.4 km (JPL table / IAU); GRAIL and the ISSI review use the LOLA mean radius 1737.151 km (under 1 m uncertainty). Decide which is the model surface; it moves the solved mantle by about 5 kg/m3.
+- [ ] T15f [medium] Lower-crust composition: the deep crust is more noritic (denser grains) than the anorthositic surface; the crust scenarios assume one grain density. Find a published two-layer crust (e.g. Wieczorek 2006 RiMG 60) and add it as a scenario.
+- [ ] T15e [medium] Kuskov 2025 E/M composition families to density needs a thermodynamic phase model (e.g. Perple_X), which is not standard-library. Decide whether to import precomputed profiles instead.
+- [ ] T4 [medium] Earth core light elements: replace the derived core with a published core model (Fischer and McDonough) including oxygen, silicon, sulfur, carbon, hydrogen.
+- [ ] T13 [medium] Confirm the bulk Earth table caption: the arXiv 2505.02641 table was labelled "BSE" in its header but captioned bulk Earth. Read the paper and fix the `source_id` note if needed.
+
+## Extend Earth
+- [ ] T5 [medium] All elements: add the full periodic table and trace-element data; shrink the untracked mass reported in `outputs/summary.json`.
+- [ ] T9 [medium] Go below atoms: isotope abundances, then proton, neutron and electron counts per zone (new `worldsim/isotopes.py`, new CSV).
+- [ ] T6 [medium] 3D Earth: add crust thickness (CRUST1.0) and an ocean/land mask; implement `hemispheres.lateral_scale`; make ocean cover 71%, not 100%.
+- [ ] T7 [medium] Temperature, seismic speeds and viscosity per layer; check pressure and temperature against published geotherms.
+- [ ] T8 [low] Atmosphere: replace the exponential with the 1976 US Standard Atmosphere layers; add water vapour.
+
+## Toward the moon base
+- [ ] T10 [high] Site layer: load NASA LOLA 5 m south-pole DEM tiles, compute slope and sunlight, write `worldsim/site.py` and tests. Data: pgda.gsfc.nasa.gov/data/LOLA_5mpp/
+- [ ] T11 [medium] Earth-Moon dynamics: n-body integration (Sun, Earth, Moon) with RK4; check the period against 27.32 days with solar effects included.
+- [ ] T12 [low] Dependency-free plots (SVG) of the density, gravity and pressure profiles; optional matplotlib if installed.
+- [ ] T14 [medium] Connect `data/moon_base/` loads to the Moon model: thermal cycle, radiation (OLTARIS inputs), regolith excavation parameters for Project Chrono.
+=== END FILE: TASKS.md ===
+
+=== BEGIN FILE: DATA_SOURCES.md ===
+# Data sources
+
+`source_id` values used in the CSVs. "Read" says how much of the page was actually read
+when the data was entered (November 14, 2026). Search snippets were not treated as sources.
+
+| source_id | What it gave | Read | Link |
+| --- | --- | --- | --- |
+| S-PREM | PREM density polynomials and layer radii (inner core 1221.5 km, outer core 3480 km, 5701, 5771, 5971, 6151, 6346.6, 6356, 6368, 6371 km) | Read a code listing of the PREM density function. Primary paper: Dziewonski and Anderson 1981, Physics of the Earth and Planetary Interiors 25, 297. | https://portal.nersc.gov/project/dune/data/2x2/people/mkramer/genie-doxygen/PREM_8cxx_source.html |
+| S-ARXIV-2505-02641 | Bulk silicate Earth (mantle) and bulk Earth element tables, built from McDonough and Sun 1995; bulk Earth = 0.676 mantle + 0.324 core | Read the tables from the first 100,000 of 162,033 characters. Core table not read. Bulk-Earth column header said "BSE" but the caption said bulk Earth (task T13). | https://arxiv.org/html/2505.02641v2 |
+| S-TNTECH | Crust element percentages (O 46.6, Si 27.7, Al 8.1, Fe 5.0, Ca 3.6, Na 2.8, K 2.6, Mg 2.1, other 1.5) | Read the full list. A teaching page, not a primary paper. | https://sites.tntech.edu/hwleimer/geol-1040/geol-1040-lecture/abundances-of-chemical-elements-in-the-earths-crust/ |
+| S-GEOLOGY-COM | Moon core structure from a NASA-led study: solid inner core about 240 km, fluid outer core about 330 km, partial-melt layer about 480 km radius. Also an Apollo-era 65 km crust. | Read. Page gives no densities. | https://geology.com/nasa/moon-internal-structure |
+| S-CAVAC | Moon crust about 50 km, core 350 km or less, liquid outer core about 5 g/cm3 with up to 6% sulfur, mean density 3346.4 kg/m3 | Read. Unreliable page: it contains unsupported lines the reader dropped. Use only as a pointer to verify. | https://cavac.at/cavacopedia/Internal%20structure%20of%20the%20Moon |
+| S-BRITANNICA | Moon crust 60-100 km, core 350 km or less | Read. Older figures. | https://www.britannica.com/explore/space/the-lunar-interior/ |
+| S-JPL-SAT-PHYS | Moon GM 4902.800 +/- 0.001 km3/s2 (DE440), mean radius 1737.4 +/- 0.1 km, mean density 3.344 +/- 0.001 g/cm3 | Read the Moon row on 2026-12-12 (via search result of the live page). | https://ssd.jpl.nasa.gov/sats/phys_par/ |
+| S-JPL-ASTRO-PAR | DE440 Earth GM 398600.435507 km3/s2 (and Moon 4902.800118, consistent with the row above) | Read the planetary GM table on 2026-12-12 (via search result). No sigma given there. | https://ssd.jpl.nasa.gov/astro_par.html |
+| S-NASA-MOON-FACT | Moon mass 0.07346e24 kg (rounded) | Read the bulk-parameters header, page dated 11 January 2024. Its notes say masses are GM/G. Kept as a record, not used. | https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html |
+| S-NASA-EARTH-FACT | Earth mass 5.9722e24 kg, GM 0.39860e6 km3/s2 | Read, page dated 15 November 2024. Used only as a test cross-check. Note: the Moon fact sheet's Earth column says 5.9724e24. | https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html |
+| S-CODATA-2022 | G = 6.67430(15)e-11 m3 kg-1 s-2 | General knowledge, not fetched this session; value and sigma also quoted in the 2026-11-16 number audit. Unchanged from CODATA 2018. | https://physics.nist.gov/constants |
+| S-SI-2019 | Avogadro constant 6.02214076e23 /mol, exact | General knowledge (SI definition). | https://www.bipm.org/en/publications/si-brochure/ |
+| S-NUMBER-AUDIT-2026-11-16 | Independent arithmetic review that found the 7.342e22 vs GM/G discrepancy and proposed using GM directly | Read in full. A review, not a primary source; every number it relied on was re-checked against the rows above. | supplied by Jericho (NUMBER_AUDIT.md) |
+| S-WILLIAMS-2014 | Williams et al. 2014, Lunar interior properties from the GRAIL mission, JGR Planets 119, 1546-1578, doi:10.1002/2013JE004559. Solid-Moon mean moment Is/MR2 = 0.392728 +/- 0.000012 with R = 1738 km (0.393112 at the LOLA radius 1737.151 km); "solid" = crust + mantle + solid inner core, fluid outer core excluded (Sect. 4-5). Table 6: Weber model Rf 330 km, Ri 240 km, Mf/M 0.0064, Mi/M 0.0063, If/Im 3.0e-4, Ii/Im 1.2e-4; Garcia model Rf 380 km, Mf/M 0.0162, If/Im 7.7e-4. Sect. 7: fluid core 5100 kg/m3 (Weber) and 5171 (Garcia); both base models have a 40 km crust averaging about 2760 kg/m3 and were adjusted by under 0.3% to fit GRAIL mass and moment. | Read 2026-12-13 through a PDF text extraction (scispace copy of the published paper); Tables 6 and 8 and Sects. 2, 4, 5, 7. | https://doi.org/10.1002/2013JE004559 |
+| S-HAN-2014 | Han, Schmerr, Neumann and Holmes 2014, GRL 41, 1882-1889, doi:10.1002/2014GL059378: megaregolith surface density about 2400 kg/m3, initial porosity 10-20%, porosity eliminated at 10-20 km depth by lithostatic pressure; a uniform crust fits short wavelengths with 2450 kg/m3. | Abstract only (via search results), 2026-12-13. Used in `moon_crust_scenarios.csv`, confidence=low. | https://doi.org/10.1002/2014GL059378 |
+| S-BESSERER-2014 | Besserer et al. 2014, GRL 41, 5771-5777, doi:10.1002/2014GL060240: farside density increases with depth at about 35 kg/m3 per km with surface porosities of at least 20%; mare regions show density decreasing with depth. | Abstract only (HAL record), 2026-12-13. Open full text at https://hal.archives-ouvertes.fr/hal-02458599 not yet read. confidence=low. | https://doi.org/10.1002/2014GL060240 |
+| S-WIECZOREK-2013 | Wieczorek et al. 2013 (Science 339, 671), doi:10.1126/science.1231530. Details read for T15: highlands bulk density 2550 kg/m3 averages over about the top 4 km (a minimum depth); porosity 12% average, 4-21% regionally; 2800-2900 kg/m3 is the grain density usually assumed for anorthositic crust; complete pore closure predicted at 50-110 km by viscous deformation; uniform-porosity crust is a modelling assumption; thickness 34-43 km; bulk-Moon Al2O3 need not be enriched relative to Earth. | Read via PMC full text (stored copy), 2026-12-13. | https://pmc.ncbi.nlm.nih.gov/articles/PMC6693503/ |
+| S-GARCIA-2019 | Garcia et al. 2019, Lunar seismology: an update on interior structure models, Space Sci. Rev. 215:50, doi:10.1007/s11214-019-0613-y. Adopted mass, LOLA radius 1737.151 km, Is/MR2 0.393112 +/- 0.000012 (Table 5); uppermost-mantle density 3150-3360 kg/m3 (Sect. 2.2); crust 2550 kg/m3 bulk (about 12% porosity); core consensus 350 +/- 40 km. VPREMOON core 380 +/- 40 km, 5200 +/- 1000 kg/m3. Table 11 median profiles not extracted (layout garbled). | Read 2026-12-13, open ISSI preprint, about 150 of 152 thousand characters. | https://www.issibern.ch/teams/internstructmoon/wp-content/uploads/sites/93/2019/11/Final_Preprint_SSR_2019_Reference_Moon_models_from_ISSI_team.pdf |
+| S-WEBER-2011-S2-RELAYED | Weber 2011 supporting Table S2 layer densities (3.3 g/cm3 to 238 km depth, 3.4 below; 5.1 outer core; 8.0 inner core) as relayed by Perplexity. Outer and inner core values agree with S-WILLIAMS-2014. | NOT read. Relayed; confidence=low for the mantle rows. Task T15c. | https://doi.org/10.1126/science.1199375 |
+| S-GARCIA-2011-T6-RELAYED | Garcia 2011 (VPREMOON) Table 6 values as relayed by Perplexity: mantle 3.312 g/cm3 at the Moho to 3.442 at the core; crust 2.762. Crust agrees with S-WILLIAMS-2014. | NOT read (paywalled). Relayed; confidence=low. Task T15c. | https://doi.org/10.1016/j.pepi.2011.06.015 |
+| SOLVED-MASS-AND-MOI | Two mantle densities solved from mass (GM/G) and GRAIL Is/MR2 in `worldsim/moon_interior.py`. Derived, not measured. | n/a | none |
+| S-STD-ATMOS | Sea-level air density 1.225 kg/m3, scale height 8.5 km, 100 km top | General knowledge, not fetched. Check passes: gives 101 kPa at the surface. | none |
+| S-STD-DRY-AIR | Dry air mole fractions N2 0.78084, O2 0.20946, Ar 0.00934, CO2 about 0.00042 | General knowledge, not fetched. CO2 changes yearly. | none |
+| S-ASSUMED | Placeholder values entered to make the Moon run. Includes Moon oxide percentages, 40 km crust, 2550 kg/m3 crust density. | Not from a source. UNVERIFIED. Tasks T1 and T2 replace them. | none |
+
+Not fetched (blocked or unreadable when written): Wikipedia PREM page, the GRAIL papers. Atomic masses in
+`elements.csv` are rounded values from general knowledge (compare with CIAAW 2024, task T5). Constants in
+`worldsim/constants.py` carry their source_id inline.
+
+The moon base lists in `data/moon_base/` carry their sources inside the CSV; the original write-up is the
+"Jericho Moon Base Build Package" doc.
+=== END FILE: DATA_SOURCES.md ===
+
+=== BEGIN FILE: CHANGELOG.md ===
+# Changelog
+
+Newest first. Every AI adds an entry: date, which AI, what changed, tests status.
+
+## 0.1.0+t3+t15.2 (2026-12-13) Claude (Opus 5.5), T15 part 2: what the crust is made of
+- New `data/moon_crust_scenarios.csv` and `porous_crust_shells()`, `with_crust_scenario()`, `crust_scenario_table()` in `worldsim/moon_interior.py`: crust density rising with depth as impact fractures close (straight line from a surface density to grain density at a closure depth).
+- Result (Weber core, mantle solved from mass + GRAIL moment, crust 34/40/43 km): every porosity-closing profile (Han 2014: 2400 at the surface, closed at 10-20 km; Besserer 2014: +35 kg/m3 per km from 20% porosity) averages 2740-2786 kg/m3 over the crust and puts the uppermost mantle at 3303-3332 kg/m3, inside the ISSI 3150-3360 range, with the mantle bottom at 3453-3487. Uniform 2760 behaves the same. Uniform 2550 at 40-43 km puts the uppermost mantle at 3369-3382: the only failing choice.
+- Reading: GRAIL's 2550 kg/m3 (Wieczorek 2013) is the bulk density of roughly the top 4 km of shattered crust; the seismic models' 2760 is the average of the whole column. They do not conflict.
+- Caveat: Wieczorek 2013 also predicts full pore closure only at 50-110 km (viscous creep), which would favour porosity through the whole crust. The test here uses a two-number mantle; a more flexible mantle could absorb some of the tension. Logged with T15b; lower-crust composition logged as T15f.
+- Tests: 6 new; 67 run, 67 pass.
+
+## 0.1.0+t3+t15 (2026-12-13) Claude (Opus 5.5), task T15 part 1: moment-of-inertia test
+Built on my 0.1.0+t3 copy. All T15 code is in NEW files, so it drops into the v0.1.3 master without touching existing code: see `T15_MERGE_NOTES.md`.
+- New `worldsim/moon_interior.py`: exact closed-form mass and moment of inertia for shells whose density is linear in radius (checked against brute-force sums to 1e-11). Compares any Moon model with the mass (GM/G) and with GRAIL's solid-Moon moment Is/MR2 = 0.392728 +/- 0.000012 at R = 1738 km, excluding the fluid outer core as GRAIL does.
+- New `data/moon_interior_models.csv`: Weber 2011 and Garcia 2011 models. Core and crust rows checked against Williams 2014 (confidence medium); mantle rows relayed by Perplexity (confidence low, T15c).
+- Transcription check: our Weber rows give Mf/M 0.00642, Mi/M 0.00630, If/Im 3.05e-4, Ii/Im 1.22e-4 (Williams Table 6: 0.0064, 0.0063, 3.0e-4, 1.2e-4). Garcia Mf/M 0.01624 (0.0162), but If/Im 7.9e-4 vs printed 7.7e-4: unexplained, logged as T15c.
+- `solve_linear_mantle()`: replaces the mantle by one shell with a straight-line density, end values solved exactly (2 x 2 linear system) from mass and moment. Two observations fix two numbers, so this is not a test by itself; the solved densities are then compared with the seismic models.
+- Findings:
+  - The current scaffold (layers.csv) matches the mass only because it is solved to; its Is/MR2 is 0.39331, 48 GRAIL sigmas too high: its mass is not concentrated enough toward the centre.
+  - Relayed Weber model: mass +0.10%, Is -5 sigma. Relayed Garcia model: mass -0.36%, Is +11 sigma. Both within Williams's "under 0.3%" tuning except Garcia's mass, which uses my straight-line simplification.
+  - Two-constraint mantle (Weber core, 40 km crust at 2760): 3320 kg/m3 at the top, 3468 at the bottom. Garcia's relayed profile, which was not an input, is 3312 to 3442.
+  - With a 2550 kg/m3 crust the solved mantle gradient almost vanishes and the top (3369-3385) leaves the ISSI uppermost-mantle range (3150-3360). Crust choice is now the main open decision (T15b).
+- CORRECTION to the 2026-11-16 lunar_mantle_closure_check.xlsx: it said the seismic layers close the mass "without fitting". Williams 2014 and Garcia 2019 show both models were tuned to the mass and moment of inertia, so that closure is a transcription check, not an independent test.
+- `tools/update_state.py`: task-id pattern now keeps letter suffixes (T3b, T15b), which it used to collapse.
+- The default Moon in layers.csv is UNCHANGED, waiting for Jericho's approval (T15b). Main outputs unchanged.
+- Tests: 20 new in `tests/test_moon_interior.py`; 61 run, 61 pass. No existing test or tolerance changed.
+
+## 0.1.0+t3 (2026-12-12) Claude (Opus 5.5), task T3: reference constants
+Built on the 0.1.0 copy (Jericho chose this; the master is v0.1.2/0.1.3). Use `patches/T3_reference_constants.diff` to apply to the master.
+- `constants.py`: Moon GM (JPL DE440, 4902.800 +/- 0.001 km3/s2) and Earth GM (DE440, 398600.435507 km3/s2) are now the primary inputs. `M_MOON_KG` and `M_EARTH_KG` are derived as GM/G with CODATA G = 6.67430(15)e-11. Added sigmas for G, Moon GM, Moon radius, and JPL's Moon mean density.
+- Added `mass_from_gm()` and `surface_gravity_from_gm()`, which carry standard uncertainties (independent inputs, quadrature).
+- Moon mass 7.342e22 -> 7.345789e22 kg (+0.0516%). Old value kept as `M_MOON_LEGACY_KG`; NASA fact sheet 7.346e22 kept as `M_MOON_NASA_FACTSHEET_KG`. Neither is used by the model.
+- Earth mass 5.9722e24 -> 5.97217e24 kg (GM/G). Earth model outputs unchanged (the Earth model is not tied to this constant).
+- Moon outputs moved: surface gravity 1.62338 -> 1.62422 m/s2 (now equals GM/R2), solved mantle density 3380.21 -> 3382.11 kg/m3, central pressure 5.498 -> 5.503 GPa, C/MR2 0.39370 (unchanged to 5 digits), barycentre 4667.5 -> 4669.9 km.
+- The mantle density is still SOLVED to close the mass, so the mass match is not a test of the interior (T15).
+- Tests: 8 new (GM/G, mass sigma 1.65e18 kg, fact-sheet agreement, legacy offset, g = GM/R2 = 1.624219 +/- 0.000187, JPL density within 2 sigma, Earth mass, model g vs GM/R2). 41 run, 41 pass. No existing tolerance changed.
+- Sources verified this session: JPL satellite physical parameters and astrodynamic parameters pages, NASA Moon and Earth fact sheets. CODATA G not re-fetched.
+- New tasks T3b (remaining unsourced constants), T3c (NASA "By the Numbers" mass), T15 written out.
+
+## 0.1.0 (2026-11-14) Claude (Sonnet 5.5), first build
+- Built the layered body model, composition conversion, atom counting, hemispheres, Earth-Moon geometry and moon base hooks.
+- Earth uses PREM density polynomials plus a 100 km exponential atmosphere. Moon is a placeholder scaffold with the mantle density solved to match the Moon's mass.
+- Derived the Earth core composition by mass balance from the bulk and mantle tables (oxygen, magnesium, aluminium, calcium, sodium, potassium, titanium clamped to zero).
+- Copied the earlier moon base master list and gravity-loads script into `data/moon_base/`.
+- Tests: 33 run, 33 pass. One test I wrote was wrong (its inputs never produced a negative value); fixed the test, not the code.
+- Portability check: bundled the project, rebuilt it in a fresh folder, 33 of 33 tests pass there and the results file matches. The unbundler refuses `..` paths and will not overwrite without `--force`. The bundler adds one trailing newline to files that lack one (`tests/__init__.py`, `outputs/summary.json`).
+- Fixed during the check: the bundler wrongly refused `PROMPT_FOR_NEXT_AI.md` because its format example contained marker text; it now rejects only lines that START with a marker, and the example is indented.
+- Open: see TASKS.md (T1-T14). Biggest gaps: verify Moon data (T1-T3), core light elements (T4).
+=== END FILE: CHANGELOG.md ===
+
+=== BEGIN FILE: PROMPT_FOR_NEXT_AI.md ===
+# Paste this to the next AI, followed by the contents of PROJECT_BUNDLE.txt
+
+You are joining a project already in progress, passed between several AIs by a human named
+Jericho. It is a Python simulation of Earth (core, mantle, crust, ocean, atmosphere, element
+and atom counts, hemispheres), then the Moon, as groundwork for a lunar base.
+
+Below is the whole project as one text bundle. Do this:
+1. Read HANDOFF.md first, then TASKS.md. Everything you need to follow the rules is in them.
+2. If you can run code, save the files at their paths and run
+   `python3 -m unittest discover -s tests -t .` before and after your work. If you cannot run
+   code, say so and reason carefully; do not claim tests passed.
+3. Take ONE task from TASKS.md (I will tell you which, or choose the highest priority).
+4. Do not invent data. If you cannot verify a number from a source you can actually read,
+   mark it `confidence=low` and say so. Cite every source in DATA_SOURCES.md.
+5. Reply with ONLY the files you changed, each in this exact format, and a short plain
+   summary of what you did and what is still unverified:
+
+    === BEGIN FILE: relative/path ===
+    (entire file text, with no indentation added)
+    === END FILE: relative/path ===
+
+   The marker lines themselves start at the very beginning of the line (the example above is
+   indented only so this document can be bundled).
+
+6. Include an updated CHANGELOG.md with a new entry at the top (date, your model name, what changed, tests status).
+=== END FILE: PROMPT_FOR_NEXT_AI.md ===
+
+=== BEGIN FILE: project_state.json ===
+{
+  "project": "Jericho WorldSim",
+  "owner": "Jericho",
+  "goal": "Simulate Earth layer by layer and element by element, then the Moon, as the foundation for the first Jericho moon base.",
+  "schema_version": 1,
+  "language": "python",
+  "python_min": "3.10",
+  "dependencies": "standard library only",
+  "entrypoints": {
+    "run": "python3 -m worldsim",
+    "test": "python3 -m unittest discover -s tests -t .",
+    "refresh_state": "python3 tools/update_state.py",
+    "bundle": "python3 tools/make_bundle.py",
+    "unbundle": "python3 tools/unbundle.py BUNDLE.txt --dest FOLDER",
+    "moon_interior": "python3 -m worldsim.moon_interior"
+  },
+  "read_first": [
+    "HANDOFF.md",
+    "TASKS.md",
+    "DATA_SOURCES.md"
+  ],
+  "confidence_levels": [
+    "high",
+    "medium",
+    "low",
+    "derived"
+  ],
+  "modules": {
+    "worldsim/body.py": "layered sphere: mass, gravity, pressure, moment of inertia",
+    "worldsim/composition.py": "composition tables to element mass fractions; core by mass balance",
+    "worldsim/atoms.py": "atoms per element per zone",
+    "worldsim/hemispheres.py": "lat/lon grid, hemispheres, lateral_scale hook for 3D data",
+    "worldsim/earthmoon.py": "barycentre, orbital period, tides",
+    "worldsim/moonbase.py": "regolith cover, shielding depth, habitat loads",
+    "worldsim/report.py": "runs everything and writes outputs/",
+    "worldsim/moon_interior.py": "T15: Moon models vs mass and GRAIL moment of inertia; two-constraint mantle solve"
+  },
+  "status": {
+    "earth": "solid: matches mass, gravity, central pressure, moment of inertia",
+    "moon": "scaffold matches mass (solved) but fails GRAIL moment of inertia by 48 sigma; two-constraint mantle ready, default switch awaits approval (T15b)",
+    "atoms": "counted by composition for 19 elements, not placed",
+    "hemispheres": "spherically symmetric placeholder",
+    "moon_base": "master list and loads linked, no site model yet"
+  },
+  "known_limits": [
+    "every atom is counted by element and zone, not placed individually",
+    "model is spherically symmetric; each hemisphere is exactly half",
+    "derived Earth core contains no oxygen (rounding noise clamped)",
+    "PREM ocean is a global 3 km shell; real ocean covers 71% of the surface",
+    "Moon crust thickness and composition are unverified placeholders"
+  ],
+  "worldsim_version": "0.1.0+t3+t15.2",
+  "tests": {
+    "ran": 67,
+    "failures": 0,
+    "passing": true
+  },
+  "open_task_ids": [
+    "T1",
+    "T2",
+    "T3b",
+    "T3c",
+    "T15b",
+    "T15c",
+    "T15d",
+    "T15f",
+    "T15e",
+    "T4",
+    "T13",
+    "T5",
+    "T9",
+    "T6",
+    "T7",
+    "T8",
+    "T10",
+    "T11",
+    "T12",
+    "T14"
+  ],
+  "headline_results": {
+    "earth_mass_kg": 5.973176981998023e+24,
+    "earth_surface_gravity_m_s2": 9.821908779865632,
+    "earth_central_pressure_GPa": 364.09009732754635,
+    "earth_c_over_mr2": 0.33080008364816227,
+    "earth_atoms_tracked": 1.3786427083710397e+50,
+    "moon_surface_gravity_m_s2": 1.62421883746943,
+    "moon_solved_mantle_density_kg_m3": 3382.106251098848,
+    "moon_atoms_tracked": 2.017079452853486e+48,
+    "orbital_period_days": 27.28233016287905,
+    "barycenter_from_earth_centre_km": 4669.905457385146
+  }
+}
+=== END FILE: project_state.json ===
+
+=== BEGIN FILE: worldsim/__init__.py ===
+"""Jericho WorldSim: a layered Earth-to-Moon simulation, standard library only."""
+
+__version__ = "0.1.0+t3+t15.2"
+=== END FILE: worldsim/__init__.py ===
+
+=== BEGIN FILE: worldsim/__main__.py ===
+"""python -m worldsim [--out outputs]  : run everything, print a report, write CSV/JSON."""
+
+import argparse
+from pathlib import Path
+
+from .atoms import totals_by_element
+from .report import run_all, write_outputs
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Jericho WorldSim: Earth then Moon.")
+    parser.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "outputs"))
+    args = parser.parse_args()
+
+    result = run_all()
+    out = write_outputs(result, args.out)
+    earth, moon, system = result["earth"], result["moon"], result["earth_moon_system"]
+    objs = result["_objects"]
+
+    print("EARTH (layered PREM model, core to 100 km up)")
+    print(f"  mass below surface   {earth['solid_mass_kg']:.4e} kg")
+    print(f"  surface gravity      {earth['surface_gravity_m_s2']:.4f} m/s^2")
+    print(f"  central pressure     {earth['central_pressure_GPa']:.1f} GPa")
+    print(f"  C/MR^2               {earth['c_over_mr2']:.4f}")
+    print(f"  atoms (tracked)      {earth['total_atoms']:.4e}")
+    print("  layer masses (kg):")
+    for name, mass in earth["layer_masses_kg"].items():
+        print(f"    {name:<24}{mass:.4e}")
+    print("  top elements by atom count:")
+    totals = totals_by_element(objs["earth_atoms"])
+    for element, v in sorted(totals.items(), key=lambda kv: -kv[1]["atoms"])[:8]:
+        print(f"    {element:<3}{v['atoms']:.3e} atoms  {v['mass_kg']:.3e} kg")
+
+    print("\nMOON (placeholder layers, mantle density solved)")
+    print(f"  mass                 {moon['solid_mass_kg']:.4e} kg")
+    print(f"  surface gravity      {moon['surface_gravity_m_s2']:.4f} m/s^2")
+    print(f"  mantle density       {moon['mantle_density_kg_m3']:.0f} kg/m^3 (solved)")
+    print(f"  central pressure     {moon['central_pressure_GPa']:.2f} GPa")
+    print(f"  C/MR^2               {moon['c_over_mr2']:.4f}")
+    print(f"  atoms (tracked)      {moon['total_atoms']:.4e}")
+
+    print("\nEARTH-MOON SYSTEM")
+    print(f"  barycentre from Earth centre {system['barycenter_from_earth_centre_km']:.0f} km")
+    print(f"  orbital period               {system['orbital_period_days']:.2f} days")
+    print(f"  Earth gravity at Moon        {system['earth_gravity_at_moon_m_s2']:.5f} m/s^2")
+
+    print("\nHEMISPHERES (symmetric model: each is half)")
+    for h in result["hemispheres_earth"]:
+        print(f"  {h['hemisphere']:<18}area {h['area_fraction']:.4f}  atoms {h['atoms']:.3e}")
+
+    print(f"\nOutputs written to {out}")
+
+
+if __name__ == "__main__":
+    main()
+=== END FILE: worldsim/__main__.py ===
+
+=== BEGIN FILE: worldsim/atoms.py ===
+"""Count atoms per element in every zone of a body.
+
+atoms = mass_kg * 1000 / molar_mass_g_per_mol * N_A
+
+This is a composition-weighted estimate. It tracks only the elements listed in
+composition_inputs.csv; the rest of each zone's mass is reported as untracked.
+"""
+
+from .constants import N_A
+
+
+def atoms_by_zone(body, zones, elements):
+    """Return {zone: {'mass_kg', 'untracked_kg', 'elements': {el: {'mass_kg','atoms'}}}}."""
+    result = {}
+    for zone, zone_mass in body.zone_masses().items():
+        if zone not in zones:
+            raise KeyError(f"zone {zone!r} has no composition in composition_inputs.csv")
+        fractions = zones[zone]["fractions"]
+        per_element = {}
+        for element, fraction in fractions.items():
+            mass_kg = zone_mass * fraction
+            atoms = mass_kg * 1000.0 / elements[element]["molar_mass"] * N_A
+            per_element[element] = {"mass_kg": mass_kg, "atoms": atoms}
+        result[zone] = {
+            "mass_kg": zone_mass,
+            "untracked_kg": zone_mass * (1.0 - zones[zone]["tracked"]),
+            "elements": per_element,
+        }
+    return result
+
+
+def totals_by_element(zone_table):
+    """{element: {'mass_kg','atoms'}} summed over all zones."""
+    out = {}
+    for data in zone_table.values():
+        for element, values in data["elements"].items():
+            slot = out.setdefault(element, {"mass_kg": 0.0, "atoms": 0.0})
+            slot["mass_kg"] += values["mass_kg"]
+            slot["atoms"] += values["atoms"]
+    return out
+
+
+def total_atoms(zone_table):
+    return sum(v["atoms"] for v in totals_by_element(zone_table).values())
+=== END FILE: worldsim/atoms.py ===
+
+=== BEGIN FILE: worldsim/bodies.py ===
+"""Ready-made bodies built from data/layers.csv."""
+
+from .body import Body, layers_from_csv
+from .constants import M_MOON_KG, R_EARTH_M, R_MOON_M
+
+
+def build_earth():
+    """Earth from core to the top of the atmosphere (100 km). Surface radius excludes the air."""
+    return Body("earth", layers_from_csv("earth"), R_EARTH_M)
+
+
+def build_moon():
+    """Moon with the mantle density solved so the total mass matches M_MOON_KG (= JPL GM / G).
+
+    The match is a closure fit, not a test of the mantle density (task T15).
+    """
+    return Body("moon", layers_from_csv("moon"), R_MOON_M, mass_target_kg=M_MOON_KG)
+=== END FILE: worldsim/bodies.py ===
+
+=== BEGIN FILE: worldsim/body.py ===
+"""A spherically symmetric planet or moon built from radial layers.
+
+Everything is computed by summing thin spherical shells, split exactly at layer
+boundaries. Density models per layer (column `model` in layers.csv):
+  poly_x  density g/cm3 = p0 + p1*x + p2*x^2 + p3*x^3, x = r / 6371 km  (PREM form)
+  const   density = p0 kg/m3
+  exp_h   density = p0 * exp(-(r - r_in) / (p1 km))      (atmosphere)
+  solve   constant density chosen so the body mass equals a target mass
+"""
+
+import bisect
+import math
+from dataclasses import dataclass
+
+from .constants import G
+from .data import read_csv
+
+FOUR_THIRDS_PI = 4.0 * math.pi / 3.0
+
+
+@dataclass
+class Layer:
+    name: str
+    r_in: float          # metres
+    r_out: float         # metres
+    model: str
+    p: tuple
+    zone: str
+    confidence: str = ""
+    note: str = ""
+
+    def density(self, r):
+        """Density in kg/m3 at radius r (metres)."""
+        if self.model == "poly_x":
+            x = r / 6.371e6
+            return 1000.0 * (self.p[0] + self.p[1] * x + self.p[2] * x**2 + self.p[3] * x**3)
+        if self.model == "const":
+            return self.p[0]
+        if self.model == "exp_h":
+            return self.p[0] * math.exp(-(r - self.r_in) / (self.p[1] * 1000.0))
+        raise ValueError(f"layer {self.name}: model {self.model!r} is not ready (unsolved?)")
+
+
+def layers_from_csv(body_name):
+    layers = []
+    for row in read_csv("layers.csv"):
+        if row["body"] != body_name:
+            continue
+        p = tuple(float(row[k]) if row[k] else 0.0 for k in ("p0", "p1", "p2", "p3"))
+        layers.append(
+            Layer(
+                name=row["name"],
+                r_in=float(row["r_in_km"]) * 1000.0,
+                r_out=float(row["r_out_km"]) * 1000.0,
+                model=row["model"],
+                p=p,
+                zone=row["zone"],
+                confidence=row["confidence"],
+                note=row["note"],
+            )
+        )
+    layers.sort(key=lambda layer: layer.r_in)
+    return layers
+
+
+class Body:
+    def __init__(self, name, layers, surface_radius_m, mass_target_kg=None, dr_m=1000.0):
+        self.name = name
+        self.layers = layers
+        self.surface_radius = surface_radius_m
+        self.dr = dr_m
+        self._solve_density(mass_target_kg)
+        self._build()
+
+    # ----- construction -------------------------------------------------
+    def _steps(self, layer):
+        step = 100.0 if layer.model == "exp_h" else self.dr
+        n = max(10, math.ceil((layer.r_out - layer.r_in) / step))
+        h = (layer.r_out - layer.r_in) / n
+        for k in range(n):
+            a = layer.r_in + k * h
+            yield a, a + h, a + h / 2.0
+
+    def _layer_mass(self, layer):
+        return sum(
+            layer.density(mid) * FOUR_THIRDS_PI * (b**3 - a**3) for a, b, mid in self._steps(layer)
+        )
+
+    def _solve_density(self, mass_target_kg):
+        unsolved = [layer for layer in self.layers if layer.model == "solve"]
+        if not unsolved:
+            return
+        if len(unsolved) > 1 or mass_target_kg is None:
+            raise ValueError("exactly one 'solve' layer and a mass target are required")
+        target_layer = unsolved[0]
+        others = sum(self._layer_mass(l) for l in self.layers if l is not target_layer)
+        volume = FOUR_THIRDS_PI * (target_layer.r_out**3 - target_layer.r_in**3)
+        target_layer.p = ((mass_target_kg - others) / volume, 0.0, 0.0, 0.0)
+        target_layer.model = "const"
+
+    def _build(self):
+        steps = []          # (a, b, rho_mid, zone, layer_name, mass_below_a)
+        enclosed = 0.0
+        for layer in self.layers:
+            for a, b, mid in self._steps(layer):
+                rho = layer.density(mid)
+                steps.append((a, b, rho, layer.zone, layer.name, enclosed))
+                enclosed += rho * FOUR_THIRDS_PI * (b**3 - a**3)
+        self.steps = steps
+        self.total_mass = enclosed
+        self._starts = [s[0] for s in steps]
+
+        # Hydrostatic pressure, integrated from the top of the body down to the centre.
+        pressure_at_start = [0.0] * len(steps)
+        p_above = 0.0
+        for i in range(len(steps) - 1, -1, -1):
+            a, b, rho, _zone, _name, m_below = steps[i]
+            mid = (a + b) / 2.0
+            m_mid = m_below + rho * FOUR_THIRDS_PI * (mid**3 - a**3)
+            g_mid = G * m_mid / mid**2
+            p_above += rho * g_mid * (b - a)
+            pressure_at_start[i] = p_above
+        self._pressure_start = pressure_at_start
+        self._top_radius = steps[-1][1]
+
+    # ----- queries -------------------------------------------------------
+    def _index(self, r):
+        return max(0, min(len(self.steps) - 1, bisect.bisect_right(self._starts, r) - 1))
+
+    def mass_within(self, r):
+        """Mass (kg) inside radius r (metres)."""
+        r = min(r, self._top_radius)
+        a, _b, rho, _z, _n, m_below = self.steps[self._index(r)]
+        return m_below + rho * FOUR_THIRDS_PI * (r**3 - a**3)
+
+    def density_at(self, r):
+        return self.steps[self._index(r)][2]
+
+    def gravity_at(self, r):
+        return 0.0 if r <= 0 else G * self.mass_within(r) / r**2
+
+    def pressure_at(self, r):
+        """Hydrostatic pressure in pascals."""
+        i = self._index(r)
+        a, b, *_ = self.steps[i]
+        p_a = self._pressure_start[i]
+        p_b = self._pressure_start[i + 1] if i + 1 < len(self.steps) else 0.0
+        return p_a + (p_b - p_a) * (r - a) / (b - a)
+
+    @property
+    def solid_mass(self):
+        """Mass below the surface radius (excludes any atmosphere above it)."""
+        return self.mass_within(self.surface_radius)
+
+    @property
+    def surface_gravity(self):
+        return self.gravity_at(self.surface_radius)
+
+    @property
+    def central_pressure(self):
+        return self._pressure_start[0]
+
+    def moment_of_inertia(self):
+        """About any axis through the centre, kg m^2, for the whole model."""
+        return sum(rho * (8.0 * math.pi / 15.0) * (b**5 - a**5) for a, b, rho, *_ in self.steps)
+
+    def c_over_mr2(self):
+        """Dimensionless moment of inertia factor using solid mass and surface radius."""
+        return self.moment_of_inertia() / (self.solid_mass * self.surface_radius**2)
+
+    def zone_masses(self):
+        """{zone: kg}"""
+        out = {}
+        for a, b, rho, zone, *_ in self.steps:
+            out[zone] = out.get(zone, 0.0) + rho * FOUR_THIRDS_PI * (b**3 - a**3)
+        return out
+
+    def layer_masses(self):
+        """{layer name: kg}"""
+        out = {}
+        for a, b, rho, _zone, name, _m in self.steps:
+            out[name] = out.get(name, 0.0) + rho * FOUR_THIRDS_PI * (b**3 - a**3)
+        return out
+
+    def profile_rows(self):
+        """One row per step start: radius, density, gravity, pressure, layer."""
+        rows = []
+        for i, (a, _b, rho, _zone, name, _m) in enumerate(self.steps):
+            rows.append(
+                {
+                    "r_km": a / 1000.0,
+                    "layer": name,
+                    "density_kg_m3": rho,
+                    "gravity_m_s2": self.gravity_at(a),
+                    "pressure_GPa": self._pressure_start[i] / 1e9,
+                    "mass_below_kg": self.steps[i][5],
+                }
+            )
+        return rows
+=== END FILE: worldsim/body.py ===
+
+=== BEGIN FILE: worldsim/composition.py ===
+"""Turn composition tables into element mass fractions.
+
+Three input bases are supported (column `basis` in composition_inputs.csv):
+  element_mass_pct    value = percent of zone mass that is this element
+  compound_mass_pct   value = percent of zone mass that is this compound (oxides, water)
+  compound_mole_frac  value = mole fraction of this compound (gas mixtures)
+
+Anything the table does not list stays UNTRACKED and is reported, never hidden.
+"""
+
+import re
+
+from .data import read_csv
+
+_TOKEN = re.compile(r"([A-Z][a-z]?)(\d*)")
+
+
+def parse_formula(formula):
+    """'Al2O3' -> {'Al': 2, 'O': 3}. Raises ValueError on anything it cannot read fully."""
+    tokens = list(_TOKEN.finditer(formula))
+    if "".join(t.group(0) for t in tokens) != formula or not tokens:
+        raise ValueError(f"cannot parse formula {formula!r}")
+    counts = {}
+    for token in tokens:
+        element = token.group(1)
+        counts[element] = counts.get(element, 0) + int(token.group(2) or 1)
+    return counts
+
+
+def load_elements():
+    """{symbol: {'z': int, 'name': str, 'molar_mass': g/mol}}"""
+    return {
+        row["symbol"]: {
+            "z": int(row["z"]),
+            "name": row["name"],
+            "molar_mass": float(row["molar_mass_g_mol"]),
+        }
+        for row in read_csv("elements.csv")
+    }
+
+
+def molar_mass(formula, elements):
+    return sum(elements[el]["molar_mass"] * n for el, n in parse_formula(formula).items())
+
+
+def zone_element_fractions(rows, elements):
+    """Convert the rows of ONE zone to {element: mass fraction of zone mass}."""
+    bases = {row["basis"] for row in rows}
+    if len(bases) != 1:
+        raise ValueError(f"mixed bases in one zone: {bases}")
+    basis = bases.pop()
+    fractions = {}
+
+    def add(element, value):
+        fractions[element] = fractions.get(element, 0.0) + value
+
+    if basis == "element_mass_pct":
+        for row in rows:
+            add(row["species"], float(row["value"]) / 100.0)
+    elif basis == "compound_mass_pct":
+        for row in rows:
+            compound_mass = molar_mass(row["species"], elements)
+            weight = float(row["value"]) / 100.0
+            for element, count in parse_formula(row["species"]).items():
+                add(element, weight * count * elements[element]["molar_mass"] / compound_mass)
+    elif basis == "compound_mole_frac":
+        total = sum(float(r["value"]) * molar_mass(r["species"], elements) for r in rows)
+        for row in rows:
+            compound_mass = molar_mass(row["species"], elements)
+            weight = float(row["value"]) * compound_mass / total
+            for element, count in parse_formula(row["species"]).items():
+                add(element, weight * count * elements[element]["molar_mass"] / compound_mass)
+    else:
+        raise ValueError(f"unknown basis {basis!r}")
+    return fractions
+
+
+def derive_core(bulk, mantle, core_mass_fraction=0.324):
+    """Core composition by mass balance: bulk = f*core + (1-f)*mantle.
+
+    Source of f: the bulk-Earth table cited in DATA_SOURCES.md combines 0.676 of the
+    bulk silicate Earth with 0.324 of the core. Negative results (rounding noise in
+    the published tables) are clamped to zero, then the core is renormalised to the
+    tracked total. Returns (fractions, clamped_elements).
+    """
+    mantle_share = 1.0 - core_mass_fraction
+    core, clamped = {}, []
+    for element in set(bulk) | set(mantle):
+        value = (bulk.get(element, 0.0) - mantle_share * mantle.get(element, 0.0)) / core_mass_fraction
+        if value < 0:
+            clamped.append(element)
+            value = 0.0
+        core[element] = value
+    total = sum(core.values())
+    return {el: v / total for el, v in core.items() if v > 0}, sorted(clamped)
+
+
+def load_zones(elements=None):
+    """Return {zone: {'fractions': {el: frac}, 'tracked': sum, 'confidence': [...]}}.
+
+    Includes the derived 'earth_core' zone.
+    """
+    elements = elements or load_elements()
+    rows_by_zone = {}
+    for row in read_csv("composition_inputs.csv"):
+        rows_by_zone.setdefault(row["zone"], []).append(row)
+
+    zones = {}
+    for zone, rows in rows_by_zone.items():
+        fractions = zone_element_fractions(rows, elements)
+        zones[zone] = {
+            "fractions": fractions,
+            "tracked": sum(fractions.values()),
+            "confidence": sorted({r["confidence"] for r in rows}),
+        }
+
+    core, clamped = derive_core(zones["earth_bulk"]["fractions"], zones["earth_mantle"]["fractions"])
+    zones["earth_core"] = {
+        "fractions": core,
+        "tracked": sum(core.values()),
+        "confidence": ["derived"],
+        "clamped_to_zero": clamped,
+    }
+    return zones
+=== END FILE: worldsim/composition.py ===
+
+=== BEGIN FILE: worldsim/constants.py ===
+"""Physical constants and reference values. SI units; the suffix names the unit.
+
+Masses are DERIVED, not entered: spacecraft tracking measures GM (gravitational
+constant times mass) far more precisely than G itself, so GM is the primary input
+and mass = GM / G. Every sourced value lists its source_id (see DATA_SOURCES.md)
+and its standard uncertainty as *_SIGMA. An uncertainty that is not known is left
+out, never set to zero.
+"""
+
+import math
+
+# --- Fundamental constants -------------------------------------------------
+G = 6.67430e-11               # m^3 kg^-1 s^-2   S-CODATA-2022 (same value as CODATA 2018)
+G_SIGMA = 0.00015e-11         # standard uncertainty, relative 2.2e-5
+N_A = 6.02214076e23           # 1/mol, exact by SI definition (S-SI-2019)
+
+# --- Moon ------------------------------------------------------------------
+GM_MOON_M3_S2 = 4902.800e9        # S-JPL-SAT-PHYS: 4902.800 +/- 0.001 km^3/s^2, ephemeris DE440
+GM_MOON_SIGMA_M3_S2 = 0.001e9
+R_MOON_M = 1737.4e3               # S-JPL-SAT-PHYS: volumetric mean radius 1737.4 +/- 0.1 km
+R_MOON_SIGMA_M = 0.1e3
+MOON_MEAN_DENSITY_REF_KG_M3 = 3344.0  # S-JPL-SAT-PHYS: 3.344 +/- 0.001 g/cm^3
+MOON_MEAN_DENSITY_REF_SIGMA_KG_M3 = 1.0
+
+M_MOON_KG = GM_MOON_M3_S2 / G     # 7.345789e22 kg (derived)
+
+# Kept as records, not used by the model. Do not average them in.
+M_MOON_LEGACY_KG = 7.342e22           # v0.1.0 value; source unknown; 0.052% below GM/G
+M_MOON_NASA_FACTSHEET_KG = 7.346e22   # S-NASA-MOON-FACT, rounded to 4 figures (agrees with GM/G)
+
+# --- Earth -----------------------------------------------------------------
+GM_EARTH_M3_S2 = 398600.435507e9  # S-JPL-ASTRO-PAR: DE440 Earth GM, km^3/s^2 (no sigma on that page)
+R_EARTH_M = 6.371e6               # volumetric mean radius; PREM surface (S-PREM)
+M_EARTH_KG = GM_EARTH_M3_S2 / G   # 5.97217e24 kg (derived); NASA Earth fact sheet: 5.9722e24
+
+# --- Earth-Moon system -----------------------------------------------------
+EARTH_MOON_DISTANCE_M = 3.844e8   # mean distance, centre to centre (general knowledge; T3 follow-up)
+MOON_SIDEREAL_PERIOD_DAYS = 27.3217  # general knowledge; T3 follow-up
+
+# --- Reference values used only by tests as cross-checks -------------------
+PREM_CENTRAL_PRESSURE_GPA = 363.85   # S-PREM
+EARTH_C_OVER_MR2 = 0.3307            # general knowledge
+MOON_C_OVER_MR2 = 0.393              # general knowledge; NASA fact sheet rounds to 0.394
+
+
+def mass_from_gm(gm, gm_sigma=None, g=G, g_sigma=G_SIGMA):
+    """Mass = GM / G, with its standard uncertainty when gm_sigma is given.
+
+    Assumes the GM and G uncertainties are independent (they come from unrelated
+    measurements), so relative uncertainties add in quadrature.
+    Returns (mass_kg, sigma_kg or None).
+    """
+    mass = gm / g
+    if gm_sigma is None:
+        return mass, None
+    rel = math.hypot(gm_sigma / gm, g_sigma / g)
+    return mass, mass * rel
+
+
+def surface_gravity_from_gm(gm, radius_m, gm_sigma=None, radius_sigma_m=None):
+    """g = GM / R^2. Uses GM directly, so G's uncertainty never enters.
+
+    Returns (g_m_s2, sigma or None). The sigma needs both input sigmas.
+    """
+    g_surface = gm / radius_m**2
+    if gm_sigma is None or radius_sigma_m is None:
+        return g_surface, None
+    rel = math.hypot(gm_sigma / gm, 2.0 * radius_sigma_m / radius_m)
+    return g_surface, g_surface * rel
+=== END FILE: worldsim/constants.py ===
+
+=== BEGIN FILE: worldsim/data.py ===
+"""CSV loading helpers. Every data file lives in ../data and is plain CSV."""
+
+import csv
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+
+def read_csv(relative_name):
+    """Return a list of dicts with stripped string values."""
+    path = DATA_DIR / relative_name
+    with open(path, newline="", encoding="utf-8") as handle:
+        return [
+            {key: (value or "").strip() for key, value in row.items()}
+            for row in csv.DictReader(handle)
+        ]
+=== END FILE: worldsim/data.py ===
+
+=== BEGIN FILE: worldsim/earthmoon.py ===
+"""Earth-Moon two-body geometry. Takes masses from the built bodies, not constants."""
+
+import math
+
+from .constants import EARTH_MOON_DISTANCE_M, G, R_EARTH_M
+
+
+def barycenter_from_earth_centre_m(m_earth, m_moon, distance_m=EARTH_MOON_DISTANCE_M):
+    return distance_m * m_moon / (m_earth + m_moon)
+
+
+def orbital_period_days(m_earth, m_moon, distance_m=EARTH_MOON_DISTANCE_M):
+    """Kepler's third law for the two-body system (ignores the Sun's pull)."""
+    seconds = 2.0 * math.pi * math.sqrt(distance_m**3 / (G * (m_earth + m_moon)))
+    return seconds / 86400.0
+
+
+def earth_gravity_at_moon(m_earth, distance_m=EARTH_MOON_DISTANCE_M):
+    return G * m_earth / distance_m**2
+
+
+def force_on_moon_n(m_earth, m_moon, distance_m=EARTH_MOON_DISTANCE_M):
+    return G * m_earth * m_moon / distance_m**2
+
+
+def lunar_tidal_acceleration_at_earth(m_moon, distance_m=EARTH_MOON_DISTANCE_M, radius_m=R_EARTH_M):
+    """Difference between the Moon's pull on the near side and on Earth's centre."""
+    return 2.0 * G * m_moon * radius_m / distance_m**3
+=== END FILE: worldsim/earthmoon.py ===
+
+=== BEGIN FILE: worldsim/hemispheres.py ===
+"""Latitude-longitude grid, hemisphere splits and per-column mass.
+
+The base model is spherically symmetric, so every hemisphere holds exactly half of
+everything. The hook `lateral_scale(lat_deg, lon_deg)` is where 3D data goes
+(crust thickness, mantle plumes, ocean/land). It multiplies a column's mass; the
+default of 1.0 keeps the symmetric model. Plug a real model in there.
+"""
+
+import math
+
+
+def lateral_scale(lat_deg, lon_deg):  # noqa: ARG001 - hook for 3D data
+    return 1.0
+
+
+def grid_cells(dlat_deg=10.0, dlon_deg=10.0):
+    """Equal-angle cells. Each is {lat, lon, solid_angle_sr, unit_area_fraction}."""
+    cells = []
+    n_lat = int(round(180.0 / dlat_deg))
+    n_lon = int(round(360.0 / dlon_deg))
+    dlon = math.radians(dlon_deg)
+    for i in range(n_lat):
+        lat_lo = -90.0 + i * dlat_deg
+        lat_hi = lat_lo + dlat_deg
+        band = dlon * (math.sin(math.radians(lat_hi)) - math.sin(math.radians(lat_lo)))
+        for j in range(n_lon):
+            lon_lo = -180.0 + j * dlon_deg
+            cells.append(
+                {
+                    "lat": lat_lo + dlat_deg / 2.0,
+                    "lon": lon_lo + dlon_deg / 2.0,
+                    "solid_angle_sr": band,
+                    "area_fraction": band / (4.0 * math.pi),
+                }
+            )
+    return cells
+
+
+def in_hemisphere(cell, spec):
+    """spec: 'north' | 'south' | 'east' | 'west' | ('pole', lat_deg, lon_deg)."""
+    lat, lon = cell["lat"], cell["lon"]
+    if spec == "north":
+        return lat > 0
+    if spec == "south":
+        return lat < 0
+    if spec == "east":
+        return lon > 0
+    if spec == "west":
+        return lon < 0
+    if isinstance(spec, tuple) and spec[0] == "pole":
+        _, plat, plon = spec
+        a, b = math.radians(lat), math.radians(plat)
+        dlon = math.radians(lon - plon)
+        cos_angle = math.sin(a) * math.sin(b) + math.cos(a) * math.cos(b) * math.cos(dlon)
+        return cos_angle > 0
+    raise ValueError(f"unknown hemisphere spec {spec!r}")
+
+
+def hemisphere_report(cells, spec, total_mass_kg, total_atoms):
+    selected = [c for c in cells if in_hemisphere(c, spec)]
+    fraction = sum(c["area_fraction"] * lateral_scale(c["lat"], c["lon"]) for c in selected)
+    return {
+        "hemisphere": spec if isinstance(spec, str) else f"pole@{spec[1]},{spec[2]}",
+        "cells": len(selected),
+        "area_fraction": fraction,
+        "mass_kg": total_mass_kg * fraction,
+        "atoms": total_atoms * fraction,
+    }
+=== END FILE: worldsim/hemispheres.py ===
+
+=== BEGIN FILE: worldsim/moon_interior.py ===
+"""Task T15: test Moon interior models against the Moon's mass AND moment of inertia.
+
+Why this exists
+---------------
+The main Moon scaffold (layers.csv) solves ONE mantle density so the total mass comes
+out right. One number fitted to one observation proves nothing about the interior.
+The Moon gives us a second, independent observation: how its mass is spread out,
+measured by GRAIL as the moment of inertia. A layered model has to match both.
+
+This module:
+  1. integrates spherical shells whose density varies linearly with radius, exactly
+     (closed-form integrals, no step size);
+  2. compares any model with the mass (JPL GM / G) and with GRAIL's solid-Moon moment
+     of inertia, using GRAIL's own radius convention;
+  3. solves a two-parameter mantle (density at its top and its bottom) from those two
+     observations, so the seismic models become the independent check instead.
+
+Important: the published seismic models (Weber 2011, Garcia 2011) were themselves tuned
+to the lunar mass and moment of inertia (Williams et al. 2014 Sect. 7: adjustments of
+less than 0.3%). Reproducing them here checks our transcription and our integrator. It
+is not an independent test of the Moon.
+
+Radii in data/moon_interior_models.csv are in km. "S" means the surface radius and
+"S-40" means 40 km below it, so models follow whatever surface radius is chosen.
+
+Run:  python3 -m worldsim.moon_interior      (prints a report, writes outputs/)
+"""
+
+import argparse
+import json
+import math
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+from . import constants as _c
+from .data import read_csv
+
+FOUR_PI = 4.0 * math.pi
+
+# --- Observed reference values (kept here so this file drops into any project copy) ---
+# S-WILLIAMS-2014 (Williams et al. 2014, JGR Planets 119, 1546, doi:10.1002/2013JE004559), Sect. 5:
+# mean moment of inertia of the SOLID Moon (crust + mantle + solid inner core; the fluid
+# outer core is excluded), normalised with the gravity reference radius R0 = 1738 km.
+GRAIL_IS_OVER_MR2 = 0.392728
+GRAIL_IS_OVER_MR2_SIGMA = 0.000012
+GRAIL_REFERENCE_RADIUS_M = 1738.0e3
+# Williams 2014 Sect. 2 and S-GARCIA-2019 Sect. 2.1: LOLA mean radius, uncertain by under 1 m.
+# Renormalised to this radius GRAIL's value is 0.393112 (both papers state it).
+LOLA_MEAN_RADIUS_M = 1737.151e3
+# S-GARCIA-2019 Sect. 2.2: uppermost-mantle density constraint used for the ISSI models.
+UPPER_MANTLE_RANGE_KG_M3 = (3150.0, 3360.0)
+
+
+def moon_mass_target_kg():
+    """GM / G. Works with either naming used by the project copies (T3)."""
+    if hasattr(_c, "GM_MOON_M3_S2"):
+        gm = _c.GM_MOON_M3_S2
+    elif hasattr(_c, "GM_MOON_KM3_S2"):
+        gm = _c.GM_MOON_KM3_S2 * 1e9
+    else:
+        raise AttributeError("constants.py has no Moon GM; do task T3 first")
+    return gm / _c.G
+
+
+def renormalise_moment(value, from_radius_m, to_radius_m):
+    """I/(M R^2) written for one reference radius, rewritten for another."""
+    return value * (from_radius_m / to_radius_m) ** 2
+
+
+# --- Shells -----------------------------------------------------------------------
+@dataclass(frozen=True)
+class Shell:
+    name: str
+    r_in: float            # m
+    r_out: float           # m
+    rho_in: float          # kg/m3 at r_in
+    rho_out: float         # kg/m3 at r_out
+    fluid: bool = False
+    zone: str = ""
+    source_id: str = ""
+    confidence: str = ""
+
+    @property
+    def slope(self):
+        """d(rho)/dr in kg/m^4 (zero for a constant-density shell)."""
+        width = self.r_out - self.r_in
+        return 0.0 if width == 0 else (self.rho_out - self.rho_in) / width
+
+    @property
+    def intercept(self):
+        """rho at r = 0 if the straight line were extended; rho(r) = intercept + slope * r."""
+        return self.rho_in - self.slope * self.r_in
+
+    def density(self, r):
+        return self.intercept + self.slope * r
+
+    def mass(self):
+        a, b, r1, r2 = self.intercept, self.slope, self.r_in, self.r_out
+        return FOUR_PI * (a * (r2**3 - r1**3) / 3.0 + b * (r2**4 - r1**4) / 4.0)
+
+    def mass_within(self, r):
+        r = min(max(r, self.r_in), self.r_out)
+        return replace(self, r_out=r, rho_out=self.density(r)).mass() if r > self.r_in else 0.0
+
+    def inertia(self):
+        """Moment of inertia about any axis through the centre (kg m^2): (8 pi / 3) * integral rho r^4 dr."""
+        a, b, r1, r2 = self.intercept, self.slope, self.r_in, self.r_out
+        return 8.0 * math.pi / 3.0 * (a * (r2**5 - r1**5) / 5.0 + b * (r2**6 - r1**6) / 6.0)
+
+
+def _radius_km(text, surface_km):
+    text = text.strip().replace(" ", "")
+    if text == "S":
+        return surface_km
+    if text.startswith("S-"):
+        return surface_km - float(text[2:])
+    return float(text)
+
+
+def load_models(surface_radius_m=None, crust_thickness_km=None, crust_density=None):
+    """Read data/moon_interior_models.csv into {model_id: [Shell, ...]} (centre first).
+
+    crust_thickness_km and crust_density override the crust rows, for sensitivity runs.
+    """
+    surface_km = (surface_radius_m or _c.R_MOON_M) / 1000.0
+    rows_by_model = {}
+    for row in read_csv("moon_interior_models.csv"):
+        rows_by_model.setdefault(row["model_id"], []).append(row)
+    models = {}
+    for model_id, rows in rows_by_model.items():
+        moho_old = next(_radius_km(r["r_in_km"], surface_km) for r in rows if r["zone"] == "moon_crust")
+        moho_new = surface_km - crust_thickness_km if crust_thickness_km is not None else moho_old
+        if moho_new <= max(_radius_km(r["r_in_km"], surface_km) for r in rows if r["zone"] != "moon_crust"):
+            raise ValueError(f"{model_id}: crust of {crust_thickness_km} km swallows a whole layer")
+        shells = []
+        for row in rows:
+            r_in = _radius_km(row["r_in_km"], surface_km)
+            r_out = _radius_km(row["r_out_km"], surface_km)
+            r_in = moho_new if abs(r_in - moho_old) < 1e-9 else r_in      # move the Moho on both sides
+            r_out = moho_new if abs(r_out - moho_old) < 1e-9 else r_out
+            rho_in, rho_out = float(row["rho_in_kg_m3"]), float(row["rho_out_kg_m3"])
+            if row["zone"] == "moon_crust" and crust_density is not None:
+                rho_in = rho_out = crust_density
+            shells.append(Shell(row["layer"], r_in * 1e3, r_out * 1e3, rho_in, rho_out, row["fluid"] == "1",
+                                row["zone"], row["source_id"], row["confidence"]))
+        shells.sort(key=lambda s: s.r_in)
+        _check_contiguous(shells)
+        models[model_id] = shells
+    return models
+
+
+def _check_contiguous(shells):
+    if abs(shells[0].r_in) > 1e-6:
+        raise ValueError(f"first shell {shells[0].name} does not start at the centre")
+    for lower, upper in zip(shells, shells[1:]):
+        if abs(lower.r_out - upper.r_in) > 1e-3:
+            raise ValueError(f"gap or overlap between {lower.name} and {upper.name}")
+        if upper.r_in >= upper.r_out:
+            raise ValueError(f"shell {upper.name} has zero or negative thickness")
+
+
+def shells_from_scaffold():
+    """The main project's Moon (layers.csv, mantle solved to the mass) as Shells."""
+    from .bodies import build_moon
+    shells = []
+    for layer in build_moon().layers:
+        if layer.model != "const":
+            raise ValueError(f"scaffold layer {layer.name} uses model {layer.model}; only const is converted")
+        rho = layer.p[0]
+        shells.append(Shell(layer.name, layer.r_in, layer.r_out, rho, rho,
+                            fluid="outer_core" in layer.name, zone=layer.zone,
+                            source_id="layers.csv", confidence=layer.confidence))
+    _check_contiguous(shells)
+    return shells
+
+
+# --- Summaries --------------------------------------------------------------------
+def central_pressure_pa(shells, step_m=1000.0):
+    """Hydrostatic pressure at the centre: integral of rho * g dr from the surface down.
+
+    g uses the exact enclosed mass, so the only approximation is the midpoint rule in r.
+    """
+    pressure = 0.0
+    mass_below = []
+    total = 0.0
+    for s in shells:
+        mass_below.append(total)
+        total += s.mass()
+    for s, m0 in zip(shells, mass_below):
+        n = max(4, math.ceil((s.r_out - s.r_in) / step_m))
+        h = (s.r_out - s.r_in) / n
+        for k in range(n):
+            r = s.r_in + (k + 0.5) * h
+            g = _c.G * (m0 + s.mass_within(r)) / r**2
+            pressure += s.density(r) * g * h
+    return pressure
+
+
+def summarize(shells, mass_target_kg=None):
+    """Mass, moment of inertia and their misfits for one model. Nothing is fitted here."""
+    mass_target_kg = mass_target_kg or moon_mass_target_kg()
+    surface = shells[-1].r_out
+    mass = sum(s.mass() for s in shells)
+    inertia = sum(s.inertia() for s in shells)
+    inertia_fluid = sum(s.inertia() for s in shells if s.fluid)
+    inertia_solid = inertia - inertia_fluid
+    is_norm = inertia_solid / (mass * GRAIL_REFERENCE_RADIUS_M**2)
+    mantle = [s for s in shells if s.zone == "moon_mantle"]
+    core_mass = sum(s.mass() for s in shells if s.zone == "moon_core")
+    return {
+        "surface_radius_km": surface / 1e3,
+        "mass_kg": mass,
+        "mass_misfit_pct": 100.0 * (mass / mass_target_kg - 1.0),
+        "mean_density_kg_m3": mass / (FOUR_PI / 3.0 * surface**3),
+        "I_over_MR2_whole_at_surface": inertia / (mass * surface**2),
+        "Is_over_MR2_at_1738km": is_norm,
+        "Is_misfit_sigma": (is_norm - GRAIL_IS_OVER_MR2) / GRAIL_IS_OVER_MR2_SIGMA,
+        "Is_misfit_pct": 100.0 * (is_norm / GRAIL_IS_OVER_MR2 - 1.0),
+        "fluid_core_mass_fraction": sum(s.mass() for s in shells if s.fluid) / mass,
+        "core_mass_fraction": core_mass / mass,
+        "fluid_inertia_fraction": inertia_fluid / inertia,
+        "mantle_top_density_kg_m3": mantle[-1].rho_out if mantle else float("nan"),
+        "mantle_bottom_density_kg_m3": mantle[0].rho_in if mantle else float("nan"),
+        "central_pressure_GPa": central_pressure_pa(shells) / 1e9,
+    }
+
+
+# --- Two-constraint mantle ----------------------------------------------------------
+def solve_linear_mantle(shells, mass_target_kg=None, is_target=GRAIL_IS_OVER_MR2,
+                        reference_radius_m=GRAIL_REFERENCE_RADIUS_M):
+    """Replace every mantle shell by ONE shell whose density is a straight line in radius,
+    with its two end densities chosen so the model matches the mass AND GRAIL's
+    solid-Moon moment of inertia.
+
+    Mass and moment of inertia are both linear in the density, so this is an exact
+    2 x 2 linear solve, not an iteration. Two numbers in, two numbers out: after this,
+    neither mass nor moment of inertia tests the model. The tests are the mantle
+    densities that come out, compared with the seismic models and with physical sense.
+    Returns (new_shells, (rho_top, rho_bottom)).
+    """
+    mass_target_kg = mass_target_kg or moon_mass_target_kg()
+    mantle = [s for s in shells if s.zone == "moon_mantle"]
+    if not mantle:
+        raise ValueError("model has no moon_mantle shells to solve")
+    i0 = shells.index(mantle[0])
+    if shells[i0:i0 + len(mantle)] != mantle:
+        raise ValueError("mantle shells must be contiguous")
+    r1, r2 = mantle[0].r_in, mantle[-1].r_out
+    fixed = shells[:i0] + shells[i0 + len(mantle):]
+
+    fixed_mass = sum(s.mass() for s in fixed)
+    fixed_solid_inertia = sum(s.inertia() for s in fixed if not s.fluid)
+    target_inertia = is_target * mass_target_kg * reference_radius_m**2
+
+    # rho(r) = a + b r on [r1, r2]
+    m_a, m_b = FOUR_PI * (r2**3 - r1**3) / 3.0, FOUR_PI * (r2**4 - r1**4) / 4.0
+    i_a, i_b = 8.0 * math.pi / 15.0 * (r2**5 - r1**5), 8.0 * math.pi / 18.0 * (r2**6 - r1**6)
+    rhs_m = mass_target_kg - fixed_mass
+    rhs_i = target_inertia - fixed_solid_inertia
+    det = m_a * i_b - m_b * i_a
+    a = (rhs_m * i_b - m_b * rhs_i) / det
+    b = (m_a * rhs_i - rhs_m * i_a) / det
+    rho_bottom, rho_top = a + b * r1, a + b * r2
+    solved = Shell("mantle_linear_solved", r1, r2, rho_bottom, rho_top, False, "moon_mantle",
+                   "SOLVED-MASS-AND-MOI", "derived")
+    return shells[:i0] + [solved] + shells[i0 + len(mantle):], (rho_top, rho_bottom)
+
+
+def sensitivity(crust_thicknesses_km=(34.0, 40.0, 43.0), crust_densities=(2550.0, 2760.0),
+                core_models=("weber2011", "garcia2011")):
+    """Solve the two-constraint mantle over a grid of crust and core choices.
+
+    Crust ranges: S-WIECZOREK-2013 (34-43 km average thickness, 2550 kg/m3 bulk density) and
+    S-WILLIAMS-2014 (2760 kg/m3 average in the seismic base models).
+    """
+    rows = []
+    for core in core_models:
+        for thickness in crust_thicknesses_km:
+            for density in crust_densities:
+                shells = load_models(crust_thickness_km=thickness, crust_density=density)[core]
+                solved, (top, bottom) = solve_linear_mantle(shells)
+                summary = summarize(solved)
+                mantle = next(s for s in solved if s.zone == "moon_mantle")
+                rows.append({
+                    "core_from": core, "crust_thickness_km": thickness, "crust_density_kg_m3": density,
+                    "mantle_top_kg_m3": top, "mantle_bottom_kg_m3": bottom,
+                    "mantle_gradient_kg_m3_per_100km": 100e3 * (bottom - top) / (mantle.r_out - mantle.r_in),
+                    "top_in_issi_range": UPPER_MANTLE_RANGE_KG_M3[0] <= top <= UPPER_MANTLE_RANGE_KG_M3[1],
+                    "central_pressure_GPa": summary["central_pressure_GPa"],
+                })
+    return rows
+
+
+# --- Crust with porosity that closes with depth --------------------------------------
+def porous_crust_shells(moho_radius_m, surface_radius_m, surface_density, grain_density, closure_depth_km):
+    """Crust whose density rises in a straight line from surface_density at the surface to
+    grain_density at closure_depth_km (where impact fractures have been squeezed shut), and
+    stays at grain_density down to the Moho. closure_depth_km = 0 gives a uniform crust.
+
+    If the closure depth is below the Moho, the line is cut at the Moho.
+    """
+    thickness = surface_radius_m - moho_radius_m
+    closure = closure_depth_km * 1e3
+    if closure <= 0.0 or surface_density == grain_density:
+        return [Shell("crust", moho_radius_m, surface_radius_m, grain_density, grain_density,
+                      zone="moon_crust", source_id="crust-scenario", confidence="low")]
+    if closure >= thickness:
+        rho_moho = surface_density + (grain_density - surface_density) * thickness / closure
+        return [Shell("crust_porous", moho_radius_m, surface_radius_m, rho_moho, surface_density,
+                      zone="moon_crust", source_id="crust-scenario", confidence="low")]
+    r_closure = surface_radius_m - closure
+    return [
+        Shell("crust_compacted", moho_radius_m, r_closure, grain_density, grain_density,
+              zone="moon_crust", source_id="crust-scenario", confidence="low"),
+        Shell("crust_porous", r_closure, surface_radius_m, grain_density, surface_density,
+              zone="moon_crust", source_id="crust-scenario", confidence="low"),
+    ]
+
+
+def load_crust_scenarios():
+    return {row["scenario_id"]: row for row in read_csv("moon_crust_scenarios.csv")}
+
+
+def with_crust_scenario(core_model, crust_thickness_km, scenario):
+    """A model from moon_interior_models.csv with its crust replaced by a crust scenario row."""
+    shells = load_models(crust_thickness_km=crust_thickness_km)[core_model]
+    crust = [s for s in shells if s.zone == "moon_crust"]
+    others = [s for s in shells if s.zone != "moon_crust"]
+    new_crust = porous_crust_shells(crust[0].r_in, crust[-1].r_out,
+                                    float(scenario["surface_density_kg_m3"]),
+                                    float(scenario["grain_density_kg_m3"]),
+                                    float(scenario["closure_depth_km"]))
+    result = others + new_crust
+    _check_contiguous(result)
+    return result
+
+
+def crust_scenario_table(core_model="weber2011", thicknesses_km=(34.0, 40.0, 43.0)):
+    """Solve the two-constraint mantle under every crust scenario and thickness.
+
+    The physical test is whether the solved uppermost mantle stays inside the ISSI range
+    (S-GARCIA-2019) and whether density rises with depth.
+    """
+    rows = []
+    for scenario_id, scenario in load_crust_scenarios().items():
+        for thickness in thicknesses_km:
+            shells = with_crust_scenario(core_model, thickness, scenario)
+            solved, (top, bottom) = solve_linear_mantle(shells)
+            crust = [s for s in solved if s.zone == "moon_crust"]
+            crust_mass = sum(s.mass() for s in crust)
+            crust_volume = FOUR_PI / 3.0 * (crust[-1].r_out**3 - crust[0].r_in**3)
+            rows.append({
+                "crust_scenario": scenario_id, "core_from": core_model, "crust_thickness_km": thickness,
+                "crust_mean_density_kg_m3": crust_mass / crust_volume,
+                "mantle_top_kg_m3": top, "mantle_bottom_kg_m3": bottom,
+                "top_in_issi_range": UPPER_MANTLE_RANGE_KG_M3[0] <= top <= UPPER_MANTLE_RANGE_KG_M3[1],
+                "density_rises_with_depth": bottom > top,
+                "source_id": scenario["source_id"], "confidence": scenario["confidence"],
+            })
+    return rows
+
+
+# --- Report -----------------------------------------------------------------------
+def run(out_dir=None):
+    models = load_models()
+    named = {"scaffold (layers.csv)": shells_from_scaffold()}
+    named.update({f"{k} (relayed)": v for k, v in models.items()})
+    for core in ("weber2011", "garcia2011"):
+        named[f"two-constraint mantle, {core} core and crust"], _ = solve_linear_mantle(models[core])
+    summaries = {name: summarize(shells) for name, shells in named.items()}
+    sens = sensitivity()
+    crust_rows = crust_scenario_table()
+    if out_dir:
+        out = Path(out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        with open(out / "moon_interior_summary.json", "w", encoding="utf-8") as handle:
+            json.dump({
+                "observed": {
+                    "mass_kg_gm_over_g": moon_mass_target_kg(),
+                    "grail_Is_over_MR2_at_1738km": GRAIL_IS_OVER_MR2,
+                    "grail_sigma": GRAIL_IS_OVER_MR2_SIGMA,
+                    "grail_at_lola_radius": renormalise_moment(GRAIL_IS_OVER_MR2, GRAIL_REFERENCE_RADIUS_M,
+                                                               LOLA_MEAN_RADIUS_M),
+                },
+                "models": summaries,
+                "sensitivity": sens,
+                "crust_scenarios": crust_rows,
+            }, handle, indent=2)
+        _write_csv(out / "moon_interior_models.csv", [dict(model=k, **v) for k, v in summaries.items()])
+        _write_csv(out / "moon_interior_sensitivity.csv", sens)
+        _write_csv(out / "moon_crust_scenarios_solved.csv", crust_rows)
+    return summaries, sens, crust_rows
+
+
+def _write_csv(path, rows):
+    import csv
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: (f"{v:.6g}" if isinstance(v, float) else v) for k, v in row.items()})
+
+
+def main():
+    parser = argparse.ArgumentParser(description="T15: Moon interior models vs mass and moment of inertia.")
+    parser.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "outputs"))
+    args = parser.parse_args()
+    summaries, sens, crust_rows = run(args.out)
+    print(f"Observed: mass {moon_mass_target_kg():.5e} kg (JPL GM / G);"
+          f" solid-Moon Is/MR^2 {GRAIL_IS_OVER_MR2} +/- {GRAIL_IS_OVER_MR2_SIGMA} at R = 1738 km (GRAIL)\n")
+    print(f"{'model':<46}{'mass':>9}{'Is/MR2':>10}{'off by':>10}{'mantle top':>12}{'bottom':>8}{'P0 GPa':>8}")
+    for name, s in summaries.items():
+        print(f"{name:<46}{s['mass_misfit_pct']:>+8.2f}%{s['Is_over_MR2_at_1738km']:>10.5f}"
+              f"{s['Is_misfit_sigma']:>+9.0f}s{s['mantle_top_density_kg_m3']:>12.0f}"
+              f"{s['mantle_bottom_density_kg_m3']:>8.0f}{s['central_pressure_GPa']:>8.2f}")
+    print("\n(s = GRAIL standard deviations. Two-constraint rows match mass and Is by construction.)")
+    print("\nTwo-constraint mantle over crust and core choices (kg/m3):")
+    print(f"{'core':<12}{'crust km':>9}{'crust rho':>10}{'top':>8}{'bottom':>8}{'per 100 km':>11}{'top in ISSI range':>19}")
+    for row in sens:
+        print(f"{row['core_from']:<12}{row['crust_thickness_km']:>9.0f}{row['crust_density_kg_m3']:>10.0f}"
+              f"{row['mantle_top_kg_m3']:>8.0f}{row['mantle_bottom_kg_m3']:>8.0f}"
+              f"{row['mantle_gradient_kg_m3_per_100km']:>11.1f}{str(row['top_in_issi_range']):>19}")
+    print("\nCrust scenarios (porosity closing with depth), Weber core, mantle solved from mass + moment (kg/m3):")
+    print(f"{'scenario':<28}{'km':>4}{'crust mean':>11}{'mantle top':>11}{'bottom':>8}{'top in ISSI range':>19}")
+    for row in crust_rows:
+        print(f"{row['crust_scenario']:<28}{row['crust_thickness_km']:>4.0f}{row['crust_mean_density_kg_m3']:>11.0f}"
+              f"{row['mantle_top_kg_m3']:>11.0f}{row['mantle_bottom_kg_m3']:>8.0f}{str(row['top_in_issi_range']):>19}")
+    print(f"\nWrote moon_interior_summary.json, moon_interior_models.csv, moon_interior_sensitivity.csv,"
+          f" moon_crust_scenarios_solved.csv to {args.out}")
+
+
+if __name__ == "__main__":
+    main()
+=== END FILE: worldsim/moon_interior.py ===
+
+=== BEGIN FILE: worldsim/moonbase.py ===
+"""Hook from the planet models to the moon base lists and loads.
+
+Uses the Moon's own surface gravity from the layered model, not a typed-in 1.62.
+The earlier master list lives in data/moon_base/jericho_moon_base_master.csv.
+"""
+
+from .data import read_csv
+
+HABITAT_PRESSURE_KPA = 101.3
+SHIELD_GOAL_G_CM2 = 20.0      # NASA suggested solar-particle shielding goal (see DATA_SOURCES.md)
+REGOLITH_DENSITY_KG_M3 = 1734.0  # Project Chrono CRM lunar example value
+
+
+def load_master_list():
+    return read_csv("moon_base/jericho_moon_base_master.csv")
+
+
+def shield_depth_m(density_kg_m3=REGOLITH_DENSITY_KG_M3, goal_g_cm2=SHIELD_GOAL_G_CM2):
+    """Depth of soil that gives `goal_g_cm2` of shielding. 1 g/cm2 = 10 kg/m2."""
+    return goal_g_cm2 * 10.0 / density_kg_m3
+
+
+def overburden_kpa(depth_m, gravity_m_s2, density_kg_m3=REGOLITH_DENSITY_KG_M3):
+    return density_kg_m3 * gravity_m_s2 * depth_m / 1000.0
+
+
+def habitat_loads(moon_gravity_m_s2, depths_m=(0.5, 1, 2, 3, 5)):
+    rows = []
+    for depth in depths_m:
+        cover = overburden_kpa(depth, moon_gravity_m_s2)
+        rows.append(
+            {
+                "depth_m": depth,
+                "regolith_cover_kPa": cover,
+                "habitat_pressure_kPa": HABITAT_PRESSURE_KPA,
+                "net_outward_kPa": HABITAT_PRESSURE_KPA - cover,
+            }
+        )
+    return rows
+=== END FILE: worldsim/moonbase.py ===
+
+=== BEGIN FILE: worldsim/report.py ===
+"""Run the whole simulation and return one JSON-friendly dict, plus CSV writers."""
+
+import csv
+from pathlib import Path
+
+from . import __version__
+from .atoms import atoms_by_zone, total_atoms, totals_by_element
+from .bodies import build_earth, build_moon
+from .composition import load_elements, load_zones
+from .earthmoon import (
+    barycenter_from_earth_centre_m,
+    earth_gravity_at_moon,
+    force_on_moon_n,
+    lunar_tidal_acceleration_at_earth,
+    orbital_period_days,
+)
+from .hemispheres import grid_cells, hemisphere_report
+from .moonbase import habitat_loads, shield_depth_m
+
+HEMISPHERES = ["north", "south", "east", "west", ("pole", 47.2, -1.6)]
+
+
+def _body_summary(body, zone_table):
+    return {
+        "solid_mass_kg": body.solid_mass,
+        "total_model_mass_kg": body.total_mass,
+        "surface_gravity_m_s2": body.surface_gravity,
+        "central_pressure_GPa": body.central_pressure / 1e9,
+        "c_over_mr2": body.c_over_mr2(),
+        "layer_masses_kg": body.layer_masses(),
+        "zone_masses_kg": body.zone_masses(),
+        "total_atoms": total_atoms(zone_table),
+        "untracked_mass_kg": sum(z["untracked_kg"] for z in zone_table.values()),
+    }
+
+
+def run_all():
+    elements = load_elements()
+    zones = load_zones(elements)
+    earth, moon = build_earth(), build_moon()
+    earth_atoms = atoms_by_zone(earth, zones, elements)
+    moon_atoms = atoms_by_zone(moon, zones, elements)
+
+    earth_summary = _body_summary(earth, earth_atoms)
+    moon_summary = _body_summary(moon, moon_atoms)
+    moon_summary["mantle_density_kg_m3"] = next(
+        l.p[0] for l in moon.layers if l.name == "mantle"
+    )
+
+    cells = grid_cells(10.0, 10.0)
+    hemispheres = [
+        hemisphere_report(cells, spec, earth_summary["total_model_mass_kg"], earth_summary["total_atoms"])
+        for spec in HEMISPHERES
+    ]
+
+    m_e, m_m = earth.solid_mass, moon.solid_mass
+    system = {
+        "barycenter_from_earth_centre_km": barycenter_from_earth_centre_m(m_e, m_m) / 1000.0,
+        "orbital_period_days": orbital_period_days(m_e, m_m),
+        "earth_gravity_at_moon_m_s2": earth_gravity_at_moon(m_e),
+        "force_on_moon_N": force_on_moon_n(m_e, m_m),
+        "lunar_tidal_acceleration_at_earth_m_s2": lunar_tidal_acceleration_at_earth(m_m),
+    }
+
+    return {
+        "worldsim_version": __version__,
+        "earth": earth_summary,
+        "moon": moon_summary,
+        "earth_moon_system": system,
+        "hemispheres_earth": hemispheres,
+        "moon_base": {
+            "moon_surface_gravity_m_s2": moon.surface_gravity,
+            "shield_depth_m_for_20_g_cm2": shield_depth_m(),
+            "habitat_loads": habitat_loads(moon.surface_gravity),
+        },
+        "zones": {z: {"tracked": v["tracked"], "confidence": v["confidence"]} for z, v in zones.items()},
+        "_objects": {
+            "earth": earth, "moon": moon, "earth_atoms": earth_atoms, "moon_atoms": moon_atoms,
+            "zones": zones, "cells": cells,
+        },
+    }
+
+
+def _write(path, rows, fields):
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def write_outputs(result, out_dir):
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    objs = result["_objects"]
+
+    for name in ("earth", "moon"):
+        rows = objs[name].profile_rows()
+        _write(out / f"{name}_profile.csv", rows, list(rows[0]))
+
+    for name in ("earth", "moon"):
+        table = objs[f"{name}_atoms"]
+        rows = []
+        for zone, data in table.items():
+            for element, vals in data["elements"].items():
+                rows.append(
+                    {"zone": zone, "element": element, "mass_kg": vals["mass_kg"], "atoms": vals["atoms"]}
+                )
+        _write(out / f"{name}_atoms_by_zone_element.csv", rows, ["zone", "element", "mass_kg", "atoms"])
+        totals = totals_by_element(table)
+        trows = [
+            {"element": el, "mass_kg": v["mass_kg"], "atoms": v["atoms"]}
+            for el, v in sorted(totals.items(), key=lambda kv: -kv[1]["atoms"])
+        ]
+        _write(out / f"{name}_atoms_totals.csv", trows, ["element", "mass_kg", "atoms"])
+
+    total_mass = result["earth"]["total_model_mass_kg"]
+    total_at = result["earth"]["total_atoms"]
+    grid_rows = []
+    for cell in objs["cells"]:
+        grid_rows.append(
+            {
+                "lat": cell["lat"], "lon": cell["lon"],
+                "solid_angle_sr": cell["solid_angle_sr"],
+                "column_mass_kg": total_mass * cell["area_fraction"],
+                "column_atoms": total_at * cell["area_fraction"],
+            }
+        )
+    _write(out / "earth_grid_10deg.csv", grid_rows, list(grid_rows[0]))
+
+    import json
+
+    clean = {k: v for k, v in result.items() if k != "_objects"}
+    with open(out / "summary.json", "w", encoding="utf-8") as handle:
+        json.dump(clean, handle, indent=2, default=str)
+    return out
+=== END FILE: worldsim/report.py ===
+
+=== BEGIN FILE: tests/__init__.py ===
+
+=== END FILE: tests/__init__.py ===
+
+=== BEGIN FILE: tests/test_moon_interior.py ===
+"""T15 checks: exact shell integrals, transcription of published models, two-constraint mantle.
+
+Run:  python3 -m unittest discover -s tests -t .
+Reference numbers come from Williams et al. 2014 (S-WILLIAMS-2014) unless a test says otherwise.
+"""
+
+import math
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+from worldsim import moon_interior as mi
+from worldsim.constants import G
+from worldsim.moon_interior import (
+    GRAIL_IS_OVER_MR2,
+    GRAIL_REFERENCE_RADIUS_M,
+    LOLA_MEAN_RADIUS_M,
+    UPPER_MANTLE_RANGE_KG_M3,
+    Shell,
+    crust_scenario_table,
+    load_crust_scenarios,
+    load_models,
+    moon_mass_target_kg,
+    porous_crust_shells,
+    renormalise_moment,
+    sensitivity,
+    shells_from_scaffold,
+    solve_linear_mantle,
+    summarize,
+    with_crust_scenario,
+)
+
+MODELS = load_models()
+
+
+def _fractions(shells):
+    mass = sum(s.mass() for s in shells)
+    inertia = sum(s.inertia() for s in shells)
+    fluid = [s for s in shells if s.fluid]
+    inner = [s for s in shells if s.name == "inner_core"]
+    return (sum(s.mass() for s in fluid) / mass, sum(s.mass() for s in inner) / mass,
+            sum(s.inertia() for s in fluid) / inertia, sum(s.inertia() for s in inner) / inertia)
+
+
+class TestShellIntegrals(unittest.TestCase):
+    def test_uniform_sphere(self):
+        r, rho = 1.0e6, 3000.0
+        s = Shell("ball", 0.0, r, rho, rho)
+        self.assertAlmostEqual(s.mass() / (4.0 / 3.0 * math.pi * r**3 * rho), 1.0, places=12)
+        self.assertAlmostEqual(s.inertia() / (s.mass() * r**2), 0.4, places=12)
+
+    def test_linear_shell_matches_brute_force_sum(self):
+        s = Shell("mantle", 380e3, 1697.4e3, 3442.0, 3312.0)
+        n = 20000
+        h = (s.r_out - s.r_in) / n
+        mids = [s.r_in + (k + 0.5) * h for k in range(n)]
+        mass = sum(s.density(r) * 4.0 * math.pi * r**2 * h for r in mids)
+        inertia = sum(s.density(r) * 8.0 * math.pi / 3.0 * r**4 * h for r in mids)
+        self.assertAlmostEqual(mass / s.mass(), 1.0, places=7)
+        self.assertAlmostEqual(inertia / s.inertia(), 1.0, places=7)
+
+    def test_density_line_hits_both_ends(self):
+        s = Shell("m", 500e3, 1500e3, 3450.0, 3300.0)
+        self.assertAlmostEqual(s.density(500e3), 3450.0, places=9)
+        self.assertAlmostEqual(s.density(1500e3), 3300.0, places=9)
+
+    def test_mass_within(self):
+        s = Shell("m", 500e3, 1500e3, 3450.0, 3300.0)
+        self.assertEqual(s.mass_within(400e3), 0.0)
+        self.assertAlmostEqual(s.mass_within(1500e3) / s.mass(), 1.0, places=12)
+        self.assertLess(s.mass_within(900e3), s.mass_within(1000e3))
+
+
+class TestReferenceConventions(unittest.TestCase):
+    def test_renormalisation_reproduces_williams(self):
+        # Williams 2014 Sect. 5: 0.392728 at 1738 km becomes 0.393112 at 1737.151 km.
+        value = renormalise_moment(GRAIL_IS_OVER_MR2, GRAIL_REFERENCE_RADIUS_M, LOLA_MEAN_RADIUS_M)
+        self.assertAlmostEqual(value, 0.393112, delta=0.000001)
+
+    def test_mass_target_is_gm_over_g(self):
+        self.assertAlmostEqual(moon_mass_target_kg() / 7.345789e22, 1.0, places=6)
+
+    def test_mass_target_accepts_km3_naming(self):
+        # The v0.1.3 master names the constant GM_MOON_KM3_S2 (km^3/s^2).
+        fake = SimpleNamespace(G=G, GM_MOON_KM3_S2=4902.800, R_MOON_M=1737.4e3)
+        with mock.patch.object(mi, "_c", fake):
+            self.assertAlmostEqual(moon_mass_target_kg() / 7.345789e22, 1.0, places=6)
+
+
+class TestPublishedModelTranscription(unittest.TestCase):
+    """Our rows must reproduce Williams 2014 Table 6, which lists these models' core fractions."""
+
+    def test_weber_core_fractions(self):
+        mf, mi_, if_, ii = _fractions(MODELS["weber2011"])
+        self.assertAlmostEqual(mf, 0.0064, delta=0.00006)
+        self.assertAlmostEqual(mi_, 0.0063, delta=0.00006)
+        self.assertAlmostEqual(if_, 3.0e-4, delta=0.1e-4)
+        self.assertAlmostEqual(ii, 1.2e-4, delta=0.1e-4)
+
+    def test_garcia_core_fraction(self):
+        mf, mi_, _if, _ii = _fractions(MODELS["garcia2011"])
+        self.assertAlmostEqual(mf, 0.0162, delta=0.00006)
+        self.assertEqual(mi_, 0.0)
+
+    def test_published_models_close_to_observed(self):
+        # Williams 2014: both were adjusted by under 0.3% to fit mass and moment. The relayed
+        # mantle values and the straight-line Garcia mantle get 0.5%.
+        for name in ("weber2011", "garcia2011"):
+            s = summarize(MODELS[name])
+            self.assertLess(abs(s["mass_misfit_pct"]), 0.5, name)
+            self.assertLess(abs(s["Is_misfit_pct"]), 0.5, name)
+
+    def test_density_order(self):
+        for name, shells in MODELS.items():
+            core = min(s.rho_in for s in shells if s.zone == "moon_core")
+            mantle = [s for s in shells if s.zone == "moon_mantle"]
+            crust = max(s.rho_out for s in shells if s.zone == "moon_crust")
+            self.assertGreater(core, max(max(s.rho_in, s.rho_out) for s in mantle), name)
+            self.assertGreater(min(min(s.rho_in, s.rho_out) for s in mantle), crust, name)
+
+    def test_only_outer_cores_are_fluid(self):
+        for name, shells in MODELS.items():
+            for s in shells:
+                self.assertEqual(s.fluid, s.zone == "moon_core" and s.name != "inner_core", (name, s.name))
+
+
+class TestTwoConstraintMantle(unittest.TestCase):
+    def setUp(self):
+        self.solved, (self.top, self.bottom) = solve_linear_mantle(MODELS["weber2011"])
+        self.summary = summarize(self.solved)
+
+    def test_matches_both_targets_exactly(self):
+        self.assertLess(abs(self.summary["mass_misfit_pct"]), 1e-9)
+        self.assertAlmostEqual(self.summary["Is_over_MR2_at_1738km"], GRAIL_IS_OVER_MR2, places=10)
+
+    def test_replaces_all_mantle_shells_with_one(self):
+        mantle = [s for s in self.solved if s.zone == "moon_mantle"]
+        self.assertEqual(len(mantle), 1)
+        self.assertEqual(len(self.solved), 4)   # inner core, outer core, mantle, crust
+
+    def test_density_rises_with_depth(self):
+        self.assertGreater(self.bottom, self.top)
+
+    def test_top_inside_issi_upper_mantle_range(self):
+        # S-GARCIA-2019 Sect. 2.2: uppermost mantle 3150-3360 kg/m3 (40 km, 2760 kg/m3 crust here).
+        low, high = UPPER_MANTLE_RANGE_KG_M3
+        self.assertTrue(low <= self.top <= high, self.top)
+
+    def test_fluid_core_is_left_out_of_the_solid_moment(self):
+        solid_core = [Shell(s.name, s.r_in, s.r_out, s.rho_in, s.rho_out, False, s.zone)
+                      for s in MODELS["weber2011"]]
+        _, (top_solid, _b) = solve_linear_mantle(solid_core)
+        self.assertNotAlmostEqual(top_solid, self.top, places=3)
+
+    def test_sensitivity_grid_runs_and_stays_physical(self):
+        rows = sensitivity()
+        self.assertEqual(len(rows), 12)
+        for row in rows:
+            self.assertGreaterEqual(row["mantle_bottom_kg_m3"], row["mantle_top_kg_m3"])
+            self.assertTrue(3150.0 < row["mantle_top_kg_m3"] < 3600.0, row)
+
+    def test_crust_that_swallows_a_layer_is_refused(self):
+        with self.assertRaises(ValueError):
+            load_models(crust_thickness_km=300.0)
+
+
+class TestPorousCrust(unittest.TestCase):
+    R = 1737.4e3
+
+    def test_zero_closure_is_uniform(self):
+        shells = porous_crust_shells(self.R - 40e3, self.R, 2550.0, 2550.0, 0.0)
+        self.assertEqual(len(shells), 1)
+        self.assertEqual(shells[0].rho_in, 2550.0)
+
+    def test_two_part_profile_matches_brute_force(self):
+        shells = porous_crust_shells(self.R - 40e3, self.R, 2400.0, 2900.0, 15.0)
+        self.assertEqual(len(shells), 2)
+        n = 40000
+        h = 40e3 / n
+        brute = 0.0
+        for k in range(n):
+            depth = (k + 0.5) * h
+            rho = 2400.0 + 500.0 * depth / 15e3 if depth < 15e3 else 2900.0
+            r = self.R - depth
+            brute += rho * 4.0 * math.pi * r**2 * h
+        self.assertAlmostEqual(sum(s.mass() for s in shells) / brute, 1.0, places=7)
+
+    def test_closure_below_moho_is_cut_at_moho(self):
+        shells = porous_crust_shells(self.R - 40e3, self.R, 2400.0, 2900.0, 80.0)
+        self.assertEqual(len(shells), 1)
+        self.assertAlmostEqual(shells[0].rho_in, 2400.0 + 500.0 * 40.0 / 80.0, places=9)
+
+    def test_scenarios_are_sourced(self):
+        for scenario_id, row in load_crust_scenarios().items():
+            self.assertTrue(row["source_id"].startswith("S-"), scenario_id)
+            self.assertIn(row["confidence"], ("high", "medium", "low", "derived"), scenario_id)
+            self.assertGreaterEqual(float(row["grain_density_kg_m3"]), float(row["surface_density_kg_m3"]))
+
+    def test_solver_hits_targets_with_layered_crust(self):
+        scenario = load_crust_scenarios()["han2014_close10_grain2800"]
+        solved, _ = solve_linear_mantle(with_crust_scenario("weber2011", 40.0, scenario))
+        s = summarize(solved)
+        self.assertLess(abs(s["mass_misfit_pct"]), 1e-9)
+        self.assertAlmostEqual(s["Is_over_MR2_at_1738km"], GRAIL_IS_OVER_MR2, places=10)
+
+    def test_scenario_table_shape(self):
+        rows = crust_scenario_table()
+        self.assertEqual(len(rows), 3 * len(load_crust_scenarios()))
+        for row in rows:
+            self.assertTrue(2300.0 < row["crust_mean_density_kg_m3"] < 2950.0, row)
+
+
+class TestScaffoldComparison(unittest.TestCase):
+    def test_scaffold_summary(self):
+        s = summarize(shells_from_scaffold())
+        self.assertLess(abs(s["mass_misfit_pct"]), 1e-6)     # solved to the mass, so this is no test
+        self.assertTrue(math.isfinite(s["Is_misfit_sigma"]))  # the moment of inertia IS a test
+
+
+if __name__ == "__main__":
+    unittest.main()
+=== END FILE: tests/test_moon_interior.py ===
+
+=== BEGIN FILE: tests/test_worldsim.py ===
+"""Checks against accepted values. Run:  python3 -m unittest discover -s tests -t .
+
+Tolerances come from the precision of the reference numbers, not from what the code
+happens to output. If a test fails, find out why before widening a tolerance, and
+record the reason in CHANGELOG.md.
+"""
+
+import math
+import unittest
+
+from worldsim.atoms import atoms_by_zone, total_atoms, totals_by_element
+from worldsim.bodies import build_earth, build_moon
+from worldsim.composition import (
+    derive_core,
+    load_elements,
+    load_zones,
+    molar_mass,
+    parse_formula,
+)
+from worldsim.constants import (
+    EARTH_C_OVER_MR2,
+    G,
+    GM_EARTH_M3_S2,
+    GM_MOON_M3_S2,
+    GM_MOON_SIGMA_M3_S2,
+    M_EARTH_KG,
+    M_MOON_KG,
+    M_MOON_LEGACY_KG,
+    M_MOON_NASA_FACTSHEET_KG,
+    MOON_MEAN_DENSITY_REF_KG_M3,
+    MOON_MEAN_DENSITY_REF_SIGMA_KG_M3,
+    R_MOON_M,
+    R_MOON_SIGMA_M,
+    mass_from_gm,
+    surface_gravity_from_gm,
+    MOON_C_OVER_MR2,
+    MOON_SIDEREAL_PERIOD_DAYS,
+    PREM_CENTRAL_PRESSURE_GPA,
+    R_EARTH_M,
+)
+from worldsim.earthmoon import barycenter_from_earth_centre_m, orbital_period_days
+from worldsim.hemispheres import grid_cells, hemisphere_report, in_hemisphere
+from worldsim.moonbase import overburden_kpa, shield_depth_m
+
+ELEMENTS = load_elements()
+ZONES = load_zones(ELEMENTS)
+EARTH = build_earth()
+MOON = build_moon()
+
+
+class TestFormulas(unittest.TestCase):
+    def test_parse(self):
+        self.assertEqual(parse_formula("Al2O3"), {"Al": 2, "O": 3})
+        self.assertEqual(parse_formula("CO2"), {"C": 1, "O": 2})
+
+    def test_bad_formula(self):
+        with self.assertRaises(ValueError):
+            parse_formula("al2o3")
+
+    def test_water_molar_mass(self):
+        self.assertAlmostEqual(molar_mass("H2O", ELEMENTS), 18.015, places=2)
+
+
+class TestComposition(unittest.TestCase):
+    def test_zones_tracked_close_to_one(self):
+        for zone in ("earth_bulk", "earth_mantle", "earth_core", "earth_ocean", "earth_atmosphere"):
+            self.assertGreater(ZONES[zone]["tracked"], 0.996, zone)
+            self.assertLessEqual(ZONES[zone]["tracked"], 1.0000001, zone)
+
+    def test_oxide_conversion_stays_at_or_below_100_percent(self):
+        for zone in ("moon_crust", "moon_mantle", "moon_core"):
+            self.assertLessEqual(ZONES[zone]["tracked"], 1.0000001, zone)
+            self.assertGreater(ZONES[zone]["tracked"], 0.95, zone)
+
+    def test_core_is_mostly_iron_and_nickel(self):
+        core = ZONES["earth_core"]["fractions"]
+        self.assertGreater(core["Fe"] + core["Ni"], 0.88)
+
+    def test_derive_core_mass_balance(self):
+        bulk, mantle = {"A": 0.5, "B": 0.5}, {"A": 0.25, "B": 0.75}
+        core, clamped = derive_core(bulk, mantle, 0.5)
+        self.assertAlmostEqual(core["A"], 0.75)
+        self.assertAlmostEqual(core["B"], 0.25)
+        self.assertEqual(clamped, [])
+
+    def test_derive_core_clamps_negative_and_renormalises(self):
+        bulk, mantle = {"A": 0.9, "B": 0.1}, {"A": 0.7, "B": 0.3}
+        core, clamped = derive_core(bulk, mantle, 0.5)  # B would be -0.1
+        self.assertEqual(clamped, ["B"])
+        self.assertNotIn("B", core)
+        self.assertAlmostEqual(core["A"], 1.0)
+
+
+class TestEarth(unittest.TestCase):
+    def test_mass(self):
+        self.assertLess(abs(EARTH.solid_mass / M_EARTH_KG - 1.0), 0.005)
+
+    def test_surface_gravity(self):
+        self.assertAlmostEqual(EARTH.surface_gravity, 9.82, delta=0.02)
+
+    def test_central_pressure(self):
+        self.assertAlmostEqual(EARTH.central_pressure / 1e9, PREM_CENTRAL_PRESSURE_GPA, delta=3.0)
+
+    def test_moment_of_inertia_factor(self):
+        self.assertAlmostEqual(EARTH.c_over_mr2(), EARTH_C_OVER_MR2, delta=0.005)
+
+    def test_core_mass_fraction(self):
+        zones = EARTH.zone_masses()
+        fraction = zones["earth_core"] / EARTH.solid_mass
+        self.assertTrue(0.32 < fraction < 0.33, fraction)
+
+    def test_atmosphere_surface_pressure(self):
+        # mass of air column over one square metre times g, in kPa
+        mass = EARTH.layer_masses()["atmosphere"]
+        pressure_kpa = mass / (4 * math.pi * R_EARTH_M**2) * EARTH.surface_gravity / 1000
+        self.assertAlmostEqual(pressure_kpa, 101.3, delta=5.0)
+
+    def test_ocean_base_pressure(self):
+        pressure_mpa = EARTH.pressure_at(6.368e6) / 1e6
+        self.assertAlmostEqual(pressure_mpa, 30.0, delta=1.5)  # about 3 km of water
+
+    def test_gravity_zero_at_centre_and_peaks_near_core_boundary(self):
+        self.assertEqual(EARTH.gravity_at(0.0), 0.0)
+        self.assertGreater(EARTH.gravity_at(3.48e6), EARTH.gravity_at(R_EARTH_M))
+
+    def test_mass_within_is_monotonic(self):
+        values = [EARTH.mass_within(r * 1e5) for r in range(1, 64)]
+        self.assertEqual(values, sorted(values))
+
+
+class TestAtoms(unittest.TestCase):
+    TABLE = atoms_by_zone(EARTH, ZONES, ELEMENTS)
+
+    def test_total_atoms_order_of_magnitude(self):
+        total = total_atoms(self.TABLE)
+        self.assertTrue(1.0e50 < total < 1.6e50, total)
+
+    def test_bulk_iron_fraction_matches_published_bulk_earth(self):
+        totals = totals_by_element(self.TABLE)
+        tracked = sum(z["mass_kg"] for z in self.TABLE.values())
+        iron = totals["Fe"]["mass_kg"] / tracked
+        self.assertAlmostEqual(iron, 0.326, delta=0.015)
+
+    def test_bulk_oxygen_fraction_matches_published_bulk_earth(self):
+        totals = totals_by_element(self.TABLE)
+        tracked = sum(z["mass_kg"] for z in self.TABLE.values())
+        self.assertAlmostEqual(totals["O"]["mass_kg"] / tracked, 0.297, delta=0.015)
+
+    def test_atoms_equal_mass_over_molar_mass(self):
+        data = self.TABLE["earth_core"]["elements"]["Fe"]
+        expected = data["mass_kg"] * 1000 / ELEMENTS["Fe"]["molar_mass"] * 6.02214076e23
+        self.assertAlmostEqual(data["atoms"] / expected, 1.0, places=12)
+
+
+class TestHemispheres(unittest.TestCase):
+    CELLS = grid_cells(10.0, 10.0)
+
+    def test_solid_angles_sum_to_4pi(self):
+        self.assertAlmostEqual(sum(c["solid_angle_sr"] for c in self.CELLS), 4 * math.pi, places=9)
+
+    def test_each_hemisphere_is_half(self):
+        for spec in ("north", "south", "east", "west", ("pole", 47.2, -1.6), ("pole", 0.0, 0.0)):
+            report = hemisphere_report(self.CELLS, spec, 1.0, 1.0)
+            self.assertAlmostEqual(report["area_fraction"], 0.5, delta=0.02, msg=str(spec))
+
+    def test_opposite_poles_partition_the_sphere(self):
+        for cell in self.CELLS:
+            self.assertNotEqual(
+                in_hemisphere(cell, ("pole", 30.0, 40.0)),
+                in_hemisphere(cell, ("pole", -30.0, -140.0)),
+            )
+
+
+class TestReferenceConstants(unittest.TestCase):
+    """T3: masses come from JPL GM divided by CODATA G."""
+
+    def test_moon_mass_is_gm_over_g(self):
+        self.assertAlmostEqual(M_MOON_KG / (GM_MOON_M3_S2 / G), 1.0, places=12)
+        self.assertAlmostEqual(M_MOON_KG / 7.34578907e22, 1.0, places=8)
+
+    def test_moon_mass_uncertainty_dominated_by_g(self):
+        _, sigma = mass_from_gm(GM_MOON_M3_S2, GM_MOON_SIGMA_M3_S2)
+        self.assertAlmostEqual(sigma / 1e18, 1.65, delta=0.01)
+
+    def test_moon_mass_agrees_with_nasa_factsheet_rounding(self):
+        # Fact sheet gives 0.07346e24 kg: four significant figures, so +/- 0.00005e24.
+        self.assertLess(abs(M_MOON_KG - M_MOON_NASA_FACTSHEET_KG), 0.0005e22)
+
+    def test_legacy_mass_is_recorded_as_different(self):
+        self.assertAlmostEqual(1.0 - M_MOON_LEGACY_KG / M_MOON_KG, 0.000516, delta=0.000002)
+
+    def test_moon_gravity_from_gm(self):
+        g, sigma = surface_gravity_from_gm(GM_MOON_M3_S2, R_MOON_M, GM_MOON_SIGMA_M3_S2, R_MOON_SIGMA_M)
+        self.assertAlmostEqual(g, 1.624219, places=6)
+        self.assertAlmostEqual(sigma, 0.000187, delta=0.000002)
+
+    def test_moon_mean_density_matches_jpl(self):
+        rho = M_MOON_KG / (4.0 / 3.0 * math.pi * R_MOON_M**3)
+        self.assertLess(abs(rho - MOON_MEAN_DENSITY_REF_KG_M3), 2 * MOON_MEAN_DENSITY_REF_SIGMA_KG_M3)
+
+    def test_earth_mass_matches_nasa_factsheet(self):
+        # Earth fact sheet: 5.9722e24 kg, four decimals in 1e24 kg.
+        self.assertLess(abs(M_EARTH_KG - 5.9722e24), 0.00005e24)
+        self.assertAlmostEqual(M_EARTH_KG * G / GM_EARTH_M3_S2, 1.0, places=12)
+
+
+class TestMoon(unittest.TestCase):
+    def test_mass_matches_target(self):
+        self.assertAlmostEqual(MOON.solid_mass / M_MOON_KG, 1.0, places=9)
+
+    def test_surface_gravity(self):
+        self.assertAlmostEqual(MOON.surface_gravity, 1.62, delta=0.02)
+
+    def test_surface_gravity_matches_gm_over_r2(self):
+        # Integrated model mass is closed to GM/G, so g must equal GM/R^2 closely.
+        expected, _ = surface_gravity_from_gm(GM_MOON_M3_S2, R_MOON_M)
+        self.assertAlmostEqual(MOON.surface_gravity / expected, 1.0, places=6)
+
+    def test_solved_mantle_density_is_physical(self):
+        density = next(l.p[0] for l in MOON.layers if l.name == "mantle")
+        self.assertTrue(3200 < density < 3500, density)
+
+    def test_central_pressure_range(self):
+        self.assertTrue(3.0 < MOON.central_pressure / 1e9 < 7.0)
+
+    def test_moment_of_inertia_factor(self):
+        self.assertAlmostEqual(MOON.c_over_mr2(), MOON_C_OVER_MR2, delta=0.01)
+
+
+class TestEarthMoon(unittest.TestCase):
+    def test_orbital_period(self):
+        period = orbital_period_days(EARTH.solid_mass, MOON.solid_mass)
+        self.assertAlmostEqual(period, MOON_SIDEREAL_PERIOD_DAYS, delta=0.2)
+
+    def test_barycentre_is_inside_earth(self):
+        km = barycenter_from_earth_centre_m(EARTH.solid_mass, MOON.solid_mass) / 1000
+        self.assertAlmostEqual(km, 4670, delta=60)
+        self.assertLess(km, 6371)
+
+
+class TestMoonBase(unittest.TestCase):
+    def test_shield_depth(self):
+        self.assertAlmostEqual(shield_depth_m(1734.0, 20.0), 0.1153, places=3)
+
+    def test_regolith_cover_does_not_hold_air_in(self):
+        self.assertLess(overburden_kpa(3.0, MOON.surface_gravity), 101.3)
+
+
+if __name__ == "__main__":
+    unittest.main()
+=== END FILE: tests/test_worldsim.py ===
+
+=== BEGIN FILE: tools/make_bundle.py ===
+"""Pack the whole project into ONE text file that can be pasted into any AI chat.
+
+    python3 tools/make_bundle.py                 -> PROJECT_BUNDLE.txt
+    python3 tools/make_bundle.py --out my.txt
+
+Format (repeated per file):
+    === BEGIN FILE: relative/path ===
+    ...exact file text...
+    === END FILE: relative/path ===
+
+The other direction is tools/unbundle.py. Generated CSV outputs are left out; run
+`python3 -m worldsim` to recreate them.
+"""
+
+import argparse
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+# Only a marker at the very start of a line can confuse unbundle.py; indented examples are safe.
+MARKER_LINE = re.compile(r"^=== (BEGIN|END) FILE:", re.M)
+TOP_FILES = [
+    "HANDOFF.md", "README.md", "TASKS.md", "DATA_SOURCES.md", "CHANGELOG.md",
+    "PROMPT_FOR_NEXT_AI.md", "project_state.json",
+]
+FOLDERS = [("worldsim", "*.py"), ("tests", "*.py"), ("tools", "*.py"), ("data", "*.csv"),
+           ("data/moon_base", "*.csv"), ("data/moon_base", "*.py")]
+EXTRA = ["outputs/summary.json"]
+
+HEADER = """PROJECT BUNDLE for Jericho WorldSim.
+Read HANDOFF.md first, then TASKS.md. To work on it: save each file below at its path,
+run `python3 -m unittest discover -s tests -t .`, make your changes, run the tests again,
+and reply with ONLY the files you changed, in this same BEGIN/END format, plus a new
+entry at the top of CHANGELOG.md. Do not invent data: mark unverified values confidence=low.
+"""
+
+
+def collect():
+    paths = [ROOT / name for name in TOP_FILES if (ROOT / name).exists()]
+    for folder, pattern in FOLDERS:
+        paths += sorted((ROOT / folder).glob(pattern))
+    paths += [ROOT / name for name in EXTRA if (ROOT / name).exists()]
+    seen, ordered = set(), []
+    for path in paths:
+        if path not in seen and "__pycache__" not in path.parts:
+            seen.add(path)
+            ordered.append(path)
+    return ordered
+
+
+def build():
+    chunks = [HEADER]
+    for path in collect():
+        rel = path.relative_to(ROOT).as_posix()
+        text = path.read_text(encoding="utf-8")
+        if MARKER_LINE.search(text):
+            raise SystemExit(f"{rel} has a line that starts like a bundle marker; indent or reword it")
+        if not text.endswith("\n"):
+            text += "\n"
+        chunks.append(f"=== BEGIN FILE: {rel} ===\n{text}=== END FILE: {rel} ===\n")
+    return "\n".join(chunks)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", default=str(ROOT / "PROJECT_BUNDLE.txt"))
+    args = parser.parse_args()
+    Path(args.out).write_text(build(), encoding="utf-8")
+    size_kb = Path(args.out).stat().st_size / 1024
+    print(f"wrote {args.out} ({size_kb:.0f} KB, {len(collect())} files)")
+
+
+if __name__ == "__main__":
+    main()
+=== END FILE: tools/make_bundle.py ===
+
+=== BEGIN FILE: tools/unbundle.py ===
+"""Rebuild the project folder from a bundle (the format written by make_bundle.py).
+
+    python3 tools/unbundle.py PROJECT_BUNDLE.txt --dest new_folder
+
+Safe by design: refuses absolute paths and '..', and will not overwrite existing
+files unless --force is given. Use it on bundles returned by other AIs.
+"""
+
+import argparse
+import re
+import sys
+from pathlib import Path, PurePosixPath
+
+PATTERN = re.compile(
+    r"^=== BEGIN FILE: (?P<path>.+?) ===\n(?P<body>.*?)^=== END FILE: (?P=path) ===$",
+    re.S | re.M,
+)
+
+
+def safe_relative(path_text):
+    path = PurePosixPath(path_text)
+    if path.is_absolute() or ".." in path.parts or not path.parts:
+        raise ValueError(f"unsafe path in bundle: {path_text!r}")
+    return Path(*path.parts)
+
+
+def unbundle(text, dest, force=False):
+    dest = Path(dest)
+    written = []
+    for match in PATTERN.finditer(text):
+        rel = safe_relative(match.group("path"))
+        target = dest / rel
+        if target.exists() and not force:
+            raise FileExistsError(f"{target} exists; use --force to overwrite")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(match.group("body"), encoding="utf-8")
+        written.append(rel.as_posix())
+    return written
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("bundle")
+    parser.add_argument("--dest", required=True)
+    parser.add_argument("--force", action="store_true")
+    args = parser.parse_args()
+    text = Path(args.bundle).read_text(encoding="utf-8")
+    try:
+        written = unbundle(text, args.dest, args.force)
+    except (ValueError, FileExistsError) as error:
+        sys.exit(f"error: {error}")
+    if not written:
+        sys.exit("error: no files found in bundle")
+    print(f"wrote {len(written)} files to {args.dest}")
+
+
+if __name__ == "__main__":
+    main()
+=== END FILE: tools/unbundle.py ===
+
+=== BEGIN FILE: tools/update_state.py ===
+"""Refresh project_state.json from the code: headline numbers, test result, open tasks.
+
+    python3 tools/update_state.py
+
+Run this before every handoff so the machine-readable state never goes stale.
+"""
+
+import io
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from worldsim import __version__  # noqa: E402
+from worldsim.report import run_all  # noqa: E402
+
+
+def run_tests():
+    suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"), top_level_dir=str(ROOT))
+    result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)
+    return {"ran": result.testsRun, "failures": len(result.failures) + len(result.errors),
+            "passing": result.wasSuccessful()}
+
+
+def open_tasks():
+    text = (ROOT / "TASKS.md").read_text(encoding="utf-8")
+    return re.findall(r"^- \[ \] (T\d+[a-z]?)", text, re.M)
+
+
+def main():
+    result = run_all()
+    e, m, s = result["earth"], result["moon"], result["earth_moon_system"]
+    path = ROOT / "project_state.json"
+    state = json.loads(path.read_text(encoding="utf-8"))
+    state["worldsim_version"] = __version__
+    state["tests"] = run_tests()
+    state["open_task_ids"] = open_tasks()
+    state["headline_results"] = {
+        "earth_mass_kg": e["solid_mass_kg"],
+        "earth_surface_gravity_m_s2": e["surface_gravity_m_s2"],
+        "earth_central_pressure_GPa": e["central_pressure_GPa"],
+        "earth_c_over_mr2": e["c_over_mr2"],
+        "earth_atoms_tracked": e["total_atoms"],
+        "moon_surface_gravity_m_s2": m["surface_gravity_m_s2"],
+        "moon_solved_mantle_density_kg_m3": m["mantle_density_kg_m3"],
+        "moon_atoms_tracked": m["total_atoms"],
+        "orbital_period_days": s["orbital_period_days"],
+        "barycenter_from_earth_centre_km": s["barycenter_from_earth_centre_km"],
+    }
+    path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    print("updated", path.name, "| tests:", state["tests"])
+
+
+if __name__ == "__main__":
+    main()
+=== END FILE: tools/update_state.py ===
+
+=== BEGIN FILE: data/composition_inputs.csv ===
+zone,species,basis,value,source_id,confidence,notes
+earth_bulk,O,element_mass_pct,29.7,S-ARXIV-2505-02641,medium,bulk Earth; used to derive core and to cross-check totals
+earth_bulk,Fe,element_mass_pct,32.6,S-ARXIV-2505-02641,medium,
+earth_bulk,Si,element_mass_pct,15.2,S-ARXIV-2505-02641,medium,
+earth_bulk,Mg,element_mass_pct,15.2,S-ARXIV-2505-02641,medium,
+earth_bulk,Ni,element_mass_pct,1.88,S-ARXIV-2505-02641,medium,18800 ppmw
+earth_bulk,S,element_mass_pct,1.10,S-ARXIV-2505-02641,medium,
+earth_bulk,Ca,element_mass_pct,1.59,S-ARXIV-2505-02641,medium,
+earth_bulk,Al,element_mass_pct,1.48,S-ARXIV-2505-02641,medium,
+earth_bulk,Na,element_mass_pct,0.178,S-ARXIV-2505-02641,medium,1780 ppmw
+earth_bulk,Cr,element_mass_pct,0.455,S-ARXIV-2505-02641,medium,4550 ppmw
+earth_bulk,Mn,element_mass_pct,0.136,S-ARXIV-2505-02641,medium,1360 ppmw
+earth_bulk,Co,element_mass_pct,0.092,S-ARXIV-2505-02641,medium,920 ppmw
+earth_bulk,P,element_mass_pct,0.151,S-ARXIV-2505-02641,medium,1510 ppmw
+earth_bulk,H,element_mass_pct,0.027,S-ARXIV-2505-02641,medium,270 ppmw
+earth_bulk,C,element_mass_pct,0.075,S-ARXIV-2505-02641,medium,750 ppmw
+earth_bulk,K,element_mass_pct,0.017,S-ARXIV-2505-02641,medium,170 ppmw
+earth_bulk,Ti,element_mass_pct,0.0787,S-ARXIV-2505-02641,medium,787 ppmw
+earth_mantle,O,element_mass_pct,44.0,S-ARXIV-2505-02641,medium,bulk silicate Earth (McDonough and Sun 1995 update)
+earth_mantle,Fe,element_mass_pct,6.26,S-ARXIV-2505-02641,medium,
+earth_mantle,Si,element_mass_pct,21.0,S-ARXIV-2505-02641,medium,
+earth_mantle,Mg,element_mass_pct,22.8,S-ARXIV-2505-02641,medium,
+earth_mantle,Ni,element_mass_pct,0.196,S-ARXIV-2505-02641,medium,1960 ppmw
+earth_mantle,S,element_mass_pct,0.025,S-ARXIV-2505-02641,medium,250 ppmw
+earth_mantle,Ca,element_mass_pct,2.39,S-ARXIV-2505-02641,medium,
+earth_mantle,Al,element_mass_pct,2.21,S-ARXIV-2505-02641,medium,
+earth_mantle,Na,element_mass_pct,0.267,S-ARXIV-2505-02641,medium,2670 ppmw
+earth_mantle,Cr,element_mass_pct,0.2625,S-ARXIV-2505-02641,medium,2625 ppmw
+earth_mantle,Mn,element_mass_pct,0.1045,S-ARXIV-2505-02641,medium,1045 ppmw
+earth_mantle,Co,element_mass_pct,0.0105,S-ARXIV-2505-02641,medium,105 ppmw
+earth_mantle,P,element_mass_pct,0.009,S-ARXIV-2505-02641,medium,90 ppmw
+earth_mantle,H,element_mass_pct,0.01,S-ARXIV-2505-02641,medium,100 ppmw
+earth_mantle,C,element_mass_pct,0.012,S-ARXIV-2505-02641,medium,120 ppmw
+earth_mantle,K,element_mass_pct,0.026,S-ARXIV-2505-02641,medium,260 ppmw
+earth_mantle,Ti,element_mass_pct,0.118,S-ARXIV-2505-02641,medium,1180 ppmw
+earth_crust,O,element_mass_pct,46.6,S-TNTECH,low,textbook crust values; 1.5% 'other' is untracked
+earth_crust,Si,element_mass_pct,27.7,S-TNTECH,low,
+earth_crust,Al,element_mass_pct,8.1,S-TNTECH,low,
+earth_crust,Fe,element_mass_pct,5.0,S-TNTECH,low,
+earth_crust,Ca,element_mass_pct,3.6,S-TNTECH,low,
+earth_crust,Na,element_mass_pct,2.8,S-TNTECH,low,
+earth_crust,K,element_mass_pct,2.6,S-TNTECH,low,
+earth_crust,Mg,element_mass_pct,2.1,S-TNTECH,low,
+earth_ocean,H2O,compound_mass_pct,100,S-ASSUMED,medium,pure water; dissolved salt ignored
+earth_atmosphere,N2,compound_mole_frac,0.78084,S-STD-DRY-AIR,medium,standard dry air from general knowledge; not fetched this session
+earth_atmosphere,O2,compound_mole_frac,0.20946,S-STD-DRY-AIR,medium,
+earth_atmosphere,Ar,compound_mole_frac,0.00934,S-STD-DRY-AIR,medium,
+earth_atmosphere,CO2,compound_mole_frac,0.00042,S-STD-DRY-AIR,medium,about 420 ppm; changes every year
+moon_crust,SiO2,compound_mass_pct,44.5,S-ASSUMED,low,approximate highlands rock; UNVERIFIED; replace with Apollo/LRO data
+moon_crust,Al2O3,compound_mass_pct,26.0,S-ASSUMED,low,
+moon_crust,CaO,compound_mass_pct,15.5,S-ASSUMED,low,
+moon_crust,FeO,compound_mass_pct,5.5,S-ASSUMED,low,
+moon_crust,MgO,compound_mass_pct,6.5,S-ASSUMED,low,
+moon_crust,TiO2,compound_mass_pct,0.4,S-ASSUMED,low,
+moon_crust,Na2O,compound_mass_pct,0.4,S-ASSUMED,low,
+moon_mantle,SiO2,compound_mass_pct,45.0,S-ASSUMED,low,approximate bulk silicate Moon; UNVERIFIED; replace with published model
+moon_mantle,MgO,compound_mass_pct,34.0,S-ASSUMED,low,
+moon_mantle,FeO,compound_mass_pct,11.0,S-ASSUMED,low,
+moon_mantle,Al2O3,compound_mass_pct,4.0,S-ASSUMED,low,
+moon_mantle,CaO,compound_mass_pct,3.5,S-ASSUMED,low,
+moon_mantle,TiO2,compound_mass_pct,0.3,S-ASSUMED,low,
+moon_mantle,Cr2O3,compound_mass_pct,0.4,S-ASSUMED,low,
+moon_mantle,MnO,compound_mass_pct,0.15,S-ASSUMED,low,
+moon_mantle,Na2O,compound_mass_pct,0.1,S-ASSUMED,low,
+moon_core,Fe,element_mass_pct,93,S-ASSUMED,low,iron-rich core; sulfur up to about 6% per S-CAVAC; Ni guess
+moon_core,Ni,element_mass_pct,1,S-ASSUMED,low,
+moon_core,S,element_mass_pct,6,S-CAVAC,low,
+=== END FILE: data/composition_inputs.csv ===
+
+=== BEGIN FILE: data/elements.csv ===
+symbol,z,name,molar_mass_g_mol
+H,1,Hydrogen,1.008
+C,6,Carbon,12.011
+N,7,Nitrogen,14.007
+O,8,Oxygen,15.999
+Na,11,Sodium,22.990
+Mg,12,Magnesium,24.305
+Al,13,Aluminium,26.982
+Si,14,Silicon,28.085
+P,15,Phosphorus,30.974
+S,16,Sulfur,32.06
+Ar,18,Argon,39.948
+K,19,Potassium,39.098
+Ca,20,Calcium,40.078
+Ti,22,Titanium,47.867
+Cr,24,Chromium,51.996
+Mn,25,Manganese,54.938
+Fe,26,Iron,55.845
+Co,27,Cobalt,58.933
+Ni,28,Nickel,58.693
+=== END FILE: data/elements.csv ===
+
+=== BEGIN FILE: data/layers.csv ===
+body,name,r_in_km,r_out_km,model,p0,p1,p2,p3,zone,source_id,confidence,note
+earth,inner_core,0,1221.5,poly_x,13.0885,0,-8.8381,0,earth_core,S-PREM,high,PREM density polynomial; x=r/6371 km; density in g/cm3
+earth,outer_core,1221.5,3480,poly_x,12.5815,-1.2638,-3.6426,-5.5281,earth_core,S-PREM,high,
+earth,lower_mantle,3480,5701,poly_x,7.9565,-6.4761,5.5283,-3.0807,earth_mantle,S-PREM,high,PREM uses one polynomial from 3480 to 5701 km
+earth,mantle_depth_670_600,5701,5771,poly_x,5.3197,-1.4836,0,0,earth_mantle,S-PREM,high,depth below surface in km
+earth,mantle_depth_600_400,5771,5971,poly_x,11.2494,-8.0298,0,0,earth_mantle,S-PREM,high,
+earth,mantle_depth_400_220,5971,6151,poly_x,7.1089,-3.8045,0,0,earth_mantle,S-PREM,high,
+earth,mantle_depth_220_24,6151,6346.6,poly_x,2.691,0.6924,0,0,earth_mantle,S-PREM,high,
+earth,crust_lower,6346.6,6356,poly_x,2.9,0,0,0,earth_crust,S-PREM,high,Moho at 24.4 km depth
+earth,crust_upper,6356,6368,poly_x,2.6,0,0,0,earth_crust,S-PREM,high,
+earth,ocean,6368,6371,poly_x,1.02,0,0,0,earth_ocean,S-PREM,medium,PREM models a global 3 km ocean shell; real ocean covers 71% of surface
+earth,atmosphere,6371,6471,exp_h,1.225,8.5,0,0,earth_atmosphere,S-STD-ATMOS,medium,exponential: p0=sea-level density kg/m3; p1=scale height km; top at 100 km
+moon,inner_core,0,240,const,7500,0,0,0,moon_core,S-GEOLOGY-COM,low,radius from NASA-led core study; density is a placeholder guess
+moon,outer_core,240,330,const,5000,0,0,0,moon_core,S-CAVAC,low,liquid iron with sulfur; density about 5 g/cm3 per source
+moon,partial_melt_layer,330,480,const,3400,0,0,0,moon_mantle,S-GEOLOGY-COM,low,density is a placeholder guess
+moon,mantle,480,1697.4,solve,,,,,moon_mantle,SOLVED,low,density solved so total mass equals the Moon mass
+moon,crust,1697.4,1737.4,const,2550,0,0,0,moon_crust,S-ASSUMED,low,40 km thickness and 2550 kg/m3 density are placeholders; sources disagree (see TASKS.md)
+=== END FILE: data/layers.csv ===
+
+=== BEGIN FILE: data/moon_crust_scenarios.csv ===
+scenario_id,surface_density_kg_m3,grain_density_kg_m3,closure_depth_km,source_id,confidence,note
+uniform_grail_2550,2550,2550,0,S-WIECZOREK-2013,medium,GRAIL highlands bulk density applied to the whole crust; Wieczorek 2013 used a uniform-porosity crust as an assumption and says the 2550 average samples about the top 4 km (a minimum depth)
+uniform_seismic_2760,2760,2760,0,S-WILLIAMS-2014,medium,average crust density of the Weber 2011 and Garcia 2011 base models per Williams 2014 Sect. 7
+han2014_close10_grain2800,2400,2800,10,S-HAN-2014,low,surface megaregolith about 2400 kg/m3 and porosity gone at 10-20 km (Han et al. 2014 abstract); grain density 2800 is the low end of the 2800-2900 usually assumed for anorthositic crust (S-WIECZOREK-2013); straight-line closure is my simplification of their compaction model
+han2014_close20_grain2900,2400,2900,20,S-HAN-2014,low,as above with the deep end of the closure range and grain density 2900
+besserer2014_farside,2320,2900,16.6,S-BESSERER-2014,low,farside: density rises about 35 kg/m3 per km with surface porosity at least 20% (Besserer et al. 2014 abstract); surface value 0.80 x 2900 and closure depth (2900-2320)/35 = 16.6 km are derived by me
+=== END FILE: data/moon_crust_scenarios.csv ===
+
+=== BEGIN FILE: data/moon_interior_models.csv ===
+model_id,layer,r_in_km,r_out_km,rho_in_kg_m3,rho_out_kg_m3,fluid,zone,source_id,confidence,note
+weber2011,inner_core,0,240,8000,8000,0,moon_core,S-WILLIAMS-2014,medium,radius from Weber 2011; density checked against Williams 2014 Table 6 (Mi/M = 0.0063 gives about 7990 kg/m3); Perplexity relays Weber Table S2 as 8.0 g/cm3
+weber2011,outer_core,240,330,5100,5100,1,moon_core,S-WILLIAMS-2014,medium,fluid; Williams 2014 Sect 7 gives 5100 kg/m3 for the Weber model
+weber2011,partial_melt,330,480,3400,3400,0,moon_mantle,S-ASSUMED,low,Table S2 as relayed has no row for this layer; assumed equal to the mantle above it
+weber2011,mantle_738_to_pmb,480,S-738,3400,3400,0,moon_mantle,S-WEBER-2011-S2-RELAYED,low,Table S2 relayed by Perplexity; table not read; layer depths inherited from earlier models
+weber2011,mantle_488_738,S-738,S-488,3400,3400,0,moon_mantle,S-WEBER-2011-S2-RELAYED,low,depth 488 to 738 km
+weber2011,mantle_238_488,S-488,S-238,3400,3400,0,moon_mantle,S-WEBER-2011-S2-RELAYED,low,depth 238 to 488 km
+weber2011,mantle_40_238,S-238,S-40,3300,3300,0,moon_mantle,S-WEBER-2011-S2-RELAYED,low,depth 40 to 238 km
+weber2011,crust,S-40,S,2760,2760,0,moon_crust,S-WILLIAMS-2014,medium,Williams 2014 Sect 7: both base models have a 40 km crust averaging close to 2760 kg/m3
+garcia2011,core,0,380,5171,5171,1,moon_core,S-WILLIAMS-2014,medium,fluid; radius 380 +/- 40 km (Garcia 2011 abstract via S-GARCIA-2019); density 5171 kg/m3 per Williams 2014 Sect 7
+garcia2011,mantle,380,S-40,3442,3312,0,moon_mantle,S-GARCIA-2011-T6-RELAYED,low,end values relayed by Perplexity from Garcia 2011 Table 6 (not read); straight line in radius between them is my simplification
+garcia2011,crust,S-40,S,2762,2762,0,moon_crust,S-GARCIA-2011-T6-RELAYED,medium,relayed 2.762 g/cm3; Williams 2014 independently gives about 2760 kg/m3 and a 40 km crust
+=== END FILE: data/moon_interior_models.csv ===
+
+=== BEGIN FILE: data/moon_base/jericho_moon_base_master.csv ===
+category,name,description,status_or_source,use_in_simulation
+phase,Phase 0 - simulate,Terrain/power/thermal/radiation/excavation models in software; hardware tests in simulant,You now,Run all tools in the simulator list
+phase,Phase 1 - robotic site prep,Survey terrain then build landing pad and protective berms (~20 m between landing sites),NASA Lunar Innovation Park concept 2026,Excavation in Project Chrono
+phase,Phase 2 - power and shelter,Vertical solar arrays + ~9 m3 unpressurized shelter + lunar-night power,NASA Lunar Innovation Park concept 2026,Power budget and thermal model
+phase,Phase 3 - pressurized habitat,Hab module buried under regolith; pressurized rover for 30-day trips,NASA Moon Base plan May 2026,Radiation shielding in OLTARIS
+phase,Phase 4 - resource production,Mine regolith and ice; make oxygen metals and feedstock,NASA ISRU strategy,Mass and energy balance
+phase,Phase 5 - city growth,Pads roads blast shields greenhouses refineries,NASA MMPACT roadmap,Layout in a game engine
+resource,Regolith (bulk),Surface soil ~40-45% oxygen by weight,Apollo samples; excavators tested in simulant,Soil density 1734 kg/m3 in Chrono CRM example
+resource,Oxygen,Molten salt electrolysis (~950 C) or molten oxide electrolysis (~1575-1600 C),Lab-proven on simulant (ESA/MIT/Airbus),Energy per kg oxygen model
+resource,Metals (Fe Si Al Ti),Leftover alloys from oxygen extraction,Lab scale; composition varies by site,Feedstock for printing models
+resource,Water ice,Permanently shadowed craters near the pole,Unproven quantity - R&D target,Treat as uncertain input range
+resource,Helium-3 and solar-wind volatiles,Regolith surface layers,NASA paid Interlune $6.9M for extraction payload,Commodity revenue model
+resource,Sintered regolith,Heated or sunlight-melted regolith blocks; up to ~38000 psi in lab samples,UCF dissertation; China brick plan 2028,Block strength vs thermal cracking
+resource,Basalt fiber and regolith composites,Melted regolith reinforcement and insulation,NASA materials need list,Material property table
+resource,Solar power,Sunlit polar ridges; vertical arrays,Mid-to-high readiness,Illumination from LOLA maps
+resource,Nuclear surface power,Shipped from Earth for night/shadowed craters,NASA initial capability tests planned,Night power budget
+resource,Binders (MgCl2 etc),Earth-supplied binder for cold-process printing,ESA demo,Shipping mass penalty
+resource,Electronics seals pressure vessels life support,Shipped from Earth,Always shipped for now,Launch mass list
+resource,Dust-tolerant seals and mechanisms,Shipped from Earth,NASA lists dust mitigation as a gap,Wear and abrasion tests
+construction,Regolith berms,Robots pile soil walls around pads and assets,NASA Lunar Innovation Park,Chrono excavation
+construction,Buried habitat,Pressurized module under regolith blanket (NASA guideline ~20 g/cm2; meters for buried habs),NASA RadWorks/Clowdsley,OLTARIS dose vs depth
+construction,3D-printed structures,Printers use regolith plus binder or heat,ICON/NASA; MMPACT,Printability tests in simulant
+construction,Sintered or melted bricks,Concentrated sunlight or microwaves fuse regolith,Lab and China 2028 plan,Thermal stress model
+construction,Landing and launch pads,Compacted then hardened foundation inside berms,NASA Lunar Innovation Park,Plume ejecta model
+construction,Blast and plume shields,Walls that stop ejecta,NASA MMPACT,Ejecta trajectory model
+construction,Vertical solar arrays,Tall masts catch low polar sun,NASA Lunar Innovation Park,Shadow study from LOLA DEM
+construction,Unpressurized shelter,Small protected bay (~9 m3),NASA Lunar Innovation Park,Thermal model
+construction,Autonomous robot builders,Modular arms and rovers assemble repair upgrade structures,NASA DiLE-ARCon 2028,Multi-robot task sim
+construction,Greenhouses and refineries,Later city elements,No clear NASA lunar agriculture plan yet,Life-support mass balance
+simulator,Project Chrono,Rovers and excavators on deformable regolith (GPU),Free open source,Terramechanics
+simulator,NASA OLTARIS,Radiation dose through walls regolith and suits,Free web portal (HZETRN),Shielding depth
+simulator,NASA GMAT,Orbits and trajectories to the Moon,Free open source,Transfer and landing
+simulator,LOLA south pole DEMs,Real terrain 5 m per pixel GeoTIFF + slope maps,Free NASA PGDA download,Site layout and sun/shadow
+simulator,SLDEM2015,Moon-wide terrain better than 60 m per pixel (60S-60N),Free download,Global context
+simulator,EZ-RASSOR,Open-source RASSOR-style excavator software,Free on GitHub,Robot control
+simulator,Gazebo,Robot physics in lunar scene,Free; no deformable terrain,Pair with Chrono
+simulator,QGIS,Slope and site maps from LOLA,General tool unchecked,GIS analysis
+simulator,Unity or Godot or Blender,Visual walk-through and colony sim,General tools unchecked,Game/visual layer
+simulant_testbed,LHS-1,Average highlands (74.4% anorthosite),Exolith Lab UCF,South pole default
+simulant_testbed,LHS-1D,Very fine dust (98% under 25 microns),Exolith Lab,Dust and seal tests
+simulant_testbed,LHS-1-25A,Highlands with 25% agglutinates,Exolith Lab,Realistic grain texture
+simulant_testbed,LHS-1E and LHS-2,Bulk-order and updated highlands,Exolith Lab / Space Resource Technologies,Large bins
+simulant_testbed,LMS-1 and LMS-2,Dark mare basalt,Exolith Lab,Mare comparison
+simulant_testbed,JSC-1A,Older lowlands simulant,NASA Ames holds ~8 tons,Legacy comparison
+simulant_testbed,OPRH2N and OPRH3N,Nearside and farside highlands,Off Planet Research,Alternative chemistry
+simulant_testbed,Ames Lunar Lab testbeds,JSC-1A bed 4x4x0.5 m; LHS-1 bed 19x4x0.3 m (12+ tons),NASA SSERVI - contact Joseph Minafra,Rover drilling sensors printing
+simulant_testbed,NASA vacuum-chamber demo,Autonomous robot construction in vacuum with simulant,NASA DiLE-ARCon,Robot assembly 2028
+gravity_test,Parabolic flight,True 0.16 g for ~18-30 s per parabola,ESA A310 lunar campaign Nov 2025; NASA C-9,Excavation soil handling
+gravity_test,Drop tower ZARM Bremen,Near-zero g; 4.74 s drop 9.3 s catapult,ESA access by proposal,Microgravity only
+gravity_test,Drop tower NASA Glenn,2.2 s (~$12K/week) and 5.2 s (~$10K/drop),NASA March 2026 presentation,Microgravity only
+gravity_test,Einstein-Elevator,Micro/lunar/Mars gravity per designers,Hannover,Production tech tests
+gravity_test,Spring or cable offload,POGO and MIT Moonwalker IV,MIT pilot: >=50% lower metabolic demand at Mars g,Walking and EVA tasks
+gravity_test,ARGOS robotic offload,Active cable system,NASA,Training
+gravity_test,Variable Gravity Suspension System,Micro and hypo gravity,Oxford 2025,Human movement
+gravity_test,Neutral-buoyancy ballast,Ballast = 1/6 body mass in water,UMD,EVA rehearsal
+gravity_test,Tilt bed,9.5 deg lunar; 22.3 deg Mars,Oxford 2025 report,Bed-rest studies
+gravity_test,1 g testing,Full Earth gravity with mockups,UMD course notes,Early mockups
+gravity_test,ESA-DLR LUNA,Moon-analogue ground in Cologne; offload coming,ESA,Training
+gravity_test,Centrifuge ZARM,Up to 30 g,ZARM,Load tests above 1 g
+=== END FILE: data/moon_base/jericho_moon_base_master.csv ===
+
+=== BEGIN FILE: data/moon_base/moon_gravity_loads.py ===
+"""Moon vs Earth loads for the Jericho moon base.
+
+Edit the numbers at the top and rerun:  python3 moon_gravity_loads.py
+Assumptions: g_moon = 1.62 m/s^2 (standard value); regolith bulk density 1734 kg/m^3
+(the value used in the Project Chrono CRM lunar example); 20 g/cm^2 is NASA's suggested
+solar-particle-event shielding goal (Clowdsley, 2021); 101.3 kPa habitat pressure assumed.
+"""
+G_EARTH = 9.81
+G_MOON = 1.62
+RHO_REGOLITH = 1734.0          # kg/m^3
+SHIELD_GOAL_G_CM2 = 20.0       # g/cm^2
+HAB_PRESSURE_KPA = 101.3
+MASSES_KG = [1, 66, 100, 1000, 10000]   # 66 kg = RASSOR excavator mass
+BURIAL_DEPTHS_M = [0.5, 1, 2, 3, 5]
+
+print("Weight (newtons)")
+print(f"{'mass kg':>10} {'Earth N':>10} {'Moon N':>10} {'ratio':>8}")
+for m in MASSES_KG:
+    print(f"{m:>10} {m*G_EARTH:>10.1f} {m*G_MOON:>10.1f} {G_MOON/G_EARTH:>8.3f}")
+
+depth_m = SHIELD_GOAL_G_CM2 * 10.0 / RHO_REGOLITH  # g/cm^2 -> kg/m^2 is x10
+print(f"\nRegolith depth for {SHIELD_GOAL_G_CM2:.0f} g/cm^2 shielding: {depth_m*100:.1f} cm")
+
+print("\nRegolith cover pressure on a habitat roof vs inside pressure")
+print(f"{'depth m':>8} {'Moon kPa':>10} {'Earth kPa':>10} {'hab kPa':>9} {'net outward kPa':>16}")
+for d in BURIAL_DEPTHS_M:
+    moon = RHO_REGOLITH * G_MOON * d / 1000
+    earth = RHO_REGOLITH * G_EARTH * d / 1000
+    print(f"{d:>8} {moon:>10.1f} {earth:>10.1f} {HAB_PRESSURE_KPA:>9.1f} {HAB_PRESSURE_KPA-moon:>16.1f}")
+print("\nTakeaway: regolith cover does not hold air in; the hull must be a pressure vessel.")
+=== END FILE: data/moon_base/moon_gravity_loads.py ===
+
+=== BEGIN FILE: outputs/summary.json ===
+{
+  "worldsim_version": "0.1.0+t3+t15.2",
+  "earth": {
+    "solid_mass_kg": 5.973176981998023e+24,
+    "total_model_mass_kg": 5.973182307161661e+24,
+    "surface_gravity_m_s2": 9.821908779865632,
+    "central_pressure_GPa": 364.09009732754635,
+    "c_over_mr2": 0.33080008364816227,
+    "layer_masses_kg": {
+      "inner_core": 9.843332605898166e+22,
+      "outer_core": 1.841115463468703e+24,
+      "lower_mantle": 2.940234236469455e+24,
+      "mantle_depth_670_600": 1.153039358048189e+23,
+      "mantle_depth_600_400": 3.3341173291206746e+23,
+      "mantle_depth_400_220": 2.8993606862973544e+23,
+      "mantle_depth_220_24": 3.234945654787154e+23,
+      "crust_lower": 1.3818504634932176e+22,
+      "crust_upper": 1.5869086095187785e+22,
+      "ocean": 1.5600624454160692e+21,
+      "atmosphere": 5.325163649474043e+18
+    },
+    "zone_masses_kg": {
+      "earth_core": 1.939548789527684e+24,
+      "earth_mantle": 4.002380539294799e+24,
+      "earth_crust": 2.9687590730119963e+22,
+      "earth_ocean": 1.5600624454160692e+21,
+      "earth_atmosphere": 5.325163649474043e+18
+    },
+    "total_atoms": 1.3786427083710397e+50,
+    "untracked_mass_kg": 1.2432443576139603e+22
+  },
+  "moon": {
+    "solid_mass_kg": 7.345789071513665e+22,
+    "total_model_mass_kg": 7.345789071513665e+22,
+    "surface_gravity_m_s2": 1.62421883746943,
+    "central_pressure_GPa": 5.502766597198098,
+    "c_over_mr2": 0.39369609541379025,
+    "layer_masses_kg": {
+      "inner_core": 4.34293768432253e+20,
+      "outer_core": 4.631335889922073e+20,
+      "partial_melt_layer": 1.0632280513103152e+21,
+      "mantle": 6.7716532103909585e+22,
+      "crust": 3.7807032024922467e+21
+    },
+    "zone_masses_kg": {
+      "moon_core": 8.974273574244605e+20,
+      "moon_mantle": 6.877976015521991e+22,
+      "moon_crust": 3.7807032024922467e+21
+    },
+    "total_atoms": 2.017079452853486e+48,
+    "untracked_mass_kg": 1.1114547208358047e+21,
+    "mantle_density_kg_m3": 3382.106251098848
+  },
+  "earth_moon_system": {
+    "barycenter_from_earth_centre_km": 4669.905457385146,
+    "orbital_period_days": 27.28233016287905,
+    "earth_gravity_at_moon_m_s2": 0.0026980149294757107,
+    "force_on_moon_N": 1.9819048583723388e+20,
+    "lunar_tidal_acceleration_at_earth_m_s2": 1.0998453960215997e-06
+  },
+  "hemispheres_earth": [
+    {
+      "hemisphere": "north",
+      "cells": 324,
+      "area_fraction": 0.5,
+      "mass_kg": 2.9865911535808304e+24,
+      "atoms": 6.893213541855199e+49
+    },
+    {
+      "hemisphere": "south",
+      "cells": 324,
+      "area_fraction": 0.5,
+      "mass_kg": 2.9865911535808304e+24,
+      "atoms": 6.893213541855199e+49
+    },
+    {
+      "hemisphere": "east",
+      "cells": 324,
+      "area_fraction": 0.5,
+      "mass_kg": 2.9865911535808304e+24,
+      "atoms": 6.893213541855199e+49
+    },
+    {
+      "hemisphere": "west",
+      "cells": 324,
+      "area_fraction": 0.5,
+      "mass_kg": 2.9865911535808304e+24,
+      "atoms": 6.893213541855199e+49
+    },
+    {
+      "hemisphere": "pole@47.2,-1.6",
+      "cells": 324,
+      "area_fraction": 0.5,
+      "mass_kg": 2.9865911535808304e+24,
+      "atoms": 6.893213541855199e+49
+    }
+  ],
+  "moon_base": {
+    "moon_surface_gravity_m_s2": 1.62421883746943,
+    "shield_depth_m_for_20_g_cm2": 0.11534025374855825,
+    "habitat_loads": [
+      {
+        "depth_m": 0.5,
+        "regolith_cover_kPa": 1.4081977320859957,
+        "habitat_pressure_kPa": 101.3,
+        "net_outward_kPa": 99.891802267914
+      },
+      {
+        "depth_m": 1,
+        "regolith_cover_kPa": 2.8163954641719915,
+        "habitat_pressure_kPa": 101.3,
+        "net_outward_kPa": 98.48360453582801
+      },
+      {
+        "depth_m": 2,
+        "regolith_cover_kPa": 5.632790928343983,
+        "habitat_pressure_kPa": 101.3,
+        "net_outward_kPa": 95.66720907165602
+      },
+      {
+        "depth_m": 3,
+        "regolith_cover_kPa": 8.449186392515974,
+        "habitat_pressure_kPa": 101.3,
+        "net_outward_kPa": 92.85081360748403
+      },
+      {
+        "depth_m": 5,
+        "regolith_cover_kPa": 14.081977320859957,
+        "habitat_pressure_kPa": 101.3,
+        "net_outward_kPa": 87.21802267914003
+      }
+    ]
+  },
+  "zones": {
+    "earth_bulk": {
+      "tracked": 0.999597,
+      "confidence": [
+        "medium"
+      ]
+    },
+    "earth_mantle": {
+      "tracked": 0.997005,
+      "confidence": [
+        "medium"
+      ]
+    },
+    "earth_crust": {
+      "tracked": 0.985,
+      "confidence": [
+        "low"
+      ]
+    },
+    "earth_ocean": {
+      "tracked": 1.0,
+      "confidence": [
+        "medium"
+      ]
+    },
+    "earth_atmosphere": {
+      "tracked": 0.9999999999999999,
+      "confidence": [
+        "medium"
+      ]
+    },
+    "moon_crust": {
+      "tracked": 0.9880000000000001,
+      "confidence": [
+        "low"
+      ]
+    },
+    "moon_mantle": {
+      "tracked": 0.9845000000000002,
+      "confidence": [
+        "low"
+      ]
+    },
+    "moon_core": {
+      "tracked": 1.0,
+      "confidence": [
+        "low"
+      ]
+    },
+    "earth_core": {
+      "tracked": 1.0,
+      "confidence": [
+        "derived"
+      ]
+    }
+  }
+}
+=== END FILE: outputs/summary.json ===

@@ -1,0 +1,16 @@
+crust_scenario,core_from,crust_thickness_km,crust_mean_density_kg_m3,mantle_top_kg_m3,mantle_bottom_kg_m3,top_in_issi_range,density_rises_with_depth,source_id,confidence
+uniform_grail_2550,weber2011,34,2550,3342.23,3438.96,True,True,S-WIECZOREK-2013,medium
+uniform_grail_2550,weber2011,40,2550,3368.59,3407.68,False,True,S-WIECZOREK-2013,medium
+uniform_grail_2550,weber2011,43,2550,3382.03,3391.63,False,True,S-WIECZOREK-2013,medium
+uniform_seismic_2760,weber2011,34,2760,3301.69,3489.11,True,True,S-WILLIAMS-2014,medium
+uniform_seismic_2760,weber2011,40,2760,3320.25,3467.71,True,True,S-WILLIAMS-2014,medium
+uniform_seismic_2760,weber2011,43,2760,3329.71,3456.72,True,True,S-WILLIAMS-2014,medium
+han2014_close10_grain2800,weber2011,34,2740.24,3305.81,3483.69,True,True,S-HAN-2014,low
+han2014_close10_grain2800,weber2011,40,2749.03,3323.15,3463.72,True,True,S-HAN-2014,low
+han2014_close10_grain2800,weber2011,43,2752.5,3331.99,3453.45,True,True,S-HAN-2014,low
+han2014_close20_grain2900,weber2011,34,2751.17,3303.96,3485.69,True,True,S-HAN-2014,low
+han2014_close20_grain2900,weber2011,40,2773.06,3317.99,3469.73,True,True,S-HAN-2014,low
+han2014_close20_grain2900,weber2011,43,2781.71,3325.14,3461.53,True,True,S-HAN-2014,low
+besserer2014_farside,weber2011,34,2756.52,3302.97,3486.88,True,True,S-BESSERER-2014,low
+besserer2014_farside,weber2011,40,2777.62,3316.97,3470.96,True,True,S-BESSERER-2014,low
+besserer2014_farside,weber2011,43,2785.96,3324.12,3462.78,True,True,S-BESSERER-2014,low

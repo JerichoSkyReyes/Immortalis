@@ -1,0 +1,13 @@
+test_acoustic_wave (tests.test_gas.GasTests.test_acoustic_wave) ... ok
+test_conserved_fluxes (tests.test_gas.GasTests.test_conserved_fluxes) ... ok
+test_expansion_cooling (tests.test_gas.GasTests.test_expansion_cooling) ... ok
+test_kick_preserves_pressure (tests.test_gas.GasTests.test_kick_preserves_pressure) ... ok
+test_reject_cfl (tests.test_gas.GasTests.test_reject_cfl) ... ok
+test_reject_pressure (tests.test_gas.GasTests.test_reject_pressure) ... ok
+test_sod_convergence (tests.test_gas.GasTests.test_sod_convergence) ... ok
+test_two_component_net_force (tests.test_gas.GasTests.test_two_component_net_force) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.831s
+
+OK

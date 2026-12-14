@@ -1,0 +1,109 @@
+{
+  "times": [
+    0.0500000007450581,
+    0.0707106781186548,
+    0.1
+  ],
+  "steps": [
+    0,
+    4,
+    5,
+    9,
+    10
+  ],
+  "n": 32,
+  "initial": {
+    "gas": 1.0509762936474878e-08,
+    "gas_u": 1.930449838871695e-08,
+    "pressure": 6.851890219898288e-15,
+    "cold": 6.549267638278622e-08,
+    "cold_momentum": 2.4244459106981253e-08
+  },
+  "diagnostics": [
+    {
+      "a": 0.0500000007450581,
+      "mass": 0.9999999999941106,
+      "min_density": 0.7905011922121032,
+      "min_pressure": 2.1020578576554057e-08,
+      "pressure_mean": 3.120801305999855e-08
+    },
+    {
+      "a": 0.0707099710118736,
+      "mass": 0.9999999999941104,
+      "min_density": 0.7173906742662407,
+      "min_pressure": 1.807632273036406e-08,
+      "pressure_mean": 3.130006251187165e-08
+    },
+    {
+      "a": 0.0707106781186548,
+      "mass": 0.9999999999941105,
+      "min_density": 0.7173882543353761,
+      "min_pressure": 1.8076226722613255e-08,
+      "pressure_mean": 3.130006666624465e-08
+    },
+    {
+      "a": 0.099999,
+      "mass": 0.9999999999941105,
+      "min_density": 0.6243061231991434,
+      "min_pressure": 1.4577199770363447e-08,
+      "pressure_mean": 3.1485333273323355e-08
+    },
+    {
+      "a": 0.1,
+      "mass": 0.9999999999941105,
+      "min_density": 0.6243032014132787,
+      "min_pressure": 1.4577092812976887e-08,
+      "pressure_mean": 3.148534164649855e-08
+    }
+  ],
+  "inputs": {
+    "params.nml": "dad09cd9424288b4cfe3c9a55535058718803985706a4f386afd3a7528539271",
+    "ic/ic_deltab": "aa5ce6080eb9ff5bf3e6aee5bf36125c01b8f900ee77dd2c85a028779a93edea",
+    "ic/ic_poscx": "57b805473eac9530ae072065a0bfd71e222b907e61d96ef5e822b2f2b4870f29",
+    "ic/ic_poscy": "217d3971345385dfc9cd7bb8c981cb112077b40f5b2e4690b82c0eecd8b04a87",
+    "ic/ic_poscz": "d0f768f4dd0869ce1cce402a8a32d9876a74dd621775b00ef334cf44cbfc08b7",
+    "ic/ic_tempb": "4da3ae8fc92a1880b2059d03f306b500647156934d1237160bd6a2620341fabf",
+    "ic/ic_velbx": "c448264dd6fa06dfcf7b6c9a352a24b5ef64d564cf25b1b83b5e3e54676c3620",
+    "ic/ic_velby": "8755abfb43df70cad30f1f78641830fdad713a932d7d16d1a5da984fcec674c8",
+    "ic/ic_velbz": "520065275d7f30d1361f8e32ff3fe33c9afbedaaecf6c812c2a697cb34062e2c",
+    "ic/ic_velcx": "e83d22dc6bace2d1dddfba1c333c7d751255c8fa70b04b0ad5ea7b198c73d4b0",
+    "ic/ic_velcy": "f20f561d054f3e136eab29bf06430edf1da29bb4263478ff9ecc7af85ceb41b0",
+    "ic/ic_velcz": "576d7e82633345023a67821d06afc917120c66760e6b7894aecb4b9ab8dc2b75"
+  },
+  "outputs": {
+    "output_00001/info_00001.txt": "ea65a3d16296313957a9dbfc7a0aa44fe2abead3e6bc8817a5039ee6656ffae1",
+    "output_00001/amr_00001.out00001": "9ba0c92bc558581b6c428c0d188a7dfcd81834bae8251b6882f5f4865237d722",
+    "output_00001/hydro_00001.out00001": "0bfe0bbf4edd8dcda5abd55456bc95d78589f42a880f6f2e01093aa1683da888",
+    "output_00001/part_00001.out00001": "7395ea62744b7ded1c5e60c08713686b931b95c9f381c0d745a05dc51281b195",
+    "output_00002/info_00002.txt": "e89618c90c59064fcd43d91669ce8cfdb77b56724ce26006a274eb35db481c7c",
+    "output_00002/amr_00002.out00001": "6bfa47b1c07725101b63e60f2992b01028788f3411481fd0907096a43c1cf835",
+    "output_00002/hydro_00002.out00001": "c14dceeaeff9b99da1ffb021aca6c17d611496184c54f1e53d1b33d9bdc33c76",
+    "output_00002/part_00002.out00001": "4d02a74487f539c977fdc5e609a060e02321ce5f6fcd9cd47cfde7864f0d8aac",
+    "output_00003/info_00003.txt": "4fdb8ac6600a66d42262a7854a49d4d56323ebcc6f608f19121813cf8c65b712",
+    "output_00003/amr_00003.out00001": "42b487ea9e8261c384c357baf829d8a9b3b3c7e75e5b185c76ae3d0ec7c4a01d",
+    "output_00003/hydro_00003.out00001": "729e8fc35676525d30a08b1b2ded854160906d874198fbb2e1e8e9938d73cb3b",
+    "output_00003/part_00003.out00001": "0b5dbc16e3e93bde3e3163db0c9670d24ee78c310d3cefa055adce1000f7b15c",
+    "output_00004/info_00004.txt": "16862af4e0547ba4a8109fe5ee603baaf674156e22a8b43c5116f9a80af0d65e",
+    "output_00004/amr_00004.out00001": "d6933333a48f3e03c3a699d72ac8682763cb00d87ac7ea7dd2487b169fcc4444",
+    "output_00004/hydro_00004.out00001": "06f54800719162a16182ecf7d01351d89323353d254ecfcca2e247e79eb1759e",
+    "output_00004/part_00004.out00001": "5074401bb9740480657c02cc76247d30b6dc721291da38e182ca848a32c8d874",
+    "output_00005/info_00005.txt": "5a61fe943d6e21259c26ce0f8a686594aa888a64a12cb86c46d402857cf74b38",
+    "output_00005/amr_00005.out00001": "7f9aaa47c785accb43e9610e8d1a272108129c0396ac042492eead529f3329f7",
+    "output_00005/hydro_00005.out00001": "eb091cdcea7ffee0f0f8038ccdb4505f09343570d922712d3b003a6e4fae457c",
+    "output_00005/part_00005.out00001": "c4b5b9a7e0dae7590f0f639b1f59302caec532b4fe8d66f3a078211a6391f92d"
+  },
+  "exe": "2585f43c0a514ec9d44681fe06d68c24dbb5f0d0160c612384127a8e3bb6f4c1",
+  "namelist": "&RUN_PARAMS\ncosmo=.true.\npic=.true.\npoisson=.true.\nhydro=.true.\nnrestart=0\nncontrol=1\nnsubcycle=1\nnstepmax=20000\n/\n&OUTPUT_PARAMS\nnoutput=4\naout=0.07070997101187358,0.07071067811865477,0.099999,0.1\nexact_output_time=.true.\n/\n&INIT_PARAMS\nfiletype='grafic'\ninitfile(1)='ic'\nomega_b=0.04897468161869667\n/\n&AMR_PARAMS\nlevelmin=5\nlevelmax=5\nngridtot=18192\nnparttot=70536\nnexpand=1\n/\n&HYDRO_PARAMS\ngamma=1.666666666666667\ncourant_factor=0.3\nriemann='hllc'\nslope_type=1\npressure_fix=.true.\nbeta_fix=0.01\n/\n&POISSON_PARAMS\nepsilon=1.d-8\n/\n&COOLING_PARAMS\ncooling=.false.\n/\n",
+  "log_sha256": "1d9c05f9bdb387e5694a63ca341c719db9012d89120c2fb04458489baf441428",
+  "settings": {
+    "length": 160.0,
+    "seed": 42,
+    "z0": 19.0,
+    "z1": 9.0,
+    "order": 2,
+    "cut": 8,
+    "cs": 0.308098757501136,
+    "common": false
+  },
+  "transfer_sha256": "964957a8a7556f2a6d1277104b7e7d3936d00030d48678df6d855a892cb5b039"
+}

@@ -1,0 +1,59 @@
+category,name,description,status_or_source,use_in_simulation
+phase,Phase 0 - simulate,Terrain/power/thermal/radiation/excavation models in software; hardware tests in simulant,You now,Run all tools in the simulator list
+phase,Phase 1 - robotic site prep,Survey terrain then build landing pad and protective berms (~20 m between landing sites),NASA Lunar Innovation Park concept 2026,Excavation in Project Chrono
+phase,Phase 2 - power and shelter,Vertical solar arrays + ~9 m3 unpressurized shelter + lunar-night power,NASA Lunar Innovation Park concept 2026,Power budget and thermal model
+phase,Phase 3 - pressurized habitat,Hab module buried under regolith; pressurized rover for 30-day trips,NASA Moon Base plan May 2026,Radiation shielding in OLTARIS
+phase,Phase 4 - resource production,Mine regolith and ice; make oxygen metals and feedstock,NASA ISRU strategy,Mass and energy balance
+phase,Phase 5 - city growth,Pads roads blast shields greenhouses refineries,NASA MMPACT roadmap,Layout in a game engine
+resource,Regolith (bulk),Surface soil ~40-45% oxygen by weight,Apollo samples; excavators tested in simulant,Soil density 1734 kg/m3 in Chrono CRM example
+resource,Oxygen,Molten salt electrolysis (~950 C) or molten oxide electrolysis (~1575-1600 C),Lab-proven on simulant (ESA/MIT/Airbus),Energy per kg oxygen model
+resource,Metals (Fe Si Al Ti),Leftover alloys from oxygen extraction,Lab scale; composition varies by site,Feedstock for printing models
+resource,Water ice,Permanently shadowed craters near the pole,Unproven quantity - R&D target,Treat as uncertain input range
+resource,Helium-3 and solar-wind volatiles,Regolith surface layers,NASA paid Interlune $6.9M for extraction payload,Commodity revenue model
+resource,Sintered regolith,Heated or sunlight-melted regolith blocks; up to ~38000 psi in lab samples,UCF dissertation; China brick plan 2028,Block strength vs thermal cracking
+resource,Basalt fiber and regolith composites,Melted regolith reinforcement and insulation,NASA materials need list,Material property table
+resource,Solar power,Sunlit polar ridges; vertical arrays,Mid-to-high readiness,Illumination from LOLA maps
+resource,Nuclear surface power,Shipped from Earth for night/shadowed craters,NASA initial capability tests planned,Night power budget
+resource,Binders (MgCl2 etc),Earth-supplied binder for cold-process printing,ESA demo,Shipping mass penalty
+resource,Electronics seals pressure vessels life support,Shipped from Earth,Always shipped for now,Launch mass list
+resource,Dust-tolerant seals and mechanisms,Shipped from Earth,NASA lists dust mitigation as a gap,Wear and abrasion tests
+construction,Regolith berms,Robots pile soil walls around pads and assets,NASA Lunar Innovation Park,Chrono excavation
+construction,Buried habitat,Pressurized module under regolith blanket (NASA guideline ~20 g/cm2; meters for buried habs),NASA RadWorks/Clowdsley,OLTARIS dose vs depth
+construction,3D-printed structures,Printers use regolith plus binder or heat,ICON/NASA; MMPACT,Printability tests in simulant
+construction,Sintered or melted bricks,Concentrated sunlight or microwaves fuse regolith,Lab and China 2028 plan,Thermal stress model
+construction,Landing and launch pads,Compacted then hardened foundation inside berms,NASA Lunar Innovation Park,Plume ejecta model
+construction,Blast and plume shields,Walls that stop ejecta,NASA MMPACT,Ejecta trajectory model
+construction,Vertical solar arrays,Tall masts catch low polar sun,NASA Lunar Innovation Park,Shadow study from LOLA DEM
+construction,Unpressurized shelter,Small protected bay (~9 m3),NASA Lunar Innovation Park,Thermal model
+construction,Autonomous robot builders,Modular arms and rovers assemble repair upgrade structures,NASA DiLE-ARCon 2028,Multi-robot task sim
+construction,Greenhouses and refineries,Later city elements,No clear NASA lunar agriculture plan yet,Life-support mass balance
+simulator,Project Chrono,Rovers and excavators on deformable regolith (GPU),Free open source,Terramechanics
+simulator,NASA OLTARIS,Radiation dose through walls regolith and suits,Free web portal (HZETRN),Shielding depth
+simulator,NASA GMAT,Orbits and trajectories to the Moon,Free open source,Transfer and landing
+simulator,LOLA south pole DEMs,Real terrain 5 m per pixel GeoTIFF + slope maps,Free NASA PGDA download,Site layout and sun/shadow
+simulator,SLDEM2015,Moon-wide terrain better than 60 m per pixel (60S-60N),Free download,Global context
+simulator,EZ-RASSOR,Open-source RASSOR-style excavator software,Free on GitHub,Robot control
+simulator,Gazebo,Robot physics in lunar scene,Free; no deformable terrain,Pair with Chrono
+simulator,QGIS,Slope and site maps from LOLA,General tool unchecked,GIS analysis
+simulator,Unity or Godot or Blender,Visual walk-through and colony sim,General tools unchecked,Game/visual layer
+simulant_testbed,LHS-1,Average highlands (74.4% anorthosite),Exolith Lab UCF,South pole default
+simulant_testbed,LHS-1D,Very fine dust (98% under 25 microns),Exolith Lab,Dust and seal tests
+simulant_testbed,LHS-1-25A,Highlands with 25% agglutinates,Exolith Lab,Realistic grain texture
+simulant_testbed,LHS-1E and LHS-2,Bulk-order and updated highlands,Exolith Lab / Space Resource Technologies,Large bins
+simulant_testbed,LMS-1 and LMS-2,Dark mare basalt,Exolith Lab,Mare comparison
+simulant_testbed,JSC-1A,Older lowlands simulant,NASA Ames holds ~8 tons,Legacy comparison
+simulant_testbed,OPRH2N and OPRH3N,Nearside and farside highlands,Off Planet Research,Alternative chemistry
+simulant_testbed,Ames Lunar Lab testbeds,JSC-1A bed 4x4x0.5 m; LHS-1 bed 19x4x0.3 m (12+ tons),NASA SSERVI - contact Joseph Minafra,Rover drilling sensors printing
+simulant_testbed,NASA vacuum-chamber demo,Autonomous robot construction in vacuum with simulant,NASA DiLE-ARCon,Robot assembly 2028
+gravity_test,Parabolic flight,True 0.16 g for ~18-30 s per parabola,ESA A310 lunar campaign Nov 2025; NASA C-9,Excavation soil handling
+gravity_test,Drop tower ZARM Bremen,Near-zero g; 4.74 s drop 9.3 s catapult,ESA access by proposal,Microgravity only
+gravity_test,Drop tower NASA Glenn,2.2 s (~$12K/week) and 5.2 s (~$10K/drop),NASA March 2026 presentation,Microgravity only
+gravity_test,Einstein-Elevator,Micro/lunar/Mars gravity per designers,Hannover,Production tech tests
+gravity_test,Spring or cable offload,POGO and MIT Moonwalker IV,MIT pilot: >=50% lower metabolic demand at Mars g,Walking and EVA tasks
+gravity_test,ARGOS robotic offload,Active cable system,NASA,Training
+gravity_test,Variable Gravity Suspension System,Micro and hypo gravity,Oxford 2025,Human movement
+gravity_test,Neutral-buoyancy ballast,Ballast = 1/6 body mass in water,UMD,EVA rehearsal
+gravity_test,Tilt bed,9.5 deg lunar; 22.3 deg Mars,Oxford 2025 report,Bed-rest studies
+gravity_test,1 g testing,Full Earth gravity with mockups,UMD course notes,Early mockups
+gravity_test,ESA-DLR LUNA,Moon-analogue ground in Cologne; offload coming,ESA,Training
+gravity_test,Centrifuge ZARM,Up to 30 g,ZARM,Load tests above 1 g

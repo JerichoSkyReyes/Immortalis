@@ -1,0 +1,16 @@
+# Preserve input bytes, cached digests and generated artifacts on every OS.
+* -text
+*.npz binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.dll binary
+*.exe binary
+*.csv diff
+*.py diff=python
+*.html linguist-generated
+**/runs/** linguist-generated
+**/outputs/** linguist-generated
+**/history/** linguist-vendored
+**/evidence/** linguist-generated
+Originals/** linguist-vendored

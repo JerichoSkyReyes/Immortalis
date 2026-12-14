@@ -1,0 +1,19 @@
+{
+  "nodes": 259920,
+  "models": 4,
+  "export_samples": 720,
+  "extreme_probes": 12,
+  "widths": [
+    1440,
+    1150,
+    982,
+    868,
+    860,
+    760,
+    560,
+    390,
+    320
+  ],
+  "http_requests": 0,
+  "errors": []
+}

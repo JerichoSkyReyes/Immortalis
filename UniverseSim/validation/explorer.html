@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Immortalis · Matter explorer</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#080d14;--line:#23313e;--fade:#98aaba;--mint:#74e8d0;--gold:#ffbb71}
+body{margin:auto;background:var(--bg);color:#ecf4fa;font:15px/1.5 system-ui,sans-serif;max-width:1440px;padding:0 4vw 22px}
+header,footer,.row,.modes,.epoch,.stats,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:21px 0;border-bottom:1px solid var(--line)}
+.brand{letter-spacing:.24em;font-weight:650;font-size:15px;display:flex;align-items:center;gap:14px}
+small,.label,footer,.stamp{font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--fade)}
+.label,.stamp{letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+.stamp{color:var(--mint)}
+h1{font:normal clamp(32px,4vw,52px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:0 0 9px}
+h2{font-size:16px;margin:0;font-weight:550}
+p{color:var(--fade);font-size:14px;margin:0}
+.intro{padding:24px 0 22px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 324px;gap:18px}
+.stage,aside{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#0d141e}
+.stage{display:flex;flex-direction:column}
+.space{position:relative;flex:1;min-height:455px;background:radial-gradient(ellipse at center,#0c1d2e,#040810 78%)}
+#scene{position:absolute;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+.top,.low{position:absolute;left:19px;right:19px;pointer-events:none}
+.top{top:17px}.low{bottom:16px}
+.modes{gap:3px;background:#080e16eb;border:1px solid var(--line);padding:3px;border-radius:9px}
+button{border:1px solid transparent;border-radius:6px;background:transparent;color:var(--fade);font:500 13px system-ui;padding:7px 13px;cursor:pointer;pointer-events:auto}
+button:hover{background:#182c3a;color:white}
+button[aria-pressed=true]{background:#203341;color:#f4fbff}
+#reset{border-color:var(--line);background:#0a121ce6;color:#c6d5e4}
+input{accent-color:var(--mint);min-width:50px;width:100%;cursor:pointer}
+#control{display:flex;gap:10px;align-items:center;width:235px;pointer-events:auto}
+#control small{white-space:nowrap}
+.timeline,section{padding:19px 21px}
+.timeline,section+section{border-top:1px solid var(--line)}
+.epoch{padding-top:12px}
+.epoch button{flex:1;border-color:#2a3949;background:#0a111a;text-align:left;padding:9px 13px}
+.epoch button[aria-pressed=true]{border-color:#5baf9f;color:var(--mint);background:#132e31}
+.epoch button:hover{border-color:var(--mint)}
+.epoch small{display:block;margin-top:3px}
+.epoch b{font-weight:500;font-size:17px}
+#age{font:normal 39px Georgia,serif;letter-spacing:-.03em}
+#age span{color:var(--fade);font:15px system-ui;letter-spacing:0}
+.stats{margin:14px 0 0}
+.stats b{display:block;font:19px/1.5 Consolas,monospace;font-weight:400}
+#plot{display:block;width:100%;height:151px;margin:6px 0}
+.legend{justify-content:start;gap:18px;margin:8px 0 12px}
+.teal{color:var(--mint)}.gold{color:var(--gold)}
+aside p{font-size:13px}
+.bar{width:120px;height:5px;background:linear-gradient(90deg,#287586,#72dcd1,#ffb76d,#fff9da);border-radius:4px}
+#scale{display:flex;gap:8px;align-items:center}
+footer{margin:17px 0;flex-wrap:wrap}
+details{color:var(--fade);padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+summary{cursor:pointer;color:#cee0ef}details p{margin:10px 0;max-width:900px}code{overflow-wrap:anywhere}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}section+section{border:0}section:last-child{grid-column:1/-1}.space{min-height:500px}}
+@media(max-width:600px){body{padding:0 12px 20px}.stamp{font-size:9px;letter-spacing:0}.brand{font-size:12px;gap:6px}.space{min-height:405px}.top button{padding:6px 7px;font-size:12px}.top,.low{left:10px;right:10px}.low{flex-wrap:wrap;bottom:9px;gap:5px}.epoch{gap:5px}.epoch button{padding:7px 4px;text-align:center}.epoch small{font-size:10px}.epoch b{font-size:14px}.timeline{padding:14px 10px}.bar{width:72px}aside{display:block}section+section{border-top:1px solid var(--line)}#control{width:100%}}
+</style>
+<header><div class="brand"><svg width="33" height="33" viewBox="-17 -17 34 34" fill="none" stroke="#74e8d0"><circle r="12"/><ellipse rx="17" ry="5" transform="rotate(-37)"/><circle cx="9" cy="-8" r="2" fill="#74e8d0"/></svg>IMMORTALIS</div><div class="stamp">Linear simulation &nbsp; / &nbsp; 8.2 dev</div></header>
+<div class="intro"><h1>The early matter field</h1><p>Explore one simulated region at four cosmic ages. Select an epoch to see how density variations grow.</p></div>
+<main>
+<div class="stage">
+<div class="space">
+<canvas id="scene" tabindex="0" aria-label="Matter density field. Use arrow keys to rotate the volume or step through slices."></canvas>
+<div class="row top"><div class="modes"><button id="volume" aria-pressed="true">3D volume</button><button id="slice" aria-pressed="false">Slice</button></div><div><button id="fixed" aria-pressed="true">Fixed scale</button> <button id="reset">Reset view</button></div></div>
+<div class="row low"><div id="control"><small id="ctl"></small><input type="range" id="level" aria-labelledby="ctl"></div><div id="scale"><small id="min"></small><div class="bar"></div><small id="max"></small></div></div>
+</div>
+<div class="timeline"><div class="row"><span class="label">Cosmic age · Myr</span><small>Earlier &nbsp; ⟶ &nbsp; Later</small></div><div class="epoch" id="times"></div></div>
+</div>
+<aside>
+<section aria-live="polite"><div class="label">Age since Big Bang</div><div id="age"></div>
+<div class="stats"><div><small>Redshift z</small><b id="red"></b></div><div><small>Scale factor</small><b id="factor"></b></div><div><small>RMS δ</small><b class="teal" id="rms"></b></div></div></section>
+<section><h2>Matter power spectrum</h2><small>P(k) · Mpc³ &nbsp; / &nbsp; k · Mpc⁻¹ &nbsp; / &nbsp; log axes</small><canvas id="plot" role="img" aria-label="Sample and CAMB target spectra by wavenumber"></canvas>
+<div class="legend"><small class="teal">━ CAMB target</small><small class="gold">● Sample</small></div>
+<p>Long wavelengths have fewer modes in this box, so the sample can differ more from the target on the left.</p></section>
+<section><h2 id="modeTitle"></h2><p id="guide" style="margin-top:6px"></p></section>
+</aside>
+</main>
+<footer><span id="box"></span><span id="meta"></span></footer>
+<details><summary>Model, units and limitations</summary>
+<p>Each grid value is the fractional departure from mean total matter density, δ = (ρ − ρ̄) / ρ̄. The cube has periodic boundaries. Each snapshot uses the same white noise and a linear CAMB spectrum at that redshift. The volume shows only cells above a threshold in units of that epoch’s RMS. Fixed scale uses the last epoch’s RMS for the color limits. Turn it off to rescale colors for each snapshot. Volume brightness also depends on depth and overlap. Use the numerical RMS for absolute growth.</p>
+<p>This is one Gaussian realization. The bright regions are grid cells, not identified objects. The model omits gravitational collapse, star formation and galaxies. Power is averaged in spherical shells over retained Fourier modes. The viewer uses 16-bit quantized values. The release includes full precision arrays.</p>
+<p id="source"></p><code id="hash"></code></details>
+<script>
+const info=__INFO__, packed=__DATA__, n=info.n, $=id=>document.getElementById(id);
+let fixed=true;function gain(){return fixed?info.epochs[index].rms/info.epochs.at(-1).rms:1}
+let index=3, flat=false, yaw=-.56, pitch=.35, threshold=1.65, plane=31, field, points, drag;
+const palette=[[40,117,134],[114,220,209],[255,183,109],[255,249,218]];
+function color(t){
+ const k=Math.max(0,Math.min(2.999,t*3)),i=Math.floor(k);
+ return palette[i].map((v,j)=>Math.round(v+(palette[i+1][j]-v)*(k-i)));
+}
+function setup(id){
+ const c=$(id),w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio,2);
+ c.width=w*d;c.height=h*d;
+ const ctx=c.getContext('2d');ctx.scale(d,d);return [ctx,w,h];
+}
+function select(i){
+ index=i;const e=info.epochs[i], bytes=Uint8Array.from(atob(packed[i]),s=>s.charCodeAt(0));
+ const view=new DataView(bytes.buffer);
+ field=Float64Array.from({length:n**3},(_,j)=>view.getInt16(2*j,true)*e.scale);
+ $('age').innerHTML=e.age_Myr.toFixed(1)+' <span>million years</span>';
+ $('red').textContent=e.z;$('factor').textContent=(1/(1+e.z)).toFixed(3);
+ $('rms').textContent=e.rms.toFixed(4);
+ [...$('times').children].forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
+ update();plot();
+}
+function update(){
+ const e=info.epochs[index],r=e.rms/gain();
+ $('volume').setAttribute('aria-pressed',!flat);$('slice').setAttribute('aria-pressed',flat);
+ $('ctl').textContent=flat?'Plane '+(plane+1)+' / '+n:'Cut '+threshold.toFixed(2)+' σ';
+ $('min').textContent=((flat?-3:fixed?0:threshold)*r).toFixed(3);
+ $('max').textContent=(r*(flat?3:4)).toFixed(3)+' δ';
+ $('modeTitle').textContent=flat?'Density slice':'Overdense regions';
+ if(!flat){
+ points=[];
+ for(let j=0;j<field.length;j++){
+ const t=field[j]/r;if(t<threshold)continue;
+ points.push([Math.floor(j/n/n)-31.5,Math.floor(j/n)%n-31.5,j%n-31.5,fixed?t*gain()/4:(t-threshold)/(4-threshold)]);
+ }
+ $('guide').textContent='Drag to rotate. '+points.length.toLocaleString('en-US')+' cells exceed the cut. Brighter regions combine denser and overlapping cells. These are not galaxies.';
+ }else $('guide').textContent='Move the slider to scan thin layers. Blue marks below-average density, gold marks higher density. Each layer is 12.5 comoving Mpc thick.';
+ render();
+}
+function render(){
+ const [c,w,h]=setup('scene'),size=Math.min((w-30)/1.74,(h-107)/1.74);
+ c.translate(w/2,h/2);
+ if(flat){
+ const s=Math.min(w-25,h-130)/n;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+ const t=field[(i*n+j)*n+plane]/info.epochs[index].rms;
+ c.fillStyle='rgb('+color((t*gain()+3)/6)+')';c.fillRect((i-n/2)*s,(n/2-j-1)*s,s+.45,s+.45);
+ }
+ return;
+ }
+ const a=Math.cos(yaw),b=Math.sin(yaw),d=Math.cos(pitch),f=Math.sin(pitch),s=size/n;
+ function project(x,y,z){const u=z*a-x*b;return [(x*a+z*b)*s,(-y*d+u*f)*s,y*f+u*d]}
+ c.strokeStyle='#61819976';c.lineWidth=.85;
+ for(let j=0;j<8;j++)for(const k of [1,2,4])if(!(j&k)){
+ const corner=m=>project(m&1?32:-32,m&2?32:-32,m&4?32:-32);
+ c.beginPath();c.moveTo(...corner(j));c.lineTo(...corner(j|k));c.stroke();
+ }
+ c.globalCompositeOperation='lighter';
+ const sprites=Array.from({length:48},(_,i)=>{
+ const sprite=document.createElement('canvas');sprite.width=sprite.height=32;
+ const g=sprite.getContext('2d'),t=i/47,grad=g.createRadialGradient(16,16,0,16,16,16),rgb=color(t);
+ for(const [stop,opacity] of [[0,1],[.19,.78],[.35,.24],[1,0]])grad.addColorStop(stop,'rgba('+rgb+','+opacity+')');
+ g.fillStyle=grad;g.fillRect(0,0,32,32);return sprite;
+ });
+ for(const [x,y,z,t] of points){
+ const [u,v,depth]=project(x,y,z),radius=(.56+.69*t)*s;
+ c.globalAlpha=Math.min(1,(.22+.65*t)*(.90+depth/210)*Math.sqrt(gain()));
+ c.drawImage(sprites[Math.min(47,Math.floor(t*48))],u-radius,v-radius,2*radius,2*radius);
+ }
+}
+function plot(){
+ const [c,w,h]=setup('plot'),data=info.epochs[index].shells;
+ const v=data.flatMap(q=>[q.sample,q.target]).map(Math.log10);
+ const lo=Math.floor(Math.min(...v)),hi=Math.ceil(Math.max(...v)),x=k=>32+Math.log10(k/.007)/1.57*(w-42),y=t=>10+(hi-t)/(hi-lo)*(h-37);
+ c.fillStyle='#97adbe';c.font='11px Consolas,monospace';c.strokeStyle='#253643';
+ for(let t=lo;t<=hi;t++){
+ c.fillText(10**t>=10000?'1e'+t:String(Number((10**t).toPrecision(2))),0,y(t)+4);
+ c.beginPath();c.moveTo(32,y(t));c.lineTo(w-4,y(t));c.stroke();
+ }
+ c.textAlign='center';for(const k of [.01,.03,.1,.2])c.fillText(k,x(k),h-5);
+ c.strokeStyle='#74e8d0';c.lineWidth=1.8;c.beginPath();
+ for(const q of data)c.lineTo(x(q.k),y(Math.log10(q.target)));c.stroke();
+ c.fillStyle='#ffbb71';
+ for(const q of data){c.beginPath();c.arc(x(q.k),y(Math.log10(q.sample)),2.45,0,7);c.fill()}
+}
+function mode(next){
+ flat=next;Object.assign($('level'),flat?{min:0,max:63,step:1,value:plane}:{min:.9,max:2.8,step:.05,value:threshold});update();
+}
+$('level').oninput=ev=>{if(flat)plane=+ev.target.value;else threshold=+ev.target.value;update()};
+$('volume').onclick=()=>mode(false);$('slice').onclick=()=>mode(true);
+$('fixed').onclick=()=>{fixed=!fixed;$('fixed').setAttribute('aria-pressed',fixed);update()};
+$('reset').onclick=()=>{yaw=-.56;pitch=.35;threshold=1.65;plane=31;mode(flat)};
+const scene=$('scene');
+scene.onpointerdown=e=>{scene.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+scene.onlostpointercapture=()=>drag=null;
+scene.onpointermove=e=>{
+ if(!drag||flat)return;
+ yaw+=(e.clientX-drag[0])*.009;pitch+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];render();
+};
+scene.onkeydown=e=>{
+ if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();const dir=['ArrowRight','ArrowUp'].includes(e.key)?1:-1;
+ if(flat){plane=(plane+dir+n)%n;$('level').value=plane;update()}
+ else{if(['ArrowRight','ArrowLeft'].includes(e.key))yaw+=dir*.1;else pitch+=dir*.1;render()}
+};
+info.epochs.forEach((e,i)=>{
+ const b=document.createElement('button');b.innerHTML='<b>'+e.age_Myr.toFixed(1)+'</b><small>z = '+e.z+'</small>';b.onclick=()=>select(i);$('times').append(b);
+});
+$('box').textContent=info.side_Mpc+' Mpc comoving side  ·  '+n+'³ cells  ·  Seed '+info.seed;
+$('meta').textContent='Planck 2018 + BAO  /  CAMB '+info.camb;
+$('source').textContent=info.fit+'  ·  '+info.solver+'  ·  '+info.rng;
+$('hash').textContent='Parameter SHA-256 '+info.parameter_hash;
+select(3);mode(false);
+new ResizeObserver(()=>{render();plot()}).observe(scene.parentElement);
+</script></html>

@@ -1,0 +1,36 @@
+{
+  "n": 128,
+  "steps": 256,
+  "closure": "dual",
+  "cfl": 0.19322301211375734,
+  "motion": 0.17213166351315423,
+  "mass": 4.440892098500626e-16,
+  "bulk": 5.76296822762945e-17,
+  "stats": {
+    "shock_guard": 4265,
+    "shear_proxy": 0,
+    "dual_replacements": 57308,
+    "dual_updates": 65536,
+    "dual_nonpositive_recovered": 1126,
+    "energy_adjustment": -3.586992909475286e-05,
+    "absolute_adjustment": 0.00013578013338527605,
+    "limited_faces": 0,
+    "limited_stages": 0,
+    "global_retries": 0
+  },
+  "settings": {
+    "length_Mpc": 20.0,
+    "start": 0.04,
+    "crossing": 0.1,
+    "stop": 0.16,
+    "sound_kms": 5.0,
+    "baryon_fraction": 0.16
+  },
+  "times": [
+    0.04,
+    0.08,
+    0.16
+  ],
+  "eta": 0.001,
+  "profile_sha256": "5d32469914a5392e6c29ec14c4bb226b7119fa9dcb6ac72b9f741c8c8741939c"
+}

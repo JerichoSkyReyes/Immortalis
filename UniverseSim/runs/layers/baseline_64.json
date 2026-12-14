@@ -1,0 +1,44 @@
+{
+  "plane": {
+    "length": 20.0,
+    "collapse": 0.1,
+    "fraction": 0.16,
+    "a0": 0.04,
+    "H0": 67.66,
+    "cs": 5.0
+  },
+  "layers": 64,
+  "copies": 4,
+  "courant": 0.18,
+  "viscosity": 1.0,
+  "limited": true,
+  "frames": [
+    {
+      "a": 0.08,
+      "steps": 35,
+      "sheet_reflections": 0,
+      "sum_abs_hydro_energy_drift": 9.71445146547012e-17,
+      "elapsed_tau": 2.928932188134524,
+      "min_relative_entropy": 1.0000000063306689,
+      "max_relative_entropy": 6.087715586149068,
+      "mean_pressure": 2.1165208510514954e-05,
+      "pressure_at_start_entropy": 6.903641600358278e-06,
+      "max_density": 4.9832488625262386,
+      "min_width": 0.06271009307802848
+    },
+    {
+      "a": 0.16,
+      "steps": 1287,
+      "sheet_reflections": 67,
+      "sum_abs_hydro_energy_drift": 3.737288256644433e-14,
+      "elapsed_tau": 5.0000000000000036,
+      "min_relative_entropy": 1.00000053960972,
+      "max_relative_entropy": 89718.04793281341,
+      "mean_pressure": 0.2342451346560961,
+      "pressure_at_start_entropy": 3.637833459202345e-05,
+      "max_density": 367.0253346847632,
+      "min_width": 0.0008514398611431148
+    }
+  ],
+  "sha256": "f53f0649d9a23d967a83f0627954038638386057b6b9197b91e922347d5c0cdb"
+}

@@ -1,0 +1,24 @@
+{
+  "backend": "numpy",
+  "times": [
+    0.05,
+    0.07071067811865475,
+    0.1
+  ],
+  "steps": 24,
+  "n": 16,
+  "options": {
+    "limiter": "mc"
+  },
+  "diagnostics": {
+    "mass": 1.1102230246251565e-16,
+    "bulk": 3.3507517812661363e-15,
+    "motion": 0.013162085144355152,
+    "cfl": 0.0254006685462419,
+    "min_density": 0.7467321333257815,
+    "min_pressure": 2.2587766406835984e-05,
+    "limited_faces": 380,
+    "limited_stages": 4,
+    "global_retries": 0
+  }
+}

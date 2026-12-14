@@ -1,0 +1,91 @@
+{
+  "t15": {
+    "rows": 15,
+    "exact_bytes": true,
+    "input_sha256": "6e21f08b7f7feb60745190123326f9d76ad788d8dcb5bbd99eaa594348843a42",
+    "output_sha256": "6e21f08b7f7feb60745190123326f9d76ad788d8dcb5bbd99eaa594348843a42"
+  },
+  "cases": 84,
+  "comparison_range_kg_m3": [
+    3150.0,
+    3360.0
+  ],
+  "in_range_and_denser_inward": 76,
+  "scaffold": {
+    "surface_radius_km": 1737.4,
+    "mass_kg": 7.3457890715131135e+22,
+    "mass_misfit_pct": -6.661338147750939e-14,
+    "mean_density_kg_m3": 3343.8777607925877,
+    "I_over_MR2_whole_at_surface": 0.39370990456941435,
+    "Is_over_MR2_at_1738km": 0.39331806662356533,
+    "Is_misfit_sigma": 49.17221863044256,
+    "Is_misfit_pct": 0.15024816757789328,
+    "fluid_core_mass_fraction": 0.006430844340521549,
+    "core_mass_fraction": 0.012737133315305783,
+    "fluid_inertia_fraction": 0.00030512636088794146,
+    "mantle_top_density_kg_m3": 3378.572861457057,
+    "mantle_bottom_density_kg_m3": 3360.0,
+    "central_pressure_GPa": 5.588520558565565
+  },
+  "corrected_garcia": {
+    "nodes": 21,
+    "checks": 17,
+    "reference_radius_m": 1737100.0,
+    "max_abs_g_m_s2": 0.00485612490727072,
+    "max_abs_P_GPa": 0.025358595801149963,
+    "peak_radius_g_km": 1467.1,
+    "peak_radius_P_km": 1467.1,
+    "mass_ratio": 0.9999949028254103,
+    "P0_GPa": 5.3053181594132655,
+    "solid_I_over_MR2_at_1738km": 0.39248809708962595,
+    "fluid_over_whole": 0.0007876560935160717,
+    "fluid_over_solid": 0.0007882769846864385,
+    "fluid_over_measured_solid": 0.0007877914401002178,
+    "Williams_2014_Table6_Garcia_If_over_Im": 0.00077,
+    "unresolved": true,
+    "diagnostic_only": {
+      "listed_km": 1467.1,
+      "inverted_g_radius_km": 1461.6856412760403,
+      "inverted_P_radius_km": 1461.6917987371094,
+      "other_max_abs_g_m_s2": 5.56542247287517e-05,
+      "other_max_abs_P_GPa": 0.00018184058673487158
+    }
+  },
+  "null_family": [
+    {
+      "top_shift_kg_m3": -5.0,
+      "mantle_bottom_kg_m3": 3437.7633992076844,
+      "mantle_middle_kg_m3": 3403.4891879300285,
+      "mantle_top_kg_m3": 3315.2453831417506,
+      "central_pressure_GPa": 5.630453694561,
+      "mass_residual": 6.661338147750939e-16,
+      "solid_inertia_residual": 4.440892098500626e-16
+    },
+    {
+      "top_shift_kg_m3": 0.0,
+      "mantle_bottom_kg_m3": 3467.7129047827293,
+      "mantle_middle_kg_m3": 3393.97914396224,
+      "mantle_top_kg_m3": 3320.2453831417506,
+      "central_pressure_GPa": 5.637684534629208,
+      "mass_residual": 6.661338147750939e-16,
+      "solid_inertia_residual": 6.661338147750939e-16
+    },
+    {
+      "top_shift_kg_m3": 5.0,
+      "mantle_bottom_kg_m3": 3497.662410357774,
+      "mantle_middle_kg_m3": 3384.4690999944514,
+      "mantle_top_kg_m3": 3325.2453831417506,
+      "central_pressure_GPa": 5.6449434143014106,
+      "mass_residual": 6.661338147750939e-16,
+      "solid_inertia_residual": 6.661338147750939e-16
+    }
+  ],
+  "interpretation": "All inverted cases fit mass and solid inertia by construction.",
+  "peak_constraint_residual": 3.1086244689504383e-15,
+  "max_mesh_residual_250m": {
+    "mass_rel": 1.488580814168472e-09,
+    "solid_moment_rel": 4.591810931486862e-09,
+    "central_pressure_rel": 5.550912285379184e-09
+  },
+  "max_ode_pressure_residual_128": 1.683255515272375e-05
+}

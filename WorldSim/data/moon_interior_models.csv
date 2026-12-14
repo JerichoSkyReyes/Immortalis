@@ -1,0 +1,12 @@
+model_id,layer,r_in_km,r_out_km,rho_in_kg_m3,rho_out_kg_m3,fluid,zone,source_id,confidence,note
+weber2011,inner_core,0,240,8000,8000,0,moon_core,S-WILLIAMS-2014,medium,radius from Weber 2011; density checked against Williams 2014 Table 6 (Mi/M = 0.0063 gives about 7990 kg/m3); Perplexity relays Weber Table S2 as 8.0 g/cm3
+weber2011,outer_core,240,330,5100,5100,1,moon_core,S-WILLIAMS-2014,medium,fluid; Williams 2014 Sect 7 gives 5100 kg/m3 for the Weber model
+weber2011,partial_melt,330,480,3400,3400,0,moon_mantle,S-ASSUMED,low,Table S2 as relayed has no row for this layer; assumed equal to the mantle above it
+weber2011,mantle_738_to_pmb,480,S-738,3400,3400,0,moon_mantle,S-WEBER-2011-S2-RELAYED,low,Table S2 relayed by Perplexity; table not read; layer depths inherited from earlier models
+weber2011,mantle_488_738,S-738,S-488,3400,3400,0,moon_mantle,S-WEBER-2011-S2-RELAYED,low,depth 488 to 738 km
+weber2011,mantle_238_488,S-488,S-238,3400,3400,0,moon_mantle,S-WEBER-2011-S2-RELAYED,low,depth 238 to 488 km
+weber2011,mantle_40_238,S-238,S-40,3300,3300,0,moon_mantle,S-WEBER-2011-S2-RELAYED,low,depth 40 to 238 km
+weber2011,crust,S-40,S,2760,2760,0,moon_crust,S-WILLIAMS-2014,medium,Williams 2014 Sect 7: both base models have a 40 km crust averaging close to 2760 kg/m3
+garcia2011,core,0,380,5171,5171,1,moon_core,S-WILLIAMS-2014,medium,fluid; radius 380 +/- 40 km (Garcia 2011 abstract via S-GARCIA-2019); density 5171 kg/m3 per Williams 2014 Sect 7
+garcia2011,mantle,380,S-40,3442,3312,0,moon_mantle,S-GARCIA-2011-T6-RELAYED,low,end values relayed by Perplexity from Garcia 2011 Table 6 (not read); straight line in radius between them is my simplification
+garcia2011,crust,S-40,S,2762,2762,0,moon_crust,S-GARCIA-2011-T6-RELAYED,medium,relayed 2.762 g/cm3; Williams 2014 independently gives about 2760 kg/m3 and a 40 km crust

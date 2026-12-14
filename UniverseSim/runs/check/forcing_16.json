@@ -1,0 +1,21 @@
+{
+  "times": [
+    0.05,
+    0.07071067811865475,
+    0.1
+  ],
+  "steps": 64,
+  "n": 16,
+  "options": {},
+  "diagnostics": {
+    "mass": 0.0,
+    "bulk": 5.415228541424419e-17,
+    "motion": 0.00028565770225066244,
+    "cfl": 0.0892190485938043,
+    "min_density": 0.8706820718645251,
+    "min_pressure": 16.648428662310877,
+    "limited_faces": 0,
+    "limited_stages": 0,
+    "global_retries": 0
+  }
+}

@@ -1,0 +1,171 @@
+test_de_sitter (tests.test_background.TestAnalyticLimits.test_de_sitter)
+Pure Lambda: H is constant. ... ok
+test_einstein_de_sitter (tests.test_background.TestAnalyticLimits.test_einstein_de_sitter)
+a(t) = (3 H0 t / 2)^(2/3) exactly. ... ok
+test_flat_matter_plus_lambda (tests.test_background.TestAnalyticLimits.test_flat_matter_plus_lambda)
+a(t) = (Om/Ol)^(1/3) sinh^(2/3)(3/2 sqrt(Ol) H0 t). ... ok
+test_radiation_era_scaling (tests.test_background.TestAnalyticLimits.test_radiation_era_scaling)
+Deep in radiation domination, t ~ a^2 and H ~ 1/(2t). ... ok
+test_massless_limit (tests.test_background.TestFermiDiracIntegral.test_massless_limit) ... ok
+test_monotonic (tests.test_background.TestFermiDiracIntegral.test_monotonic) ... ok
+test_non_relativistic_limit (tests.test_background.TestFermiDiracIntegral.test_non_relativistic_limit)
+F(y) -> y * 3 zeta(3) / 2, i.e. rho -> m n. ... ok
+test_small_y_continuity (tests.test_background.TestFermiDiracIntegral.test_small_y_continuity) ... ok
+test_E_is_one_today (tests.test_background.TestIdentities.test_E_is_one_today)
+Relative test, unlike the v7 version which compared an absolute ... ok
+test_age_is_monotonic_in_a (tests.test_background.TestIdentities.test_age_is_monotonic_in_a) ... ok
+test_closure_is_exact_by_construction (tests.test_background.TestIdentities.test_closure_is_exact_by_construction) ... ok
+test_distance_duality (tests.test_background.TestIdentities.test_distance_duality)
+Etherington: D_L = (1+z)^2 D_A in any metric theory. ... ok
+test_hubble_is_monotonic_decreasing (tests.test_background.TestIdentities.test_hubble_is_monotonic_decreasing) ... ok
+test_lookback_plus_age_is_total_age (tests.test_background.TestIdentities.test_lookback_plus_age_is_total_age) ... ok
+test_neutrino_split_sums (tests.test_background.TestIdentities.test_neutrino_split_sums) ... ok
+test_scale_at_age_refuses_the_future (tests.test_background.TestIdentities.test_scale_at_age_refuses_the_future) ... ok
+test_scale_at_age_round_trip (tests.test_background.TestIdentities.test_scale_at_age_round_trip) ... ok
+test_age_converges_with_tightening_tolerance (tests.test_background.TestNumericalConvergence.test_age_converges_with_tightening_tolerance) ... ok
+test_age_error_estimate_bounds_the_truth (tests.test_background.TestNumericalConvergence.test_age_error_estimate_bounds_the_truth) ... ok
+test_age_is_tolerance_limited_not_noise_limited (tests.test_background.TestNumericalConvergence.test_age_is_tolerance_limited_not_noise_limited) ... ok
+test_changing_a_primary_parameter_changes_the_hash (tests.test_background.TestParameterSetDiscipline.test_changing_a_primary_parameter_changes_the_hash) ... ok
+test_cpl_changes_expansion_when_w_differs (tests.test_background.TestParameterSetDiscipline.test_cpl_changes_expansion_when_w_differs) ... ok
+test_cpl_dark_energy_reduces_to_lambda (tests.test_background.TestParameterSetDiscipline.test_cpl_dark_energy_reduces_to_lambda) ... ok
+test_curvature_changes_transverse_distance (tests.test_background.TestParameterSetDiscipline.test_curvature_changes_transverse_distance) ... ok
+test_hash_is_stable_and_physics_only (tests.test_background.TestParameterSetDiscipline.test_hash_is_stable_and_physics_only) ... ok
+test_incomplete_sets_are_labelled (tests.test_background.TestParameterSetDiscipline.test_incomplete_sets_are_labelled) ... ok
+test_open_universe_transverse_exceeds_line_of_sight (tests.test_background.TestParameterSetDiscipline.test_open_universe_transverse_exceeds_line_of_sight) ... ok
+test_variant_flags_itself_as_modified (tests.test_background.TestParameterSetDiscipline.test_variant_flags_itself_as_modified) ... ok
+test_age (tests.test_background.TestPlanckReferenceOutputs.test_age) ... ok
+test_critical_density (tests.test_background.TestPlanckReferenceOutputs.test_critical_density) ... ok
+test_deceleration_parameter (tests.test_background.TestPlanckReferenceOutputs.test_deceleration_parameter) ... ok
+test_neutrino_mass_to_density_rule (tests.test_background.TestPlanckReferenceOutputs.test_neutrino_mass_to_density_rule)
+sum(m_nu) / (Omega_nu h^2) should be ~93 eV. ... ok
+test_neutrino_temperature_today (tests.test_background.TestPlanckReferenceOutputs.test_neutrino_temperature_today) ... ok
+test_omega_m (tests.test_background.TestPlanckReferenceOutputs.test_omega_m) ... ok
+test_sound_horizon_at_drag_given_planck_z_drag (tests.test_background.TestPlanckReferenceOutputs.test_sound_horizon_at_drag_given_planck_z_drag)
+Probes H(a) from a ~ 1e-12 to recombination. ... ok
+test_sound_horizon_at_last_scattering (tests.test_background.TestPlanckReferenceOutputs.test_sound_horizon_at_last_scattering) ... ok
+test_z_eq (tests.test_background.TestPlanckReferenceOutputs.test_z_eq) ... ok
+test_override_is_explicit (tests.test_background.TestValidityDomain.test_override_is_explicit) ... ok
+test_refuses_to_evaluate_before_ee_annihilation (tests.test_background.TestValidityDomain.test_refuses_to_evaluate_before_ee_annihilation) ... ok
+test_rejects_non_positive_scale_factor (tests.test_background.TestValidityDomain.test_rejects_non_positive_scale_factor) ... ok
+test_age_matches_integral_of_cambs_own_Hz (tests.test_camb_comparison.TestAgainstCAMB.test_age_matches_integral_of_cambs_own_Hz)
+Discriminates: is the age offset ours or CAMB's? ... ok
+test_age_within_camb_spline_accuracy (tests.test_camb_comparison.TestAgainstCAMB.test_age_within_camb_spline_accuracy) ... ok
+test_angular_diameter_distance (tests.test_camb_comparison.TestAgainstCAMB.test_angular_diameter_distance) ... ok
+test_comoving_distance (tests.test_camb_comparison.TestAgainstCAMB.test_comoving_distance) ... ok
+test_hubble_parameter_high_z (tests.test_camb_comparison.TestAgainstCAMB.test_hubble_parameter_high_z)
+Out to z = 1e8, i.e. back to the edge of the validity domain. ... ok
+test_hubble_parameter_low_z (tests.test_camb_comparison.TestAgainstCAMB.test_hubble_parameter_low_z) ... ok
+test_matter_radiation_equality (tests.test_camb_comparison.TestAgainstCAMB.test_matter_radiation_equality) ... ok
+test_sound_horizon_at_drag (tests.test_camb_comparison.TestAgainstCAMB.test_sound_horizon_at_drag)
+Uses CAMB's own z_drag, so this isolates the expansion history. ... ok
+test_sound_horizon_at_last_scattering (tests.test_camb_comparison.TestAgainstCAMB.test_sound_horizon_at_last_scattering) ... ok
+test_v7_error_was_order_1e_3 (tests.test_camb_comparison.TestV7RegressionAgainstCAMB.test_v7_error_was_order_1e_3)
+Documents the size of the defect that was fixed. ... ok
+test_v8_beats_v7_at_every_redshift (tests.test_camb_comparison.TestV7RegressionAgainstCAMB.test_v8_beats_v7_at_every_redshift) ... ok
+test_branch_inherits_position_but_not_stream (tests.test_clock.TestBranching.test_branch_inherits_position_but_not_stream) ... ok
+test_nested_branch_ids (tests.test_clock.TestBranching.test_nested_branch_ids) ... ok
+test_same_branch_twice_is_identical (tests.test_clock.TestBranching.test_same_branch_twice_is_identical) ... ok
+test_sibling_branches_are_independent (tests.test_clock.TestBranching.test_sibling_branches_are_independent) ... ok
+test_checkpoint_records_provenance (tests.test_clock.TestCheckpointProvenance.test_checkpoint_records_provenance) ... ok
+test_detects_tampering (tests.test_clock.TestCheckpointProvenance.test_detects_tampering) ... ok
+test_non_strict_restore_is_possible_but_explicit (tests.test_clock.TestCheckpointProvenance.test_non_strict_restore_is_possible_but_explicit) ... ok
+test_rejects_checkpoint_from_a_different_cosmology (tests.test_clock.TestCheckpointProvenance.test_rejects_checkpoint_from_a_different_cosmology) ... ok
+test_rejects_checkpoint_from_a_different_schedule (tests.test_clock.TestCheckpointProvenance.test_rejects_checkpoint_from_a_different_schedule) ... ok
+test_advance_refuses_to_go_backwards (tests.test_clock.TestClockBasics.test_advance_refuses_to_go_backwards) ... ok
+test_cannot_advance_past_the_end (tests.test_clock.TestClockBasics.test_cannot_advance_past_the_end) ... ok
+test_redshift_decreases (tests.test_clock.TestClockBasics.test_redshift_decreases) ... ok
+test_scale_factor_is_solved_not_accumulated (tests.test_clock.TestClockBasics.test_scale_factor_is_solved_not_accumulated)
+a(t) from the solver must satisfy t(a) = t to solver tolerance. ... ok
+test_snapshot_is_immutable_and_detached (tests.test_clock.TestClockBasics.test_snapshot_is_immutable_and_detached) ... ok
+test_time_matches_schedule_exactly (tests.test_clock.TestClockBasics.test_time_matches_schedule_exactly) ... ok
+test_ends_today (tests.test_clock.TestDefaultSchedule.test_ends_today) ... ok
+test_phases_are_contiguous_and_named (tests.test_clock.TestDefaultSchedule.test_phases_are_contiguous_and_named) ... ok
+test_starts_inside_the_validity_domain (tests.test_clock.TestDefaultSchedule.test_starts_inside_the_validity_domain) ... ok
+test_checkpoint_survives_json (tests.test_clock.TestDeterministicReplay.test_checkpoint_survives_json) ... ok
+test_different_seeds_diverge (tests.test_clock.TestDeterministicReplay.test_different_seeds_diverge) ... ok
+test_replay_from_checkpoint_is_bit_identical (tests.test_clock.TestDeterministicReplay.test_replay_from_checkpoint_is_bit_identical) ... ok
+test_round_trip_through_disk_each_chunk (tests.test_clock.TestDeterministicReplay.test_round_trip_through_disk_each_chunk)
+Stopping, serialising and restarting eight times must not perturb ... ok
+test_two_fresh_runs_are_identical (tests.test_clock.TestDeterministicReplay.test_two_fresh_runs_are_identical) ... ok
+test_deterministic_for_a_given_seed (tests.test_clock.TestPCG32.test_deterministic_for_a_given_seed) ... ok
+test_different_streams_differ (tests.test_clock.TestPCG32.test_different_streams_differ) ... ok
+test_normal_consumes_a_fixed_number_of_draws (tests.test_clock.TestPCG32.test_normal_consumes_a_fixed_number_of_draws)
+No cached second variate, so stream position is predictable. ... ok
+test_random_in_unit_interval (tests.test_clock.TestPCG32.test_random_in_unit_interval) ... ok
+test_state_is_json_safe (tests.test_clock.TestPCG32.test_state_is_json_safe) ... ok
+test_state_round_trip_is_exact (tests.test_clock.TestPCG32.test_state_round_trip_is_exact) ... ok
+test_endpoints_are_exact (tests.test_clock.TestPhaseAndSchedule.test_endpoints_are_exact) ... ok
+test_global_step_maps_across_phases (tests.test_clock.TestPhaseAndSchedule.test_global_step_maps_across_phases) ... ok
+test_linear_spacing (tests.test_clock.TestPhaseAndSchedule.test_linear_spacing) ... ok
+test_log_spacing_is_geometric (tests.test_clock.TestPhaseAndSchedule.test_log_spacing_is_geometric) ... ok
+test_monotonic (tests.test_clock.TestPhaseAndSchedule.test_monotonic) ... ok
+test_rejects_bad_phases (tests.test_clock.TestPhaseAndSchedule.test_rejects_bad_phases) ... ok
+test_rejects_non_contiguous_phases (tests.test_clock.TestPhaseAndSchedule.test_rejects_non_contiguous_phases) ... ok
+test_schedule_hash_is_content_addressed (tests.test_clock.TestPhaseAndSchedule.test_schedule_hash_is_content_addressed) ... ok
+test_time_is_a_pure_function_of_the_index (tests.test_clock.TestPhaseAndSchedule.test_time_is_a_pure_function_of_the_index) ... ok
+test_rewind_reproduces_the_original_state (tests.test_clock.TestRewindPolicy.test_rewind_reproduces_the_original_state) ... ok
+test_rewind_uses_a_stored_checkpoint (tests.test_clock.TestRewindPolicy.test_rewind_uses_a_stored_checkpoint) ... ok
+test_rewind_without_a_checkpoint_raises_rather_than_integrating_back (tests.test_clock.TestRewindPolicy.test_rewind_without_a_checkpoint_raises_rather_than_integrating_back) ... ok
+test_substep_counts_are_reproducible (tests.test_clock.TestSubsystemScheduling.test_substep_counts_are_reproducible) ... ok
+test_substeps_survive_checkpoint (tests.test_clock.TestSubsystemScheduling.test_substeps_survive_checkpoint) ... ok
+test_tighter_limit_means_more_substeps (tests.test_clock.TestSubsystemScheduling.test_tighter_limit_means_more_substeps) ... ok
+test_hbar (tests.test_constants.TestExactConstants.test_hbar) ... ok
+test_radiation_constant (tests.test_constants.TestExactConstants.test_radiation_constant) ... ok
+test_si_defining_constants_are_exact (tests.test_constants.TestExactConstants.test_si_defining_constants_are_exact) ... ok
+test_stefan_boltzmann_from_exact_constants (tests.test_constants.TestExactConstants.test_stefan_boltzmann_from_exact_constants) ... ok
+test_alpha_and_its_inverse_agree (tests.test_constants.TestOverdeterminedRelations.test_alpha_and_its_inverse_agree)
+alpha and alpha^-1 are tabulated separately and each is rounded to ... ok
+test_bohr_radius_from_alpha_and_electron_mass (tests.test_constants.TestOverdeterminedRelations.test_bohr_radius_from_alpha_and_electron_mass) ... ok
+test_epsilon0_reproduces_coulomb_constant (tests.test_constants.TestOverdeterminedRelations.test_epsilon0_reproduces_coulomb_constant) ... ok
+test_higgs_vev_from_fermi_constant (tests.test_constants.TestOverdeterminedRelations.test_higgs_vev_from_fermi_constant) ... ok
+test_mass_kg_and_MeV_entries_agree (tests.test_constants.TestOverdeterminedRelations.test_mass_kg_and_MeV_entries_agree)
+kg and MeV/c^2 entries for the same particle must be consistent. ... ok
+test_neutron_proton_mass_difference (tests.test_constants.TestOverdeterminedRelations.test_neutron_proton_mass_difference)
+Q_np drives the n/p ratio at weak freeze-out and hence Y_p. ... ok
+test_proton_electron_mass_ratio (tests.test_constants.TestOverdeterminedRelations.test_proton_electron_mass_ratio) ... ok
+test_rydberg_energy (tests.test_constants.TestOverdeterminedRelations.test_rydberg_energy) ... ok
+test_rydberg_from_alpha_and_electron_mass (tests.test_constants.TestOverdeterminedRelations.test_rydberg_from_alpha_and_electron_mass) ... ok
+test_planck_length_time_mass (tests.test_constants.TestPlanckUnits.test_planck_length_time_mass) ... ok
+test_planck_uncertainty_is_dominated_by_G (tests.test_constants.TestPlanckUnits.test_planck_uncertainty_is_dominated_by_G)
+Half the relative uncertainty of G, because of the square root. ... ok
+test_planck_values_match_codata_printed (tests.test_constants.TestPlanckUnits.test_planck_values_match_codata_printed) ... ok
+test_reduced_planck_mass (tests.test_constants.TestPlanckUnits.test_reduced_planck_mass) ... ok
+test_G_is_the_worst_known_CODATA_constant (tests.test_constants.TestProvenanceDiscipline.test_G_is_the_worst_known_CODATA_constant)
+G is the worst-known of the CODATA fundamental constants. ... ok
+test_disputed_entries_record_their_alternatives (tests.test_constants.TestProvenanceDiscipline.test_disputed_entries_record_their_alternatives) ... ok
+test_every_non_exact_entry_has_a_source (tests.test_constants.TestProvenanceDiscipline.test_every_non_exact_entry_has_a_source) ... ok
+test_measured_entries_carry_an_uncertainty (tests.test_constants.TestProvenanceDiscipline.test_measured_entries_carry_an_uncertainty) ... ok
+test_neutron_lifetime_puzzle_is_represented (tests.test_constants.TestProvenanceDiscipline.test_neutron_lifetime_puzzle_is_represented) ... ok
+test_pdg_masses_are_less_precise_than_codata_constants (tests.test_constants.TestProvenanceDiscipline.test_pdg_masses_are_less_precise_than_codata_constants)
+Records the contrast, so the exclusion above is not a loophole. ... ok
+test_bad_input (tests.test_displacement.DisplacementTests.test_bad_input) ... ok
+test_curl_free (tests.test_displacement.DisplacementTests.test_curl_free) ... ok
+test_divergence_recovers_delta (tests.test_displacement.DisplacementTests.test_divergence_recovers_delta) ... ok
+test_plane_wave_sign (tests.test_displacement.DisplacementTests.test_plane_wave_sign) ... ok
+test_replay (tests.test_displacement.DisplacementTests.test_replay) ... ok
+test_scale_dependent_f (tests.test_displacement.DisplacementTests.test_scale_dependent_f) ... ok
+test_velocity_is_aHf_psi (tests.test_displacement.DisplacementTests.test_velocity_is_aHf_psi) ... ok
+test_zeldovich_particles_reproduce_delta (tests.test_displacement.DisplacementTests.test_zeldovich_particles_reproduce_delta) ... ok
+test_against_immortalis_growth_ode (tests.test_displacement.GrowthRateTests.test_against_immortalis_growth_ode) ... ok
+test_f_falls_toward_small_scales (tests.test_displacement.GrowthRateTests.test_f_falls_toward_small_scales) ... ok
+test_physical_range (tests.test_displacement.GrowthRateTests.test_physical_range) ... ok
+test_power_matches_linear_power (tests.test_displacement.GrowthRateTests.test_power_matches_linear_power) ... ok
+test_step_convergence (tests.test_displacement.GrowthRateTests.test_step_convergence) ... ok
+test_velocity_scale (tests.test_displacement.GrowthRateTests.test_velocity_scale) ... ok
+test_bad_input (tests.test_field.FieldTests.test_bad_input) ... ok
+test_camb_field (tests.test_field.FieldTests.test_camb_field) ... ok
+test_ensemble_power (tests.test_field.FieldTests.test_ensemble_power) ... ok
+test_replay_and_phase (tests.test_field.FieldTests.test_replay_and_phase) ... ok
+test_shell_parseval (tests.test_field.FieldTests.test_shell_parseval) ... ok
+test_single_pair (tests.test_field.FieldTests.test_single_pair) ... ok
+test_units (tests.test_field.FieldTests.test_units) ... ok
+test_iau_nominal (tests.test_provenance.Provenance.test_iau_nominal) ... ok
+test_mismatch (tests.test_provenance.Provenance.test_mismatch) ... ok
+test_missing_and_wrong_edition (tests.test_provenance.Provenance.test_missing_and_wrong_edition) ... ok
+test_snapshot (tests.test_provenance.Provenance.test_snapshot) ... ok
+test_spectrum_variant (tests.test_provenance.Provenance.test_spectrum_variant) ... ok
+
+----------------------------------------------------------------------
+Ran 144 tests in 218.698s
+
+OK
