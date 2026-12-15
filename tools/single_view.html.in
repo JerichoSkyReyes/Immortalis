@@ -1,0 +1,116 @@
+<style>
+#launcher .panel code { display: none }
+#launcher .archive { margin-top: 24px }
+#notice { width: min(1120px, 91%); margin: 0 auto 24px; font-size: .83rem; color: var(--quiet) }
+#notice summary { cursor: pointer }
+#notice pre { white-space: pre-wrap; overflow-wrap: anywhere }
+#viewer:not([hidden]) {
+  position: fixed; inset: 0; display: flex; flex-direction: column;
+  background: var(--night); padding-top: env(safe-area-inset-top)
+}
+#viewer nav { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--line) }
+#home { padding: 12px 16px; flex-shrink: 0; color: var(--mint); font-weight: 600 }
+#home:focus-visible { outline-offset: -5px }
+#status { margin-left: auto; padding-right: 16px; text-align: right; font-size: .82rem; color: var(--quiet) }
+#status:empty { display: none }
+#screen { flex: 1; min-height: 0 }
+#screen iframe { display: block; width: 100%; height: 100%; background: white; border: 0 }
+#screen p { margin: 1rem auto; width: min(92%, 40rem) }
+</style>
+<section id="viewer" hidden>
+  <nav><a id="home" href="#start">← All simulations</a>
+    <span id="status" role="status"></span>
+  </nav>
+  <div id="screen"></div>
+</section>
+<script>
+"use strict";
+const launcher = document.getElementById("launcher");
+const viewer = document.getElementById("viewer");
+const home = document.getElementById("home");
+const screenBox = document.getElementById("screen");
+const statusText = document.getElementById("status");
+const title = document.title;
+let active, url, lastLink;
+
+async function unpack(element, signal) {
+  // Read a multiple of four characters per chunk. Keep the decoded bytes
+  // out of a giant JS string and let the browser stream them to a Blob.
+  const text = element.textContent;
+  let offset = 0;
+  const compressed = new ReadableStream({
+    pull(controller) {
+      if (offset >= text.length) return controller.close();
+      const part = text.slice(offset, offset + 65536);
+      offset += part.length;
+      if (Uint8Array.fromBase64) {
+        controller.enqueue(Uint8Array.fromBase64(part));
+      } else {
+        const bin = atob(part);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        controller.enqueue(bytes);
+      }
+    }
+  });
+  const body = compressed.pipeThrough(new DecompressionStream("gzip"), {signal});
+  return new Response(body, {headers: {"Content-Type": "text/html;charset=utf-8"}}).blob();
+}
+
+async function route() {
+  const id = location.hash.slice(1);
+  const source = document.getElementById("view-" + id);
+  if (active) active.abort();
+  screenBox.replaceChildren();
+  if (url) URL.revokeObjectURL(url);
+  url = null;
+  if (!source) {
+    document.title = title;
+    viewer.hidden = true;
+    launcher.hidden = false;
+    if (lastLink) lastLink.focus();
+    lastLink = null;
+    return;
+  }
+
+  const link = launcher.querySelector('a[href="#' + id + '"]');
+  const name = (link.querySelector("strong, h3") || link).textContent.trim();
+  if (!launcher.hidden) lastLink = link;
+  launcher.hidden = true;
+  viewer.hidden = false;
+  home.focus();
+  document.title = name + " · Immortalis";
+  statusText.textContent = "Opening…";
+  active = new AbortController();
+  const {signal} = active;
+  try {
+    const file = await unpack(source, signal);
+    if (signal.aborted) return;
+    url = URL.createObjectURL(file);
+    // Create a fresh frame so old viewers stop and Back only visits real routes.
+    const frame = document.createElement("iframe");
+    frame.title = name;
+    frame.onload = () => { if (!signal.aborted) statusText.textContent = name; };
+    frame.src = url;
+    screenBox.append(frame);
+  } catch (error) {
+    if (signal.aborted) return;
+    statusText.textContent = "";
+    const message = document.createElement("p");
+    message.textContent = window.DecompressionStream
+      ? "Unable to open this viewer. Download a fresh copy of the complete file and try again."
+      : "This browser does not support embedded gzip files. Open this file in a current browser.";
+    screenBox.append(message);
+  }
+}
+
+window.addEventListener("message", event => {
+  const frame = screenBox.querySelector("iframe");
+  if (frame && event.source === frame.contentWindow && typeof event.data === "string" &&
+      document.getElementById("view-" + event.data)) location.hash = event.data;
+});
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

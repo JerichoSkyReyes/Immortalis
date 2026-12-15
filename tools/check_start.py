@@ -4,6 +4,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+SITE = "https://jerichoskyreyes.github.io/Immortalis/"
+
 # These strings identify real embedded data or the rendered report.
 PAGES = {
     "UniverseSim/runs/Immortalis.html": '"replay":[[',
@@ -42,21 +44,32 @@ def require_file(folder, relative):
 
 def check(folder):
     start = require_file(folder, "START_HERE.html")
-    links = Links(start.read_text(encoding="utf8")).links
-    if sorted(links) != sorted(PAGES):
+    menu = start.read_text(encoding="utf8")
+    links = Links(menu).links
+    if sorted(links) != sorted([*PAGES, SITE]):
         raise ValueError(f"Unexpected links in {start}: {links}")
+    template = folder / "WorldSim/worldsim/viewer_links.html.in"
+    # A portable folder omits the sources. In that case use the embedded script.
+    marker = '<script id="viewer-links">'
+    if marker not in menu:
+        raise ValueError("Missing local navigation")
+    script = marker + menu.split(marker, 1)[1].split("</script>", 1)[0] + "</script>"
+    if SITE not in script or (template.is_file() and template.read_text(encoding="utf8").strip() != script):
+        raise ValueError("Launcher navigation differs from the template")
     count = 0
     for relative, marker in PAGES.items():
         page = require_file(folder, relative)
         html = page.read_text(encoding="utf8")
         if marker not in html or not html.rstrip().endswith("</html>"):
             raise ValueError(f"Missing embedded output or incomplete HTML in {page}")
+        if relative.startswith("WorldSim/") and script not in html:
+            raise ValueError(f"Missing or stale navigation in {page}")
         for href in Links(html).links:
             target = urlsplit(href)
             if not target.scheme and not target.netloc and target.path:
                 require_file(page.parent, target.path)
                 count += 1
-    print(f"Verified {len(links)} full HTML pages and {count} local links inside them.")
+    print(f"Verified {len(PAGES)} full HTML pages and {count} local links inside them.")
 
 
 if __name__ == "__main__":

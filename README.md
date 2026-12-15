@@ -1,8 +1,8 @@
 # Immortalis
 
-**[Download the project ZIP](https://github.com/JerichoSkyReyes/Immortalis/archive/refs/heads/main.zip)** · Extract it, then open **[START_HERE.html](START_HERE.html)** in the top folder. It opens all seven finished pages offline. GitHub previews the source code.
+**[Open all seven simulations in your browser](https://jerichoskyreyes.github.io/Immortalis/)** · Works on phones and computers. No installation or ZIP required.
 
-[Universe replay](UniverseSim/runs/Immortalis.html) · [Moon surface](WorldSim/outputs/Surface.html) · [Lunar crust](WorldSim/outputs/Crust.html) · [Moon interior](WorldSim/outputs/Moon.html) · [Earth and Moon report](WorldSim/outputs/report.html)
+[Universe replay](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) · [Moon surface](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) · [Lunar crust](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) · [Moon interior](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Moon.html) · [Earth and Moon report](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/report.html)
 
 **Work in progress** &middot; This project studies how gravity shapes matter at two scales. **UniverseSim** follows gravity, particles and gas in a cosmological volume. **Jericho WorldSim** models Earth, the Moon and lunar terrain. A small optional exchange compares their units and epochs. Both models retain their own state, coordinates, tests and source data.
 
@@ -23,17 +23,23 @@ The long-term goal is to connect these scales through a tested physical history.
 
 ## Open the simulations
 
-The complete pages end in `.html`. Files ending in `.html.in` are builder templates. [START_HERE.html](START_HERE.html) also includes the earlier [gravity](UniverseSim/history/8.4/runs/Gravity.html) and [gas](UniverseSim/history/8.4/runs/Gas.html) views. The saved UniverseSim replay covers the original runs. The new force and transport experiments have their own numerical reports.
+**Offline on a computer.** [Download the full project ZIP](https://github.com/JerichoSkyReyes/Immortalis/archive/refs/heads/main.zip), extract the entire archive and open [START_HERE.html](START_HERE.html). Keep both project folders beside it.
 
-To make a smaller ZIP containing the viewers and their downloads, run `python tools/package_viewers.py ../Immortalis-Viewers.zip` with Python 3.11 or later. To check the pages and their links run `python tools/check_start.py`.
+**On a phone.** Use [the website](https://jerichoskyreyes.github.io/Immortalis/) in a browser. File manager previews can block scripts or hide neighboring files. When a local link cannot reach its target, the launcher and the lunar viewers can open the corresponding hosted page. If you have an older copy that reports ERR_FILE_NOT_FOUND, reopen the website or download a fresh copy.
 
-| Simulation | Open locally | What you can inspect |
+The complete pages end in `.html`. Files ending in `.html.in` are builder templates. [START_HERE.html](START_HERE.html) also includes the earlier [gravity](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gravity.html) and [gas](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gas.html) views. The saved UniverseSim replay covers the original runs. The new force and transport experiments have their own numerical reports.
+
+**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the seven complete viewers and all 26 local report downloads. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. External research references still need internet access.
+
+For a smaller ZIP of the original files, run `python tools/package_viewers.py ../Immortalis-Viewers.zip`. Check the pages and their links with `python tools/check_start.py`. The optional [browser tests](tools/check_navigation.py) use Playwright with Chrome or `--webkit`. Pass `--standalone ../Immortalis-Offline.html` to include offline navigation and download checks.
+
+| Simulation | Open online | What you can inspect |
 |---|---|---|
-| [UniverseSim](UniverseSim/README.md) | [Immortalis](UniverseSim/runs/Immortalis.html) | Replay 25 stored epochs. Compare gas and cold density fields with RAMSES at three resolutions. |
-| [WorldSim](WorldSim/README.md) | [Lunar crust](WorldSim/outputs/Crust.html) | Compare the near and far sides, switch among four crust maps and export a cross section. |
-| WorldSim | [Lunar surface](WorldSim/outputs/Surface.html) | Inspect LOLA topography, radius conventions and profile samples. |
-| WorldSim | [Lunar interior](WorldSim/outputs/Moon.html) | Explore 84 spherical models and compare gravity, density and pressure. |
-| WorldSim | [Run report](WorldSim/outputs/report.html) | See the Earth and Moon model, sunlight calculations and soil checks. |
+| [UniverseSim](UniverseSim/README.md) | [Immortalis](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) | Replay 25 stored epochs. Compare gas and cold density fields with RAMSES at three resolutions. |
+| [WorldSim](WorldSim/README.md) | [Lunar crust](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) | Compare the near and far sides, switch among four crust maps and export a cross section. |
+| WorldSim | [Lunar surface](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) | Inspect LOLA topography, radius conventions and profile samples. |
+| WorldSim | [Lunar interior](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Moon.html) | Explore 84 spherical models and compare gravity, density and pressure. |
+| WorldSim | [Run report](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/report.html) | See the Earth and Moon model, sunlight calculations and soil checks. |
 
 ## What the evidence supports
 

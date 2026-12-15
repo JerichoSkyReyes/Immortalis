@@ -4,6 +4,12 @@ h1{font-size:1.6em;margin-bottom:.2em} h2{margin-top:1.8em;border-bottom:1px sol
 table{border-collapse:collapse;width:100%;margin:.6em 0} th,td{text-align:left;padding:.35em .6em;border-bottom:1px solid #eee;vertical-align:top}
 th{background:#f6f6f7} .ok{color:#0a7f3f;font-weight:600} .warn{color:#a15c00;font-weight:600} .bad{color:#b00020;font-weight:600}
 .muted{color:#666;font-size:.9em} code{background:#f3f3f3;padding:0 .3em;border-radius:3px}
+@media(max-width:800px){
+  table{display:block;max-width:100%;overflow-x:auto}
+  pre{overflow-x:auto}
+  a,code{overflow-wrap:anywhere}
+  li>a{display:block;padding:.55em 0}
+}
 </style></head><body>
 <h1>Jericho WorldSim</h1><div class='muted'>version 0.5.0, run 2026-12-14 14:00</div>
 <h2>Tests</h2><p class='ok'>183 run, 0 failed, 0 skipped</p>
@@ -76,4 +82,61 @@ th{background:#f6f6f7} .ok{color:#0a7f3f;font-weight:600} .warn{color:#a15c00;fo
 </ul>
 <h2>Open tasks</h2><ul><li>T2 Find traceable lunar composition by layer and propagate the uncertainty into element counts.</li><li>T3b Trace the Earth and Moon comparison moments and mean distance to original sources, keeping the different moment definitions separate.</li><li>T3c Investigate the legacy discrepancies among rounded mass references without replacing the GM/G convention.</li><li>T3d Resolve the historical JPL radius provenance. The LOLA volume and angular means alone do not account for the full difference.</li><li>T15b Determine which mantle and core scenarios survive independent seismic and tidal constraints, including a physical model of k2. Retain the Garcia outlier and fluid fraction as unresolved.</li><li>T4 Investigate the light element inventory of the derived Earth core.</li><li>T13 Confirm the bulk Earth composition table caption and the source IDs.</li><li>T5 Add sourced trace element data and monitor total untracked mass.</li><li>T9 Consider isotope-resolved inventories with abundance uncertainty.</li><li>T6 Introduce lateral Earth crust and ocean thickness after validating suitable external maps.</li><li>T7 Compare layered temperatures and seismic speeds to published geotherms.</li><li>T8 Compare the atmospheric column with the 1976 US Standard Atmosphere.</li><li>T10d Validate near-surface illumination sensitivity across different terrain models at the same coordinates.</li><li>T10e Compute an Earth visibility diagnostic with explicitly stated geometry and epochs.</li><li>T11 Compare a three-body Earth-Moon-Sun solution with an independent ephemeris.</li><li>T12 Extend the existing offline diagnostics to additional Earth profiles.</li><li>T14 Review which site observables can inform the separate conceptual lunar base model.</li><li>T16b Seek independent polar-soil data before drawing site-specific inferences.</li><li>T16c Compare the reference soil curves with the original Apollo penetration records.</li><li>T16e Find measured densities for loose soil under multiple packing histories.</li><li>T16d Quantify the limitations of static soil estimates in changing conditions.</li><li>T17 Verify the 90 S node against the original GRAIL release history and other principal-axis products.</li><li>T18 Cross-check the GRAIL projection and test depth-dependent crust density under consistent porosity assumptions.</li></ul>
 <h2>Output files</h2><ul><li><a href='compaction_convergence.csv'>compaction_convergence.csv</a></li><li><a href='earth_atoms_by_zone_element.csv'>earth_atoms_by_zone_element.csv</a></li><li><a href='earth_atoms_totals.csv'>earth_atoms_totals.csv</a></li><li><a href='earth_grid_10deg.csv'>earth_grid_10deg.csv</a></li><li><a href='earth_profile.csv'>earth_profile.csv</a></li><li><a href='garcia_benchmark.csv'>garcia_benchmark.csv</a></li><li><a href='grail.json'>grail.json</a></li><li><a href='grail_mantles.csv'>grail_mantles.csv</a></li><li><a href='lola_global.json'>lola_global.json</a></li><li><a href='lunar_audit.json'>lunar_audit.json</a></li><li><a href='lunar_cases.csv'>lunar_cases.csv</a></li><li><a href='lunar_input_sensitivity.csv'>lunar_input_sensitivity.csv</a></li><li><a href='lunar_mesh_check.csv'>lunar_mesh_check.csv</a></li><li><a href='mantle_ambiguity.csv'>mantle_ambiguity.csv</a></li><li><a href='moon_atoms_by_zone_element.csv'>moon_atoms_by_zone_element.csv</a></li><li><a href='moon_atoms_totals.csv'>moon_atoms_totals.csv</a></li><li><a href='moon_crust_scenarios_solved.csv'>moon_crust_scenarios_solved.csv</a></li><li><a href='moon_interior_models.csv'>moon_interior_models.csv</a></li><li><a href='moon_interior_sensitivity.csv'>moon_interior_sensitivity.csv</a></li><li><a href='moon_interior_summary.json'>moon_interior_summary.json</a></li><li><a href='moon_profile.csv'>moon_profile.csv</a></li><li><a href='regolith.json'>regolith.json</a></li><li><a href='regolith_column.csv'>regolith_column.csv</a></li><li><a href='site_cr1.json'>site_cr1.json</a></li><li><a href='summary.json'>summary.json</a></li><li><a href='world.json'>world.json</a></li></ul>
-<p class='muted'>See DATA_SOURCES.md for provenance and MOON_REPORT.md for numerical limits.</p></body></html>
+<p class='muted'>See DATA_SOURCES.md for provenance and MOON_REPORT.md for numerical limits.</p>
+<script id="viewer-links">
+(() => {
+  // A file opened by a phone's document provider may only have access to itself.
+  // The single-file edition handles its own routes inside a frame.
+  const protocol = location.protocol;
+  if (protocol === "http:" || protocol === "https:" || window.top !== window) return;
+  const base = "https://jerichoskyreyes.github.io/Immortalis/";
+  const local = protocol === "file:";
+  let pending;
+  for (const link of document.querySelectorAll("a[href]")) {
+    const name = link.dataset.page || link.getAttribute("href");
+    if (!/^(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_-]+\.(html|json|csv)$/.test(name)) continue;
+    const path = link.dataset.page || "WorldSim/outputs/" + name;
+    const web = new URL(path, base).href;
+    if (!local) {
+      link.href = web;
+      continue;
+    }
+    // Probe only the requested file. Navigation cannot catch ERR_FILE_NOT_FOUND.
+    // A preload reports load/error without executing the viewer or using file: fetch().
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (pending) pending();
+      const probe = document.createElement("link");
+      let timer;
+      const cancel = () => {
+        clearTimeout(timer);
+        probe.onload = probe.onerror = null;
+        probe.remove();
+        link.removeAttribute("aria-busy");
+        pending = null;
+      };
+      const go = available => {
+        cancel();
+        if (!available && !navigator.onLine) {
+          alert("This file is missing or unavailable. Open Immortalis-Offline.html or reconnect to open the web version.");
+          return;
+        }
+        location.assign(available ? name : web);
+      };
+      pending = cancel;
+      link.setAttribute("aria-busy", "true");
+      probe.rel = "preload";
+      probe.as = "fetch";
+      probe.href = name;
+      probe.onload = () => go(true);
+      probe.onerror = () => go(false);
+      timer = setTimeout(() => go(false), 5000);
+      document.head.append(probe);
+    });
+  }
+  window.addEventListener("pagehide", () => { if (pending) pending(); });
+})();
+</script>
+</body></html>

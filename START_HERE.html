@@ -22,6 +22,8 @@ body { margin: 0; background: var(--night); color: var(--ink); font: 1rem/1.5 "S
 header, main, footer { width: min(1120px, 91%); margin: 0 auto }
 h1, h2, h3, p { margin: 0 }
 a { color: inherit; text-decoration: none }
+.site { color: var(--mint); text-decoration: underline; text-underline-offset: .18em }
+a[aria-busy] { cursor: progress }
 a:focus-visible { outline: 3px solid #ffbb63; outline-offset: 4px; border-radius: 4px }
 code { font: .815rem/1.5 var(--mono); overflow-wrap: anywhere }
 svg { display: block; flex-shrink: 0 }
@@ -135,16 +137,16 @@ footer { color: var(--quiet); font-size: .82rem; justify-content: space-between;
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
       <rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3M8 11l3 3 5-6"/>
     </svg>
-    Works offline
+    <!-- folder:start --><span id="mode">Phone &amp; desktop</span><!-- folder:end -->
   </span>
 </header>
 <main>
   <div class="intro">
     <h1>Open the simulations</h1>
-    <p>These are the complete HTML pages. If you downloaded a ZIP, extract the whole folder first and open <code>START_HERE.html</code>.</p>
+    <!-- folder:start --><p id="intro-line">Choose a viewer below. The universe replay is 40 MB and may take a moment to load.</p><!-- folder:end -->
   </div>
   <div class="grid">
-    <a class="universe panel" href="UniverseSim/runs/Immortalis.html" aria-label="Open UniverseSim, gas and cold matter replay">
+    <a class="universe panel" data-page="UniverseSim/runs/Immortalis.html" href="UniverseSim/runs/Immortalis.html" aria-label="Open UniverseSim, gas and cold matter replay">
       <svg class="orbits" viewBox="0 0 540 240" aria-hidden="true">
         <defs>
           <linearGradient id="filament" x1="0" x2="1" y1="0" y2="0">
@@ -197,28 +199,28 @@ footer { color: var(--quiet); font-size: .82rem; justify-content: space-between;
         </div>
         <span class="version">0.5</span>
       </div>
-      <a href="WorldSim/outputs/Surface.html">
+      <a data-page="WorldSim/outputs/Surface.html" href="WorldSim/outputs/Surface.html">
         <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="15"/><ellipse cx="18" cy="18" rx="7" ry="15"/><path d="M3 18h30M6 9q12 6 24 0M6 27q12-6 24 0"/>
         </svg>
         <div><strong>Lunar surface</strong><small>Rotate the Moon and sample NASA elevation data.</small><code>WorldSim/outputs/Surface.html</code></div>
         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
-      <a href="WorldSim/outputs/Crust.html">
+      <a data-page="WorldSim/outputs/Crust.html" href="WorldSim/outputs/Crust.html">
         <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
           <path d="M2 12 18 4l16 8-16 8zM2 18l16 8 16-8M2 24l16 8 16-8"/><path d="m10 12 6-3 6 3-6 3z"/>
         </svg>
         <div><strong>Lunar crust</strong><small>Compare the near and far sides in four GRAIL maps.</small><code>WorldSim/outputs/Crust.html</code></div>
         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
-      <a href="WorldSim/outputs/Moon.html">
+      <a data-page="WorldSim/outputs/Moon.html" href="WorldSim/outputs/Moon.html">
         <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="10"/><circle cx="18" cy="18" r="5"/><path d="m18 18 10.6-10.6"/>
         </svg>
         <div><strong>Inside the Moon</strong><small>Explore gravity, density and pressure in 84 models.</small><code>WorldSim/outputs/Moon.html</code></div>
         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
-      <a href="WorldSim/outputs/report.html">
+      <a data-page="WorldSim/outputs/report.html" href="WorldSim/outputs/report.html">
         <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
           <path d="M6 3h16l8 8v22H6zM22 3v8h8M11 17h14M11 22h14M11 27h8"/>
         </svg>
@@ -227,21 +229,82 @@ footer { color: var(--quiet); font-size: .82rem; justify-content: space-between;
       </a>
     </section>
   </div>
-  <p class="info">
+  <!-- folder:start --><p class="info">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
       <circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v2"/>
     </svg>
-    <span>Use your browser’s Back button to return here. Keep the folders together so links and report downloads work.</span>
-  </p>
+    <span>Use your browser’s Back button to return. If a file preview blocks links, <a class="site" href="https://jerichoskyreyes.github.io/Immortalis/">open Immortalis in your browser ↗</a>.<span id="file-help" hidden> Missing files open from the website.</span></span>
+  </p><!-- folder:end -->
   <section class="archive" aria-labelledby="archive-title">
     <h2 id="archive-title">Earlier UniverseSim viewers · 8.4</h2>
-    <a href="UniverseSim/history/8.4/runs/Gravity.html">Gravity.html →</a>
-    <a href="UniverseSim/history/8.4/runs/Gas.html">Gas.html →</a>
+    <a data-page="UniverseSim/history/8.4/runs/Gravity.html" href="UniverseSim/history/8.4/runs/Gravity.html">Gravity.html →</a>
+    <a data-page="UniverseSim/history/8.4/runs/Gas.html" href="UniverseSim/history/8.4/runs/Gas.html">Gas.html →</a>
   </section>
 </main>
 <footer>
   <span>Research in progress</span>
   <span>UniverseSim and WorldSim run independently.</span>
 </footer>
+<script id="viewer-links">
+(() => {
+  // A file opened by a phone's document provider may only have access to itself.
+  // The single-file edition handles its own routes inside a frame.
+  const protocol = location.protocol;
+  if (protocol === "http:" || protocol === "https:" || window.top !== window) return;
+  const base = "https://jerichoskyreyes.github.io/Immortalis/";
+  const local = protocol === "file:";
+  let pending;
+  for (const link of document.querySelectorAll("a[href]")) {
+    const name = link.dataset.page || link.getAttribute("href");
+    if (!/^(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_-]+\.(html|json|csv)$/.test(name)) continue;
+    const path = link.dataset.page || "WorldSim/outputs/" + name;
+    const web = new URL(path, base).href;
+    if (!local) {
+      link.href = web;
+      continue;
+    }
+    // Probe only the requested file. Navigation cannot catch ERR_FILE_NOT_FOUND.
+    // A preload reports load/error without executing the viewer or using file: fetch().
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (pending) pending();
+      const probe = document.createElement("link");
+      let timer;
+      const cancel = () => {
+        clearTimeout(timer);
+        probe.onload = probe.onerror = null;
+        probe.remove();
+        link.removeAttribute("aria-busy");
+        pending = null;
+      };
+      const go = available => {
+        cancel();
+        if (!available && !navigator.onLine) {
+          alert("This file is missing or unavailable. Open Immortalis-Offline.html or reconnect to open the web version.");
+          return;
+        }
+        location.assign(available ? name : web);
+      };
+      pending = cancel;
+      link.setAttribute("aria-busy", "true");
+      probe.rel = "preload";
+      probe.as = "fetch";
+      probe.href = name;
+      probe.onload = () => go(true);
+      probe.onerror = () => go(false);
+      timer = setTimeout(() => go(false), 5000);
+      document.head.append(probe);
+    });
+  }
+  window.addEventListener("pagehide", () => { if (pending) pending(); });
+})();
+</script>
+<script>
+if (location.protocol === "file:" || location.protocol === "content:") {
+  document.getElementById("file-help").hidden = false;
+}
+</script>
 </body>
 </html>

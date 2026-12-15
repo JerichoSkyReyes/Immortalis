@@ -122,6 +122,12 @@ h1{font-size:1.6em;margin-bottom:.2em} h2{margin-top:1.8em;border-bottom:1px sol
 table{border-collapse:collapse;width:100%;margin:.6em 0} th,td{text-align:left;padding:.35em .6em;border-bottom:1px solid #eee;vertical-align:top}
 th{background:#f6f6f7} .ok{color:#0a7f3f;font-weight:600} .warn{color:#a15c00;font-weight:600} .bad{color:#b00020;font-weight:600}
 .muted{color:#666;font-size:.9em} code{background:#f3f3f3;padding:0 .3em;border-radius:3px}
+@media(max-width:800px){
+  table{display:block;max-width:100%;overflow-x:auto}
+  pre{overflow-x:auto}
+  a,code{overflow-wrap:anywhere}
+  li>a{display:block;padding:.55em 0}
+}
 """
 
 
@@ -318,7 +324,8 @@ def build_page(tests, model, sun, reg=None):
     files = sorted(p.name for p in OUT.iterdir() if p.suffix in (".csv", ".json") and (sun or not p.name.startswith("site_")))
     from urllib.parse import quote
     parts.append("<h2>Output files</h2><ul>" + "".join(f"<li><a href='{quote(f)}'>{html.escape(f)}</a></li>" for f in files) + "</ul>")
-    parts.append("<p class='muted'>See DATA_SOURCES.md for provenance and MOON_REPORT.md for numerical limits.</p></body></html>")
+    parts.append("<p class='muted'>See DATA_SOURCES.md for provenance and MOON_REPORT.md for numerical limits.</p>")
+    parts.append((ROOT/"worldsim/viewer_links.html.in").read_text(encoding="utf8") + "</body></html>")
     return "\n".join(parts)
 
 
