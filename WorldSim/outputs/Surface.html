@@ -242,5 +242,61 @@ for(const r of model.table){
 window.addEventListener("resize",()=>show());
 show();
 </script>
+<script id="viewer-links">
+(() => {
+  // A file opened by a phone's document provider may only have access to itself.
+  // The single-file edition handles its own routes inside a frame.
+  const protocol = location.protocol;
+  if (protocol === "http:" || protocol === "https:" || window.top !== window) return;
+  const base = "https://jerichoskyreyes.github.io/Immortalis/";
+  const local = protocol === "file:";
+  let pending;
+  for (const link of document.querySelectorAll("a[href]")) {
+    const name = link.dataset.page || link.getAttribute("href");
+    if (!/^(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_-]+\.(html|json|csv)$/.test(name)) continue;
+    const path = link.dataset.page || "WorldSim/outputs/" + name;
+    const web = new URL(path, base).href;
+    if (!local) {
+      link.href = web;
+      continue;
+    }
+    // Probe only the requested file. Navigation cannot catch ERR_FILE_NOT_FOUND.
+    // A preload reports load/error without executing the viewer or using file: fetch().
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (pending) pending();
+      const probe = document.createElement("link");
+      let timer;
+      const cancel = () => {
+        clearTimeout(timer);
+        probe.onload = probe.onerror = null;
+        probe.remove();
+        link.removeAttribute("aria-busy");
+        pending = null;
+      };
+      const go = available => {
+        cancel();
+        if (!available && !navigator.onLine) {
+          alert("This file is missing or unavailable. Open Immortalis-Offline.html or reconnect to open the web version.");
+          return;
+        }
+        location.assign(available ? name : web);
+      };
+      pending = cancel;
+      link.setAttribute("aria-busy", "true");
+      probe.rel = "preload";
+      probe.as = "fetch";
+      probe.href = name;
+      probe.onload = () => go(true);
+      probe.onerror = () => go(false);
+      timer = setTimeout(() => go(false), 5000);
+      document.head.append(probe);
+    });
+  }
+  window.addEventListener("pagehide", () => { if (pending) pending(); });
+})();
+</script>
 </body>
 </html>
