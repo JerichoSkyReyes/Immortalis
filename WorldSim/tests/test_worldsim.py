@@ -92,6 +92,12 @@ class TestComposition(unittest.TestCase):
         self.assertAlmostEqual(core["B"], 0.25)
         self.assertEqual(clamped, [])
 
+    def test_derive_core_order_follows_inputs(self):
+        # A set here made the Earth core rows come out in a new order on every run.
+        bulk, mantle = {"B": 0.4, "A": 0.4, "C": 0.2}, {"B": 0.3, "A": 0.3, "D": 0.1}
+        core, _ = derive_core(bulk, mantle, 0.5)
+        self.assertEqual(list(core), ["B", "A", "C"])
+
     def test_derive_core_clamps_negative_and_renormalises(self):
         bulk, mantle = {"A": 0.9, "B": 0.1}, {"A": 0.7, "B": 0.3}
         core, clamped = derive_core(bulk, mantle, 0.5)  # B would be -0.1

@@ -337,7 +337,7 @@ def run(d, out_dir=None, diviner=False, procs=4):
     dpath = os.path.join(out_dir, "thermal_diviner_cr1.json")
     if diviner and _have_site_data(d):
         div = diviner_comparison(d, procs)
-        with open(dpath, "w") as fh:
+        with open(dpath, "w", newline="\r\n") as fh:
             json.dump(div, fh, indent=1)
     if os.path.exists(dpath):
         with open(dpath) as fh:
@@ -360,7 +360,7 @@ def run(d, out_dir=None, diviner=False, procs=4):
             out["diviner_note"] = ("kept from the previous outputs/thermal.json; "
                                    "run tools/thermal_validation.py DATA --diviner to recompute")
     out["seconds"] = round(time.time() - t0, 1)
-    with open(path, "w") as fh:
+    with open(path, "w", newline="\r\n") as fh:
         json.dump(out, fh, indent=1)
     out["path"] = path
     return out

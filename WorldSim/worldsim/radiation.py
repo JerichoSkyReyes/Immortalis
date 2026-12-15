@@ -272,5 +272,5 @@ if __name__ == "__main__":
     if "--print" in sys.argv:
         print(json.dumps(data, indent=1))
     else:
-        out.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+        out.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\r\n")
         print("wrote", out)

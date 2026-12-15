@@ -300,7 +300,7 @@ def download_window(url, path, x_m, y_m, half_size_m):
         array("f", g.h).tofile(fh)
     meta = {"source": url, "n_rows": g.n_rows, "n_cols": g.n_cols, "cell_m": g.cell, "x0_m": g.x0,
             "y0_m": g.y0, "radius_m": g.radius, "centre_xy_m": [x_m, y_m], "half_size_m": half_size_m}
-    with open(path + ".json", "w") as fh:
+    with open(path + ".json", "w", newline="\r\n") as fh:
         json.dump(meta, fh, indent=1)
     return g
 

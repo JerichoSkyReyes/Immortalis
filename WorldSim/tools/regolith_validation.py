@@ -192,7 +192,7 @@ def run(d, out_dir=None, *, allow_download=True):
     out = {"task": "T16 regolith mechanics", "gravity_m_s2": round(R.G_SURFACE, 4), "column": col,
            "checks": checks, "density_rows": dens,
            "database": {"url": DB_URL, "sha256": DB_SHA256, "rows": len(db)}}
-    with open(os.path.join(out_dir, "regolith.json"), "w") as fh:
+    with open(os.path.join(out_dir, "regolith.json"), "w", newline="\r\n") as fh:
         json.dump(out, fh, indent=1)
     with open(os.path.join(out_dir, "regolith_column.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(col[0]))

@@ -407,7 +407,7 @@ def run(out_dir=None):
     if out_dir:
         out = Path(out_dir)
         out.mkdir(parents=True, exist_ok=True)
-        with open(out / "moon_interior_summary.json", "w", encoding="utf-8") as handle:
+        with open(out / "moon_interior_summary.json", "w", encoding="utf-8", newline="\r\n") as handle:
             json.dump({
                 "observed": {
                     "mass_kg_gm_over_g": moon_mass_target_kg(),

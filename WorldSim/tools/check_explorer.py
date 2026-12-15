@@ -111,5 +111,5 @@ if __name__=="__main__":
     args=cli.parse_args()
     result=check(args.file,args.shots)
     if args.record:
-        args.record.write_text(json.dumps(result,indent=2)+"\n",encoding="utf8")
+        args.record.write_text(json.dumps(result,indent=2)+"\n",encoding="utf8",newline="\n")
     print(result)

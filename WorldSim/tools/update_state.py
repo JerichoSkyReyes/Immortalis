@@ -101,7 +101,7 @@ def main():
         "orbital_period_days": s["orbital_period_days"],
         "barycenter_from_earth_centre_km": s["barycenter_from_earth_centre_km"],
     }
-    path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8", newline="\r\n")
     print("updated", path.name, "| tests:", state["tests"])
 
 

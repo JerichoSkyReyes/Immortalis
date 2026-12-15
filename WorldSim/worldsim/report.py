@@ -166,6 +166,6 @@ def write_outputs(result, out_dir):
     }
     build_crust(out)
     clean = {k: v for k, v in result.items() if k != "_objects"}
-    with open(out / "summary.json", "w", encoding="utf-8") as handle:
+    with open(out / "summary.json", "w", encoding="utf-8", newline="\r\n") as handle:
         json.dump(clean, handle, indent=2, allow_nan=False)
     return out
