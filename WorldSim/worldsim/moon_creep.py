@@ -128,15 +128,15 @@ def crept(model, params, period_days):
     return love.Body(segs)
 
 
-def response(model, params, period_days, n=2):
+def response(model, params, period_days, n=2, h_max=love.H_MAX):
     """Complex k_n (restated to the 1738 km reference radius) and h_n at one forcing period."""
     body = crept(model, params, period_days)
-    r = love.love_numbers(body, n=n)
+    r = love.love_numbers(body, n=n, h_max=h_max)
     return complex(r["k"]) * (body.radius / REF_RADIUS_M) ** (2 * n + 1), complex(r["h"])
 
 
-def monthly(model, params):
-    k, _h = response(model, params, creep.MONTH_DAYS)
+def monthly(model, params, h_max=love.H_MAX):
+    k, _h = response(model, params, creep.MONTH_DAYS, h_max=h_max)
     q, _kq = creep.quality(k)
     return k.real, q
 
@@ -164,10 +164,10 @@ def _illinois(f, a, b, fa, fb, xtol=1e-10, ftol=0.0, maxit=80):
     return c
 
 
-def _mantle_eta_for_k2(model, params, k2_target):
+def _mantle_eta_for_k2(model, params, k2_target, h_max=love.H_MAX):
     """log10 mantle viscosity that gives the target real k2 (None when out of reach)."""
     def f(x):
-        return monthly(model, dict(params, log10_eta_mantle=x))[0] - k2_target
+        return monthly(model, dict(params, log10_eta_mantle=x), h_max)[0] - k2_target
     lo, hi = ETA_BOUNDS
     flo, fhi = f(lo), f(hi)
     if flo < 0.0 or fhi > 0.0:          # too stiff even when soft, or too soft even when stiff
@@ -196,17 +196,18 @@ def fit_andrade(model, k2_target=K2_MONTHLY[0], q_target=Q_MONTHLY[0]):
     return None
 
 
-def fit_basal(model, alpha, k2_target=K2_MONTHLY[0], q_target=Q_MONTHLY[0]):
+def fit_basal(model, alpha, k2_target=K2_MONTHLY[0], q_target=Q_MONTHLY[0], zeta=ZETA, grid_x=None,
+              h_max=love.H_MAX):
     """Mantle and basal-layer viscosities that give the monthly k2 and Q, one fit per side of the
-    basal layer's lag peak."""
+    basal layer's lag peak (grid_x: the log10 basal viscosities searched, BASAL_GRID by default)."""
     def g(xb):
-        p = {"alpha": alpha, "log10_eta_basal": xb}
-        eta = _mantle_eta_for_k2(model, p, k2_target)
+        p = {"alpha": alpha, "zeta": zeta, "log10_eta_basal": xb}
+        eta = _mantle_eta_for_k2(model, p, k2_target, h_max)
         if eta is None:
             return None, None
-        return monthly(model, dict(p, log10_eta_mantle=eta))[1] - q_target, eta
+        return monthly(model, dict(p, log10_eta_mantle=eta), h_max)[1] - q_target, eta
     grid = []
-    for xb in BASAL_GRID:
+    for xb in grid_x or BASAL_GRID:
         val, eta = g(xb)
         if val is not None:
             grid.append((xb, val))
@@ -214,8 +215,8 @@ def fit_basal(model, alpha, k2_target=K2_MONTHLY[0], q_target=Q_MONTHLY[0]):
     for (x1, v1), (x2, v2) in zip(grid, grid[1:]):
         if (v1 > 0) != (v2 > 0):
             xb = _illinois(lambda x: g(x)[0], x1, x2, v1, v2, xtol=1e-12, ftol=1e-9 * q_target)
-            eta = _mantle_eta_for_k2(model, {"alpha": alpha, "log10_eta_basal": xb}, k2_target)
-            fits.append({"kind": "basal", "alpha": alpha, "zeta": ZETA, "log10_eta_mantle": eta,
+            eta = _mantle_eta_for_k2(model, {"alpha": alpha, "zeta": zeta, "log10_eta_basal": xb}, k2_target, h_max)
+            fits.append({"kind": "basal", "alpha": alpha, "zeta": zeta, "log10_eta_mantle": eta,
                          "log10_eta_basal": xb, "branch": "below the lag peak" if not fits else "above the lag peak"})
     return fits
 
@@ -226,18 +227,18 @@ def _sigma(value, measured):
     return round((value - measured[0]) / measured[1], 2)
 
 
-def predict(model, params):
+def predict(model, params, h_max=love.H_MAX):
     """Everything a fitted model says: Love numbers and lag from a fortnight to six years, h2, k3."""
     spectrum = []
     for label, days in PERIODS:
-        k, h = response(model, params, days)
+        k, h = response(model, params, days, h_max=h_max)
         q, kq = creep.quality(k)
         row = {"period": label, "days": round(days, 4), "k2_real": round(k.real, 7), "Q": round(q, 3),
                "k2_over_Q": round(kq, 9)}
         if label == "month":
             row["h2"] = round(abs(h), 6)
         spectrum.append(row)
-    k3, _h3 = response(model, params, creep.MONTH_DAYS, n=3)
+    k3, _h3 = response(model, params, creep.MONTH_DAYS, n=3, h_max=h_max)
     by = {r["period"]: r for r in spectrum}
     month, year = by["month"], by["year"]
     out = {"k2_monthly": month["k2_real"], "Q_monthly": month["Q"], "h2": month["h2"], "k3": round(k3.real, 6),
