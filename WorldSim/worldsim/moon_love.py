@@ -1,4 +1,4 @@
-"""The Moon's tidal stretch (Love numbers k2, h2) for the interior models (task T15b, standard library only).
+"""The Moon's tidal stretch (Love numbers k2, h2) for the interior models (task T15c, standard library only).
 
 GRAIL and lunar laser ranging measure how much Earth's tide deforms the Moon: k2 (the extra
 gravity of the deformed Moon) and h2 (how far the surface rises). Mass and moment of inertia say
@@ -310,7 +310,7 @@ def tidalpy_check(rows):
 def build_evidence(data_dir=DATA):
     rows = read_table(fetch_table(data_dir))
     res, models, parts = scenarios(rows)
-    ev = {"task": "T15b", "made": datetime.date.today().isoformat(),
+    ev = {"task": "T15c", "made": datetime.date.today().isoformat(),
           "file": {k: VPREMOON[k] for k in ("url", "size", "sha256", "source")},
           "scenarios": res, "sensitivity": sensitivities(models, parts), "garcia_check": garcia_check(rows, models)}
     chk = tidalpy_check(rows)
@@ -372,7 +372,7 @@ def report(data_dir=DATA, live=True):
         run = {"scenarios": res, "sensitivity": sensitivities(models, parts)}
     main = run or ev
     return {
-        "task": "T15b",
+        "task": "T15c",
         "computed": "live from data/nasa/seis/vpremoon.dat" if run else f"stored evidence ({ev['made']})",
         "measured": {"k2_monthly_at_1738km": K2_MONTHLY, "k2_sigma": K2_MONTHLY_SIGMA, "k2_source": "S-GOOSSENS-2024",
                      "h2": H2_MONTHLY, "h2_sigma": H2_MONTHLY_SIGMA, "h2_source": "S-THOR-2021",

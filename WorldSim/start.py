@@ -21,7 +21,8 @@ What it does, in order:
      which way is down, the true level surface around the base, and Earth and Sun tides (about a
      minute).
  10. Works out how much the interior models stretch under Earth's tide (Love numbers k2, h2)
-     and compares them with GRAIL and LOLA (instant).
+     and compares them with GRAIL and LOLA, then fits creep in the mantle to the measured monthly
+     tide and lag and predicts the yearly lag (a few seconds).
  11. Writes outputs/report.html and opens it in your browser.
 
 Options: --yes (download without asking), --no-download, --no-open,
@@ -226,7 +227,7 @@ def step_gravity(live=True):
 
 
 def step_love(live=True):
-    say("[10/11] The Moon's tidal stretch (k2, h2) for the interior models ...")
+    say("[10/11] The Moon's tidal stretch and lag (k2, h2, Q) for the interior models ...")
     from worldsim import moon_love
     try:
         out = moon_love.report(str(DATA), live=live)
@@ -241,6 +242,26 @@ def step_love(live=True):
     say(f"      elastic k2 {min(ks):.4f}-{max(ks):.4f} against the measured monthly {out['measured']['k2_monthly_at_1738km']:.4f}; "
         f"h2 {min(s['h2'] for s in out['scenarios']):.4f}-{max(s['h2'] for s in out['scenarios']):.4f} against "
         f"{out['measured']['h2']:.4f}")
+    return out
+
+
+def step_creep(live=True):
+    """Second half of step 10: creep in the interior models fitted to the monthly k2 and lag (T15d)."""
+    from worldsim import moon_creep
+    try:
+        out = moon_creep.report(str(DATA), live=live)
+        OUT.mkdir(exist_ok=True)
+        (OUT / "moon_creep.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\r\n")
+    except Exception as exc:
+        say(f"      creep: failed: {exc}")
+        return None
+    bad = [c["check"] for c in out["checks"] if not c["ok"]]
+    say(f"      creep fitted to the monthly k2 and Q: {len(out['checks'])} checks, {len(bad)} failed ({out['computed']})")
+    good = [s for s in out["scenarios"] if s["matches_tidal_set"]]
+    for s in good:
+        ms = out["measured"]
+        say(f"      {s['label']}: yearly k2 {s['k2_yearly']:.4f} (measured {ms['k2_yearly'][0]:.4f}), yearly Q "
+            f"{s['Q_yearly']:.0f} (measured {ms['Q_yearly'][0]:.0f} +/- {ms['Q_yearly'][1]:.0f})")
     return out
 
 
@@ -602,7 +623,7 @@ def gravity_section(gd):
 
 
 def love_section(ld):
-    """HTML for the tidal Love number step (task T15b)."""
+    """HTML for the tidal Love number step (task T15c)."""
     parts = ["<h2>The Moon's tidal stretch and the interior models</h2>"]
     if ld is None:
         return parts + ["<p class='warn'>Not run.</p>"]
@@ -649,7 +670,60 @@ def love_section(ld):
     return parts
 
 
-def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismic=None, gravity=None, love=None):
+def creep_section(cd):
+    """HTML for creep and the tidal lag (task T15d)."""
+    parts = ["<h2>Creep: the Moon's tidal lag</h2>"]
+    if cd is None:
+        return parts + ["<p class='warn'>Not run.</p>"]
+    ms = cd["measured"]
+    parts.append("<p>Over a month lunar rock also creeps, so the Moon stretches more than the elastic values above and "
+                 "the tide lags behind Earth's pull. The lag is given as the tidal quality factor Q: the smaller Q, the "
+                 "larger the lag. GRAIL and LRO tracking measure k2 and Q for the monthly and the yearly tide (Goossens et "
+                 "al. 2024); lunar laser ranging measures Q at several periods (Williams and Boggs 2015). Each fit below "
+                 f"gives the mantle a creep law and sets its free numbers so the model matches the monthly k2 {ms['k2_monthly'][0]} "
+                 f"and Q {ms['Q_monthly'][0]}. The yearly tide, the lag at 3 and 6 years, h2 and k3 are then predictions. "
+                 f"Numbers from {html.escape(cd['computed'])}.</p>")
+    parts.append("<table>" + _row(["Interior", "alpha", "Viscosity (Pa s)", "Yearly k2", "Yearly Q",
+                                   "Q at 3 / 6 years", "h2", "k3"], True))
+
+    def mark(sig):
+        return f"<span class='{'ok' if abs(sig) <= 2 else 'warn'}'>{sig:+.1f} σ</span>"
+    for s in cd["scenarios"]:
+        p = s["params"]
+        visc = f"mantle 10^{p['log10_eta_mantle']:.1f}"
+        if p.get("log10_eta_basal") is not None:
+            visc += f", layer {10 ** p['log10_eta_basal']:.1e}"
+        lb = s["lower_bounds_met"]
+        bounds = (f"{s['Q_3_years']:.0f} / {s['Q_6_years']:.0f} "
+                  + ("<span class='ok'>above bounds</span>" if all(lb.values()) else "<span class='warn'>below bounds</span>"))
+        parts.append(_row([html.escape(s["label"]), f"{p['alpha']:.2f}", visc,
+                           f"{s['k2_yearly']:.5f} {mark(s['sigma']['k2_yearly'])}",
+                           f"{s['Q_yearly']:.0f} {mark(s['sigma']['Q_yearly'])}", bounds,
+                           f"{s['h2']:.4f} {mark(s['sigma']['h2'])}", f"{s['k3']:.4f}"]))
+    parts.append(_row(["<b>Measured</b>", "", "", f"{ms['k2_yearly'][0]:.5f} ± {ms['k2_yearly'][1]:.5f} (tracking)",
+                       f"{ms['Q_yearly'][0]:.0f} ± {ms['Q_yearly'][1]:.0f} (tracking), {ms['llr_Q_yearly'][0]:.0f} ± "
+                       f"{ms['llr_Q_yearly'][1]:.0f} (laser ranging)",
+                       f"at least {ms['Q_lower_bounds_years'][0][1]:.0f} / {ms['Q_lower_bounds_years'][1][1]:.0f}",
+                       f"{ms['h2'][0]:.4f} ± {ms['h2'][1]:.4f}", f"{ms['k3_park_2025'][0]} ± {ms['k3_park_2025'][1]}"]) + "</table>")
+    parts.append("<ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in cd["findings"]) + "</ul>")
+    best = next((s for s in cd["scenarios"] if s["matches_tidal_set"]), None)
+    if best:
+        parts.append(f"<p>k2 and Q against period for {html.escape(best['label'])}:</p><table>"
+                     + _row(["Period", "Days", "k2 (real part)", "Q", "k2/Q"], True)
+                     + "".join(_row([html.escape(r["period"]), f"{r['days']:.1f}", f"{r['k2_real']:.5f}", f"{r['Q']:.1f}",
+                                     f"{r['k2_over_Q']:.2e}"]) for r in best["spectrum"]) + "</table>")
+    parts.append("<table>" + _row(["Check", "Value", "Expected", "Result"], True))
+    for ch in cd["checks"]:
+        verdict = "<span class='ok'>passed</span>" if ch["ok"] else "<span class='bad'>failed</span>"
+        note = f"<br><span class='muted'>{html.escape(ch['note'])}</span>" if ch.get("note") else ""
+        parts.append(_row([html.escape(ch["check"]) + note, html.escape(str(ch["value"])),
+                           html.escape(str(ch["expected"])), verdict]))
+    parts.append("</table><ul class='muted'>" + "".join(f"<li>{html.escape(x)}</li>" for x in cd["limits"]) + "</ul>")
+    return parts
+
+
+def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismic=None, gravity=None, love=None,
+               creep=None):
     from worldsim.constants import (GM_EARTH_M3_S2, GM_MOON_M3_S2, M_MOON_KG, R_MOON_M,
                                     surface_gravity_from_gm, moon_i_mr2_grail_at)
     e, m, s = model["earth"], model["moon"], model["earth_moon_system"]
@@ -821,6 +895,7 @@ def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismi
     parts.extend(seismic_section(seismic))
     parts.extend(gravity_section(gravity))
     parts.extend(love_section(love))
+    parts.extend(creep_section(creep))
 
     tasks = []
     tp = ROOT / "TASKS.md"
@@ -855,10 +930,12 @@ def main(argv):
     quake = step_seismic()
     grav = step_gravity(live="--quick" not in argv)
     tides = step_love(live="--quick" not in argv)
+    lag = step_creep(live="--quick" not in argv)
     say("[11/11] Writing results page ...")
     OUT.mkdir(exist_ok=True)
     page = OUT / "report.html"
-    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake, grav, tides), encoding="utf-8", newline="\r\n")
+    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake, grav, tides, lag), encoding="utf-8",
+                    newline="\r\n")
     say(f"      {page}")
     if "--no-open" not in argv:
         webbrowser.open(page.as_uri())

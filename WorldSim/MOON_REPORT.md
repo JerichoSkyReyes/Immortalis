@@ -43,6 +43,8 @@ The [three PDS LOLA products](evidence/lola_global.json) have 4, 8 and 16 pixels
 
 The [tidal stretch](README.md#tidal-stretch-of-the-interior-models) step gives every density model the stiffness of VPREMOON at the same depth. Elastic k2 then lies between 0.0217 and 0.0223 at 1738 km, 7–10% below GRAIL's monthly value, and h2 within 0.3 sigma of LOLA. Fitting the mantle to mass and moment of inertia changes k2 by under 0.3%; the core choice changes it by about 2%. The tide therefore constrains mantle stiffness and creep, not the density scenarios. A soft basal layer of 25–35 GPa adds 3.5–4.7%, and 5% slower shear waves would close the gap elastically.
 
+With [creep](README.md#creep-and-the-tidal-lag) fitted to GRAIL and LRO's monthly k2 and Q (Goossens et al. 2024), an Andrade law through the whole mantle needs alpha 0.18–0.23 and predicts a yearly Q of 21–24, 2.1–2.4 sigma below the measured 53 ± 14. weber2011's partial-melt layer as a Maxwell body of 3.4 × 10^15 Pa s under an alpha 0.3 mantle predicts a yearly Q of 49 and a yearly k2 of 0.0247 (−1.8 sigma). No fit also keeps Q above the laser-ranging lower bounds at 3 and 6 years (T15g). Every layered fit gives k3 0.0093–0.0100, 9–10 sigma below GRAIL's newest 0.0163 ± 0.0007, which needs nearside-farside structure (T15f).
+
 ## Optional raw-data reproduction
 
     python -m worldsim.grail --fetch

@@ -1,4 +1,4 @@
-"""Tidal Love numbers of a layered, self-gravitating, elastic sphere (task T15b, standard library only).
+"""Tidal Love numbers of a layered, self-gravitating, elastic or creeping sphere (tasks T15c and T15d, standard library only).
 
 A tidal potential of degree n stretches a planet. The Love numbers say by how much: k is the
 extra gravitational potential the deformed planet adds (as a fraction of the tidal potential), h
@@ -15,8 +15,11 @@ start near the centre, are carried outward with fourth-order Runge-Kutta steps, 
 every solid-liquid boundary and finally fitted to the free-surface conditions y2 = y4 = 0 and
 y6 = (2n+1)/a. Then k = y5(a) - 1, h = g(a) y1(a), l = g(a) y3(a).
 
-The result is the purely elastic response. Real rock also creeps a little over a month
-(anelasticity), which raises the tidal k2 above the elastic value; that is not modelled here.
+Without creep the result is the purely elastic response. Real rock also creeps a little over a
+month (anelasticity), which raises the tidal k2 above the elastic value. A solid segment can carry
+a creep law (worldsim/creep.py): a function that turns its unrelaxed shear modulus into the complex
+shear modulus at one tidal frequency. By the correspondence principle (Biot 1954) the same equations
+then give complex Love numbers, whose phase is the tidal lag (T15d).
 
 Layers are given as segments (r_in, r_out, rho_in, rho_out, K_in, K_out, mu_in, mu_out) in SI
 units, with properties linear in radius inside a segment. mu = 0 on both ends marks a liquid.
@@ -32,9 +35,9 @@ START_FRACTION = 1e-3           # first radius, as a fraction of the innermost l
 
 
 class Segment:
-    __slots__ = ("r_in", "r_out", "rho_in", "rho_out", "k_in", "k_out", "mu_in", "mu_out", "liquid")
+    __slots__ = ("r_in", "r_out", "rho_in", "rho_out", "k_in", "k_out", "mu_in", "mu_out", "liquid", "creep")
 
-    def __init__(self, r_in, r_out, rho_in, rho_out, k_in, k_out, mu_in, mu_out):
+    def __init__(self, r_in, r_out, rho_in, rho_out, k_in, k_out, mu_in, mu_out, creep=None):
         if not 0.0 <= r_in < r_out:
             raise ValueError("segments need 0 <= r_in < r_out")
         if min(rho_in, rho_out, k_in, k_out) <= 0.0 or min(mu_in, mu_out) < 0.0:
@@ -46,12 +49,22 @@ class Segment:
         self.k_in, self.k_out = float(k_in), float(k_out)
         self.mu_in, self.mu_out = float(mu_in), float(mu_out)
         self.liquid = mu_in == 0.0
+        if creep is not None and self.liquid:
+            raise ValueError("a creep law needs a solid segment")
+        self.creep = creep
 
     def at(self, r):
-        """Density, bulk and shear modulus at radius r (linear inside the segment)."""
+        """Density, bulk and shear modulus at radius r (linear inside the segment). With a creep law
+        the shear modulus is the complex one that law gives for the unrelaxed value there."""
         t = (r - self.r_in) / (self.r_out - self.r_in)
+        mu = self.mu_in + t * (self.mu_out - self.mu_in)
         return (self.rho_in + t * (self.rho_out - self.rho_in), self.k_in + t * (self.k_out - self.k_in),
-                self.mu_in + t * (self.mu_out - self.mu_in))
+                mu if self.creep is None else self.creep(mu))
+
+    def with_creep(self, creep):
+        """The same segment with a creep law (None for elastic)."""
+        return Segment(self.r_in, self.r_out, self.rho_in, self.rho_out, self.k_in, self.k_out, self.mu_in,
+                       self.mu_out, creep)
 
     def mass_between(self, r1, r2):
         """Mass of the shell r1..r2 inside this segment (exact for linear density)."""
@@ -220,7 +233,8 @@ def _solve3(m, v):
 # --- driver -----------------------------------------------------------------------------
 
 def love_numbers(body, n=2, h_max=H_MAX):
-    """Elastic tidal Love numbers (k, h, l) of degree n at the surface of `body`."""
+    """Tidal Love numbers (k, h, l) of degree n at the surface of `body`: real for elastic layers,
+    complex when a segment carries a creep law (the imaginary part is negative for a lag)."""
     if not isinstance(body, Body):
         body = Body(body)
     segs = body.segments

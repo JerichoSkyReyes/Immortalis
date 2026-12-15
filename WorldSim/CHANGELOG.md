@@ -2,6 +2,8 @@
 
 ## In development
 
+- Added [T15d creep and the tidal lag](README.md#creep-and-the-tidal-lag): Maxwell and Andrade creep laws in the tidal solver (complex Love numbers by the correspondence principle), fits of each interior model to GRAIL and LRO's monthly k2 and Q (Goossens et al. 2024), and predictions of the yearly k2 and Q, the laser-ranging Q at 3 and 6 years, h2 and k3. Compared with TidalPy, with Park et al. (2025) and with two of Goossens et al.'s published model ensembles. The launcher's step 10 now also writes outputs/moon_creep.json.
+- The elastic tidal Love number code and outputs were labelled task T15b; they belong to T15c.
 - The launcher's download step now names where each missing file comes from: NASA for the maps and the gravity model, PyPI for JPL's ephemeris kernels and SPECFEM3D_GLOBE on GitHub for the seismic table. It said NASA for all of them. Its opening notes now list all 11 steps.
 - Added [T15c tidal stretch](README.md#tidal-stretch-of-the-interior-models): a standard-library solver for the tidal Love numbers of a layered, self-gravitating, compressible sphere with liquid layers, and the elastic k2 and h2 of every interior model with stiffness from VPREMOON. All models are 7–10% stiffer than GRAIL's monthly k2 and match LOLA's h2 within 0.3 sigma; the density models differ by only 2.4%. Checked against the exact fluid sphere, Kelvin's solid sphere and TidalPy (1e-8). The launcher now has eleven steps. 10 new tests.
 - The terrain-versus-GRAIL fit results in outputs/gravity.json are now rounded. On Windows nine of them differed from Linux in the 16th digit; every other number already matched.
