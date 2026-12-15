@@ -91,6 +91,14 @@ class MoonTests(unittest.TestCase):
         for s in res:
             self.assertAlmostEqual(s["k2"], ref[s["model"]]["k2"], places=9)
 
+    def test_launcher_names_the_table_source(self):
+        import start
+        self.assertEqual(start.download_sources(["seis"]), "SPECFEM3D_GLOBE on GitHub")
+        self.assertEqual(start.download_sources(["m80", "grav"]), "NASA")
+        self.assertEqual(start.download_sources(["m80", "eph", "grav", "seis"]),
+                         "NASA, JPL's kernels via PyPI and SPECFEM3D_GLOBE on GitHub")
+        self.assertTrue(M.VPREMOON["url"].startswith("https://raw.githubusercontent.com/SPECFEM/specfem3d_globe/"))
+
 
 if __name__ == "__main__":
     unittest.main()
