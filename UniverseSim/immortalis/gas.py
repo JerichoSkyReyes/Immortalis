@@ -6,7 +6,7 @@ d tau = da/(a³ E). Gamma=5/3 cancels the expansion source in gas energy.
 Cell centres coincide with the gravity mesh nodes. No cooling or feedback.
 """
 import numpy as np
-from .particles import _stencil, _counts, _integral
+from .particles import Mesh, _stencil, _counts, _integral
 
 GAMMA = 5/3
 
@@ -214,16 +214,81 @@ def deposit(x,v,mesh,sound):
     return conserved(d,u,sound**2/GAMMA*d**GAMMA)
 
 
-def gravity(x,q,mesh,frac,backend=None):
-    """One weighted potential for cold particles and gas. No duplicate baryons."""
+def _prolong(density):
+    """Periodic linear interpolation from gas centres to twice as many nodes."""
+    result=density
+    for axis in range(3):
+        arr=np.moveaxis(result,axis,0)
+        fine=np.empty((2*len(arr),)+arr.shape[1:],dtype=float)
+        fine[::2]=arr
+        fine[1::2]=.5*(arr+np.roll(arr,-1,axis=0))
+        result=np.moveaxis(fine,0,axis)
+    return result
+
+
+def _restrict(force):
+    """Volume-weighted adjoint of _prolong on each force component.
+
+    Every coarse point contributes to its coincident node and half to
+    each neighbouring midpoint. The two cell volumes differ by 2 per
+    direction. Transposing those same weights preserves total impulse.
+    """
+    result=force
+    for axis in (3,2,1):
+        arr=np.moveaxis(result,axis,0)
+        odd=arr[1::2]
+        coarse=.5*arr[::2]+.25*(odd+np.roll(odd,1,axis=0))
+        result=np.moveaxis(coarse,0,axis)
+    return np.ascontiguousarray(result)
+
+
+def gas_self_delta(mesh, fine):
+    """Coarse gas self-force kernel minus the interpolated self-force.
+
+    Translating gas by one cell translates the fine problem by two, so
+    R K_fine P is a periodic convolution on the gas grid. Its response to
+    a single impulse gives the entire stencil. Cache once per integration.
+    Only the gas-gas pair changes. Mixed forces use the same adjoint pair.
+    """
+    if fine.n!=2*mesh.n or fine.length!=mesh.length:
+        raise ValueError("Incompatible gas and force meshes")
+    unit=np.zeros((mesh.n,)*3)
+    unit[0,0,0]=1.
+    lifted=np.fft.fftn(_prolong(unit))
+    impulse=np.stack([np.fft.ifftn(k*lifted).real for k in fine.kernel])
+    projected=np.fft.fftn(_restrict(impulse),axes=(-3,-2,-1))
+    # Remove the roundoff-sized even response. The odd part has zero DC.
+    return 1j*(np.asarray(mesh.kernel).imag-projected.imag)
+
+
+def gravity(x,q,mesh,frac,backend=None,*,force_mesh=None,gas_correction=None):
+    """Shared mesh force with optional coarse gas self-interaction."""
     n=mesh.n
     if not 0<frac<1 or q.shape!=(5,n,n,n):
         raise ValueError("Need two positive components on a common mesh")
-    if backend is not None:
-        return backend.gravity(x,q,mesh,frac)
+    if gas_correction is not None and (force_mesh is None or gas_correction.shape!=(3,n,n,n)):
+        raise ValueError("Gas correction requires a doubled force grid and three gas-grid kernels")
+    if force_mesh is None:
+        if backend is not None:
+            return backend.gravity(x,q,mesh,frac)
+        return _density_gravity(x,q[0],mesh,frac)
+    if force_mesh.n!=2*n or force_mesh.length!=mesh.length:
+        raise ValueError("Force grid must double the resolution in the same periodic box")
+    solve=_density_gravity if backend is None else backend.gravity_density
+    force,fine=solve(x,_prolong(q[0]),force_mesh,frac)
+    g=_restrict(fine)
+    if gas_correction is not None:
+        source=np.fft.fftn(frac*(q[0]-1))
+        for i,kernel in enumerate(gas_correction):
+            g[i]+=np.fft.ifftn(source*kernel).real
+    return force,g
+
+
+def _density_gravity(x,density,mesh,frac):
+    n=mesh.n
     stencil=list(_stencil(x,n,mesh.length))
     dm=_counts(stencil,n)*(n**3/x.shape[1])
-    dk=np.fft.fftn((1-frac)*dm+frac*q[0]-1)
+    dk=np.fft.fftn((1-frac)*dm+frac*density-1)
     grid=np.stack([np.fft.ifftn(k*dk).real for k in mesh.kernel])
     force=np.zeros_like(x,dtype=float)
     for i,component in enumerate(grid):
@@ -233,7 +298,8 @@ def gravity(x,q,mesh,frac,backend=None):
 
 
 def coupled(x,v,gas,mesh,bg,start,stop,steps,*,repair=True,stats=None,limiter="minmod",backend=None,
-            closure="energy",adaptive=False,eta=1.e-3,use_expansion=True):
+            closure="energy",adaptive=False,eta=1.e-3,use_expansion=True,force_factor=1,
+            retain_gas_self=False):
     """Yield a, x, a*v/H0, Euler state, summed CFL.
 
     The default advances total energy. The optional isentropic model is
@@ -252,7 +318,17 @@ def coupled(x,v,gas,mesh,bg,start,stop,steps,*,repair=True,stats=None,limiter="m
     in ln(a). Every substep recomputes gravity and respects both the gas
     Courant bound and half-cell particle bound. Requested outputs retain
     the original schedule. No density or pressure floor is applied.
+
+    With force_factor=2 the particle and gas forces share a twice-finer
+    Poisson mesh. Particle number and the gas transport grid are unchanged.
+    The drift bound is in force cells and the gas CFL is in gas cells.
+    If retain_gas_self is set, replace only the smoothed gas self-force
+    with the original gas-grid self-force to isolate the interpolation.
     """
+    if type(retain_gas_self) is not bool or (retain_gas_self and force_factor!=2):
+        raise ValueError("Retaining gas self-gravity requires force_factor=2")
+    if type(force_factor) is not int or force_factor not in (1,2):
+        raise ValueError("Use force_factor=1 or 2")
     if type(steps) is not int or steps<1 or not 0<start<stop<=1:
         raise ValueError("Invalid time range")
     if (v.shape!=x.shape or not np.isrealobj(v) or not np.isfinite(v).all()):
@@ -274,7 +350,9 @@ def coupled(x,v,gas,mesh,bg,start,stop,steps,*,repair=True,stats=None,limiter="m
     frac=bg.Omega_b/source
     u=start*v/bg.params.H0
     x=x%mesh.length
-    f,g=gravity(x,gas,mesh,frac,backend=backend)
+    fine=Mesh(2*mesh.n,mesh.length) if force_factor==2 else None
+    correction=gas_self_delta(mesh,fine) if retain_gas_self else None
+    f,g=gravity(x,gas,mesh,frac,backend=backend,force_mesh=fine,gas_correction=correction)
     grid=np.geomspace(start,stop,steps+1)
     yield start,x.copy(),u.copy(),gas.copy(),0.
     dx=mesh.length/mesh.n
@@ -289,8 +367,8 @@ def coupled(x,v,gas,mesh,bg,start,stop,steps,*,repair=True,stats=None,limiter="m
             kicked=u+left*f
             trial_stats={} if stats is not None else None
             try:
-                if adaptive:
-                    jump=float(dt/dx*np.sqrt(np.max(np.sum(kicked*kicked,axis=0))))
+                if adaptive or fine is not None:
+                    jump=float(dt/dx*force_factor*np.sqrt(np.max(np.sum(kicked*kicked,axis=0))))
                     if jump>=.5:
                         raise StepLimit("Particle drift reached half a cell")
                 trial=kick(gas,left*g)
@@ -312,7 +390,7 @@ def coupled(x,v,gas,mesh,bg,start,stop,steps,*,repair=True,stats=None,limiter="m
                     stats["bisections"]=stats.get("bisections",0)+1
                 continue
             x=(x+dt*kicked)%mesh.length
-            f,g=gravity(x,trial,mesh,frac,backend=backend)
+            f,g=gravity(x,trial,mesh,frac,backend=backend,force_mesh=fine,gas_correction=correction)
             right=1.5*source*_integral(bg,mid,b,2)
             u=kicked+right*f
             gas=kick(trial,right*g)

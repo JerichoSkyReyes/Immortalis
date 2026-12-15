@@ -98,7 +98,7 @@ def dataset():
 def build(out):
     out=Path(out)
     out.mkdir(exist_ok=True,parents=True)
-    doc=Path(__file__).with_suffix(".html").read_text(encoding="utf8")
+    doc=Path(__file__).with_suffix(".html.in").read_text(encoding="utf8")
     payload=json.dumps(dataset(),ensure_ascii=True,allow_nan=False,separators=(",",":"))
     if doc.count("__GRAIL__")!=1 or doc.count("__ARCHIVE_NOTICE__")!=1:
         raise ValueError("Missing GRAIL data slots")

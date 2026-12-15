@@ -14,6 +14,8 @@ The main experiment has fixed initial bandwidth and phases at each refinement, s
 
 [The follow-up experiment](REFINEMENT.md) uses an extra 64³ mesh run with 128³ particles for each seed. It separates the effects of changing particle count and mesh resolution and checks the effect of measuring the same particles on different grids. The original decisions above are unchanged.
 
+[Force-grid and limiter controls](FORCE_STUDY.md) compare a finer gravity solve with two gas reconstruction methods. [Prescribed and unforced waves](TRANSPORT.md) isolate pressure errors in transport. Both studies use separate diagnostic comparisons and leave the original validation decisions unchanged.
+
 ## Higher resolution and time control
 
 In the separate full-background seed-42 volume, the grid spacing fell from 1.25 to 0.8333 comoving Mpc. The finer 192³ run used 288 requested steps. The 128³ run had 192 requests, 3 bisections and 195 accepted substeps. It reached a maximum summed Courant number of 0.44655. A previous fixed-step matched attempt exceeded the 0.45 limit. Adaptive runs roll back a rejected step before bisecting.

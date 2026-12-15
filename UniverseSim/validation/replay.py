@@ -42,7 +42,7 @@ def render(out, verify=False):
             f"changed the final Fourier modes by {bands[0]:.2%} at wavelengths 80–160 Mpc "
             f"and {bands[2]:.2%} at 20–40 Mpc. This viewer shows the 48-step run. "
             "Independent engine checks used smooth test waves in a separate matter-only cosmology.")
-    html=Path(__file__).with_name("view84.html").read_text(encoding="utf8")
+    html=Path(__file__).with_name("view84.html.in").read_text(encoding="utf8")
     html=html.replace("__RESOLUTION__",limits).replace("__RUN__",json.dumps(info,allow_nan=False))
     html=html.replace("__POSITIONS__",base64.b64encode(packed.tobytes()).decode("ascii"))
     (out/"Gravity.html").write_text(html,encoding="utf8")

@@ -80,7 +80,7 @@ def payload(out,grids=GRIDS):
 def build(out,grids=GRIDS,filename="Immortalis.html"):
     d=payload(out,grids)
     s=json.dumps(d,separators=(",",":"),allow_nan=False)
-    template=Path(__file__).with_name("lab.html").read_text(encoding="utf8")
+    template=Path(__file__).with_name("lab.html.in").read_text(encoding="utf8")
     if template.count("__MEASUREMENTS__")!=1 or "</" in s:
         raise ValueError("Unexpected template or data")
     (out/filename).write_text(template.replace("__MEASUREMENTS__",s),encoding="utf8",newline="\n")

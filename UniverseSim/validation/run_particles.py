@@ -97,7 +97,7 @@ def render(out):
                           f"changed the density modes by {100*r['0..2']:.1f}% at wavelengths "
                           f"80–160 Mpc and {100*r['4..8']:.1f}% at 20–40 Mpc. "
                           "These relative differences measure sensitivity to resolution.")
-    template = Path(__file__).with_name("particles.html").read_text(encoding="utf8")
+    template = Path(__file__).with_name("particles.html.in").read_text(encoding="utf8")
     html = template.replace("__RESOLUTION__",refinement).replace("__RUN__",json.dumps(info)).replace(
         "__POSITIONS__",base64.b64encode(packed.tobytes()).decode("ascii"))
     (out/"Gravity.html").write_text(html,encoding="utf8")

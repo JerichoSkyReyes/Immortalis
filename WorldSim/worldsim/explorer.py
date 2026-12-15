@@ -56,7 +56,7 @@ def data():
 def build(out_dir):
     path = Path(out_dir)/"Moon.html"
     path.parent.mkdir(parents=True, exist_ok=True)
-    source = Path(__file__).with_name("moon.html").read_text(encoding="utf8")
+    source = Path(__file__).with_name("moon.html.in").read_text(encoding="utf8")
     payload = json.dumps(data(), ensure_ascii=True, allow_nan=False, separators=(",",":"))
     if source.count("__LUNAR_MODELS__") != 1:
         raise ValueError("Missing payload slot")

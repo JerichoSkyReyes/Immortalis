@@ -1,6 +1,6 @@
 # Immortalis · UniverseSim 8.5 development
 
-Open [the offline replay](runs/Immortalis.html) after cloning or extracting the project. It includes 25 simulated epochs of a 160 comoving Mpc box, from redshift 19 to 2. The highest resolution shown is 128³. The separate 192³ calculation contributes numerical comparisons only.
+Open [START_HERE.html](../START_HERE.html) or [the complete offline replay](runs/Immortalis.html) after extracting the project. Files ending in `.html.in` are templates. The replay includes 25 simulated epochs of a 160 comoving Mpc box, from redshift 19 to 2. The highest resolution shown is 128³. The separate 192³ calculation contributes numerical comparisons only.
 
 The two components are collisionless cold particles and an adiabatic ideal gas. They source one gravitational potential. The full background includes additional smooth components. The common expansion used for RAMSES comparisons includes only matter and a cosmological constant. The initial 400 km/s sound speed in the main comparison is artificial. The results do not establish a real gas temperature, resolve galaxies or track the Solar System.
 
@@ -10,6 +10,8 @@ The two components are collisionless cold particles and an adiabatic ideal gas. 
 |---|---|
 | [Measured results](RESULTS.md) | Scale limits, seed dependence, time control, pressure sensitivity and the finer reference |
 | [Gravity and gas refinement](REFINEMENT.md) | Separate particle sampling, mesh spacing and density measurements |
+| [Force resolution](FORCE_STUDY.md) | A doubled Poisson grid, gas self-gravity and comparison against RAMSES |
+| [Gas transport](TRANSPORT.md) | Smooth shear waves with prescribed forcing and with gravity disabled |
 | [Independent checks](CROSSCHECK.md) | Which code tested which quantity, plus rejected runs |
 | [Reproduction](REPRODUCE.md) | Test environment, offline checks, optional raw archives and solver commands |
 | [Roadmap](ROADMAP.md) | Priorities and open numerical questions |

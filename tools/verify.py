@@ -77,6 +77,10 @@ def measurements():
     require(data["matched_density_velocity_checks"]=={"0_2":True,"2_4":True,"4_8":False}
         and set(data["seeds"])=={"42","43","44"},"Unexpected convergence scope")
     refinement(data)
+    study=record("UniverseSim/runs/force_study.json")
+    require(study["ramses_repeats"].keys()==data["seeds"].keys(),"Incomplete force study")
+    for tag,run in study["records"].items():
+        require(digest(root/"volume"/(tag+"_64.npz"))==run["spectra_sha256"],"Wrong force spectra")
     require(record("UniverseSim/runs/cold_volume_64.json")["pressure_validated"] is False,
             "Cold pressure status changed")
     for f in (root/"volume").glob("*.json"):
@@ -116,7 +120,9 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archives",type=Path,metavar="FOLDER")
     args=parser.parse_args()
+    import check_start
     inventory()
+    check_start.check(ROOT)
     contexts()
     measurements()
     if args.archives:

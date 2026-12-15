@@ -25,7 +25,7 @@ def build(root):
             raise ValueError("Review pressure color scale")
         for frame,values in zip(frames,diff,strict=True):
             frame["pressure"]=values.tolist()
-    template=Path(__file__).with_name("gas_view.html").read_text(encoding="utf8")
+    template=Path(__file__).with_name("gas_view.html.in").read_text(encoding="utf8")
     (root/"Gas.html").write_text(template.replace("__FRAMES__",json.dumps(frames,allow_nan=False)),encoding="utf8")
 
 

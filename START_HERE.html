@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immortalis · Open the simulations</title>
+<style>
+:root {
+  color-scheme: dark;
+  --night: #090e16;
+  --ink: #f3f6f8;
+  --quiet: #aabacc;
+  --line: #293543;
+  --mint: #88e4cb;
+  --paper: #f5f4ee;
+  --deep: #102e34;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --title: Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--night); color: var(--ink); font: 1rem/1.5 "Segoe UI", system-ui, sans-serif }
+header, main, footer { width: min(1120px, 91%); margin: 0 auto }
+h1, h2, h3, p { margin: 0 }
+a { color: inherit; text-decoration: none }
+a:focus-visible { outline: 3px solid #ffbb63; outline-offset: 4px; border-radius: 4px }
+code { font: .815rem/1.5 var(--mono); overflow-wrap: anywhere }
+svg { display: block; flex-shrink: 0 }
+header, .brand, .offline, .section-head, .info, footer { display: flex; align-items: center }
+header { justify-content: space-between; border-bottom: 1px solid var(--line); padding: 20px 0; gap: 1rem }
+.brand { gap: 12px; font-size: .93rem; font-weight: 650; letter-spacing: .21em }
+.brand svg, .offline svg { color: var(--mint) }
+.offline { gap: 9px; color: #c2cedb; font-size: .875rem }
+.intro { margin: clamp(26px, 5vh, 54px) 0 25px }
+h1 { font: 400 clamp(2.2rem, 5vw, 3.8rem)/1.1 var(--title); letter-spacing: -.036em }
+.intro p { color: #bdc9d6; margin-top: 12px }
+.intro code, .info code { color: var(--ink) }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 20px }
+.panel { border-radius: 15px; overflow: hidden; position: relative; min-width: 0 }
+.section-head { justify-content: space-between; gap: .7rem; flex-wrap: wrap }
+h2 { font-weight: 600; font-size: 1.12rem; letter-spacing: -.015em }
+.version { font: .77rem/1.4 var(--mono); letter-spacing: .025em }
+.universe {
+  background: radial-gradient(ellipse at 81% -12%, #1a504f 0%, #0e2630 44%, #0f1926 82%);
+  border: 1px solid #33505c;
+  display: flex; flex-direction: column;
+  padding: 25px clamp(20px, 3vw, 34px) 27px;
+}
+.universe .section-head, .universe-copy { position: relative }
+.universe .section-head { color: var(--mint) }
+.universe-copy { margin-top: auto; padding-top: 112px }
+.orbits { position: absolute; pointer-events: none; width: 100%; height: 240px; top: 23px; right: -6%; color: var(--mint); opacity: .9 }
+h3 { font: normal clamp(1.91rem, 3vw, 2.48rem)/1.13 var(--title); letter-spacing: -.035em }
+.universe p { color: #c5d3de; max-width: 40ch; margin: 12px 0 22px; font-size: .96rem }
+.open { display: inline-flex; gap: 25px; padding: 12px 18px; color: #0c2831; background: var(--mint); font-size: .965rem; font-weight: 650; align-items: center; border-radius: 7px }
+.universe code { display: block; color: #b0c5d6; margin-top: 14px }
+.world { color-scheme: light; display: flex; flex-direction: column; color: var(--deep); background: var(--paper); padding: 24px clamp(18px, 2.7vw, 30px) 10px }
+.world .section-head { margin: 0 0 13px }
+.world .version { color: #506164 }
+.world .name { display: flex; align-items: center; gap: 10px }
+.world a {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+  padding: 15px 0; border-top: 1px solid #d0d9d5; flex: 1;
+}
+.world a:focus-visible { outline-color: #006d68; outline-offset: 1px }
+.world strong { font-size: 1.03rem; font-weight: 650 }
+.world small { display: block; color: #425d60; font-size: .9rem; line-height: 1.35; margin: 2px 0 4px }
+.world code { display: block; font-size: .76rem; color: #496569 }
+.icon { width: 33px; height: 33px; color: #0a736c; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linejoin: round; stroke-linecap: round }
+.arrow { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.universe:hover { border-color: var(--mint) }
+.universe:hover .open { background: #aff8e3 }
+.world a:hover strong, .archive a:hover { color: #006461; text-decoration: underline; text-underline-offset: 4px }
+.info { align-items: flex-start; gap: 11px; margin: 20px 0 27px; color: var(--quiet); font-size: .89rem }
+.info svg { margin-top: 2px }
+.archive { display: flex; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--line); padding: 18px 0; gap: 8px 30px }
+.archive h2 { margin-right: auto; color: #bdcad7; font-size: .93rem; font-weight: 500 }
+.archive a { color: var(--mint); padding: 10px 0 }
+.archive a:hover { color: #b8fae6 }
+footer { color: var(--quiet); font-size: .82rem; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding: 20px 0 32px }
+@media (max-width: 850px) {
+  header, main, footer { width: min(640px,92%) }
+  .grid { grid-template-columns: minmax(0,1fr) }
+  .universe-copy { padding-top: 96px }
+  .orbits { height: 210px; right: -7%; top: 15px }
+  .universe p { max-width: 48ch }
+  .archive h2 { flex-basis: 100% }
+}
+@media (max-width: 510px) {
+  header { padding: 14px 0; gap: .3rem }
+  .brand { font-size: .78rem; gap: 6px; letter-spacing: .16em }
+  .brand svg { width: 28px }
+  .offline { font-size: .78rem; gap: 4px }
+  .offline svg { display: none }
+  .grid { gap: 16px }
+  .orbits { opacity: .75; top: 16px; height: 190px }
+  .universe-copy { padding-top: 86px }
+  .world a { grid-template-columns: 1fr auto; gap: 6px }
+  .world .icon { display: none }
+  .world .name { gap: 6px }
+  h2 { font-size: 1rem }
+  .world .version { font-size: .72rem }
+  .intro p { font-size: .94rem }
+  .archive { gap: 0 19px }
+}
+@media (max-width: 330px) {
+  .offline { display: none }
+  .world, .universe { padding-left: 14px; padding-right: 14px }
+}
+@media (forced-colors: active) {
+  .panel, .open, .world a { border: 1px solid CanvasText }
+  .orbits { display: none }
+  .universe-copy { padding-top: 30px }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <path id="arrow" d="M3 12h17m-7-7 7 7-7 7"/>
+  </defs>
+</svg>
+<header>
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.35">
+        <circle cx="20" cy="20" r="15.6"/>
+        <ellipse rx="19" ry="7.6" cx="20" cy="20" transform="rotate(-35 20 20)"/>
+        <ellipse rx="19" ry="7.6" cx="20" cy="20" transform="rotate(35 20 20)"/>
+      </g>
+      <circle cx="20" cy="20" r="3.2" fill="currentColor"/>
+    </svg>
+    IMMORTALIS
+  </div>
+  <span class="offline">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+      <rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3M8 11l3 3 5-6"/>
+    </svg>
+    Works offline
+  </span>
+</header>
+<main>
+  <div class="intro">
+    <h1>Open the simulations</h1>
+    <p>These are the complete HTML pages. If you downloaded a ZIP, extract the whole folder first and open <code>START_HERE.html</code>.</p>
+  </div>
+  <div class="grid">
+    <a class="universe panel" href="UniverseSim/runs/Immortalis.html" aria-label="Open UniverseSim, gas and cold matter replay">
+      <svg class="orbits" viewBox="0 0 540 240" aria-hidden="true">
+        <defs>
+          <linearGradient id="filament" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#88e4cb" stop-opacity="0"/>
+            <stop offset=".38" stop-color="#88e4cb" stop-opacity=".65"/>
+            <stop offset=".65" stop-color="#88e4cb" stop-opacity=".7"/>
+            <stop offset="1" stop-color="#88e4cb" stop-opacity="0"/>
+          </linearGradient>
+          <ellipse id="ring" rx="216" ry="44" fill="none" stroke="url(#filament)" stroke-width=".95"/>
+          <radialGradient id="glow">
+            <stop stop-color="#fffef0"/>
+            <stop offset=".15" stop-color="#8effde" stop-opacity=".9"/>
+            <stop offset=".5" stop-color="#6bdec0" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#6bdec0" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g transform="translate(308 102) rotate(-12)">
+          <use href="#ring" transform="rotate(-17)"/>
+          <use href="#ring" transform="rotate(-12)"/>
+          <use href="#ring" transform="rotate(-7)"/>
+          <use href="#ring" transform="rotate(-2)"/>
+          <use href="#ring" transform="rotate(3)"/>
+          <use href="#ring" transform="rotate(8)"/>
+          <use href="#ring" transform="rotate(13)"/>
+          <use href="#ring" transform="rotate(18)"/>
+          <circle r="50" fill="url(#glow)"/>
+          <circle r="5" fill="#fffef0"/>
+          <circle cx="-102" cy="42" r="3.6" fill="#f2c894"/>
+          <circle cx="125" cy="-33" r="3" fill="currentColor"/>
+          <circle cx="68" cy="52" r="2" fill="#edf4f1"/>
+        </g>
+      </svg>
+      <div class="section-head"><h2>UniverseSim</h2><span class="version">8.5 dev</span></div>
+      <div class="universe-copy">
+        <h3>Gas and cold matter</h3>
+        <p>Replay 25 epochs of cosmic structure growth. Compare density maps with RAMSES on three grids.</p>
+        <span class="open">Open replay <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></span>
+        <code>UniverseSim/runs/Immortalis.html</code>
+      </div>
+    </a>
+    <section class="world panel" aria-labelledby="world-title">
+      <div class="section-head">
+        <div class="name">
+          <svg width="31" height="31" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#123840"/><circle cx="20" cy="20" r="11" stroke="#d2e4d8" stroke-width="1.5" fill="none"/>
+            <path d="M20 2V20H38A18 18 0 0 0 20 2" fill="#f5f4ee"/><circle cx="20" cy="20" r="5.5" fill="#cb673e"/>
+            <path d="M21 3a17 17 0 0 1 16 16" stroke="#123840" fill="none" stroke-width="2"/>
+          </svg>
+          <h2 id="world-title">Jericho WorldSim</h2>
+        </div>
+        <span class="version">0.5</span>
+      </div>
+      <a href="WorldSim/outputs/Surface.html">
+        <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15"/><ellipse cx="18" cy="18" rx="7" ry="15"/><path d="M3 18h30M6 9q12 6 24 0M6 27q12-6 24 0"/>
+        </svg>
+        <div><strong>Lunar surface</strong><small>Rotate the Moon and sample NASA elevation data.</small><code>WorldSim/outputs/Surface.html</code></div>
+        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a href="WorldSim/outputs/Crust.html">
+        <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M2 12 18 4l16 8-16 8zM2 18l16 8 16-8M2 24l16 8 16-8"/><path d="m10 12 6-3 6 3-6 3z"/>
+        </svg>
+        <div><strong>Lunar crust</strong><small>Compare the near and far sides in four GRAIL maps.</small><code>WorldSim/outputs/Crust.html</code></div>
+        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a href="WorldSim/outputs/Moon.html">
+        <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="10"/><circle cx="18" cy="18" r="5"/><path d="m18 18 10.6-10.6"/>
+        </svg>
+        <div><strong>Inside the Moon</strong><small>Explore gravity, density and pressure in 84 models.</small><code>WorldSim/outputs/Moon.html</code></div>
+        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a href="WorldSim/outputs/report.html">
+        <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M6 3h16l8 8v22H6zM22 3v8h8M11 17h14M11 22h14M11 27h8"/>
+        </svg>
+        <div><strong>Earth and Moon report</strong><small>Review the saved run, sunlight estimates and soil checks.</small><code>WorldSim/outputs/report.html</code></div>
+        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </section>
+  </div>
+  <p class="info">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v2"/>
+    </svg>
+    <span>Use your browser’s Back button to return here. Keep the folders together so links and report downloads work.</span>
+  </p>
+  <section class="archive" aria-labelledby="archive-title">
+    <h2 id="archive-title">Earlier UniverseSim viewers · 8.4</h2>
+    <a href="UniverseSim/history/8.4/runs/Gravity.html">Gravity.html →</a>
+    <a href="UniverseSim/history/8.4/runs/Gas.html">Gas.html →</a>
+  </section>
+</main>
+<footer>
+  <span>Research in progress</span>
+  <span>UniverseSim and WorldSim run independently.</span>
+</footer>
+</body>
+</html>

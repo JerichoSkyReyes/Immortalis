@@ -20,7 +20,7 @@ class BundleTests(unittest.TestCase):
                 self.fail(f"Unmatched bundle bytes in {k}")
         self.assertIn(Path("sim_context.py"),data)
         self.assertIn(Path("evidence/T15_crust_supplied.csv"),data)
-        self.assertIn(Path("worldsim/moon.html"),data)
+        self.assertIn(Path("worldsim/moon.html.in"),data)
 
     def test_partial_and_duplicate(self):
         for content in (block("A")+block("a"),block("x")+"=== BEGIN FILE: y ===\n",

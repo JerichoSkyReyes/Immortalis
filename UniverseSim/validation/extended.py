@@ -20,14 +20,20 @@ SEEDS=(42,43,44)
 CHANNELS=dict(density=DENSITIES, velocity=VELOCITIES, pressure=("pressure",))
 
 
-def local(out, tag, n, settings, *, matched, steps=192, adaptive=True, closure="energy"):
+def local(out, tag, n, settings, *, matched, steps=192, adaptive=True, closure="energy",
+          limiter="minmod", force_factor=1, retain_gas_self=False):
     file=out/"volume"/f"{tag}_{n}"
     row=read(file.with_suffix(".json"))
     diag=row["diagnostics"]
+    policy=dict(closure=closure,limiter=limiter,adaptive=adaptive)
+    if force_factor!=1:
+        policy["force_factor"]=force_factor
+    if retain_gas_self:
+        policy["retain_gas_self"]=True
     if (row["n"]!=n or row["settings"]!=settings or row["matched"] is not matched
         or row["steps"]!=steps or row["transfer_sha256"]!=sha(out/"transfers.npz")
         or row["spectra_sha256"]!=sha(file.with_suffix(".npz"))
-        or row["policy"]!=dict(closure=closure,limiter="minmod",adaptive=adaptive)
+        or row["policy"]!=policy
         or not conserved(diag) or len(row["frames"])!=25
         or any(x["mass_error_dm"]>=LIMITS["mass"] for x in row["frames"])
         or (adaptive and diag["accepted_steps"]!=steps+diag["bisections"])):

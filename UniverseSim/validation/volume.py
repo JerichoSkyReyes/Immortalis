@@ -36,7 +36,7 @@ def frame(i,state,bg,mesh):
 
 
 def evolve_volume(out,tab,key,n,steps,settings,*,backend=None,matched=False,archive=False,
-                  adaptive=True,closure="energy",limiter="minmod"):
+                  adaptive=True,closure="energy",limiter="minmod",force_factor=1,retain_gas_self=False):
     if not re.fullmatch("[a-z0-9_]+",key) or steps<24 or steps%24:
         raise ValueError("Need an alphanumeric label and a positive multiple of 24 steps")
     if backend:
@@ -60,6 +60,10 @@ def evolve_volume(out,tab,key,n,steps,settings,*,backend=None,matched=False,arch
     times=[]
     previous=bulk0=None
     policy=dict(closure=closure,limiter=limiter,adaptive=adaptive)
+    if force_factor!=1:
+        policy["force_factor"]=force_factor
+    if retain_gas_self:
+        policy["retain_gas_self"]=True
     iterator=coupled(*ic,steps,backend=backend,stats=work,**policy)
     for i,state in enumerate(iterator):
         a,x,u,g,cfl=state
@@ -85,6 +89,8 @@ def evolve_volume(out,tab,key,n,steps,settings,*,backend=None,matched=False,arch
         np.savez(target,a=a,x_Mpc=x,u_Mpc=u,gas=g)
         arrays[target.name]=sha(target)
     diag.update(work)
+    if force_factor!=1:
+        diag["motion"]*=force_factor
     if adaptive:
         diag["output_motion"]=diag["motion"]
         diag["motion"]=work["max_substep_motion"]
@@ -108,18 +114,27 @@ if __name__=="__main__":
     p.add_argument("--native",type=Path)
     p.add_argument("--threads",type=int,default=4)
     p.add_argument("--matched",action="store_true")
+    p.add_argument("--force-factor",type=int,choices=(1,2),default=1)
+    p.add_argument("--retain-gas-self",action="store_true",help="Keep the original gas self-force on a doubled mesh")
+    p.add_argument("--particle-n",type=int,help="Cold lattice width, defaults to the gas grid")
     p.add_argument("--steps",type=int,default=192)
     p.add_argument("--archive",action="store_true")
     p.add_argument("--fixed",action="store_true")
     p.add_argument("--closure",choices=("energy","isentropic","dual","incoming"),default="energy")
     p.add_argument("--limiter",choices=("minmod","mc"),default="minmod")
     args=p.parse_args()
+    if (args.force_factor!=1 or args.particle_n is not None) and args.label=="full":
+        p.error("Use a distinct --label for nonstandard resolution runs")
+    settings=parameters(args)
+    if args.particle_n is not None:
+        settings["particle_n"]=args.particle_n
     tab=inputs(args.out)
     backend=None
     if args.native:
         from immortalis.native import Kernels
         backend=Kernels(args.native,args.threads)
     for n in args.grids:
-        evolve_volume(args.out,tab,f"{args.label}_{n}",n,args.steps,parameters(args),
+        evolve_volume(args.out,tab,f"{args.label}_{n}",n,args.steps,settings,
                       backend=backend,matched=args.matched,archive=args.archive,adaptive=not args.fixed,
-                      closure=args.closure,limiter=args.limiter)
+                      closure=args.closure,limiter=args.limiter,force_factor=args.force_factor,
+                      retain_gas_self=args.retain_gas_self)

@@ -12,7 +12,7 @@ Use a separate Python environment. The recorded Windows run used 64-bit CPython 
 
 The [numerical verifier](validation/verify_release.py) checks the HTML digest, the compact RAMSES allocation control, CLASS transfers, the pilot, spectral and volume comparisons, plane collapse, entropy controls and cold-volume sensitivity. It recomputes decisions from reduced measurements. It does not integrate the large three-dimensional trajectories again.
 
-The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [original Windows run](TESTS_85.txt) passed 219 tests with the native library available. The [follow-up log](TESTS_REFINEMENT.txt) records a full 226-test run and an eight-test rerun with one new cell-average check, covering 227 distinct tests. The optional native test skips without that library.
+The [force and transport test log](TESTS_FORCE.txt) records 242 passing tests with native kernels enabled. The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [original Windows run](TESTS_85.txt) passed 219 tests with the native library available. The [follow-up log](TESTS_REFINEMENT.txt) records a full 226-test run and an eight-test rerun with one new cell-average check, covering 227 distinct tests. The optional native test skips without that library.
 
 To repeat the comparison with the stored pmwd fields, use the following command in a working copy. It rewrites the summary in [runs/lpt_check.json](runs/lpt_check.json).
 
@@ -100,6 +100,28 @@ The [refinement study](REFINEMENT.md) adds three 64³ volumes with the same 128�
     python -m validation.refinement_split --generate 42 43 44 --native $lib --threads 3
     python -m validation.refinement_split --project runs/arrays
     python -m validation.refinement_split
+
+## Test force resolution and gas transport
+
+The [force study](FORCE_STUDY.md) reuses the dense particle runs above. The new integrations hold their 64³ transport grid and 128³ particle count fixed. These PowerShell commands assume the library and case paths defined above. Each command writes its own named measurements.
+
+    $common = @('--native', $lib, '--threads', '3', '--grids', '64', '--steps', '192', '--matched', '--particle-n', '128')
+    python -m validation.volume @common --seed 42 --label force42 --force-factor 2
+    python -m validation.volume @common --seed 42 --label retain42 --force-factor 2 --retain-gas-self
+    python -m validation.volume @common --seed 42 --label mcdense42 --limiter mc
+    python -m validation.volume @common --seed 42 --label mcforce42 --limiter mc --force-factor 2
+    foreach ($s in 42,43,44) {
+        python -m validation.volume @common --seed $s --label "mcretain$s" --limiter mc --force-factor 2 --retain-gas-self
+    }
+
+The particle projection requires both RAMSES outputs 00003 and 00005 from **all three** 128³ cases. The optional archived RAMSES ZIP has only the seed-42 primary cases. Regenerate the other two cases as described above if repeating the raw projection. For an offline replay the compact file is already in the checkout. Skip the first command in that case.
+
+    python -m validation.force_study --project $cases
+    python -m validation.force_study
+    python -m validation.transport_isolation
+    python -m unittest tests.test_force_mesh tests.test_transport_isolation
+
+The first analysis recomputes the force comparisons from the compact spectra. The [transport study](TRANSPORT.md) integrates 64 controlled variations of a smooth flow. The two analysis commands rewrite their reports. To compare against the saved reports without rewriting them, run `python -m validation.verify_release`.
 
 ## Check second-order growth
 

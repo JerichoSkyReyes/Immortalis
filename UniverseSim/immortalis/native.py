@@ -73,10 +73,15 @@ class Kernels:
         return out,cfl
 
     def gravity(self,x,q,mesh,frac):
+        if q.shape!=(5,mesh.n,mesh.n,mesh.n):
+            raise ValueError("Invalid gas state shape")
+        return self.gravity_density(x,q[0],mesh,frac)
+
+    def gravity_density(self,x,density,mesh,frac):
         n=mesh.n
         if (x.ndim!=2 or x.shape[0]!=3 or not x.shape[1] or not np.isrealobj(x)
             or not np.isfinite(x).all() or not np.isfinite(mesh.length) or mesh.length<=0
-            or q.shape!=(5,n,n,n) or not 0<frac<1):
+            or density.shape!=(n,n,n) or not 0<frac<1):
             raise ValueError("Invalid particle or mesh data")
         x=np.ascontiguousarray(x%mesh.length,dtype=np.float64)
         count=x.shape[1]
@@ -86,7 +91,7 @@ class Kernels:
         dm=np.zeros((n,)*3)
         self.lib.imm_count(x,dm,count,n,scale)
         dm*=n**3/count
-        dk=fft.rfftn((1-frac)*dm+frac*q[0]-1,workers=self.threads)
+        dk=fft.rfftn((1-frac)*dm+frac*density-1,workers=self.threads)
         grid=np.empty((3,n,n,n))
         for i,k in enumerate(mesh.kernel):
             grid[i]=fft.irfftn(k[...,:n//2+1]*dk,s=dm.shape,workers=self.threads)

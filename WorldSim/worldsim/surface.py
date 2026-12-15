@@ -93,7 +93,7 @@ def dataset():
 def build(out):
     out=Path(out)
     out.mkdir(exist_ok=True,parents=True)
-    doc=Path(__file__).with_suffix(".html").read_text(encoding="utf8")
+    doc=Path(__file__).with_suffix(".html.in").read_text(encoding="utf8")
     payload=json.dumps(dataset(),allow_nan=False,ensure_ascii=True,separators=(",",":"))
     if doc.count("__MEASURED_MOON__")!=1:
         raise ValueError("Missing surface payload slot")

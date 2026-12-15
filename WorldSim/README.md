@@ -4,7 +4,7 @@ WorldSim models a layered Earth, a family of lunar interiors and an Earth–Moon
 
 ## Explore the saved results
 
-After cloning or extracting the repository, open the local HTML files in a modern browser. GitHub's source preview shows code.
+Open [START_HERE.html](../START_HERE.html) at the top of the full repository, or open the pages in [outputs](outputs) directly. These work offline after extraction. The source folder contains `.html.in` templates.
 
 | Page | What to explore |
 |---|---|

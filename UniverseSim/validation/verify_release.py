@@ -12,6 +12,7 @@ import json
 import numpy as np
 from . import qualification, extended, volume_check, cold_volume, layer_check, refinement_split
 from . import pancake_check, plane_controls, dual_check, class_check
+from . import force_study, transport_isolation
 from .ramses.interface import sha
 
 
@@ -73,6 +74,8 @@ def check(out,archives=False):
     saved("volume_check",assessment)
     saved("extended_128",extended.assess(out,fine=False))
     saved("refinement_split",refinement_split.assess(out,out/"arrays" if archives else None))
+    saved("force_study",force_study.assess(out))
+    saved("transport_isolation",transport_isolation.assess())
     saved("pancake",pancake_check.assess(out))
     saved("plane_controls",plane_controls.assess(out))
     saved("layer_check",layer_check.assess(out))

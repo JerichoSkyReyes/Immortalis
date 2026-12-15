@@ -76,7 +76,7 @@ def build(folder, seed, ics=False):
     if ics:
         np.savez_compressed(folder / "ics.npz", **ic_arrays)
     (folder / "FIELD.json").write_text(json.dumps(info, indent=2, allow_nan=False), encoding="utf8")
-    template = Path(__file__).with_name("explorer.html").read_text(encoding="utf8")
+    template = Path(__file__).with_name("explorer.html.in").read_text(encoding="utf8")
     text = template.replace("__INFO__", json.dumps(info, allow_nan=False)).replace("__DATA__", json.dumps(packed))
     (folder / "Immortalis.html").write_text(text, encoding="utf8")
 

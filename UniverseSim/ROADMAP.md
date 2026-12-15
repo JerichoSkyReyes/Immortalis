@@ -4,7 +4,7 @@ This development snapshot covers a periodic box from redshift 19 to 2. The immed
 
 ## 1. Separate gravity resolution from particle sampling
 
-The [64³ → 128³ sampling experiment](REFINEMENT.md) now covers all three matched seeds. Extend it to 128³ → 192³ with the same initial phases, bandwidth, volume and expansion history. Compare the same particle endpoints on both grids, then test whether a change in force interpolation or gas transport explains the remaining differences. Track mass drift, momentum, step rejection, particle displacement and complex Fourier errors.
+The [64³ → 128³ sampling experiment](REFINEMENT.md) now covers all three matched seeds. Extend it to 128³ → 192³ with the same initial phases, bandwidth, volume and expansion history. [The force study](FORCE_STUDY.md) now varies gravity and gas reconstruction independently on seed 42. The combined change has also been checked against the baseline on seeds 43 and 44. Repeat the intermediate configurations on those seeds, measure the effect of smaller time steps, then test the doubled force grid with a finer transport grid. Track mass drift, momentum, step rejection, particle displacement and complex Fourier errors.
 
 Keep the 20–40 comoving Mpc band visible even when a test fails. The 64³ → 128³ comparison fails there in both codes. The single 192³ full-background result gives useful evidence for seed 42 only. Before attempting 256³, measure memory use and repeat the allocation check on a smaller grid.
 
@@ -18,7 +18,7 @@ Repeat matched runs at a finer resolution supported by both solvers. The current
 
 ## 4. Resolve the cold-gas discrepancy
 
-Keep total energy as the baseline. Measure pre-collapse entropy, shock width, pressure integrals, signed and absolute energy corrections, and the sensitivity to time step and pressure correction. Use the independent layer solver for plane symmetry and seek another three-dimensional comparison. Require pressure convergence and agreement on the controlled problems before interpreting temperatures or adding cooling, reionization and feedback.
+Keep total energy as the baseline. Extend [the controlled shear test](TRANSPORT.md) to more than one active spatial dimension. Measure pre-collapse entropy, shock width, pressure integrals, signed and absolute energy corrections, and the sensitivity to time step and pressure correction. Use the independent layer solver for plane symmetry and seek another three-dimensional comparison. Require pressure convergence and agreement on the controlled problems before interpreting temperatures or adding cooling, reionization and feedback.
 
 ## Eventual link with WorldSim
 
