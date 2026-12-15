@@ -1,6 +1,0 @@
-scenario_id,surface_density_kg_m3,grain_density_kg_m3,closure_depth_km,source_id,confidence,note
-uniform_grail_2550,2550,2550,0,S-WIECZOREK-2013,medium,GRAIL highlands bulk density applied to the whole crust; Wieczorek 2013 used a uniform-porosity crust as an assumption and says the 2550 average samples about the top 4 km (a minimum depth)
-uniform_seismic_2760,2760,2760,0,S-WILLIAMS-2014,medium,average crust density of the Weber 2011 and Garcia 2011 base models per Williams 2014 Sect. 7
-han2014_close10_grain2800,2400,2800,10,S-HAN-2014,low,surface megaregolith about 2400 kg/m3 and porosity gone at 10-20 km (Han et al. 2014 abstract); grain density 2800 is the low end of the 2800-2900 usually assumed for anorthositic crust (S-WIECZOREK-2013); straight-line closure is my simplification of their compaction model
-han2014_close20_grain2900,2400,2900,20,S-HAN-2014,low,as above with the deep end of the closure range and grain density 2900
-besserer2014_farside,2320,2900,16.6,S-BESSERER-2014,low,farside: density rises about 35 kg/m3 per km with surface porosity at least 20% (Besserer et al. 2014 abstract); surface value 0.80 x 2900 and closure depth (2900-2320)/35 = 16.6 km are derived by me

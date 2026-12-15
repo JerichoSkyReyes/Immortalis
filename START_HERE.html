@@ -135,16 +135,16 @@ footer { color: var(--quiet); font-size: .82rem; justify-content: space-between;
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
       <rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3M8 11l3 3 5-6"/>
     </svg>
-    Works offline
+    <!-- folder:start --><span id="mode">Browser edition</span><!-- folder:end -->
   </span>
 </header>
 <main>
   <div class="intro">
     <h1>Open the simulations</h1>
-    <p>These are the complete HTML pages. If you downloaded a ZIP, extract the whole folder first and open <code>START_HERE.html</code>.</p>
+    <!-- folder:start --><p id="intro-line">Choose a viewer to open it in this tab. The largest replay is 40 MB and may take a moment on mobile.</p><!-- folder:end -->
   </div>
   <div class="grid">
-    <a class="universe panel" href="UniverseSim/runs/Immortalis.html" aria-label="Open UniverseSim, gas and cold matter replay">
+    <a class="universe panel" data-page="UniverseSim/runs/Immortalis.html" href="UniverseSim/runs/Immortalis.html" aria-label="Open UniverseSim, gas and cold matter replay">
       <svg class="orbits" viewBox="0 0 540 240" aria-hidden="true">
         <defs>
           <linearGradient id="filament" x1="0" x2="1" y1="0" y2="0">
@@ -197,28 +197,28 @@ footer { color: var(--quiet); font-size: .82rem; justify-content: space-between;
         </div>
         <span class="version">0.5</span>
       </div>
-      <a href="WorldSim/outputs/Surface.html">
+      <a data-page="WorldSim/outputs/Surface.html" href="WorldSim/outputs/Surface.html">
         <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="15"/><ellipse cx="18" cy="18" rx="7" ry="15"/><path d="M3 18h30M6 9q12 6 24 0M6 27q12-6 24 0"/>
         </svg>
         <div><strong>Lunar surface</strong><small>Rotate the Moon and sample NASA elevation data.</small><code>WorldSim/outputs/Surface.html</code></div>
         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
-      <a href="WorldSim/outputs/Crust.html">
+      <a data-page="WorldSim/outputs/Crust.html" href="WorldSim/outputs/Crust.html">
         <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
           <path d="M2 12 18 4l16 8-16 8zM2 18l16 8 16-8M2 24l16 8 16-8"/><path d="m10 12 6-3 6 3-6 3z"/>
         </svg>
         <div><strong>Lunar crust</strong><small>Compare the near and far sides in four GRAIL maps.</small><code>WorldSim/outputs/Crust.html</code></div>
         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
-      <a href="WorldSim/outputs/Moon.html">
+      <a data-page="WorldSim/outputs/Moon.html" href="WorldSim/outputs/Moon.html">
         <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="10"/><circle cx="18" cy="18" r="5"/><path d="m18 18 10.6-10.6"/>
         </svg>
         <div><strong>Inside the Moon</strong><small>Explore gravity, density and pressure in 84 models.</small><code>WorldSim/outputs/Moon.html</code></div>
         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
-      <a href="WorldSim/outputs/report.html">
+      <a data-page="WorldSim/outputs/report.html" href="WorldSim/outputs/report.html">
         <svg class="icon" viewBox="0 0 36 36" aria-hidden="true">
           <path d="M6 3h16l8 8v22H6zM22 3v8h8M11 17h14M11 22h14M11 27h8"/>
         </svg>
@@ -227,16 +227,16 @@ footer { color: var(--quiet); font-size: .82rem; justify-content: space-between;
       </a>
     </section>
   </div>
-  <p class="info">
+  <!-- folder:start --><p class="info">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
       <circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v2"/>
     </svg>
-    <span>Use your browser’s Back button to return here. Keep the folders together so links and report downloads work.</span>
-  </p>
+    <span>Use your browser’s Back button to return to this menu. On a phone, you can also bookmark this page for later.</span>
+  </p><!-- folder:end -->
   <section class="archive" aria-labelledby="archive-title">
     <h2 id="archive-title">Earlier UniverseSim viewers · 8.4</h2>
-    <a href="UniverseSim/history/8.4/runs/Gravity.html">Gravity.html →</a>
-    <a href="UniverseSim/history/8.4/runs/Gas.html">Gas.html →</a>
+    <a data-page="UniverseSim/history/8.4/runs/Gravity.html" href="UniverseSim/history/8.4/runs/Gravity.html">Gravity.html →</a>
+    <a data-page="UniverseSim/history/8.4/runs/Gas.html" href="UniverseSim/history/8.4/runs/Gas.html">Gas.html →</a>
   </section>
 </main>
 <footer>
