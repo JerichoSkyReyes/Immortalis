@@ -11,7 +11,7 @@ WorldSim models a layered Earth, a family of lunar interiors and an Earth–Moon
 | [Crust](outputs/Crust.html) | Compare four GRAIL models across both hemispheres. Select a location and save its latitude profile. |
 | [Surface](outputs/Surface.html) | Inspect NASA LOLA elevations, rotate the globe and compare radius conventions. |
 | [Interior](outputs/Moon.html) | Compare the same radius in 84 spherical models and export a radial profile. |
-| [Run report](outputs/report.html) | Review Earth, the default Moon, the terrain, dated sunlight, regolith diagnostics, ground temperatures, radiation under cover and moonquake loads. |
+| [Run report](outputs/report.html) | Review Earth, the default Moon, the terrain, dated sunlight, regolith diagnostics, ground temperatures, radiation under cover, moonquake loads and local gravity. |
 | [Numerical report](MOON_REPORT.md) | Check assumptions, constraints, sensitivities and discrepancies. |
 
 ## Lunar orbit check
@@ -95,6 +95,27 @@ The only published hazard calculation for a lunar site puts the 475-year shaking
 Slopes are the other concern. A pseudo-static check of a 1 m regolith slab gives the shaking, as a fraction of lunar gravity, at which a slope starts to slide. With the NASA reference soil, 30° slopes hold up to 1.35 g. With weak soil (0.43 kPa, 30°) they yield at 0.15 g. With the 0.1 kPa cohesion Watters et al. use, they yield at 0.04 g, and 35° slopes fail without any shaking.
 
 The checks reproduce the moment magnitudes, the fault's maximum magnitude and the return periods of the published studies. They also show that the 1992 seismic-risk paper's recurrence equation gives one event per 64 years for its own example, against the "one in 400 years" in its text. Magnitudes for N9 differ by scale: 3.2 on Nakamura's scale, Mw 3.8 from its moment and about 5.3 in the 2024 scarp model ([T21f](TASKS.md)). Run `python -m worldsim.seismic` to write `outputs/seismic.json`.
+
+## Local gravity
+
+[T22](TASKS.md) works out gravity at CR1 from NASA's GRAIL mission. The [module](worldsim/gravity.py) sums NASA's GRGM1200L model (Goossens et al. 2021), a spherical-harmonic series to degree 1199 that resolves features down to about 4.5 km. It is evaluated at the CR1 ground and on two maps around it. The 36 MB model file is fetched once with the NASA maps. Points are rotated from LOLA's mean-Earth frame into the model's principal-axis frame, about 0.6 km away at the pole. Skipping that rotation would move the plumb line by 19 arcseconds.
+
+| Quantity | Value | Note |
+|---|---:|---|
+| Gravity at the CR1 ground (1959 m) | 1.62270 m/s² | 0.09% below the mean surface value, 1.62422 |
+| Pull of the surrounding rock | +214 mGal | 1 mGal = 0.00001 m/s² |
+| Change with height | −0.226 mGal per metre | −0.187 for a uniform Moon |
+| Plumb line off the direction to the Moon's centre | 75 arcsec | toward azimuth 160°; 3.7 cm per 100 m |
+| Gravity across the 4 × 4 km base footprint | 1.62266–1.62407 m/s² | ground 1220–1959 m |
+| Plumb line across the base footprint | 12–183 arcsec | |
+| Level surface through CR1 against LOLA's sphere | −1.7 to +0.5 m within 2 km; −14.7 to +0.4 m within 10 km | the three NASA models agree within 9 cm |
+| Earth's tide, 2026–2045 | adds 1.0–1.5 mGal; tilts the vertical by up to 0.7 arcsec | JPL DE421 |
+
+For structural loads, gravity at CR1 is within 0.1% of the usual 1.62 m/s². Direction matters more. Liquids follow the level surface, and over a few kilometres it departs from LOLA's heights by metres. Pipes, tanks and drainage should be laid out on level heights. `outputs/gravity.json` lists them on a 500 m grid over the base footprint and a 2 km grid over the 20 × 20 km around it.
+
+The sums match pyshtools, an independent code, to rounding. That check ran once; WorldSim itself needs no numpy. Free-air anomalies match NASA's own GRGM1200L grid near the south pole with an RMS difference of 13.5 mGal on a 194 mGal signal. The grid is the local solution before NASA turned it into coefficients, a step that is not exact at the grid spacing. Two other NASA models from the same data, GRGM1200B and its topography-constrained twin (Goossens et al. 2020), agree at CR1 within 1.3 mGal and 0.6 arcsec. Their formal errors are larger, 14–28 mGal and 18–36 arcsec, and set the conservative band. The plumb line still moves with the model's finest degrees, so terrain smaller than 4.5 km matters ([T22b](TASKS.md)).
+
+Run `python -m worldsim.gravity` to write `outputs/gravity.json`. `python -m worldsim.gravity --evidence --fetch` rebuilds the stored comparison in `evidence/gravity_cr1.json` (about 0.2 GB of downloads, one minute of computing).
 
 ## Reproduce
 

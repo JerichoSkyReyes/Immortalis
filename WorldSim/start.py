@@ -6,8 +6,8 @@ What it does, in order:
   1. Runs every test.
   2. Runs the Earth and Moon model and writes outputs/*.csv and summary.json.
   3. Checks for the NASA lunar maps in data/nasa/ and fetches them if missing
-     (NASA's 2023 LOLA maps, only the parts needed: about 0.2 GB of network and
-     0.26 GB on disk, once; asks first unless --yes).
+     (NASA's 2023 LOLA maps, only the parts needed, and the GRAIL gravity model: about
+     0.25 GB of network and 0.3 GB on disk, once; asks first unless --yes).
   4. Runs the Connecting Ridge sunlight check against published values.
   5. Runs the regolith (soil) mechanics checks against Apollo, Surveyor and Luna data.
   6. Runs the ground-temperature model: checks against Apollo heat-flow probes and NASA
@@ -16,10 +16,12 @@ What it does, in order:
      Chang'E 4 measurements (no transport calculation; instant).
   8. Tabulates moonquake loads: the Apollo shallow-moonquake record, published hazard results and
      what shaking means at lunar gravity for unanchored equipment and regolith slopes (instant).
-  9. Writes outputs/report.html and opens it in your browser.
+  9. Works out local gravity at CR1 from NASA's GRAIL model: strength, which way is down, the true
+     level surface around the base, and Earth and Sun tides (under a minute).
+ 10. Writes outputs/report.html and opens it in your browser.
 
 Options: --yes (download without asking), --no-download, --no-open,
-         --quick (skip steps 3 and 4 and the CR1 part of step 6).
+         --quick (skip steps 3 and 4, the CR1 part of step 6 and the live part of step 9).
 Standard library only. Python 3.10 or newer.
 """
 
@@ -48,7 +50,7 @@ def say(msg=""):
 
 
 def step_tests():
-    say("[1/9] Running tests ...")
+    say("[1/10] Running tests ...")
     stream = io.StringIO()
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"), top_level_dir=str(ROOT))
     res = unittest.TextTestRunner(stream=stream, verbosity=0).run(suite)
@@ -60,7 +62,7 @@ def step_tests():
 
 
 def step_model():
-    say("[2/9] Running the Earth and Moon model ...")
+    say("[2/10] Running the Earth and Moon model ...")
     from worldsim.report import run_all, write_outputs
     result = run_all()
     write_outputs(result, OUT)
@@ -69,13 +71,17 @@ def step_model():
 
 
 def step_data(assume_yes, allow_download):
-    say("[3/9] Checking NASA lunar maps ...")
+    say("[3/10] Checking NASA lunar maps ...")
     import fetch_maps
     missing = fetch_maps.needed(str(DATA))
     if not missing:
         say("      all present")
         return True
-    size = "about 19 MB" if missing == ["eph"] else "about 0.2 GB"
+    small = {"eph": 19, "grav": 36}
+    if all(m in small for m in missing):
+        size = f"about {sum(small[m] for m in missing)} MB"
+    else:
+        size = "about 0.25 GB"
     say(f"      missing: {', '.join(missing)} ({size} from NASA, fetched once into data/nasa)")
     if not allow_download:
         say("      skipped (--no-download): the sunlight check will not run")
@@ -97,7 +103,7 @@ def step_data(assume_yes, allow_download):
 
 
 def step_sunlight(have_data):
-    say("[4/9] South-pole sunlight check, including 20 years of real dated Sun (2 to 5 minutes) ...")
+    say("[4/10] South-pole sunlight check, including 20 years of real dated Sun (2 to 5 minutes) ...")
     if not have_data:
         say("      skipped (maps missing)")
         return None
@@ -111,7 +117,7 @@ def step_sunlight(have_data):
 
 
 def step_regolith(allow_download):
-    say("[5/9] Regolith (lunar soil) mechanics vs Apollo, Surveyor and Luna data ...")
+    say("[5/10] Regolith (lunar soil) mechanics vs Apollo, Surveyor and Luna data ...")
     import regolith_validation
     try:
         out = regolith_validation.run(str(DATA), out_dir=str(OUT), allow_download=allow_download)
@@ -124,7 +130,7 @@ def step_regolith(allow_download):
 
 
 def step_thermal(have_data, site=True):
-    say("[6/9] Ground temperatures day and night: checks, then CR1 2026-2045 (1-3 minutes) ...")
+    say("[6/10] Ground temperatures day and night: checks, then CR1 2026-2045 (1-3 minutes) ...")
     import thermal_validation
     try:
         out = thermal_validation.run(str(DATA) if (have_data and site) else str(DATA / "_none"), out_dir=str(OUT))
@@ -143,7 +149,7 @@ def step_thermal(have_data, site=True):
 
 
 def step_radiation():
-    say("[7/9] Radiation dose against regolith cover (published results) ...")
+    say("[7/10] Radiation dose against regolith cover (published results) ...")
     from worldsim import radiation
     try:
         out = radiation.report()
@@ -161,7 +167,7 @@ def step_radiation():
 
 
 def step_seismic():
-    say("[8/9] Moonquake loads (Apollo record and published hazard results) ...")
+    say("[8/10] Moonquake loads (Apollo record and published hazard results) ...")
     from worldsim import seismic
     try:
         out = seismic.report()
@@ -175,6 +181,24 @@ def step_seismic():
     lg = out["lunar_gravity"]
     say(f"      Apollo 17 hazard study, 475-year shaking: {out['ruiz_2022']['pga_475yr_cm_s2'] / 100:.2f} m/s^2 "
         f"= {lg['ruiz_475yr_pga_over_g']:.2f} of lunar gravity; N9 epicentre {out['cr1']['n9_distance_km']:.0f} km from CR1")
+    return out
+
+
+def step_gravity(live=True):
+    say("[9/10] Local gravity at CR1 from NASA's GRAIL model (under a minute) ...")
+    from worldsim import gravity
+    try:
+        out = gravity.report(str(DATA), live=live)
+        OUT.mkdir(exist_ok=True)
+        (OUT / "gravity.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\r\n")
+    except Exception as exc:
+        say(f"      failed: {exc}")
+        return None
+    bad = [c["check"] for c in out["checks"] if not c["ok"]]
+    say(f"      {len(out['checks'])} checks, {len(bad)} failed ({out['computed']})")
+    c = out["cr1"]
+    say(f"      CR1: g {c['g_m_s2']:.5f} m/s^2 ({c['vs_mean_surface_pct']:+.2f}% vs the mean surface value), "
+        f"plumb line {c['deflection_arcsec']:.0f} arcsec off the Moon's centre")
     return out
 
 
@@ -417,7 +441,88 @@ def seismic_section(sd):
     return parts
 
 
-def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismic=None):
+def gravity_section(gd):
+    """HTML for the local-gravity step (task T22)."""
+    parts = ["<h2>Local gravity at CR1</h2>"]
+    if gd is None:
+        return parts + ["<p class='warn'>Not run.</p>"]
+    c, mp = gd["cr1"], gd.get("maps") or {}
+    src = "this run" if gd["computed"] == "this run" else "the stored evidence (NASA's model file is not on this computer)"
+    parts.append(f"<p>NASA's GRAIL gravity model GRGM1200L (degree {gd['model']['nmax']}, details down to about 4.5 km) "
+                 f"summed at the CR1 ground, {c['ground_m']:.0f} m above LOLA's 1737.4 km sphere; numbers from {src}. "
+                 f"Gravity there is <b>{c['g_m_s2']:.5f} m/s²</b>, {abs(c['vs_mean_surface_pct']):.2f}% "
+                 f"{'below' if c['vs_mean_surface_pct'] < 0 else 'above'} the mean surface value "
+                 f"{gd['mean_surface_g_m_s2']:.5f} m/s². The height alone would give {c['point_mass_g_m_s2']:.5f}; the "
+                 f"surrounding rock adds {c['disturbance_mgal']:.0f} mGal (1 mGal = 0.00001 m/s²). Going up, gravity drops "
+                 f"{abs(c['vertical_gradient_mgal_per_m']):.3f} mGal per metre, against "
+                 f"{abs(c['free_air_gradient_uniform_mgal_per_m']):.3f} for a uniform Moon.</p>")
+    side = "east" if c["pull_from_pole_direction_deg"] < 0 else "west"
+    parts.append(f"<p>A plumb line at CR1 hangs <b>{c['deflection_arcsec']:.0f} arcseconds</b> "
+                 f"({c['deflection_arcsec'] / 3600:.3f}°) off the direction to the Moon's centre, pulled toward azimuth "
+                 f"{c['pull_azimuth_deg']:.0f}° ({abs(c['pull_from_pole_direction_deg']):.0f}° {side} of the direction to "
+                 f"the pole). That is {c['tilt_mm_per_100m'] / 10:.1f} cm per 100 m between a floor levelled by "
+                 f"spirit level and one levelled on LOLA heights. Leaving out the 0.6 km offset between the frames of "
+                 f"LOLA and GRAIL would change it by {abs(gd['frame_check']['deflection_change_arcsec']):.0f} arcseconds, "
+                 "so the rotation is applied.</p>")
+    if mp:
+        parts.append("<table>" + _row(["Around CR1", "Ground height", "Gravity", "Plumb line off centre",
+                                       "Level surface vs LOLA sphere"], True))
+        for key, label in (("base", "Base footprint"), ("area", "Surrounding area")):
+            if key not in mp:
+                continue
+            sm = mp[key]["summary"]
+            w = 2 * mp[key]["half_width_m"] / 1000
+            parts.append(_row([f"{label}, {w:.0f} × {w:.0f} km ({sm['points']} points, {mp[key]['spacing_m']:.0f} m apart)",
+                               f"{sm['ground_m'][0]:.0f} to {sm['ground_m'][1]:.0f} m",
+                               f"{sm['g_min']:.5f} to {sm['g_max']:.5f} m/s² ({sm['g_range_mgal']:.0f} mGal)",
+                               f"{sm['deflection_min_arcsec']:.0f} to {sm['deflection_max_arcsec']:.0f} arcsec",
+                               f"{sm['level_rise_m'][0]:+.2f} to {sm['level_rise_m'][1]:+.2f} m"]))
+        parts.append("</table>")
+        b, a = mp["base"]["summary"], mp["area"]["summary"]
+        parts.append(f"<p>Liquids follow the level surface, not LOLA heights. The level surface through CR1 departs from "
+                     f"LOLA's sphere by up to {max(map(abs, b['level_rise_m'])):.1f} m within 2 km and "
+                     f"{max(map(abs, a['level_rise_m'])):.0f} m within 10 km, so pipes, tanks and drainage longer than a few "
+                     "hundred metres should be laid out on level heights (outputs/gravity.json has every point). "
+                     f"The three NASA models agree on that surface within {gd['model_spread']['area']['level_rise_spread_m'] * 100:.0f} cm. "
+                     f"Ground gravity at {a['below_reference_sphere']} of the {a['points']} area points (deep in the craters, "
+                     "below the model's 1738 km reference sphere) is less certain.</p>")
+    parts.append("<table>" + _row(["NASA model", "Gravity at CR1", "Plumb line", "Pull toward", "Formal error (diagonal)"], True))
+    for name, m in gd["models"].items():
+        fs = m.get("formal_sigma")
+        err = f"{fs['g_mgal']:.0f} mGal, {fs['deflection_arcsec']:.0f} arcsec" if fs else "not published"
+        parts.append(_row([f"{html.escape(name.replace('_', ' '))} <span class='muted'>({html.escape(m['note'])})</span>",
+                           f"{m['g_m_s2']:.6f} m/s²", f"{m['deflection_arcsec']:.1f} arcsec", f"{m['pull_azimuth_deg']:.0f}°", err]))
+    parts.append("</table><p class='muted'>All three come from the same GRAIL data, so their close agreement is not the "
+                 "whole uncertainty. The formal errors are larger because the finest scales lean on each model's smoothing "
+                 "constraint. Use the formal errors as the conservative band.</p>")
+    parts.append("<table>" + _row(["Model detail kept (degree)"] + [str(x["nmax"]) for x in gd["convergence"]], True))
+    parts.append(_row(["Gravity at CR1, m/s²"] + [f"{x['g_m_s2']:.5f}" for x in gd["convergence"]]))
+    parts.append(_row(["Plumb line, arcsec"] + [f"{x['deflection_arcsec']:.0f}" for x in gd["convergence"]]))
+    parts.append("</table><p class='muted'>The plumb line still changes with the finest degrees: the local terrain "
+                 "matters, and features smaller than about 4.5 km are not in the model (task T22b).</p>")
+    td = gd.get("tides")
+    if td:
+        e, s = td["earth"], td["sun"]
+        parts.append(f"<p>Tides, {td['years'][0]}-{td['years'][1] - 1} (JPL DE421): seen from CR1, Earth stays between "
+                     f"{e['elevation_deg'][0]:.1f}° and {e['elevation_deg'][1]:.1f}° elevation, at "
+                     f"{e['distance_km'][0]:,.0f} to {e['distance_km'][1]:,.0f} km. Its tide adds "
+                     f"{-e['up_max_m_s2'] / 1e-5:.1f} to {-e['up_min_m_s2'] / 1e-5:.1f} mGal to gravity and tilts the vertical "
+                     f"by up to {e['tilt_max_arcsec']:.2f} arcseconds. The Sun's tide is "
+                     f"{e['up_mean_m_s2'] / s['up_mean_m_s2']:.0f} times smaller. Both are negligible for structures and "
+                     "matter only for precision instruments.</p>")
+    else:
+        parts.append("<p class='muted'>Tides need the JPL files fetched in step 3.</p>")
+    parts.append("<table>" + _row(["Check", "Value", "Expected", "Result"], True))
+    for ch in gd["checks"]:
+        verdict = "<span class='ok'>passed</span>" if ch["ok"] else "<span class='bad'>failed</span>"
+        note = f"<br><span class='muted'>{html.escape(ch['note'])}</span>" if ch.get("note") else ""
+        parts.append(_row([html.escape(ch["check"]) + note, html.escape(str(ch["value"])),
+                           html.escape(str(ch["expected"])), verdict]))
+    parts.append("</table><ul class='muted'>" + "".join(f"<li>{html.escape(x)}</li>" for x in gd["limits"]) + "</ul>")
+    return parts
+
+
+def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismic=None, gravity=None):
     from worldsim.constants import (GM_EARTH_M3_S2, GM_MOON_M3_S2, M_MOON_KG, R_MOON_M,
                                     surface_gravity_from_gm, moon_i_mr2_grail_at)
     e, m, s = model["earth"], model["moon"], model["earth_moon_system"]
@@ -587,6 +692,7 @@ def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismi
     parts.extend(thermal_section(thermal))
     parts.extend(radiation_section(radiation))
     parts.extend(seismic_section(seismic))
+    parts.extend(gravity_section(gravity))
 
     tasks = []
     tp = ROOT / "TASKS.md"
@@ -619,10 +725,11 @@ def main(argv):
     thermal = step_thermal(have, site="--quick" not in argv)
     rad = step_radiation()
     quake = step_seismic()
-    say("[9/9] Writing results page ...")
+    grav = step_gravity(live="--quick" not in argv)
+    say("[10/10] Writing results page ...")
     OUT.mkdir(exist_ok=True)
     page = OUT / "report.html"
-    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake), encoding="utf-8", newline="\r\n")
+    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake, grav), encoding="utf-8", newline="\r\n")
     say(f"      {page}")
     if "--no-open" not in argv:
         webbrowser.open(page.as_uri())

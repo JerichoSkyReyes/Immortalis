@@ -16,6 +16,8 @@ local files (about 0.26 GB on disk, about 0.2 GB of network). Re-running skips w
        moon_080317.tf (Moon frames). Taken from the PyPI packages skyfield-data 7.0.0 and
        lunarsky 1.0.1.post2, which carry unmodified NAIF copies, because naif.jpl.nasa.gov is
        not reachable from every network. Each file is checked against its SHA-256.
+  grav: NASA's GRAIL gravity model GRGM1200L (Goossens et al. 2021, PGDA product 80), 36 MB, into
+       DATA_DIR/grav, checked against its SHA-256 (used by the local-gravity step, task T22).
 """
 import os
 import sys
@@ -174,10 +176,18 @@ def have_kernels(d):
                for path,k in zip(kernel_paths(d), KERNELS))
 
 
+def have_gravity(d):
+    from worldsim import gravity
+    path = gravity.model_path(gravity.MAIN, d)
+    return gravity.have(gravity.MAIN, d) and _sha256(path) == gravity.MODELS[gravity.MAIN]["sha256"]
+
+
 def needed(d):
     miss = [n for n, u, _h in MAPS if not cached_map(d, n, u)]
     if not have_kernels(d):
         miss.append("eph")
+    if not have_gravity(d):
+        miss.append("grav")
     return miss
 
 
@@ -222,6 +232,11 @@ def main(argv):
         print("eph: fetching NASA JPL/NAIF Sun and Moon files (about 19 MB) ...", flush=True)
         fetch_kernels(d)
         print("eph: ok (SHA-256 checked)")
+    if not have_gravity(d):
+        from worldsim import gravity
+        print("grav: fetching NASA's GRAIL gravity model GRGM1200L (36 MB) ...", flush=True)
+        gravity.fetch(gravity.MAIN, d)
+        print("grav: ok (SHA-256 checked)")
     return 0
 
 
