@@ -82,7 +82,7 @@
   ],
   "worldsim_version": "0.5.0",
   "tests": {
-    "ran": 300,
+    "ran": 301,
     "failures": 0,
     "skipped": 0,
     "passing": true

@@ -69,6 +69,17 @@ class LayerTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_live_run_recomputes_one_fit_per_interior(self):
+        ev = SL.load_evidence()
+        picks = SL.live_picks(ev)
+        self.assertEqual([f["model"] for f in picks], list(SL.MODEL_ORDER))
+        rows = SL._rows_from_fits(ev)
+        for f in picks:
+            mine = [r for r in rows if r["model"] == f["model"]]
+            best = min(mine, key=SL._closeness)
+            self.assertEqual((best["top_km"], best["mu_gpa"], best["alpha"], best["branch"]),
+                             (f["top_km"], f["mu_gpa"], f["alpha"], f["params"]["branch"]))
+
     def test_offline_report_uses_evidence(self):
         with tempfile.TemporaryDirectory() as td:
             out = SL.report(td)

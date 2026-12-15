@@ -30,7 +30,7 @@ The pattern follows Park et al. (2025, Eq. 6): dmu/mu = 0.01 * mu11 * Y11 over t
 core), with Y11 = sqrt(3/4pi) sin(theta) cos(phi), largest at the sub-Earth point. Here a negative
 mu11 is a softer (warmer) near side.
 
-    python -m worldsim.moon_lateral              computes everything (about 30 s) when the VPREMOON
+    python -m worldsim.moon_lateral              computes everything (about 15 s) when the VPREMOON
                                                  table and the JPL kernels are in data/nasa
     python -m worldsim.moon_lateral --evidence   also stores the result in evidence/moon_lateral.json
 """
@@ -173,6 +173,39 @@ def angular_integrals(a, b, pattern, grid):
     return i0, ig, ih
 
 
+_ANGULAR = {}
+
+
+def angular_table(pattern, grid, degrees=(2, 3)):
+    """angular_integrals for every pair of harmonics of the given degrees, in one pass over the grid
+    (the same sums in the same order). Kept per pattern and grid: they do not depend on the interior."""
+    key = (pattern, id(grid), degrees)
+    hit = _ANGULAR.get(key)
+    if hit is not None and hit[0] is grid:
+        return hit[1]
+    hs = harmonics(degrees)
+    pairs = [(a, b) for i, a in enumerate(hs) for b in hs[i:]]
+    sums = {pr: [0.0, 0.0, 0.0] for pr in pairs}
+    for t, p, w in grid:
+        wp = w * pattern(t, p)
+        if wp == 0.0:
+            continue
+        s, c = math.sin(t), math.cos(t)
+        vals = {}
+        for h in hs:
+            y = ylm(h, t, p)
+            vals[h] = (y, y[4] / (s * s) + c / s * y[1], (y[5] - c / s * y[3]) / s)
+        for a, b in pairs:
+            (ya, wa, za), (yb, wb, zb) = vals[a], vals[b]
+            acc = sums[(a, b)]
+            acc[0] += wp * ya[0] * yb[0]
+            acc[1] += wp * (ya[2] * yb[2] + wa * wb + 2.0 * za * zb)
+            acc[2] += wp * (ya[1] * yb[1] + ya[3] * yb[3] / (s * s))
+    table = {pr: tuple(v) for pr, v in sums.items()}
+    _ANGULAR[key] = (grid, table)
+    return table
+
+
 # --- radial part ----------------------------------------------------------------------------
 
 def strain_terms(body, n, h_max=love.H_MAX):
@@ -220,14 +253,11 @@ def couplings(body, weight, pattern, grid, h_max=love.H_MAX):
         ks[n], terms[n] = strain_terms(body, n, h_max)
     rad = {(la, lb): radial_integrals(terms[la], terms[lb], la, lb, weight) for la in (2, 3) for lb in (2, 3)}
     hs = harmonics()
-    ang = {}
+    ang = angular_table(pattern, grid)
     out = {}
     for a in hs:
         for b in hs:
-            key = (min(a, b), max(a, b))
-            if key not in ang:
-                ang[key] = angular_integrals(a, b, pattern, grid)
-            i0, ig, ih = ang[key]
+            i0, ig, ih = ang[(a, b)] if (a, b) in ang else ang[(b, a)]
             j = rad[(a[0], b[0])]
             out[(b, a)] = -4.0 * math.pi * G / ((2 * b[0] + 1) * body.radius) * (j[0] * i0 + j[1] * ig + j[2] * ih)
     return ks, out

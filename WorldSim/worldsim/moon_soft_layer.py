@@ -18,7 +18,8 @@ six years the mantle's Maxwell term is negligible for the fitted viscosities, so
 zeta * eta acts: refitting with zeta = 0.01 or 100 moves the fitted viscosity by -/+2 decades and
 leaves every prediction unchanged (shown in the evidence).
 
-    python -m worldsim.moon_soft_layer              results at the stored fits (about 15 s)
+    python -m worldsim.moon_soft_layer              results at the stored fits, one per interior recomputed
+                                                    (about 10 s)
     python -m worldsim.moon_soft_layer --evidence   rescan and refit (about 1 CPU hour; --jobs N
                                                     runs N processes, all cores by default)
 """
@@ -226,11 +227,11 @@ def load_evidence(path=None):
 
 # --- results ----------------------------------------------------------------------------------
 
-def stored_fits(data_dir, ev):
-    """Predictions at the stored (1 km step) fits, recomputed from the VPREMOON table."""
+def stored_fits(data_dir, ev, fits=None):
+    """Predictions at the stored (1 km step) fits (all, or the given ones), recomputed from the VPREMOON table."""
     models = _models(str(data_dir))
     out = []
-    for f in ev["fits"]:
+    for f in ev["fits"] if fits is None else fits:
         soft = soften(models[f["model"]], f["top_km"] * 1e3, None if f["mu_gpa"] is None else f["mu_gpa"] * 1e9)
         row = {k: f[k] for k in ("model", "top_km", "mu_gpa", "alpha")}
         row["branch"] = f["params"]["branch"]
@@ -399,14 +400,35 @@ def checks(live, ev, scan, fits, zeta_rows, ens=None):
             d < 1e-3, "only zeta times the mantle viscosity acts between a fortnight and 6 years")
     if live:
         st = {(r["model"], r["top_km"], r["mu_gpa"], r["alpha"], r["branch"]): r for r in _rows_from_fits(ev)}
-        d = max(max(abs(r[x] - st[(r["model"], r["top_km"], r["mu_gpa"], r["alpha"], r["branch"])][x])
-                    for x in ("k2_monthly", "k2_yearly", "k2_over_Q_yearly", "h2", "k3")) for r in live)
-        add("This run reproduces the stored evidence", f"{d:.1e}", "same to rounding", d < 1e-6)
+        pairs = [(r, st[(r["model"], r["top_km"], r["mu_gpa"], r["alpha"], r["branch"])]) for r in live]
+        dk = max(abs(r[x] - s[x]) for r, s in pairs for x in ("k2_monthly", "k2_yearly", "k2_over_Q_yearly", "h2", "k3"))
+        dq = max(abs(r[x] / s[x] - 1.0) for r, s in pairs for x in ("Q_monthly", "Q_yearly", "Q_3_years", "Q_6_years",
+                                                                   "lag_peak_days"))
+        add("This run reproduces the stored evidence",
+            f"{len(pairs)} fits recomputed ({', '.join(r['model'] for r, _s in pairs)}): k2, h2, k3 {dk:.1e}; Q and lag peak "
+            f"{_rel(dq)}", "same to rounding (1e-6 in k, 1e-4 relative in Q)", dk < 1e-6 and dq < 1e-4,
+            "one fit per interior, the one closest to the yearly tide and h2")
     return out
 
 
 def _rows_from_fits(ev):
     return _rows(ev.get("fit_rows") or [])
+
+
+def _closeness(row):
+    return sum(mc._sigma(row[x], m) ** 2 for x, m in (("k2_yearly", mc.K2_YEARLY), ("Q_yearly", mc.Q_YEARLY), ("h2", mc.H2)))
+
+
+def live_picks(ev):
+    """One stored fit per interior, the one closest to the yearly tide and h2: the fits a normal run
+    recomputes (all 39 take several minutes on a slower computer)."""
+    pairs = list(zip(_rows_from_fits(ev), ev["fits"]))
+    picks = []
+    for name in MODEL_ORDER:
+        mine = [pr for pr in pairs if pr[0]["model"] == name]
+        if mine:
+            picks.append(min(mine, key=lambda pr: _closeness(pr[0]))[1])
+    return picks
 
 
 def report(data_dir=mc.DATA, live=True):
@@ -415,15 +437,16 @@ def report(data_dir=mc.DATA, live=True):
     zeta_rows = _rows(ev["zeta_check"])
     run = None
     if live and moon_love.have_table(data_dir):
-        run = stored_fits(data_dir, ev)
-    fits = run or _rows_from_fits(ev)
+        run = stored_fits(data_dir, ev, live_picks(ev))
+    fits = _rows_from_fits(ev)
     creep_ev = mc.load_evidence() if mc.EVIDENCE.is_file() else {}
     ens = (creep_ev.get("goossens_2024_ensembles") or {}).get("with_LVZ_Andrade")
     near = sorted((r for r in scan if not passes(r) and r["matches_tidal_set"]),
                   key=lambda r: -min(r["Q_3_years"] / mc.Q_LOWER_BOUNDS[0][1], r["Q_6_years"] / mc.Q_LOWER_BOUNDS[1][1]))[:5]
     return {
         "task": "T15g",
-        "computed": "live from data/nasa/seis/vpremoon.dat at the stored fits" if run else f"stored evidence ({ev['made']})",
+        "computed": (f"stored fits ({ev['made']}), one per interior recomputed live from data/nasa/seis/vpremoon.dat"
+                     if run else f"stored evidence ({ev['made']})"),
         "measured": {"k2_monthly": list(mc.K2_MONTHLY), "Q_monthly": list(mc.Q_MONTHLY), "k2_yearly": list(mc.K2_YEARLY),
                      "Q_yearly": list(mc.Q_YEARLY), "llr_Q_yearly": list(mc.LLR_Q_YEARLY),
                      "llr_k2_over_Q_yearly": list(mc.LLR_K2_OVER_Q_YEARLY),
