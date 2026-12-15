@@ -149,9 +149,28 @@ Earth's tide stretches the Moon. GRAIL measures the extra gravity this adds (Lov
 
 Every model is stiffer than the measured monthly k2 by 7–10%, and its h2 agrees with LOLA within 0.3 sigma. The density models differ from each other by only 2.4% in k2, less than the unknown creep, so the tide cannot tell them apart; it tests stiffness instead. In the weber2011 model a soft layer at the base of the mantle (330–480 km from the centre) with the rigidities proposed in the literature, 25 or 35 GPa, raises k2 by 4.7% or 3.5%. Shear waves 5% slower everywhere would match the monthly k2 without creep. Published interior models that fit k2, h2, k3 and the tidal Q with creep have an elastic k2 of 0.0195–0.024 (Walterová et al. 2023), which includes every model here. Weber et al. (2011) give 0.0232 for their own seismic model, which has a slower partial-melt layer.
 
-The solver gives k2 = 3/2 for a fluid sphere, approaches Kelvin's solution for an incompressible solid as the bulk modulus grows, and agrees with TidalPy, an independent code, to 1e-8 on VPREMOON. That check ran once; WorldSim itself needs no numpy. The VPREMOON copy (SPECFEM3D_GLOBE) is fetched once, 3.5 kB. Its mantle and crust densities equal the Garcia et al. values the garcia2011 model was built from, which had only been relayed. Its crust-mantle step is at 28 km, while the models use 40 km ([T15e](TASKS.md)). Creep is the next step ([T15d](TASKS.md)).
+The solver gives k2 = 3/2 for a fluid sphere, approaches Kelvin's solution for an incompressible solid as the bulk modulus grows, and agrees with TidalPy, an independent code, to 1e-8 on VPREMOON. That check ran once; WorldSim itself needs no numpy. The VPREMOON copy (SPECFEM3D_GLOBE) is fetched once, 3.5 kB. Its mantle and crust densities equal the Garcia et al. values the garcia2011 model was built from, which had only been relayed. Its crust-mantle step is at 28 km, while the models use 40 km ([T15e](TASKS.md)). Creep is added in the next section.
 
 Run `python -m worldsim.moon_love` to write `outputs/moon_love.json`.
+
+## Creep and the tidal lag
+
+Over a month lunar rock also creeps, so the Moon stretches more than its elastic k2 says and the tide lags behind Earth's pull. The lag is given as the tidal quality factor Q: the smaller Q, the larger the lag. GRAIL and LRO tracking measure k2 and Q for both the monthly and the yearly tide (Goossens et al. 2024), and lunar laser ranging measures Q at several periods (Williams and Boggs 2015). [T15d](TASKS.md) gives the solver [creep laws](worldsim/creep.py): Maxwell (elastic, then flowing) and Andrade (with transient creep), as written by Walterová et al. (2023). By the correspondence principle the same equations then give complex Love numbers, whose phase is the lag. Each [fit](worldsim/moon_creep.py) sets a model's free numbers so it matches the monthly k2 0.024053 and Q 36.7, and then predicts the yearly tide, h2 and k3.
+
+| Interior | Fitted | Yearly k2 | Yearly Q | Q at 3 / 6 years | h2 | k3 |
+|---|---|---:|---:|---:|---:|---:|
+| VPREMOON, garcia2011, weber2011: Andrade mantle | alpha 0.18–0.23, mantle 10^20.9–10^21.6 Pa s | 0.0254–0.0255 | 21–24 | 17–21 / 15–19 | 0.0420–0.0421 | 0.0098–0.0100 |
+| weber2011 with its partial-melt layer as a Maxwell body, mantle alpha 0.2 | layer 4.0e15, mantle 10^24.6 Pa s | 0.0245 | 84 | 76 / 68 | 0.0422 | 0.0094 |
+| weber2011 with its partial-melt layer as a Maxwell body, mantle alpha 0.3 | layer 3.4e15, mantle 10^21.9 Pa s | 0.0247 | 49 | 38 / 31 | 0.0422 | 0.0093 |
+| Measured | | 0.025909 ± 0.0007 | 53 ± 14 (tracking), 41 ± 9 (laser ranging) | at least 74 / 58 | 0.0387 ± 0.0025 | 0.0163 ± 0.0007 |
+
+Creep in the whole mantle alone fits the month but not the year: its lag grows with period, so the yearly Q comes out 2.1–2.4 sigma below the tracking value and far below the laser-ranging bounds at 3 and 6 years. The published Andrade models of Goossens et al. without a soft layer show the same, with a yearly Q of 25–35. Making weber2011's partial-melt layer (330–480 km from the centre) a Maxwell body of about 3–4 × 10^15 Pa s fixes the year: with alpha 0.3 the yearly Q is 49 and every yearly value is within 2 sigma. That viscosity is inside the 1e15–1e16 Pa s Park et al. (2025) find for a layer at the same depths and inside the range of Goossens et al.'s models with a soft layer (10^12.6–10^16.7 Pa s). No fit keeps Q at or above the laser-ranging bounds at 3 and 6 years together with the yearly values; that would need the lag to peak between a month and a year, and the layer's thickness and rigidity are not yet free here ([T15g](TASKS.md)).
+
+Creep raises h2 to 0.0420–0.0422, 1.3–1.4 sigma above LOLA. k3 is 0.0093–0.0100 in every fit, close to the 0.00945 Park et al. compute for a layered Moon and within 1.7 sigma of the older primary-mission values. GRAIL's newest k3, 0.0163 ± 0.0007, is 9–10 sigma higher. Park et al. explain it by a 2–3% difference in mantle stiffness between the near and far side, which a layered model cannot have ([T15f](TASKS.md)).
+
+The creep laws agree with TidalPy's own to 1e-16, and the complex k2 and h2 of a fitted model agree with TidalPy to 5e-8. A homogeneous creeping sphere matches its closed form, with the difference shrinking as the rigidity over the bulk modulus. With Park et al.'s slightly larger monthly k2, 0.024223, the fits move little (alpha 0.18 to 0.17; layer 3.4e15 to 2.8e15 Pa s).
+
+Run `python -m worldsim.moon_creep` to write `outputs/moon_creep.json` at the stored fitted values. `--evidence` refits (about 5 minutes); `--evidence --fetch` also summarises two of Goossens et al.'s published model ensembles (94 MB).
 
 ## Reproduce
 

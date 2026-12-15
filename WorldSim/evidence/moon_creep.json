@@ -1,0 +1,729 @@
+{
+ "task": "T15d",
+ "made": "2026-12-15",
+ "fits": [
+  {
+   "model": "VPREMOON",
+   "params": {
+    "kind": "andrade",
+    "alpha": 0.232968486807,
+    "zeta": 1.0,
+    "log10_eta_mantle": 20.855073798099,
+    "log10_eta_basal": null
+   }
+  },
+  {
+   "model": "weber2011",
+   "params": {
+    "kind": "andrade",
+    "alpha": 0.178671915133,
+    "zeta": 1.0,
+    "log10_eta_mantle": 21.551497967269,
+    "log10_eta_basal": null
+   }
+  },
+  {
+   "model": "garcia2011",
+   "params": {
+    "kind": "andrade",
+    "alpha": 0.214599179274,
+    "zeta": 1.0,
+    "log10_eta_mantle": 21.063457766037,
+    "log10_eta_basal": null
+   }
+  },
+  {
+   "model": "weber2011",
+   "params": {
+    "kind": "basal",
+    "alpha": 0.2,
+    "zeta": 1.0,
+    "log10_eta_mantle": 24.630598842607,
+    "log10_eta_basal": 15.598989124829,
+    "branch": "below the lag peak"
+   }
+  },
+  {
+   "model": "weber2011",
+   "params": {
+    "kind": "basal",
+    "alpha": 0.3,
+    "zeta": 1.0,
+    "log10_eta_mantle": 21.891095252139,
+    "log10_eta_basal": 15.530013720925,
+    "branch": "below the lag peak"
+   }
+  }
+ ],
+ "scenarios": [
+  {
+   "model": "VPREMOON",
+   "label": "VPREMOON: Andrade mantle",
+   "params": {
+    "kind": "andrade",
+    "alpha": 0.232968486807,
+    "zeta": 1.0,
+    "log10_eta_mantle": 20.855073798099,
+    "log10_eta_basal": null
+   },
+   "elastic_k2": 0.022342,
+   "elastic_k3": 0.009125,
+   "k2_monthly": 0.024053,
+   "Q_monthly": 36.73,
+   "h2": 0.042107,
+   "k3": 0.009828,
+   "k2_yearly": 0.0254623,
+   "Q_yearly": 21.204,
+   "k2_over_Q_yearly": 0.001202163,
+   "Q_3_years": 16.844,
+   "Q_6_years": 14.536,
+   "spectrum": [
+    {
+     "period": "fortnight",
+     "days": 13.6608,
+     "k2_real": 0.0237953,
+     "Q": 42.786,
+     "k2_over_Q": 0.0005563
+    },
+    {
+     "period": "month",
+     "days": 27.5545,
+     "k2_real": 0.024053,
+     "Q": 36.73,
+     "k2_over_Q": 0.000655103,
+     "h2": 0.042107
+    },
+    {
+     "period": "half year",
+     "days": 182.6298,
+     "k2_real": 0.0249981,
+     "Q": 24.527,
+     "k2_over_Q": 0.001020064
+    },
+    {
+     "period": "year",
+     "days": 365.2596,
+     "k2_real": 0.0254623,
+     "Q": 21.204,
+     "k2_over_Q": 0.001202163
+    },
+    {
+     "period": "3 years",
+     "days": 1095.7789,
+     "k2_real": 0.0263695,
+     "Q": 16.844,
+     "k2_over_Q": 0.001568261
+    },
+    {
+     "period": "6 years",
+     "days": 2191.5578,
+     "k2_real": 0.0270726,
+     "Q": 14.536,
+     "k2_over_Q": 0.001866839
+    }
+   ],
+   "sigma": {
+    "k2_monthly": 0.0,
+    "Q_monthly": 0.0,
+    "k2_yearly": -0.64,
+    "Q_yearly": -2.36,
+    "llr_Q_monthly": -0.32,
+    "llr_Q_yearly": -2.2,
+    "llr_k2_over_Q_yearly": 4.16,
+    "h2": 1.36,
+    "k3_park": -9.25
+   },
+   "lower_bounds_met": {
+    "Q_3_years_at_least_74": false,
+    "Q_6_years_at_least_58": false
+   },
+   "matches_tidal_set": false
+  },
+  {
+   "model": "weber2011",
+   "label": "weber2011: Andrade mantle",
+   "params": {
+    "kind": "andrade",
+    "alpha": 0.178671915133,
+    "zeta": 1.0,
+    "log10_eta_mantle": 21.551497967269,
+    "log10_eta_basal": null
+   },
+   "elastic_k2": 0.021775,
+   "elastic_k3": 0.009017,
+   "k2_monthly": 0.024053,
+   "Q_monthly": 36.73,
+   "h2": 0.04198,
+   "k3": 0.009965,
+   "k2_yearly": 0.0253853,
+   "Q_yearly": 24.46,
+   "k2_over_Q_yearly": 0.001038689,
+   "Q_3_years": 20.696,
+   "Q_6_years": 18.644,
+   "spectrum": [
+    {
+     "period": "fortnight",
+     "days": 13.6608,
+     "k2_real": 0.0237851,
+     "Q": 41.152,
+     "k2_over_Q": 0.000578159
+    },
+    {
+     "period": "month",
+     "days": 27.5545,
+     "k2_real": 0.024053,
+     "Q": 36.73,
+     "k2_over_Q": 0.000655103,
+     "h2": 0.04198
+    },
+    {
+     "period": "half year",
+     "days": 182.6298,
+     "k2_real": 0.024966,
+     "Q": 27.225,
+     "k2_over_Q": 0.000917652
+    },
+    {
+     "period": "year",
+     "days": 365.2596,
+     "k2_real": 0.0253853,
+     "Q": 24.46,
+     "k2_over_Q": 0.001038689
+    },
+    {
+     "period": "3 years",
+     "days": 1095.7789,
+     "k2_real": 0.0261651,
+     "Q": 20.696,
+     "k2_over_Q": 0.001265739
+    },
+    {
+     "period": "6 years",
+     "days": 2191.5578,
+     "k2_real": 0.0267413,
+     "Q": 18.644,
+     "k2_over_Q": 0.001436406
+    }
+   ],
+   "sigma": {
+    "k2_monthly": 0.0,
+    "Q_monthly": 0.0,
+    "k2_yearly": -0.75,
+    "Q_yearly": -2.12,
+    "llr_Q_monthly": -0.32,
+    "llr_Q_yearly": -1.84,
+    "llr_k2_over_Q_yearly": 2.99,
+    "h2": 1.31,
+    "k3_park": -9.05
+   },
+   "lower_bounds_met": {
+    "Q_3_years_at_least_74": false,
+    "Q_6_years_at_least_58": false
+   },
+   "matches_tidal_set": false
+  },
+  {
+   "model": "garcia2011",
+   "label": "garcia2011: Andrade mantle",
+   "params": {
+    "kind": "andrade",
+    "alpha": 0.214599179274,
+    "zeta": 1.0,
+    "log10_eta_mantle": 21.063457766037,
+    "log10_eta_basal": null
+   },
+   "elastic_k2": 0.022181,
+   "elastic_k3": 0.009048,
+   "k2_monthly": 0.024053,
+   "Q_monthly": 36.73,
+   "h2": 0.042019,
+   "k3": 0.009816,
+   "k2_yearly": 0.0254365,
+   "Q_yearly": 22.273,
+   "k2_over_Q_yearly": 0.001143173,
+   "Q_3_years": 18.092,
+   "Q_6_years": 15.857,
+   "spectrum": [
+    {
+     "period": "fortnight",
+     "days": 13.6608,
+     "k2_real": 0.0237917,
+     "Q": 42.222,
+     "k2_over_Q": 0.000563649
+    },
+    {
+     "period": "month",
+     "days": 27.5545,
+     "k2_real": 0.024053,
+     "Q": 36.73,
+     "k2_over_Q": 0.000655103,
+     "h2": 0.042019
+    },
+    {
+     "period": "half year",
+     "days": 182.6298,
+     "k2_real": 0.0249877,
+     "Q": 25.421,
+     "k2_over_Q": 0.000983712
+    },
+    {
+     "period": "year",
+     "days": 365.2596,
+     "k2_real": 0.0254365,
+     "Q": 22.273,
+     "k2_over_Q": 0.001143173
+    },
+    {
+     "period": "3 years",
+     "days": 1095.7789,
+     "k2_real": 0.0262989,
+     "Q": 18.092,
+     "k2_over_Q": 0.001455821
+    },
+    {
+     "period": "6 years",
+     "days": 2191.5578,
+     "k2_real": 0.0269566,
+     "Q": 15.857,
+     "k2_over_Q": 0.001703343
+    }
+   ],
+   "sigma": {
+    "k2_monthly": 0.0,
+    "Q_monthly": 0.0,
+    "k2_yearly": -0.68,
+    "Q_yearly": -2.28,
+    "llr_Q_monthly": -0.32,
+    "llr_Q_yearly": -2.08,
+    "llr_k2_over_Q_yearly": 3.74,
+    "h2": 1.33,
+    "k3_park": -9.26
+   },
+   "lower_bounds_met": {
+    "Q_3_years_at_least_74": false,
+    "Q_6_years_at_least_58": false
+   },
+   "matches_tidal_set": false
+  },
+  {
+   "model": "weber2011",
+   "label": "weber2011: Andrade mantle (alpha 0.2) + Maxwell partial-melt layer, below the lag peak",
+   "params": {
+    "kind": "basal",
+    "alpha": 0.2,
+    "zeta": 1.0,
+    "log10_eta_mantle": 24.630598842607,
+    "log10_eta_basal": 15.598989124829,
+    "branch": "below the lag peak"
+   },
+   "elastic_k2": 0.021775,
+   "elastic_k3": 0.009017,
+   "k2_monthly": 0.024053,
+   "Q_monthly": 36.73,
+   "h2": 0.042238,
+   "k3": 0.009353,
+   "k2_yearly": 0.0245193,
+   "Q_yearly": 83.95,
+   "k2_over_Q_yearly": 0.000292089,
+   "Q_3_years": 75.939,
+   "Q_6_years": 67.987,
+   "spectrum": [
+    {
+     "period": "fortnight",
+     "days": 13.6608,
+     "k2_real": 0.0236692,
+     "Q": 25.245,
+     "k2_over_Q": 0.000938317
+    },
+    {
+     "period": "month",
+     "days": 27.5545,
+     "k2_real": 0.024053,
+     "Q": 36.73,
+     "k2_over_Q": 0.000655103,
+     "h2": 0.042238
+    },
+    {
+     "period": "half year",
+     "days": 182.6298,
+     "k2_real": 0.0244167,
+     "Q": 80.817,
+     "k2_over_Q": 0.000302147
+    },
+    {
+     "period": "year",
+     "days": 365.2596,
+     "k2_real": 0.0245193,
+     "Q": 83.95,
+     "k2_over_Q": 0.000292089
+    },
+    {
+     "period": "3 years",
+     "days": 1095.7789,
+     "k2_real": 0.0247085,
+     "Q": 75.939,
+     "k2_over_Q": 0.0003254
+    },
+    {
+     "period": "6 years",
+     "days": 2191.5578,
+     "k2_real": 0.0248505,
+     "Q": 67.987,
+     "k2_over_Q": 0.000365558
+    }
+   ],
+   "sigma": {
+    "k2_monthly": 0.0,
+    "Q_monthly": 0.0,
+    "k2_yearly": -1.99,
+    "Q_yearly": 2.28,
+    "llr_Q_monthly": -0.32,
+    "llr_Q_yearly": 4.77,
+    "llr_k2_over_Q_yearly": -2.34,
+    "h2": 1.42,
+    "k3_park": -9.92
+   },
+   "lower_bounds_met": {
+    "Q_3_years_at_least_74": true,
+    "Q_6_years_at_least_58": true
+   },
+   "matches_tidal_set": false
+  },
+  {
+   "model": "weber2011",
+   "label": "weber2011: Andrade mantle (alpha 0.3) + Maxwell partial-melt layer, below the lag peak",
+   "params": {
+    "kind": "basal",
+    "alpha": 0.3,
+    "zeta": 1.0,
+    "log10_eta_mantle": 21.891095252139,
+    "log10_eta_basal": 15.530013720925,
+    "branch": "below the lag peak"
+   },
+   "elastic_k2": 0.021775,
+   "elastic_k3": 0.009017,
+   "k2_monthly": 0.024053,
+   "Q_monthly": 36.73,
+   "h2": 0.042243,
+   "k3": 0.009342,
+   "k2_yearly": 0.0246634,
+   "Q_yearly": 49.173,
+   "k2_over_Q_yearly": 0.000501662,
+   "Q_3_years": 37.89,
+   "Q_6_years": 31.371,
+   "spectrum": [
+    {
+     "period": "fortnight",
+     "days": 13.6608,
+     "k2_real": 0.0237106,
+     "Q": 26.019,
+     "k2_over_Q": 0.000911941
+    },
+    {
+     "period": "month",
+     "days": 27.5545,
+     "k2_real": 0.024053,
+     "Q": 36.73,
+     "k2_over_Q": 0.000655103,
+     "h2": 0.042243
+    },
+    {
+     "period": "half year",
+     "days": 182.6298,
+     "k2_real": 0.0244898,
+     "Q": 54.393,
+     "k2_over_Q": 0.000450314
+    },
+    {
+     "period": "year",
+     "days": 365.2596,
+     "k2_real": 0.0246634,
+     "Q": 49.173,
+     "k2_over_Q": 0.000501662
+    },
+    {
+     "period": "3 years",
+     "days": 1095.7789,
+     "k2_real": 0.0250195,
+     "Q": 37.89,
+     "k2_over_Q": 0.000660554
+    },
+    {
+     "period": "6 years",
+     "days": 2191.5578,
+     "k2_real": 0.0253118,
+     "Q": 31.371,
+     "k2_over_Q": 0.000807253
+    }
+   ],
+   "sigma": {
+    "k2_monthly": 0.0,
+    "Q_monthly": 0.0,
+    "k2_yearly": -1.78,
+    "Q_yearly": -0.29,
+    "llr_Q_monthly": -0.32,
+    "llr_Q_yearly": 0.91,
+    "llr_k2_over_Q_yearly": -0.85,
+    "h2": 1.42,
+    "k3_park": -9.94
+   },
+   "lower_bounds_met": {
+    "Q_3_years_at_least_74": false,
+    "Q_6_years_at_least_58": false
+   },
+   "matches_tidal_set": true
+  }
+ ],
+ "park_k2_sensitivity": [
+  {
+   "label": "weber2011: Andrade mantle",
+   "params": {
+    "kind": "andrade",
+    "alpha": 0.168003821396,
+    "zeta": 1.0,
+    "log10_eta_mantle": 21.711621071151,
+    "log10_eta_basal": null
+   },
+   "k2_monthly": 0.024223,
+   "k2_yearly": 0.0255492,
+   "Q_yearly": 25.14,
+   "h2": 0.042269
+  },
+  {
+   "label": "weber2011: Andrade mantle (alpha 0.3) + Maxwell partial-melt layer, below the lag peak",
+   "params": {
+    "kind": "basal",
+    "alpha": 0.3,
+    "zeta": 1.0,
+    "log10_eta_mantle": 21.48037144906,
+    "log10_eta_basal": 15.446631903322,
+    "branch": "below the lag peak"
+   },
+   "k2_monthly": 0.024223,
+   "k2_yearly": 0.0249615,
+   "Q_yearly": 38.475,
+   "h2": 0.042537
+  }
+ ],
+ "tidalpy_check": {
+  "tidalpy": "0.8.1",
+  "model": "weber2011: Andrade mantle (alpha 0.2) + Maxwell partial-melt layer, below the lag peak",
+  "k2": [
+   0.024094561439358175,
+   -0.0006562345862644314
+  ],
+  "h2": [
+   0.042221340188335135,
+   -0.0011848119939253925
+  ],
+  "worldsim_k2": [
+   0.024094561446130758,
+   -0.0006562345855022911
+  ],
+  "worldsim_h2": [
+   0.04222133828971164,
+   -0.0011848118533301882
+  ],
+  "max_rel_diff": 4.507371927140503e-08,
+  "creep_law_max_rel_diff": 1.1102692033934098e-16,
+  "note": "monthly forcing; complex shear modulus from the same laws, sampled 40 times per segment; static solid and liquid layers in both codes"
+ },
+ "goossens_2024_ensembles": {
+  "with_LVZ_Andrade": {
+   "archive": "with_LVZ_Andrade.zip",
+   "sha256": "988b29df4a7c496860c371ba2551dedba2350faaa6dcf7c4279c303f472d451e",
+   "samples": 998000,
+   "used": 798400,
+   "percentiles_16_50_84": {
+    "Core radius (km)": [
+     91.93408031503589,
+     256.0845783448787,
+     359.55905616674943
+    ],
+    "Core density (g/cm\u00b3)": [
+     4.656394867173315,
+     5.47923706128858,
+     6.455516105264378
+    ],
+    "LVZ radius (km)": [
+     449.9175848369776,
+     520.3491796948839,
+     613.9910389511127
+    ],
+    "LVZ density (g/cm\u00b3)": [
+     3.790302381365014,
+     4.1555648541664425,
+     4.668458070974275
+    ],
+    "LVZ rigidity (GPa)": [
+     14.032131221900547,
+     33.81884790850051,
+     59.9997885688376
+    ],
+    "Log10 of LVZ viscosity (Pa\u00b7s)": [
+     12.61168192037454,
+     15.899201081407455,
+     16.652158939563805
+    ],
+    "Mantle density (g/cm\u00b3)": [
+     3.3720929584693633,
+     3.3736011228586515,
+     3.3761304644256778
+    ],
+    "Mantle rigidity (GPa)": [
+     66.64948497628447,
+     77.56584851064434,
+     86.43080387354284
+    ],
+    "Log10 of Mantle viscosity (Pa\u00b7s)": [
+     21.895824676578027,
+     25.004454802475042,
+     27.936104637016413
+    ],
+    "Mantle Andrade parameter alpha": [
+     0.06890851036182503,
+     0.12019052314822895,
+     0.32239309721265874
+    ],
+    "Log10 of Mantle Andrade parameter zeta": [
+     -3.155989151652486,
+     -0.07702616641796253,
+     2.8996002695357515
+    ],
+    "Log of the likelihood": [
+     -6.804092305576605,
+     -4.524253709014079,
+     -2.473719955518158
+    ],
+    "Mass (in units of 7.42x10^22 kg)": [
+     0.9998781456582033,
+     0.9999981783172864,
+     1.0001173652116198
+    ],
+    "Normalized solid moment of inertia": [
+     0.39271607818027443,
+     0.3927280959266548,
+     0.3927400176945628
+    ],
+    "Monthly k2": [
+     0.02387706813212942,
+     0.024087455166742266,
+     0.024296979482780756
+    ],
+    "Yearly k2": [
+     0.024884602140223144,
+     0.02526034706183955,
+     0.02578335747986915
+    ],
+    "Monthly Q": [
+     33.74798404581186,
+     37.526896188055595,
+     41.32381603477523
+    ],
+    "Yearly Q": [
+     32.197140441864036,
+     43.556613349550716,
+     55.48334945760184
+    ],
+    "Monthly k3": [
+     0.008866352987155324,
+     0.009402008811542073,
+     0.009799993497557669
+    ],
+    "Monthly h2": [
+     0.04019857596579912,
+     0.040552161991596655,
+     0.040904593962640054
+    ]
+   }
+  },
+  "without_LVZ_Andrade": {
+   "archive": "without_LVZ_Andrade.zip",
+   "sha256": "63b6e39b7f1c1b6ade6bd212bc9c2db8ef2a3f3a1956420fee9f00ec48c06bf6",
+   "samples": 298000,
+   "used": 238400,
+   "percentiles_16_50_84": {
+    "Core radius (km)": [
+     343.66985366208604,
+     377.75069414286276,
+     424.5479801253846
+    ],
+    "Core density (g/cm\u00b3)": [
+     4.934172048776901,
+     5.716424486132445,
+     6.566116311941962
+    ],
+    "Mantle density (g/cm\u00b3)": [
+     3.376654434503883,
+     3.3773457618818017,
+     3.378805381236515
+    ],
+    "Mantle rigidity (GPa)": [
+     72.2983428939871,
+     80.03525867383063,
+     86.7253104291785
+    ],
+    "Log10 of Mantle viscosity (Pa\u00b7s)": [
+     20.964128859384395,
+     23.69090128800626,
+     26.497341895067187
+    ],
+    "Mantle Andrade parameter alpha": [
+     0.06568990958606527,
+     0.08755125055235863,
+     0.14549838031528176
+    ],
+    "Log10 of Mantle Andrade parameter zeta": [
+     -3.8104852881939886,
+     -1.0337293946175765,
+     1.732975978791781
+    ],
+    "Log of the likelihood": [
+     -6.037591459823645,
+     -4.351836866556473,
+     -3.2652348135606277
+    ],
+    "Mass (in units of 7.42x10^22 kg)": [
+     0.9998787257694008,
+     0.9999979148580364,
+     1.0001155991378048
+    ],
+    "Normalized solid moment of inertia": [
+     0.39271597813708115,
+     0.39272803042164756,
+     0.3927400382114246
+    ],
+    "Monthly k2": [
+     0.02388038442782081,
+     0.024085000633982778,
+     0.02429094680471966
+    ],
+    "Yearly k2": [
+     0.025046176044870583,
+     0.02529157925245329,
+     0.025544280464128377
+    ],
+    "Monthly Q": [
+     34.13136584724829,
+     37.582936847594844,
+     40.95533469509551
+    ],
+    "Yearly Q": [
+     25.202510344828514,
+     30.45506893623164,
+     34.7451706663063
+    ],
+    "Monthly k3": [
+     0.009591963431278883,
+     0.00976725921021182,
+     0.009909922962884954
+    ],
+    "Monthly h2": [
+     0.04021179618518958,
+     0.04055755665441418,
+     0.040903489422267195
+    ]
+   }
+  }
+ }
+}

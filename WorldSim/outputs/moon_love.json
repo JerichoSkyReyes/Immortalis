@@ -1,5 +1,5 @@
 {
- "task": "T15b",
+ "task": "T15c",
  "computed": "live from data/nasa/seis/vpremoon.dat",
  "measured": {
   "k2_monthly_at_1738km": 0.024053,

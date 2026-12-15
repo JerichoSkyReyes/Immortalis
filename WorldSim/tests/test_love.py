@@ -1,4 +1,4 @@
-"""Tests for worldsim.love and worldsim.moon_love (task T15b): tidal Love numbers."""
+"""Tests for worldsim.love and worldsim.moon_love (task T15c): tidal Love numbers."""
 import math
 import tempfile
 import unittest

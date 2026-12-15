@@ -8,7 +8,10 @@ The earlier list and completion notes are in [history/TASKS.md](history/TASKS.md
 - [ ] T3d Resolve the historical JPL radius provenance. The LOLA volume and angular means alone do not account for the full difference.
 - [ ] T15b Determine which mantle and core scenarios survive independent seismic and tidal constraints. Retain the Garcia outlier and fluid fraction as unresolved. The elastic k2 and h2 part is T15c; the density scenarios differ by only 2.4% in k2, so the tide alone does not separate them.
 - [x] T15c Compute the elastic tidal Love numbers k2 and h2 of every interior model with stiffness from the seismic model VPREMOON, and compare them with GRAIL's monthly k2 and LOLA's h2. See [tidal stretch](README.md#tidal-stretch-of-the-interior-models).
-- [ ] T15d Add creep (an Andrade or Maxwell mantle and a possible soft basal layer) so the models give the monthly k2, h2, k3 and tidal Q together, as Walterová et al. (2023) do, instead of only the elastic limit.
+- [x] T15d Add creep (an Andrade or Maxwell mantle and a possible soft basal layer) so the models give the monthly k2, h2, k3 and tidal Q together, as Walterová et al. (2023) do, instead of only the elastic limit. See [creep and the tidal lag](README.md#creep-and-the-tidal-lag).
+- [ ] T15f Add a nearside-farside difference in mantle stiffness. GRAIL's newest k3, 0.0163 ± 0.0007 (Park et al. 2025), is about 9 sigma above every layered fit; Park et al. explain it by a 2–3% difference between the hemispheres.
+- [ ] T15g Free the soft layer's thickness and rigidity and the Andrade time, as Goossens et al. (2024) and Walterová et al. (2023) do, and test whether a fit then also keeps Q at or above 74 at 3 years and 58 at 6 years (Williams and Boggs 2015). No fit with the present few free numbers does.
+- [ ] T15h Read Williams and Boggs (2015) directly. The laser-ranging Q values are taken from Goossens et al. (2024) and Walterová et al. (2023); the paper is behind a Cloudflare check here.
 - [ ] T15e Read Garcia et al. (2011) Table 6 directly. SPECFEM's copy puts the crust-mantle step at 28 km, while the WorldSim models and the paper's text use 40 km.
 - [ ] T4 Investigate the light element inventory of the derived Earth core.
 - [ ] T13 Confirm the bulk Earth composition table caption and the source IDs.
