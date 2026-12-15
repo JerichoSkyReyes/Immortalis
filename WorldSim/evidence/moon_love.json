@@ -1,0 +1,151 @@
+{
+ "task": "T15b",
+ "made": "2026-12-15",
+ "file": {
+  "url": "https://raw.githubusercontent.com/SPECFEM/specfem3d_globe/b6fa4b6bea4369a9f6a933732aa15fa6c5e4df32/DATA/moon/vpremoon.dat",
+  "size": 3525,
+  "sha256": "19be1f48e948f0c2ca546ba145b24cbde442687b277486357e258663da8c6b34",
+  "source": "S-GARCIA-2011 (Table 6, seismic model) with the core of S-WEBER-2011, as kept by SPECFEM3D_GLOBE"
+ },
+ "scenarios": [
+  {
+   "model": "VPREMOON (its own densities)",
+   "note": "Garcia et al. 2011 seismic model with Weber et al. 2011 core, as in SPECFEM3D_GLOBE",
+   "surface_radius_km": 1737.1,
+   "mass_misfit_pct": 0.551,
+   "k2": 0.0224,
+   "k2_at_1738km": 0.022342,
+   "h2": 0.03918,
+   "l2": 0.01048,
+   "k2_vs_monthly_pct": -7.11,
+   "h2_vs_measured_sigma": 0.19
+  },
+  {
+   "model": "weber2011",
+   "note": "WorldSim densities, VPREMOON wave speeds",
+   "surface_radius_km": 1737.4,
+   "mass_misfit_pct": 0.097,
+   "k2": 0.021813,
+   "k2_at_1738km": 0.021775,
+   "h2": 0.0381,
+   "l2": 0.0104,
+   "k2_vs_monthly_pct": -9.47,
+   "h2_vs_measured_sigma": -0.24
+  },
+  {
+   "model": "weber2011 (mantle fitted to mass and inertia)",
+   "note": "one straight-line mantle that matches the mass and GRAIL's moment of inertia",
+   "surface_radius_km": 1737.4,
+   "mass_misfit_pct": 0.0,
+   "k2": 0.021745,
+   "k2_at_1738km": 0.021708,
+   "h2": 0.03799,
+   "l2": 0.01042,
+   "k2_vs_monthly_pct": -9.75,
+   "h2_vs_measured_sigma": -0.29,
+   "mantle_density_kg_m3": [
+    3320.2,
+    3467.7
+   ]
+  },
+  {
+   "model": "garcia2011",
+   "note": "WorldSim densities, VPREMOON wave speeds",
+   "surface_radius_km": 1737.4,
+   "mass_misfit_pct": -0.358,
+   "k2": 0.02222,
+   "k2_at_1738km": 0.022181,
+   "h2": 0.03882,
+   "l2": 0.01041,
+   "k2_vs_monthly_pct": -7.78,
+   "h2_vs_measured_sigma": 0.05
+  },
+  {
+   "model": "garcia2011 (mantle fitted to mass and inertia)",
+   "note": "one straight-line mantle that matches the mass and GRAIL's moment of inertia",
+   "surface_radius_km": 1737.4,
+   "mass_misfit_pct": -0.0,
+   "k2": 0.022274,
+   "k2_at_1738km": 0.022236,
+   "h2": 0.03893,
+   "l2": 0.01044,
+   "k2_vs_monthly_pct": -7.56,
+   "h2_vs_measured_sigma": 0.09,
+   "mantle_density_kg_m3": [
+    3322.0,
+    3461.5
+   ]
+  }
+ ],
+ "sensitivity": {
+  "model": "weber2011",
+  "k2_at_1738km": 0.021775,
+  "basal_layer": [
+   {
+    "r_in_km": 330.0,
+    "r_out_km": 480.0,
+    "shear_modulus_gpa": 25.0,
+    "k2_at_1738km": 0.022797,
+    "h2": 0.03997
+   },
+   {
+    "r_in_km": 330.0,
+    "r_out_km": 480.0,
+    "shear_modulus_gpa": 35.0,
+    "k2_at_1738km": 0.022527,
+    "h2": 0.03948
+   }
+  ],
+  "slower_mantle": [
+   {
+    "vs_change_pct": -2.0,
+    "k2_at_1738km": 0.022648,
+    "h2": 0.03953
+   },
+   {
+    "vs_change_pct": -5.0,
+    "k2_at_1738km": 0.02406,
+    "h2": 0.04187
+   }
+  ],
+  "vs_change_to_match_monthly_pct": -4.99
+ },
+ "garcia_check": {
+  "pairs": [
+   {
+    "what": "mantle top",
+    "worldsim_kg_m3": 3312.0,
+    "vpremoon_kg_m3": 3312.0
+   },
+   {
+    "what": "mantle bottom",
+    "worldsim_kg_m3": 3442.0,
+    "vpremoon_kg_m3": 3442.0
+   },
+   {
+    "what": "crust",
+    "worldsim_kg_m3": 2762.0,
+    "vpremoon_kg_m3": 2762.0
+   },
+   {
+    "what": "core",
+    "worldsim_kg_m3": 5171.0,
+    "vpremoon_kg_m3": 5171.0
+   }
+  ],
+  "max_difference_kg_m3": 0.0,
+  "moho_depth_km_vpremoon": 28.0,
+  "moho_depth_km_worldsim": 40.0
+ },
+ "tidalpy_check": {
+  "tidalpy": "0.8.1",
+  "k2": 0.0224003380221931,
+  "h2": 0.03918185763772407,
+  "l2": 0.01047570562874992,
+  "worldsim_k2": 0.02240033805659003,
+  "worldsim_h2": 0.03918185766032861,
+  "worldsim_l2": 0.010475705511402655,
+  "max_rel_diff": 1.1201848337805131e-08,
+  "note": "static solid and liquid layers in both codes; TidalPy samples the same piecewise-linear profile"
+ }
+}

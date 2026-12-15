@@ -188,6 +188,9 @@ def needed(d):
         miss.append("eph")
     if not have_gravity(d):
         miss.append("grav")
+    from worldsim import moon_love
+    if not moon_love.have_table(d):
+        miss.append("seis")
     return miss
 
 
@@ -237,6 +240,11 @@ def main(argv):
         print("grav: fetching NASA's GRAIL gravity model GRGM1200L (36 MB) ...", flush=True)
         gravity.fetch(gravity.MAIN, d)
         print("grav: ok (SHA-256 checked)")
+    from worldsim import moon_love
+    if not moon_love.have_table(d):
+        print("seis: fetching the VPREMOON seismic table (Garcia et al. 2011, 4 kB, from SPECFEM3D_GLOBE) ...", flush=True)
+        moon_love.fetch_table(d)
+        print("seis: ok (SHA-256 checked)")
     return 0
 
 

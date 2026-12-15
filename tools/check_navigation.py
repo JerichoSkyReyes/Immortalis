@@ -78,7 +78,7 @@ def check(browser, mobile, standalone):
                 screen.locator('a[href="#crust"]').wait_for()
             if slug == "report":
                 downloads = screen.locator("a[download]")
-                assert downloads.count() == 31
+                assert downloads.count() == 32
                 for link in downloads.all():
                     name = link.get_attribute("download")
                     with tab.expect_download() as download:
