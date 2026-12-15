@@ -11,7 +11,7 @@ WorldSim models a layered Earth, a family of lunar interiors and an Earth–Moon
 | [Crust](outputs/Crust.html) | Compare four GRAIL models across both hemispheres. Select a location and save its latitude profile. |
 | [Surface](outputs/Surface.html) | Inspect NASA LOLA elevations, rotate the globe and compare radius conventions. |
 | [Interior](outputs/Moon.html) | Compare the same radius in 84 spherical models and export a radial profile. |
-| [Run report](outputs/report.html) | Review Earth, the default Moon, the terrain, dated sunlight, regolith diagnostics, ground temperatures and radiation under cover. |
+| [Run report](outputs/report.html) | Review Earth, the default Moon, the terrain, dated sunlight, regolith diagnostics, ground temperatures, radiation under cover and moonquake loads. |
 | [Numerical report](MOON_REPORT.md) | Check assumptions, constraints, sensitivities and discrepancies. |
 
 ## Lunar orbit check
@@ -72,6 +72,29 @@ Solar particle events are easy to stop. About 4 g/cm², or 2.7 cm of piled regol
 Chang'E 4 measured 57.1 ± 10.6 µSv/h from charged particles in early 2019. The same Geant4 model gives 64.7 µSv/h for that thin-detector quantity, within the measurement error. The body shields its own organs, so the whole-body value is about half of that. Other recent models give 40–50% higher cosmic-ray doses at the same shielding, so the report also shows a value 1.5 times higher. NASA's 1988 flare results, used in earlier lunar-base plans, are 8 to 23 times higher than the 2024 calculation.
 
 The cosmic-ray points are sparse between 20 and 180 g/cm² and none exist beyond, so the module returns nothing outside the published range. The 600 mSv career limit is NASA's, quoted from memory because the standard could not be read ([T20f](TASKS.md)). These are planning numbers for exposure, not medical predictions. Run `python -m worldsim.radiation` to write `outputs/radiation.json`.
+
+## Moonquake loads
+
+[T21](TASKS.md) gathers what is known about moonquake shaking and works out what it means at lunar gravity. WorldSim runs no ground-motion simulation. The [module](worldsim/seismic.py) keeps NASA's table of the 28 shallow moonquakes that Apollo recorded from 1971 to 1976, byte for byte, with the seismic moments Oberst published for them. Shallow moonquakes are the ones that matter for structures. Deep moonquakes are too small, and meteoroid impacts need a separate treatment.
+
+| Quantity | Value | Source |
+|---|---:|---|
+| Shallow moonquakes per year (detected) | 3.5 | NASA PDS table, 8 years |
+| Moment magnitude range | 2.4–4.1 | Oberst 1987 moments |
+| b value above Mw 3.1 | 1.15 ± 0.24 | this module; Ruiz et al. 2022 give 1.04 |
+| Nearest recorded epicentre to CR1 | 165 km (N9, 1973) | NASA PDS table |
+| Mw 4+ within 100 km of CR1, if spread evenly | once per 7,400 years | this module |
+| 475-year peak ground acceleration, Apollo 17 site | 1.52 m/s² (0.94 lunar g) | Ruiz et al. 2022 |
+| Same, over the Lee-Lincoln fault | about 2.8 m/s² (1.7 lunar g) | Ruiz et al. 2022 |
+| Unanchored equipment starts to slide | 0.49–1.14 m/s² | friction 0.3–0.7 |
+
+The one recorded shallow moonquake near the south pole, N9, is also among the largest. [Watters et al. 2024](DATA_SOURCES.md) link it to the de Gerlache lobate scarp, less than 60 km from the pole, and predict strong to moderate shaking at least 40 km from such a source. CR1 lies 17 km from the pole on the ridge to de Gerlache crater, so it is within that reach. A site next to an active scarp is much more exposed than the even-spread rates in the table suggest.
+
+The only published hazard calculation for a lunar site puts the 475-year shaking at the Apollo 17 site close to lunar gravity itself. Shaking of that size would slide any unanchored object, and a regolith-covered sulfur-concrete habitat analysed with it lost global stability beyond the 475-year level ([Patiño et al. 2023](DATA_SOURCES.md)). The calculation uses ground-motion equations made for Earth, and its deaggregation sits 5.5 standard deviations above their median. Treat it as a warning, not a design value.
+
+Slopes are the other concern. A pseudo-static check of a 1 m regolith slab gives the shaking, as a fraction of lunar gravity, at which a slope starts to slide. With the NASA reference soil, 30° slopes hold up to 1.35 g. With weak soil (0.43 kPa, 30°) they yield at 0.15 g. With the 0.1 kPa cohesion Watters et al. use, they yield at 0.04 g, and 35° slopes fail without any shaking.
+
+The checks reproduce the moment magnitudes, the fault's maximum magnitude and the return periods of the published studies. They also show that the 1992 seismic-risk paper's recurrence equation gives one event per 64 years for its own example, against the "one in 400 years" in its text. Magnitudes for N9 differ by scale: 3.2 on Nakamura's scale, Mw 3.8 from its moment and about 5.3 in the 2024 scarp model ([T21f](TASKS.md)). Run `python -m worldsim.seismic` to write `outputs/seismic.json`.
 
 ## Reproduce
 

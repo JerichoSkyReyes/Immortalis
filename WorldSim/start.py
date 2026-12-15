@@ -14,7 +14,9 @@ What it does, in order:
      Diviner, then CR1 temperatures 2026-2045 at the surface and buried (about 1-3 min).
   7. Tabulates radiation dose against regolith cover from published Geant4 results and the
      Chang'E 4 measurements (no transport calculation; instant).
-  8. Writes outputs/report.html and opens it in your browser.
+  8. Tabulates moonquake loads: the Apollo shallow-moonquake record, published hazard results and
+     what shaking means at lunar gravity for unanchored equipment and regolith slopes (instant).
+  9. Writes outputs/report.html and opens it in your browser.
 
 Options: --yes (download without asking), --no-download, --no-open,
          --quick (skip steps 3 and 4 and the CR1 part of step 6).
@@ -25,6 +27,7 @@ import datetime
 import html
 import io
 import json
+import math
 import os
 import sys
 import time
@@ -45,7 +48,7 @@ def say(msg=""):
 
 
 def step_tests():
-    say("[1/8] Running tests ...")
+    say("[1/9] Running tests ...")
     stream = io.StringIO()
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"), top_level_dir=str(ROOT))
     res = unittest.TextTestRunner(stream=stream, verbosity=0).run(suite)
@@ -57,7 +60,7 @@ def step_tests():
 
 
 def step_model():
-    say("[2/8] Running the Earth and Moon model ...")
+    say("[2/9] Running the Earth and Moon model ...")
     from worldsim.report import run_all, write_outputs
     result = run_all()
     write_outputs(result, OUT)
@@ -66,7 +69,7 @@ def step_model():
 
 
 def step_data(assume_yes, allow_download):
-    say("[3/8] Checking NASA lunar maps ...")
+    say("[3/9] Checking NASA lunar maps ...")
     import fetch_maps
     missing = fetch_maps.needed(str(DATA))
     if not missing:
@@ -94,7 +97,7 @@ def step_data(assume_yes, allow_download):
 
 
 def step_sunlight(have_data):
-    say("[4/8] South-pole sunlight check, including 20 years of real dated Sun (2 to 5 minutes) ...")
+    say("[4/9] South-pole sunlight check, including 20 years of real dated Sun (2 to 5 minutes) ...")
     if not have_data:
         say("      skipped (maps missing)")
         return None
@@ -108,7 +111,7 @@ def step_sunlight(have_data):
 
 
 def step_regolith(allow_download):
-    say("[5/8] Regolith (lunar soil) mechanics vs Apollo, Surveyor and Luna data ...")
+    say("[5/9] Regolith (lunar soil) mechanics vs Apollo, Surveyor and Luna data ...")
     import regolith_validation
     try:
         out = regolith_validation.run(str(DATA), out_dir=str(OUT), allow_download=allow_download)
@@ -121,7 +124,7 @@ def step_regolith(allow_download):
 
 
 def step_thermal(have_data, site=True):
-    say("[6/8] Ground temperatures day and night: checks, then CR1 2026-2045 (1-3 minutes) ...")
+    say("[6/9] Ground temperatures day and night: checks, then CR1 2026-2045 (1-3 minutes) ...")
     import thermal_validation
     try:
         out = thermal_validation.run(str(DATA) if (have_data and site) else str(DATA / "_none"), out_dir=str(OUT))
@@ -140,7 +143,7 @@ def step_thermal(have_data, site=True):
 
 
 def step_radiation():
-    say("[7/8] Radiation dose against regolith cover (published results) ...")
+    say("[7/9] Radiation dose against regolith cover (published results) ...")
     from worldsim import radiation
     try:
         out = radiation.report()
@@ -154,6 +157,24 @@ def step_radiation():
     one = next(r for r in out["cover"] if r["cover_m"] == 1.0)
     say(f"      cosmic rays at solar minimum: suit only {out['cover'][0]['gcr_whole_body_msv_yr']:.0f} mSv/yr, "
         f"under 1 m of piled regolith {one['gcr_whole_body_msv_yr']:.0f} mSv/yr")
+    return out
+
+
+def step_seismic():
+    say("[8/9] Moonquake loads (Apollo record and published hazard results) ...")
+    from worldsim import seismic
+    try:
+        out = seismic.report()
+        OUT.mkdir(exist_ok=True)
+        (OUT / "seismic.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\r\n")
+    except Exception as exc:
+        say(f"      failed: {exc}")
+        return None
+    bad = [c["check"] for c in out["checks"] if not c["ok"]]
+    say(f"      {len(out['checks'])} source checks, {len(bad)} inconsistent within the sources")
+    lg = out["lunar_gravity"]
+    say(f"      Apollo 17 hazard study, 475-year shaking: {out['ruiz_2022']['pga_475yr_cm_s2'] / 100:.2f} m/s^2 "
+        f"= {lg['ruiz_475yr_pga_over_g']:.2f} of lunar gravity; N9 epicentre {out['cr1']['n9_distance_km']:.0f} km from CR1")
     return out
 
 
@@ -329,7 +350,74 @@ def radiation_section(rd):
     return parts
 
 
-def build_page(tests, model, sun, reg=None, thermal=None, radiation=None):
+def _sig2(x):
+    """Round to two significant figures for display."""
+    return 0 if x == 0 else round(x, 1 - int(math.floor(math.log10(abs(x)))))
+
+
+def _latlon(lat, lon):
+    lon = (lon + 180.0) % 360.0 - 180.0
+    return f"{abs(lat):.0f}° {'S' if lat < 0 else 'N'}, {abs(lon):.0f}° {'W' if lon < 0 else 'E'}"
+
+
+def seismic_section(sd):
+    """HTML for the moonquake step (task T21)."""
+    parts = ["<h2>Moonquake loads</h2>"]
+    if sd is None:
+        return parts + ["<p class='warn'>Not run.</p>"]
+    cat, cr1, ru, lg = sd["catalogue"], sd["cr1"], sd["ruiz_2022"], sd["lunar_gravity"]
+    big = cat["largest"]
+    parts.append(f"<p>Apollo's seismometers recorded {cat['events']} shallow moonquakes in {cat['years']:.0f} years, the "
+                 "kind that matters for structures. From their published seismic moments the moment magnitudes run "
+                 f"from {cat['mw_range'][0]:.1f} to {cat['mw_range'][1]:.1f} (largest {big['year']} day {big['day']}). "
+                 f"The b value above Mw 3.1 is {cat['b_value']:.2f} ± {cat['b_sigma']:.2f}. All of them happened "
+                 "hundreds to thousands of kilometres from a seismometer, so the strongest acceleration ever "
+                 f"recorded from one was only {sd['apollo_recorded_pga_m_s2'][1]:.1e} m/s². WorldSim runs no "
+                 "ground-motion simulation. Shaking levels come from published hazard studies.</p>")
+    parts.append(f"<p>CR1 is {cr1['distance_to_pole_km']:.0f} km from the south pole. The one shallow moonquake "
+                 f"located near it is N9 (1973 day 72), placed by Nakamura at {_latlon(*cr1['n9_epicentre_nakamura'])}, "
+                 f"{cr1['n9_distance_km']:.0f} km from CR1; the next is "
+                 f"{cr1['next_nearest_km']:.0f} km away. Watters et al. (2024) link N9 to the de Gerlache lobate scarp, "
+                 "less than 60 km from the pole, and predict strong to moderate shaking at least 40 km from such a source. "
+                 f"Its moment gives Mw {cr1['n9_mw_from_moment']:.1f}, but their scarp model needs about Mw 5.3: magnitude "
+                 "scales for moonquakes differ by more than one unit.</p>")
+    parts.append("<table>" + _row(["If moonquakes were spread evenly over the Moon", "Within 50 km of CR1",
+                                   "Within 100 km of CR1"], True))
+    for m in (4.0, 5.0):
+        cells = [x for x in sd["uniform_moon_chance_cr1"] if x["mw_at_least"] == m]
+        parts.append(_row([f"Mw {m:.0f} or larger"] + [f"about once per {_sig2(x['once_per_years']):,.0f} years" for x in cells]))
+    parts.append("</table><p class='muted'>The even spread is the 1992 assumption. Faults like de Gerlache "
+                 "concentrate moonquakes, so a site next to an active scarp can be far more exposed.</p>")
+    parts.append(f"<p>The only published hazard calculation for a lunar site (Ruiz et al. 2022, Apollo 17 site next to the "
+                 f"Lee-Lincoln scarp) gives a peak ground acceleration of {ru['pga_475yr_cm_s2'] / 100:.2f} m/s² for a "
+                 f"475-year return period, {lg['ruiz_475yr_pga_over_g']:.2f} of lunar gravity, and up to "
+                 f"{ru['pga_max_near_fault_cm_s2'] / 100:.1f} m/s² ({lg['ruiz_near_fault_pga_over_g']:.1f} lunar g) over the fault. "
+                 "It uses ground-motion equations made for Earth. A regolith-covered sulfur-concrete habitat analysed "
+                 "with those spectra (Patiño et al. 2023) lost global stability for return periods above 475 years.</p>")
+    th = lg["sliding_threshold_m_s2"]
+    parts.append("<p>At lunar gravity, unanchored equipment starts to slide at " +
+                 ", ".join(f"{v:.2f} m/s² (friction {k})" for k, v in th.items()) +
+                 ". The 475-year shaking above exceeds all of them, so anything that must not move needs anchors.</p>")
+    sl = [r for r in sd["slopes"] if r["depth_m"] == 1.0]
+    if sl:
+        parts.append("<table>" + _row(["Regolith slope, 1 m slab: yield acceleration (fraction of lunar g)"]
+                                      + [f"{d}°" for d in sl[0]["slopes_deg"]], True))
+        names = {"reference": "NASA reference soil", "low": "Weak soil (c 0.43 kPa, 30°)",
+                 "watters": "Watters 2024 cohesion (0.1 kPa; 30° assumed)"}
+        for r in sl:
+            parts.append(_row([names[r["profile"]]] + ["fails" if k <= 0 else f"{k:.2f}" for k in r["yield_k"]]))
+        parts.append("</table>")
+    parts.append("<table>" + _row(["Source check", "Value", "Expected", "Result"], True))
+    for c in sd["checks"]:
+        verdict = "<span class='ok'>consistent</span>" if c["ok"] else "<span class='warn'>inconsistent</span>"
+        parts.append(_row([html.escape(c["check"]), html.escape(str(c["value"])), html.escape(str(c["expected"])), verdict]))
+    parts.append("</table><p class='muted'>The 1992 paper's recurrence equation and its own one-in-400-years statement "
+                 "disagree by a factor of six. The 2024 south-pole paper could not be read in full, so its numbers come "
+                 "from its abstract and press summaries.</p>")
+    return parts
+
+
+def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismic=None):
     from worldsim.constants import (GM_EARTH_M3_S2, GM_MOON_M3_S2, M_MOON_KG, R_MOON_M,
                                     surface_gravity_from_gm, moon_i_mr2_grail_at)
     e, m, s = model["earth"], model["moon"], model["earth_moon_system"]
@@ -498,6 +586,7 @@ def build_page(tests, model, sun, reg=None, thermal=None, radiation=None):
 
     parts.extend(thermal_section(thermal))
     parts.extend(radiation_section(radiation))
+    parts.extend(seismic_section(seismic))
 
     tasks = []
     tp = ROOT / "TASKS.md"
@@ -529,10 +618,11 @@ def main(argv):
     reg = step_regolith(allow and "--yes" in argv)
     thermal = step_thermal(have, site="--quick" not in argv)
     rad = step_radiation()
-    say("[8/8] Writing results page ...")
+    quake = step_seismic()
+    say("[9/9] Writing results page ...")
     OUT.mkdir(exist_ok=True)
     page = OUT / "report.html"
-    page.write_text(build_page(tests, model, sun, reg, thermal, rad), encoding="utf-8", newline="\r\n")
+    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake), encoding="utf-8", newline="\r\n")
     say(f"      {page}")
     if "--no-open" not in argv:
         webbrowser.open(page.as_uri())
