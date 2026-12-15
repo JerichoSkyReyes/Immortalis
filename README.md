@@ -20,6 +20,7 @@ The long-term goal is to connect these scales through a tested physical history.
 | How strong is gravity at the base site, and which way is down? | [Local gravity](WorldSim/README.md#local-gravity) |
 | Do the interior models stretch like the real Moon under Earth's tide? | [Tidal stretch](WorldSim/README.md#tidal-stretch-of-the-interior-models) |
 | Does creep in the interior explain the monthly and yearly tidal lag? | [Creep and the tidal lag](WorldSim/README.md#creep-and-the-tidal-lag) |
+| Can the tidal lag stay small over years? | [The lag over years](WorldSim/README.md#the-lag-over-years-a-soft-layer-above-the-core) |
 | How closely does the simulated Moon follow JPL's orbit? | [Four 28-day comparisons](WorldSim/README.md#lunar-orbit-check) and [reference samples](WorldSim/evidence/orbit_de421.json) |
 | How much does the gravity grid change the result? | [Force comparison against RAMSES](UniverseSim/FORCE_STUDY.md) |
 | Does gas pressure drift without gravity? | [Controlled transport tests](UniverseSim/TRANSPORT.md) |
@@ -35,7 +36,7 @@ The long-term goal is to connect these scales through a tested physical history.
 
 The complete pages end in `.html`. Files ending in `.html.in` are builder templates. [START_HERE.html](START_HERE.html) also includes the earlier [gravity](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gravity.html) and [gas](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gas.html) views. The saved UniverseSim replay covers the original runs. The new force and transport experiments have their own numerical reports.
 
-**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the seven complete viewers and all 33 local report downloads. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. External research references still need internet access.
+**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the seven complete viewers and all 34 local report downloads. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. External research references still need internet access.
 
 For a smaller ZIP of the original files, run `python tools/package_viewers.py ../Immortalis-Viewers.zip`. Check the pages and their links with `python tools/check_start.py`. The optional [browser tests](tools/check_navigation.py) use Playwright with Chrome or `--webkit`. Pass `--standalone ../Immortalis-Offline.html` to include offline navigation and download checks.
 
@@ -63,7 +64,7 @@ From the repository root, with Python 3.11 or newer, run the following for the f
 
 Each project can also be used separately. See [WorldSim setup](WorldSim/README.md) and [UniverseSim setup](UniverseSim/README.md) for their own environments and tests. The numerical comparisons read the stored spectra, so a fresh solver build is optional.
 
-[UniverseSim passed 242 tests](UniverseSim/TESTS_FORCE.txt) on Windows with native kernels enabled. WorldSim passed 282 tests with the full site cache on Linux with Python 3.13. The merged 15 December version passed all 216 of its tests on Windows with Python 3.15, and its ground temperature and radiation results matched Linux exactly. An offline checkout skips the three checks that require external data. These are software checks. Their scope is narrower than the physical questions above.
+[UniverseSim passed 242 tests](UniverseSim/TESTS_FORCE.txt) on Windows with native kernels enabled. WorldSim passed 288 tests with the full site cache on Linux with Python 3.13. The merged 15 December version passed all 216 of its tests on Windows with Python 3.15, and its ground temperature and radiation results matched Linux exactly. An offline checkout skips the three checks that require external data. These are software checks. Their scope is narrower than the physical questions above.
 
 ## Project records
 

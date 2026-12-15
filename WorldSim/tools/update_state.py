@@ -60,6 +60,7 @@ def main():
         "worldsim/moon_love.py": "k2 and h2 of the interior models with VPREMOON stiffness, against GRAIL and LOLA",
         "worldsim/creep.py": "Maxwell and Andrade creep laws as complex shear moduli at a tidal frequency",
         "worldsim/moon_creep.py": "creep fitted to the monthly k2 and tidal Q; predicted yearly lag, h2 and k3",
+        "worldsim/moon_soft_layer.py": "soft layer above the core with free top, rigidity and viscosity vs the 3- and 6-year lag",
         "sim_context.py": "optional metadata validation, no dynamic coupling"
     })
     state["status"] = {
@@ -81,8 +82,8 @@ def main():
         "Radiation doses are published values. Recent models differ by 40-50% for cosmic rays.",
         "Moonquake shaking comes from one Earth-equation hazard study at Apollo 17; CR1 has no site calculation.",
         "Terrain finer than GRAIL is rock of one fitted density from 20 m maps; regolith and buried changes are not in it.",
-        "Creep is fitted to the monthly tide in layered models; no fit also keeps Q high at 3 and 6 years, and the "
-        "newest k3 needs a nearside-farside difference.",
+        "Creep is fitted to the monthly tide in layered models; only a narrow family with a soft layer near 1e16 Pa s "
+        "also keeps Q high at 3 and 6 years, and the newest k3 needs a nearside-farside difference.",
         "The optional context export cannot update either simulation."
     ]
     from worldsim.grail import replay

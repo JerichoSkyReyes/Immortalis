@@ -22,7 +22,8 @@ What it does, in order:
      minute).
  10. Works out how much the interior models stretch under Earth's tide (Love numbers k2, h2)
      and compares them with GRAIL and LOLA, then fits creep in the mantle to the measured monthly
-     tide and lag and predicts the yearly lag (a few seconds).
+     tide and lag and predicts the yearly lag, and checks the stored fits with a free soft layer
+     above the core against the lag at 3 and 6 years (about 20 seconds).
  11. Writes outputs/report.html and opens it in your browser.
 
 Options: --yes (download without asking), --no-download, --no-open,
@@ -262,6 +263,29 @@ def step_creep(live=True):
         ms = out["measured"]
         say(f"      {s['label']}: yearly k2 {s['k2_yearly']:.4f} (measured {ms['k2_yearly'][0]:.4f}), yearly Q "
             f"{s['Q_yearly']:.0f} (measured {ms['Q_yearly'][0]:.0f} +/- {ms['Q_yearly'][1]:.0f})")
+    return out
+
+
+def step_soft_layer(live=True):
+    """Last part of step 10: a soft layer with free size, rigidity and viscosity against the lag at
+    3 and 6 years (T15g)."""
+    from worldsim import moon_soft_layer
+    try:
+        out = moon_soft_layer.report(str(DATA), live=live)
+        OUT.mkdir(exist_ok=True)
+        (OUT / "moon_soft_layer.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\r\n")
+    except Exception as exc:
+        say(f"      soft layer: failed: {exc}")
+        return None
+    bad = [c["check"] for c in out["checks"] if not c["ok"]]
+    say(f"      soft layer freed (size, rigidity, viscosity): {len(out['checks'])} checks, {len(bad)} failed ({out['computed']})")
+    fits = out["fits"]
+    if fits:
+        top = [f["top_km"] for f in fits]
+        eta = [f["log10_eta_layer"] for f in fits]
+        peak = [f["lag_peak_days"] for f in fits]
+        say(f"      {len(fits)} fits also keep Q >= 74 at 3 years and >= 58 at 6 years: layer top {min(top):.0f}-{max(top):.0f} km, "
+            f"viscosity 10^{min(eta):.1f}-10^{max(eta):.1f} Pa s, lag peak {min(peak):.0f}-{max(peak):.0f} days")
     return out
 
 
@@ -722,8 +746,51 @@ def creep_section(cd):
     return parts
 
 
+def soft_layer_section(sd):
+    """HTML for the soft layer with free size, rigidity and viscosity (task T15g)."""
+    parts = ["<h2>The lag over years: a soft layer above the core</h2>"]
+    if sd is None:
+        return parts + ["<p class='warn'>Not run.</p>"]
+    ms = sd["measured"]
+    b3, b6 = ms["Q_lower_bounds_years"][0][1], ms["Q_lower_bounds_years"][1][1]
+    parts.append("<p>Laser ranging also finds that the lag stays small over years: Q at least "
+                 f"{b3:.0f} at 3 years and {b6:.0f} at 6 years (Williams and Boggs 2015). None of the creep fits above "
+                 "meets that. Here the soft layer above the core gets a free top, a free rigidity and its own viscosity, "
+                 "as in Walterova et al. (2023) and Goossens et al. (2024), and every combination on a grid is fitted to "
+                 "the monthly k2 and Q again. A fit passes when it also matches the yearly tide and h2 (within 2 sigma) "
+                 f"and keeps Q above both bounds. Numbers from {html.escape(sd['computed'])}.</p>")
+    parts.append("<table>" + _row(["Interior", "Fits", "Match yearly tide and h2", "Above both bounds", "Both",
+                                   "Layer top (km)", "Rigidity (GPa)", "Viscosity (Pa s)", "Lag peak (days)"], True))
+    for m in sd["per_model"]:
+        parts.append(_row([html.escape(m["model"]), m["fits"], m["match_yearly_tide_and_h2"], m["meet_bounds"],
+                           f"<b>{m['both']}</b>", m["top_km"], m["mu_gpa"], f"10^{m['log10_eta_layer']}" if m["both"] else "",
+                           m["lag_peak_days"] if m["both"] else ""]))
+    parts.append("</table>")
+    if sd["fits"]:
+        parts.append("<table>" + _row(["Interior", "Layer top (km)", "Rigidity (GPa)", "alpha", "Layer viscosity",
+                                       "Mantle Q at a month", "Lag peak (days)", "Yearly k2", "Yearly Q", "Q at 3 / 6 years",
+                                       "h2"], True))
+        for f in sd["fits"]:
+            parts.append(_row([html.escape(f["model"]), f"{f['top_km']:.1f}", f"{f['mu_gpa']:.0f}", f"{f['alpha']:.2f}",
+                               f"{10 ** f['log10_eta_layer']:.1e}", f"{f['mantle_Q_month']:.0f}", f"{f['lag_peak_days']:.0f}",
+                               f"{f['k2_yearly']:.5f}", f"{f['Q_yearly']:.0f}", f"{f['Q_3_years']:.0f} / {f['Q_6_years']:.0f}",
+                               f"{f['h2']:.4f}"]))
+        parts.append(_row(["<b>Measured</b>", "", "", "", "", "", "", f"{ms['k2_yearly'][0]:.5f} ± {ms['k2_yearly'][1]:.5f}",
+                           f"{ms['Q_yearly'][0]:.0f} ± {ms['Q_yearly'][1]:.0f}", f"at least {b3:.0f} / {b6:.0f}",
+                           f"{ms['h2'][0]:.4f} ± {ms['h2'][1]:.4f}"]) + "</table>")
+    parts.append("<ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in sd["findings"]) + "</ul>")
+    parts.append("<table>" + _row(["Check", "Value", "Expected", "Result"], True))
+    for ch in sd["checks"]:
+        verdict = "<span class='ok'>passed</span>" if ch["ok"] else "<span class='bad'>failed</span>"
+        note = f"<br><span class='muted'>{html.escape(ch['note'])}</span>" if ch.get("note") else ""
+        parts.append(_row([html.escape(ch["check"]) + note, html.escape(str(ch["value"])),
+                           html.escape(str(ch["expected"])), verdict]))
+    parts.append("</table><ul class='muted'>" + "".join(f"<li>{html.escape(x)}</li>" for x in sd["limits"]) + "</ul>")
+    return parts
+
+
 def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismic=None, gravity=None, love=None,
-               creep=None):
+               creep=None, soft=None):
     from worldsim.constants import (GM_EARTH_M3_S2, GM_MOON_M3_S2, M_MOON_KG, R_MOON_M,
                                     surface_gravity_from_gm, moon_i_mr2_grail_at)
     e, m, s = model["earth"], model["moon"], model["earth_moon_system"]
@@ -896,6 +963,7 @@ def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismi
     parts.extend(gravity_section(gravity))
     parts.extend(love_section(love))
     parts.extend(creep_section(creep))
+    parts.extend(soft_layer_section(soft))
 
     tasks = []
     tp = ROOT / "TASKS.md"
@@ -931,10 +999,11 @@ def main(argv):
     grav = step_gravity(live="--quick" not in argv)
     tides = step_love(live="--quick" not in argv)
     lag = step_creep(live="--quick" not in argv)
+    soft = step_soft_layer(live="--quick" not in argv)
     say("[11/11] Writing results page ...")
     OUT.mkdir(exist_ok=True)
     page = OUT / "report.html"
-    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake, grav, tides, lag), encoding="utf-8",
+    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake, grav, tides, lag, soft), encoding="utf-8",
                     newline="\r\n")
     say(f"      {page}")
     if "--no-open" not in argv:

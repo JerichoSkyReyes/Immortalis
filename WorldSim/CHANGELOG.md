@@ -2,6 +2,7 @@
 
 ## In development
 
+- Added [T15g the lag over years](README.md#the-lag-over-years-a-soft-layer-above-the-core): the soft layer above the core gets a free top, rigidity and viscosity, scanned on three interiors (424 fits to the monthly k2 and Q), with the Andrade time checked separately. 39 fits also match the yearly tide and h2 and keep Q at or above 74 at 3 years and 58 at 6 years. In all of them the layer reaches 488–575 km from the centre with a viscosity of 10^16.1–10^16.5 Pa s and its lag peaks at 47–106 days, between the month and the year, as Walterová et al. (2023) found. The launcher's step 10 now also writes outputs/moon_soft_layer.json. 6 new tests.
 - Added [T15d creep and the tidal lag](README.md#creep-and-the-tidal-lag): Maxwell and Andrade creep laws in the tidal solver (complex Love numbers by the correspondence principle), fits of each interior model to GRAIL and LRO's monthly k2 and Q (Goossens et al. 2024), and predictions of the yearly k2 and Q, the laser-ranging Q at 3 and 6 years, h2 and k3. Compared with TidalPy, with Park et al. (2025) and with two of Goossens et al.'s published model ensembles. The launcher's step 10 now also writes outputs/moon_creep.json.
 - The elastic tidal Love number code and outputs were labelled task T15b; they belong to T15c.
 - The launcher's download step now names where each missing file comes from: NASA for the maps and the gravity model, PyPI for JPL's ephemeris kernels and SPECFEM3D_GLOBE on GitHub for the seismic table. It said NASA for all of them. Its opening notes now list all 11 steps.
