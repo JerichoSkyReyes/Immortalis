@@ -261,6 +261,28 @@ class ReportTests(unittest.TestCase):
         self.assertAlmostEqual(live["cr1"]["deflection_arcsec"], ref["cr1"]["deflection_arcsec"], delta=2e-3)
         self.assertEqual([c["nmax"] for c in live["convergence"]], [100, 300, 600, 900, 1199])
 
+    def test_stored_terrain_fit(self):
+        tr = G.load_evidence()["main"]["terrain"]
+        self.assertGreater(tr["density_fit"]["correlation"], 0.8)
+        self.assertTrue(2000 < tr["density_kg_m3"] < 3000)
+        self.assertGreater(tr["band_check"]["correlation"], 0.7)
+        self.assertLess(abs(tr["cr1"]["resolution_check_mgal"]), 1.0)
+
+    def test_cached_terrain_reproduces_evidence(self):
+        from worldsim import rtm
+        if not rtm.have_maps(G.DATA):
+            self.skipTest("the LOLA windows are not in data/nasa (step 3 fetches them)")
+        from worldsim.site import xy_south_polar
+        ev = G.load_evidence()["main"]
+        tr = ev["terrain"]
+        x0, y0 = xy_south_polar(*G.CR1, G.R_LOLA_M)
+        T = rtm.Terrain(G.DATA, (x0, y0), degrees=(1199,))
+        T.rho = tr["density_kg_m3"]
+        e = T.effect(x0, y0, ev["cr1"]["ground_m"], potential=False)
+        east, north = rtm.east_north(x0, y0, e["gx"], e["gy"])
+        self.assertAlmostEqual(east / G.MGAL, tr["cr1"]["terrain_pull_mgal"][0], delta=2e-3)
+        self.assertAlmostEqual(north / G.MGAL, tr["cr1"]["terrain_pull_mgal"][1], delta=2e-3)
+
 
 if __name__ == "__main__":
     unittest.main()

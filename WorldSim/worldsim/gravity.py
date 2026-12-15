@@ -182,7 +182,7 @@ class Model:
         return rec
 
 
-def synthesize(model, r, colat, lon, nmax=None, variance=False, all_orders=False):
+def synthesize(model, r, colat, lon, nmax=None, variance=False, all_orders=False, weights=None):
     """Potential and gravity of the model at spherical (r, colat, lon), all in the model's frame.
 
     Returns V (m^2/s^2), gr = dV/dr, gt = (1/r) dV/dcolat, gl = 1/(r sin colat) dV/dlon (m/s^2;
@@ -193,7 +193,8 @@ def synthesize(model, r, colat, lon, nmax=None, variance=False, all_orders=False
     Legendre functions are carried as P_nm / sin(colat)^m with the standard column recursion, so
     nothing underflows near the pole. Past order m = nmax sin(colat) every term decays faster than
     exponentially; the order loop stops there once a whole order adds less than 1e-17 of the
-    central term (all_orders=True turns that off, for tests).
+    central term (all_orders=True turns that off, for tests). weights, indexed by degree, scale each
+    degree (a spectral filter); the central term is never scaled.
     """
     nmax = model.nmax if nmax is None else min(nmax, model.nmax)
     t, u = math.cos(colat), math.sin(colat)
@@ -203,6 +204,8 @@ def synthesize(model, r, colat, lon, nmax=None, variance=False, all_orders=False
     qn = [1.0] * (nmax + 1)
     for n in range(1, nmax + 1):
         qn[n] = qn[n - 1] * q
+    if weights is not None:
+        qn = [a * weights[n] for n, a in enumerate(qn)]
     C, S = model.c, model.s
     var = variance and model.sc is not None
     SC, SS = model.sc, model.ss
@@ -331,7 +334,7 @@ def surface_distance_m(lat1, lon1, lat2, lon2, radius=R_LOLA_M):
                                               (p1[0], p1[1], p2[0], p2[1])))), _dot(p1, p2))
 
 
-def gravity_at(model, lat, lon, height_m, nmax=None, variance=False, frame=True):
+def gravity_at(model, lat, lon, height_m, nmax=None, variance=False, frame=True, weights=None):
     """Gravity at a point given in the ME frame (LOLA latitude, longitude, height above 1737.4 km).
 
     Returns g (magnitude, m/s^2), up/east/north components (ME directions), the plumb-line
@@ -344,7 +347,7 @@ def gravity_at(model, lat, lon, height_m, nmax=None, variance=False, frame=True)
     rot = me_to_pa() if frame else ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
     p_pa = _mv(rot, p_me)
     rr, colat, lam = _sph(p_pa)
-    f = synthesize(model, rr, colat, lam, nmax=nmax, variance=variance)
+    f = synthesize(model, rr, colat, lam, nmax=nmax, variance=variance, weights=weights)
     st, ct, sl, cl = math.sin(colat), math.cos(colat), math.sin(lam), math.cos(lam)
     rhat = (st * cl, st * sl, ct)
     that = (ct * cl, ct * sl, -st)
@@ -425,8 +428,10 @@ def grid_points(half_m, step_m, centre=CR1):
     return pts
 
 
-def local_map(model, grid, half_m, step_m, w0, h0):
-    """Gravity on the ground and the CR1 level surface on a square map-grid around CR1."""
+def local_map(model, grid, half_m, step_m, w0, h0, raw=None):
+    """Gravity on the ground and the CR1 level surface on a square map-grid around CR1.
+
+    raw, if a list, receives the unrounded pieces the fine-terrain step needs."""
     rows = []
     worst = 0.0
     for p in grid_points(half_m, step_m):
@@ -436,6 +441,9 @@ def local_map(model, grid, half_m, step_m, w0, h0):
         gp = gravity_at(model, p["lat"], p["lon_e"], h)
         hl, res = level_height(model, p["lat"], p["lon_e"], w0, h0)
         worst = max(worst, res)
+        if raw is not None:
+            raw.append({"x": p["x_m"], "y": p["y_m"], "lat": p["lat"], "lon_e": p["lon_e"], "h": h, "hl": hl,
+                        "ge": gp["g_east"], "gn": gp["g_north"], "gu": gp["g_up"]})
         rows.append({"dx_km": p["dx_km"], "dy_km": p["dy_km"], "lat": round(p["lat"], 6),
                      "lon_e": round(p["lon_e"], 6), "ground_m": round(h, 2), "g_m_s2": round(gp["g"], 8),
                      "deflection_arcsec": round(gp["deflection_arcsec"], 2),
@@ -524,8 +532,8 @@ def point_summary(p):
             "free_air_anomaly_mgal": round(p["free_air_anomaly"] / MGAL, 3)}
 
 
-def run_model(model, data_dir=DATA, grids=True, progress=None):
-    """Everything this task computes from one gravity model."""
+def run_model(model, data_dir=DATA, grids=True, progress=None, fine_terrain=False):
+    """Everything this task computes from one gravity model (fine_terrain adds task T22b)."""
     grid = terrain(data_dir)
     if grid is None:
         raise FileNotFoundError("the 20 m LOLA window m20.f32 is not in data/nasa; run tools/fetch_maps.py")
@@ -554,16 +562,136 @@ def run_model(model, data_dir=DATA, grids=True, progress=None):
                           "note": "same point evaluated without the ME -> PA rotation (about 0.6 km away)"}
     if grids:
         res["maps"] = {}
+        raws = {}
         worst = 0.0
         for key, (half, step) in (("base", BASE_GRID), ("area", AREA_GRID)):
             if progress:
                 progress(f"{model.name}: {key} map ({2 * half / 1000:.0f} x {2 * half / 1000:.0f} km, {step:.0f} m spacing)")
-            rows, w = local_map(model, grid, half, step, p["W"], h0)
+            raws[key] = []
+            rows, w = local_map(model, grid, half, step, p["W"], h0, raw=raws[key])
             worst = max(worst, w)
             res["maps"][key] = {"half_width_m": half, "spacing_m": step, "rows": rows,
                                 "summary": _summary(rows, p["g"])}
         res["level_residual_m2_s2"] = worst
+        if fine_terrain:
+            if progress:
+                progress(f"{model.name}: terrain finer than the model (residual terrain, T22b)")
+            res["terrain"] = fine_terrain_effects(model, data_dir, p, h0, res, raws)
     return res
+
+
+# --- terrain finer than the model (T22b) --------------------------------------------
+
+TERRAIN_DEGREES = (300, 600, 900, 1199, 1500)
+DENSITY_BAND = (300, 600)            # band where GRAIL is sharp: fits the local rock density
+CHECK_BAND = (600, 1199)             # band next to the model's cutoff: checks the terrain model there
+BAND_HALF = 40960.0                  # mass domain for the band comparisons (m)
+
+
+def gaussian_band(n, lo, hi):
+    """Weight of degree n in the band between Gaussian cutoffs lo and hi (see rtm.sigma_for_degree)."""
+    return math.exp(-math.log(2.0) * (n / hi) ** 2) - math.exp(-math.log(2.0) * (n / lo) ** 2)
+
+
+def band_fit(model, T, pts, lo, hi):
+    """GRAIL and terrain (at rtm.RHO) horizontal gravity through the same spectral window lo..hi.
+
+    Returns the least-squares slope of GRAIL on terrain (through zero), the correlation and both RMS
+    values. Slope x rtm.RHO is the rock density that makes the terrain match GRAIL in that band."""
+    from . import rtm
+    w = [gaussian_band(n, lo, hi) for n in range(model.nmax + 1)]
+    a, b = [], []
+    rho = T.rho
+    T.rho = rtm.RHO
+    try:
+        for p in pts:
+            q = gravity_at(model, p["lat"], p["lon_e"], p["h"], weights=w)
+            e = T.effect(p["x"], p["y"], p["h"], n=lo, top=hi, finest=2, half=BAND_HALF, potential=False)
+            te, tn = rtm.east_north(p["x"], p["y"], e["gx"], e["gy"])
+            a += [q["g_east"], q["g_north"]]
+            b += [te, tn]
+    finally:
+        T.rho = rho
+    k = sum(x * y for x, y in zip(a, b)) / sum(y * y for y in b)
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    corr = sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(
+        sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b))
+    return {"degrees": [lo, hi], "values": len(a), "slope": k, "correlation": corr,
+            "density_kg_m3": k * rtm.RHO,
+            "grail_rms_mgal": math.sqrt(sum(x * x for x in a) / len(a)) / MGAL,
+            "terrain_rms_mgal": math.sqrt(sum(y * y for y in b) / len(b)) / MGAL}
+
+
+def _combine(T, x, y, h, ge, gn, gu, n=1199):
+    """GRAIL gravity (east, north, up) plus the residual terrain at map point (x, y), ground height h."""
+    from . import rtm
+    e = T.effect(x, y, h, n=n, potential=False)
+    te, tn = rtm.east_north(x, y, e["gx"], e["gy"])
+    tu = e["g_up"] + T.harmonic_correction(x, y, h, n)
+    E, N, U = ge + te, gn + tn, gu + tu
+    g = math.sqrt(E * E + N * N + U * U)
+    return {"g": g, "deflection_arcsec": math.atan2(math.hypot(E, N), -U) / ARCSEC,
+            "pull_azimuth_deg": math.degrees(math.atan2(E, N)) % 360.0,
+            "terrain_up_mgal": -tu / MGAL, "terrain_east_mgal": te / MGAL, "terrain_north_mgal": tn / MGAL}
+
+
+def fine_terrain_effects(model, data_dir, p, h0, res, raws):
+    """Task T22b: add the gravity of terrain finer than the model, by the residual terrain method."""
+    from . import rtm
+    from .site import xy_south_polar
+    x0, y0 = xy_south_polar(*CR1, R_LOLA_M)
+    T = rtm.Terrain(data_dir, (x0, y0), degrees=TERRAIN_DEGREES, band_half=BAND_HALF)
+    pts = raws["base"] + raws["area"]
+    fit = band_fit(model, T, pts, *DENSITY_BAND)
+    check = band_fit(model, T, pts, *CHECK_BAND)
+    T.rho = fit["density_kg_m3"]
+    out = {"method": "residual terrain model (Forsberg 1984): LOLA 20 m / 80 m ground minus a Gaussian-smoothed "
+                     "copy with response 1/2 at degree 1199; exact prisms within 12 widths of the point and vertical "
+                     "line masses beyond, on a nested 640/320/80/20/5 m lattice",
+           "density_fit": fit, "band_check": check, "density_kg_m3": T.rho,
+           "density_range_kg_m3": [T.rho, rtm.RHO]}
+    ge, gn, gu = p["g_east"], p["g_north"], p["g_up"]
+    c = _combine(T, x0, y0, h0, ge, gn, gu)
+    q = gravity_at(model, *CR1, h0 + 10.0)
+    c10 = _combine(T, x0, y0, h0 + 10.0, q["g_east"], q["g_north"], q["g_up"])
+    e_fine, e_coarse = T.effect(x0, y0, h0, potential=False), T.effect(x0, y0, h0, finest=1, potential=False)
+    out["cr1"] = {"g_m_s2": round(c["g"], 9), "deflection_arcsec": round(c["deflection_arcsec"], 3),
+                  "pull_azimuth_deg": round(c["pull_azimuth_deg"], 2),
+                  "terrain_adds_mgal": round((c["g"] - p["g"]) / MGAL, 3),
+                  "terrain_pull_mgal": [round(c["terrain_east_mgal"], 3), round(c["terrain_north_mgal"], 3)],
+                  "ground_above_smoothed_m": round(h0 - T.ref_at(1199, x0, y0), 1),
+                  "vertical_gradient_first_10m_mgal_per_m": round((c10["g"] - c["g"]) / 10.0 / MGAL, 4),
+                  "resolution_check_mgal": round((e_fine["g_up"] - e_coarse["g_up"]) / MGAL, 3)}
+    out["sensitivity"] = []
+    for n, rho in ((1199, rtm.RHO), (900, T.rho), (1500, T.rho)):
+        keep = T.rho
+        T.rho = rho
+        try:
+            q = _combine(T, x0, y0, h0, ge, gn, gu, n=n)
+        finally:
+            T.rho = keep
+        out["sensitivity"].append({"cutoff_degree": n, "density_kg_m3": round(rho, 1), "g_m_s2": round(q["g"], 9),
+                                   "deflection_arcsec": round(q["deflection_arcsec"], 3),
+                                   "pull_azimuth_deg": round(q["pull_azimuth_deg"], 2)})
+    g0 = p["g"]
+    v0 = T.effect(x0, y0, h0, finest=1)["V"]
+    out["maps"] = {}
+    for key in ("base", "area"):
+        rows = res["maps"][key]["rows"]
+        for row, r in zip(rows, raws[key]):
+            q = _combine(T, r["x"], r["y"], r["h"], r["ge"], r["gn"], r["gu"])
+            dv = T.effect(r["x"], r["y"], r["hl"], finest=1)["V"] - v0
+            row["g_terrain_m_s2"] = round(q["g"], 8)
+            row["deflection_terrain_arcsec"] = round(q["deflection_arcsec"], 2)
+            row["pull_azimuth_terrain_deg"] = round(q["pull_azimuth_deg"], 1)
+            row["level_rise_terrain_m"] = round(row["level_rise_m"] + dv / g0, 4)
+        gs = [r["g_terrain_m_s2"] for r in rows]
+        out["maps"][key] = {"g_min": min(gs), "g_max": max(gs), "g_range_mgal": (max(gs) - min(gs)) / MGAL,
+                            "deflection_min_arcsec": min(r["deflection_terrain_arcsec"] for r in rows),
+                            "deflection_max_arcsec": max(r["deflection_terrain_arcsec"] for r in rows),
+                            "level_rise_m": [min(r["level_rise_terrain_m"] for r in rows),
+                                             max(r["level_rise_terrain_m"] for r in rows)]}
+    return out
 
 
 def model_summary(res):
@@ -700,7 +828,7 @@ def build_evidence(data_dir=DATA, progress=print):
             raise ValueError(f"{name}: unexpected file")
         progress(f"{name}: loading")
         model = Model(path, name=name)
-        res = run_model(model, data_dir, progress=progress)
+        res = run_model(model, data_dir, progress=progress, fine_terrain=(name == MAIN))
         if name == MAIN:
             ev["main"] = res
         ev["models"][name] = model_summary(res)
@@ -746,6 +874,19 @@ def checks(live, ev):
     main = live or ev["main"]
     gm_rel = main["gm_m3_s2"] / GM_MOON_M3_S2 - 1.0
     add("GRGM1200L GM vs the DE440 Moon GM", f"{gm_rel:+.1e} relative", "within 1e-6", abs(gm_rel) < 1e-6)
+    tr = main.get("terrain")
+    if tr:
+        f, b, c = tr["density_fit"], tr["band_check"], tr["cr1"]
+        add(f"Terrain vs GRAIL, degrees {f['degrees'][0]}-{f['degrees'][1]}, where GRAIL is sharp ({f['values']} "
+            "pull components around CR1)", f"correlation {f['correlation']:.2f}; matches at {f['density_kg_m3']:.0f} kg/m^3",
+            "correlation above 0.8; density 1500-3000", f["correlation"] > 0.8 and 1500 < f["density_kg_m3"] < 3000,
+            "the fitted density is used for the terrain finer than GRAIL; the GRAIL highland average is 2550")
+        add(f"Terrain vs GRAIL, degrees {b['degrees'][0]}-{b['degrees'][1]}, next to GRAIL's cutoff",
+            f"correlation {b['correlation']:.2f}; slope {b['slope']:.2f} at 2550 kg/m^3", "correlation above 0.7",
+            b["correlation"] > 0.7, "same spectral window applied to both")
+        add("Terrain at CR1: nearest blocks 5 m instead of 80 m", f"{c['resolution_check_mgal']:+.2f} mGal of "
+            f"{c['terrain_adds_mgal']:+.1f}", "under 1 mGal", abs(c["resolution_check_mgal"]) < 1.0,
+            "the 20 m map is the finest used; the 5 m columns share their 20 m cell's height")
     ft = main["frame_test"]
     add("GRGM1200L is in the principal-axis frame (degree-2 cross terms C21, S21, S22)",
         f"largest {ft['max_c21_s21_s22']:.1e}", f"well below the {ft['same_if_mean_earth']:.0e} a mean-Earth frame gives",
@@ -786,6 +927,9 @@ def checks(live, ev):
         ref = ev["main"]["cr1"]
         dg = abs(live["cr1"]["g_m_s2"] - ref["g_m_s2"])
         dd = abs(live["cr1"]["deflection_arcsec"] - ref["deflection_arcsec"])
+        if live.get("terrain") and ev["main"].get("terrain"):
+            dg = max(dg, abs(live["terrain"]["cr1"]["g_m_s2"] - ev["main"]["terrain"]["cr1"]["g_m_s2"]))
+            dd = max(dd, abs(live["terrain"]["cr1"]["deflection_arcsec"] - ev["main"]["terrain"]["cr1"]["deflection_arcsec"]))
         add("This run reproduces the stored GRGM1200L evidence", f"g {dg:.1e} m/s^2, plumb line {dd:.1e} arcsec",
             "same to rounding", dg < 1e-8 and dd < 2e-3)
     return out
@@ -797,7 +941,8 @@ def report(data_dir=DATA, progress=None, live=True):
     run = None
     if live and have(MAIN, data_dir) and terrain(data_dir) is not None:
         model = Model(model_path(MAIN, data_dir), name=MAIN, expect_sha256=MODELS[MAIN]["sha256"])
-        run = run_model(model, data_dir, progress=progress)
+        from .rtm import have_maps
+        run = run_model(model, data_dir, progress=progress, fine_terrain=have_maps(data_dir))
     live = run
     main = live or ev["main"]
     h0 = main["cr1"]["ground_m"]
@@ -844,6 +989,7 @@ def report(data_dir=DATA, progress=None, live=True):
         "convergence": main["convergence"],
         "frame_check": main["frame_check"],
         "maps": maps,
+        "terrain": main.get("terrain"),
         "models": models,
         "model_spread": spread,
         "anomaly_grid_check": ev["anomaly_grid_check"],
@@ -851,9 +997,11 @@ def report(data_dir=DATA, progress=None, live=True):
         "checks": checks(live, ev),
         "evidence": {"file": "evidence/gravity_cr1.json", "made": ev["made"]},
         "limits": [
-            "Only what GRAIL resolves: features smaller than about 4.5 km (single hills, boulders, the base "
-            "itself) are not in the model. A 100 m high ridge 1 km wide can add roughly 10 mGal and 10 arcsec "
-            "(T22b: add the 20 m LOLA terrain directly).",
+            "Terrain finer than GRAIL's 4.5 km is added from the LOLA 20 m and 80 m maps as rock of one density, "
+            "fitted to GRAIL at the site. Buried density changes, features under 20 m (boulders, the base itself) "
+            "and the regolith's lower density near the surface are not in it. The smoothing cutoff and the density "
+            "choice move CR1's gravity by up to about 10 mGal and its plumb line by about 2 arcsec "
+            "(terrain.sensitivity).",
             "Formal errors ignore coefficient correlations. At CR1 they are far larger than the spread of the three "
             "models, which share the same GRAIL data, so they serve as the conservative band.",
             "The PA frame of the gravity models comes from a later JPL ephemeris than DE421; the difference is far "
@@ -886,7 +1034,12 @@ def main(argv=None):
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\r\n")
     c = out["cr1"]
     print(f"CR1 g = {c['g_m_s2']:.6f} m/s^2 ({c['vs_mean_surface_pct']:+.3f}% vs mean surface), plumb line "
-          f"{c['deflection_arcsec']:.1f} arcsec toward azimuth {c['pull_azimuth_deg']:.0f} deg")
+          f"{c['deflection_arcsec']:.1f} arcsec toward azimuth {c['pull_azimuth_deg']:.0f} deg (GRAIL alone)")
+    t = out.get("terrain")
+    if t:
+        c = t["cr1"]
+        print(f"with the finer terrain ({t['density_kg_m3']:.0f} kg/m^3): g = {c['g_m_s2']:.6f} m/s^2, plumb line "
+              f"{c['deflection_arcsec']:.1f} arcsec toward azimuth {c['pull_azimuth_deg']:.0f} deg")
     for ch in out["checks"]:
         print(f"[{'ok' if ch['ok'] else 'CHECK'}] {ch['check']}: {ch['value']}")
     return 0
