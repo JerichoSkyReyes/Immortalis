@@ -11,7 +11,7 @@ WorldSim models a layered Earth, a family of lunar interiors and an Earth–Moon
 | [Crust](outputs/Crust.html) | Compare four GRAIL models across both hemispheres. Select a location and save its latitude profile. |
 | [Surface](outputs/Surface.html) | Inspect NASA LOLA elevations, rotate the globe and compare radius conventions. |
 | [Interior](outputs/Moon.html) | Compare the same radius in 84 spherical models and export a radial profile. |
-| [Run report](outputs/report.html) | Review Earth, the default Moon, the terrain, dated sunlight, regolith diagnostics and ground temperatures. |
+| [Run report](outputs/report.html) | Review Earth, the default Moon, the terrain, dated sunlight, regolith diagnostics, ground temperatures and radiation under cover. |
 | [Numerical report](MOON_REPORT.md) | Check assumptions, constraints, sensitivities and discrepancies. |
 
 ## Lunar orbit check
@@ -52,6 +52,26 @@ At Connecting Ridge point 1 the run uses the dated DE421 Sun hourly from 2026 to
 [Diviner polar cumulative products](DATA_SOURCES.md) from 2009 to 2019 give measured temperatures in 240 m pixels by season and solar direction. The [extract](data/diviner_pcp_cr1.json) covers the 3 × 3 pixels around CR1. The model follows the measured pattern but is colder. The difference is −39.9 K on the central pixel and −15.9 K averaged over all nine pixels, with correlations of 0.76 and 0.83. The flat-ground albedo law of the 2017 paper is far colder at this grazing Sun, so the site run uses a constant albedo, as Hayne et al. 2021 do for polar terrain. Light and heat from nearby slopes, sub-map roughness and the Diviner footprint are not modelled ([T19b](TASKS.md)). Until that gap is explained, treat buried temperatures at CR1 as possibly up to about 15 K warmer than these values.
 
 Run `python tools/thermal_validation.py data/nasa` for the checks and the CR1 run, about two minutes with the site cache. Add `--diviner` to repeat the Diviner comparison, about 15 minutes on four processes. Without the cache, the command runs the equator and Apollo checks and keeps the stored Diviner summary. [tools/fetch_diviner_pcp.py](tools/fetch_diviner_pcp.py) rebuilds the Diviner extract from NASA PDS.
+
+## Radiation under regolith cover
+
+[T20](TASKS.md) turns published dose results into cover thicknesses. WorldSim runs no particle transport. The [module](worldsim/radiation.py) stores the Geant4 results of [Matthiä and Berger 2024](DATA_SOURCES.md) for a person in a 0.5 g/cm² suit on the surface under a half dome of regolith, with cosmic rays at solar minimum, when they are strongest. It converts shielding mass to thickness for piled regolith at 1.5 g/cm³, the density NASA's 1988 study assumed, and for undisturbed ground using the [regolith](worldsim/regolith.py) density profile.
+
+| Piled cover | Mass (g/cm²) | Cosmic rays, whole body (mSv/yr) | Days to 600 mSv | August 1972 event, blood-forming organs (mGy-Eq) |
+|---|---:|---:|---:|---:|
+| Suit only | 0 | 307 | 714 | 533 |
+| 2.5 cm | 3.75 | 290 | 755 | 138 |
+| 5 cm | 7.5 | 274 | 800 | 57 |
+| 10 cm | 15 | 241 | 909 | 23 |
+| 50 cm | 75 | 233 | 939 | |
+| 1 m | 150 | 213 | 1,029 | |
+| 1.2 m | 180 | 201 | 1,091 | |
+
+Solar particle events are easy to stop. About 4 g/cm², or 2.7 cm of piled regolith, keeps NASA's October 1989 design event at the 30-day limit of 250 mGy-Eq for blood-forming organs. About 10 g/cm² halves it. Cosmic rays are not. Even 180 g/cm², about 1.2 m piled or 1.05 m of natural ground, removes only 35% of the dose, because the shield itself produces neutrons and other secondaries. A 180-day stay under 1 m of piled regolith with 2 hours of suit time a day gives 109 mSv, compared with 151 mSv in a suit the whole time.
+
+Chang'E 4 measured 57.1 ± 10.6 µSv/h from charged particles in early 2019. The same Geant4 model gives 64.7 µSv/h for that thin-detector quantity, within the measurement error. The body shields its own organs, so the whole-body value is about half of that. Other recent models give 40–50% higher cosmic-ray doses at the same shielding, so the report also shows a value 1.5 times higher. NASA's 1988 flare results, used in earlier lunar-base plans, are 8 to 23 times higher than the 2024 calculation.
+
+The cosmic-ray points are sparse between 20 and 180 g/cm² and none exist beyond, so the module returns nothing outside the published range. The 600 mSv career limit is NASA's, quoted from memory because the standard could not be read ([T20f](TASKS.md)). These are planning numbers for exposure, not medical predictions. Run `python -m worldsim.radiation` to write `outputs/radiation.json`.
 
 ## Reproduce
 

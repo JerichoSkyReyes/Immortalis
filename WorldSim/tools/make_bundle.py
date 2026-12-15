@@ -28,7 +28,7 @@ TOP_FILES = [
 FOLDERS = [("history", "*.md"), ("worldsim", "*.py"), ("worldsim", "*.html.in"), ("evidence", "*.csv"), ("evidence", "*.json"), ("tests", "*.py"), ("tools", "*.py"), ("data", "*.csv"), ("data", "*.json"),
            ("data/moon_base", "*.csv"), ("data/moon_base", "*.py")]
 EXTRA = ["outputs/grail.json", "outputs/lola_global.json", "outputs/summary.json", "outputs/site_cr1.json", "outputs/site_cr1_clones.json", "outputs/regolith.json",
-         "outputs/lunar_audit.json", "outputs/world.json", "outputs/thermal.json"]
+         "outputs/lunar_audit.json", "outputs/world.json", "outputs/thermal.json", "outputs/radiation.json"]
 # outputs/thermal_diviner_cr1.json holds per-patch detail. thermal.json keeps its summary, and
 # tools/thermal_validation.py retains that summary when the detail file is absent.
 

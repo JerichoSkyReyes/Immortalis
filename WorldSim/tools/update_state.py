@@ -52,6 +52,7 @@ def main():
         "worldsim/site.py": "terrain, horizon and solar visibility",
         "worldsim/regolith.py": "conditional, site-independent soil estimates",
         "worldsim/thermal.py": "1-D regolith temperatures day and night (Hayne et al. 2017)",
+        "worldsim/radiation.py": "published dose against regolith cover; no transport code",
         "sim_context.py": "optional metadata validation, no dynamic coupling"
     })
     state["status"] = {
@@ -70,6 +71,7 @@ def main():
         "Apollo soil data do not determine the strength at a specific polar site.",
         "Four 28-day lunar orbit comparisons do not establish long-term accuracy.",
         "Ground temperatures at CR1 run colder than Diviner. Slope light, roughness and footprint size are open.",
+        "Radiation doses are published values. Recent models differ by 40-50% for cosmic rays.",
         "The optional context export cannot update either simulation."
     ]
     from worldsim.grail import replay

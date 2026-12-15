@@ -2,6 +2,7 @@
 
 ## In development
 
+- Added [T20 radiation under regolith cover](README.md#radiation-under-regolith-cover): published Geant4 doses for cosmic rays and two large solar particle events, converted to piled and natural regolith thickness, with source consistency checks against the Chang'E 4 measurements. The launcher now has eight steps.
 - Added [T19 ground temperatures](README.md#ground-temperatures): the Hayne et al. 2017 regolith heat model, equator and Apollo heat-flow checks, a dated 2026–2045 run at Connecting Ridge and a comparison with Diviner polar measurements. The launcher now has seven steps. The model was first built on 14 December 2026 for a standalone 0.5 copy that never reached this repository; its task numbers T17b–T17f are now T19b–T19f. The default Moon, the site sunlight, the regolith results and the exchange are unchanged.
 - Added [the T11 lunar orbit comparison](README.md#lunar-orbit-check), four sets of DE421 reference samples, a two-body control and time-step checks. The default simulation and exchange stay independent of this diagnostic.
 

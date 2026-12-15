@@ -1,0 +1,308 @@
+{
+ "task": "T20",
+ "basis": "published dose-versus-shielding results; no transport calculation in WorldSim",
+ "placed_density_kg_m3": 1500.0,
+ "lnd_measured": {
+  "charged_si_ugy_h": [
+   10.2,
+   0.9
+  ],
+  "neutral_si_ugy_h": [
+   3.1,
+   0.5
+  ],
+  "total_si_ugy_h": [
+   13.2,
+   0.7
+  ],
+  "charged_dose_equivalent_usv_h": [
+   57.1,
+   10.6
+  ],
+  "mean_quality_factor": [
+   4.3,
+   0.7
+  ]
+ },
+ "cover": [
+  {
+   "cover_m": 0.0,
+   "g_cm2": 0.0,
+   "same_mass_natural_depth_m": 4.656612873077393e-10,
+   "gcr_effective_msv_yr": 299.0,
+   "gcr_whole_body_msv_yr": 306.81,
+   "gcr_whole_body_upper_msv_yr": 460.21500000000003,
+   "days_to_career_limit": 714.2857142857143,
+   "spe_1972_bfo_mgy_eq": 532.9999999999999,
+   "spe_oct1989_bfo_mgy_eq_approx": 499.99999999999983
+  },
+  {
+   "cover_m": 0.025,
+   "g_cm2": 3.75,
+   "same_mass_natural_depth_m": 0.02788484049960971,
+   "gcr_effective_msv_yr": 269.6666666666667,
+   "gcr_whole_body_msv_yr": 290.37375,
+   "gcr_whole_body_upper_msv_yr": 435.56062499999996,
+   "days_to_career_limit": 754.7169811320755,
+   "spe_1972_bfo_mgy_eq": 138.05235080774705,
+   "spe_oct1989_bfo_mgy_eq_approx": 261.0684456068534
+  },
+  {
+   "cover_m": 0.05,
+   "g_cm2": 7.5,
+   "same_mass_natural_depth_m": 0.05437167966738343,
+   "gcr_effective_msv_yr": 244.66666666666666,
+   "gcr_whole_body_msv_yr": 273.9375,
+   "gcr_whole_body_upper_msv_yr": 410.90625,
+   "days_to_career_limit": 800.0,
+   "spe_1972_bfo_mgy_eq": 57.061370470748415,
+   "spe_oct1989_bfo_mgy_eq_approx": 166.85498177125433
+  },
+  {
+   "cover_m": 0.1,
+   "g_cm2": 15.0,
+   "same_mass_natural_depth_m": 0.10472108563408256,
+   "gcr_effective_msv_yr": 224.0,
+   "gcr_whole_body_msv_yr": 241.06499999999997,
+   "gcr_whole_body_upper_msv_yr": 361.59749999999997,
+   "days_to_career_limit": 909.0909090909092,
+   "spe_1972_bfo_mgy_eq": 23.002173810316275,
+   "spe_oct1989_bfo_mgy_eq_approx": null
+  },
+  {
+   "cover_m": 0.2,
+   "g_cm2": 30.0,
+   "same_mass_natural_depth_m": 0.1995142470113933,
+   "gcr_effective_msv_yr": 212.0,
+   "gcr_whole_body_msv_yr": 221.75892857142856,
+   "gcr_whole_body_upper_msv_yr": 332.63839285714283,
+   "days_to_career_limit": 988.2352941176472,
+   "spe_1972_bfo_mgy_eq": null,
+   "spe_oct1989_bfo_mgy_eq_approx": null
+  },
+  {
+   "cover_m": 0.5,
+   "g_cm2": 75.0,
+   "same_mass_natural_depth_m": 0.4646154292859137,
+   "gcr_effective_msv_yr": null,
+   "gcr_whole_body_msv_yr": 233.49910714285716,
+   "gcr_whole_body_upper_msv_yr": 350.24866071428573,
+   "days_to_career_limit": 938.5474860335195,
+   "spe_1972_bfo_mgy_eq": null,
+   "spe_oct1989_bfo_mgy_eq_approx": null
+  },
+  {
+   "cover_m": 0.75,
+   "g_cm2": 112.5,
+   "same_mass_natural_depth_m": 0.676405128557235,
+   "gcr_effective_msv_yr": null,
+   "gcr_whole_body_msv_yr": 228.28125,
+   "gcr_whole_body_upper_msv_yr": 342.421875,
+   "days_to_career_limit": 960.0,
+   "spe_1972_bfo_mgy_eq": null,
+   "spe_oct1989_bfo_mgy_eq_approx": null
+  },
+  {
+   "cover_m": 1.0,
+   "g_cm2": 150.0,
+   "same_mass_natural_depth_m": 0.884324022103101,
+   "gcr_effective_msv_yr": null,
+   "gcr_whole_body_msv_yr": 213.0625,
+   "gcr_whole_body_upper_msv_yr": 319.59375,
+   "days_to_career_limit": 1028.5714285714284,
+   "spe_1972_bfo_mgy_eq": null,
+   "spe_oct1989_bfo_mgy_eq_approx": null
+  },
+  {
+   "cover_m": 1.2,
+   "g_cm2": 180.0,
+   "same_mass_natural_depth_m": 1.0489138928242028,
+   "gcr_effective_msv_yr": null,
+   "gcr_whole_body_msv_yr": 200.88750000000002,
+   "gcr_whole_body_upper_msv_yr": 301.33125,
+   "days_to_career_limit": 1090.9090909090908,
+   "spe_1972_bfo_mgy_eq": null,
+   "spe_oct1989_bfo_mgy_eq_approx": null
+  }
+ ],
+ "spe_cover_needed": {
+  "30-day BFO limit": {
+   "aug1972_g_cm2": 2.1015627777179593,
+   "oct1989_g_cm2_approx": 4.0,
+   "oct1989_placed_cm": 2.666666666666667
+  },
+  "half the limit": {
+   "aug1972_g_cm2": 4.025705302675884,
+   "oct1989_g_cm2_approx": 10.0,
+   "oct1989_placed_cm": 6.666666666666667
+  }
+ },
+ "stay_example": {
+  "days": 180,
+  "inside_cover_m": 1.0,
+  "eva_hours_per_day": 2.0,
+  "dose_msv": 108.85,
+  "dose_upper_msv": 163.27499999999998,
+  "suit_only_msv": 151.2
+ },
+ "nealy1988_table2_rem": {
+  "Feb 1956": {
+   "75.0": [
+    13.3,
+    7.48,
+    7.04
+   ],
+   "150.0": [
+    5.55,
+    2.7,
+    2.94
+   ]
+  },
+  "Nov 1960": {
+   "75.0": [
+    3.59,
+    1.6,
+    1.9
+   ],
+   "150.0": [
+    0.43,
+    0.16,
+    0.23
+   ]
+  },
+  "Aug 1972": {
+   "75.0": [
+    0.56,
+    0.25,
+    0.3
+   ],
+   "150.0": [
+    0.07,
+    0.03,
+    0.04
+   ]
+  }
+ },
+ "gcr_comparison": [
+  {
+   "source": "Dobynde and Guo 2024 (via S-MATTHIAE-BERGER-2024 Table 2)",
+   "shield": "Al",
+   "points": [
+    [
+     1.0,
+     411.0
+    ],
+    [
+     10.0,
+     349.0
+    ],
+    [
+     30.0,
+     311.0
+    ],
+    [
+     60.0,
+     322.0
+    ]
+   ]
+  },
+  {
+   "source": "Naito et al. 2020 (via S-MATTHIAE-BERGER-2024 Table 2)",
+   "shield": "none",
+   "points": [
+    [
+     0.0,
+     416.0
+    ]
+   ]
+  },
+  {
+   "source": "Hayatsu et al. 2008, H*(10) (via S-MATTHIAE-BERGER-2024 Table 2)",
+   "shield": "none",
+   "points": [
+    [
+     0.0,
+     310.0
+    ]
+   ]
+  },
+  {
+   "source": "Nealy et al. 1989 BFO, old quality factor (S-SIMONSEN-NEALY-1991 Table 5)",
+   "shield": "regolith",
+   "points": [
+    [
+     75.0,
+     120.0
+    ],
+    [
+     112.5,
+     100.0
+    ]
+   ]
+  }
+ ],
+ "solar_max_over_min": 0.3422123080960504,
+ "limits": {
+  "30_day_mgy_eq": {
+   "lens": 1000.0,
+   "skin": 1500.0,
+   "bfo": 250.0,
+   "circulatory": 250.0
+  },
+  "career_msv_unverified": 600.0
+ },
+ "checks": [
+  {
+   "check": "LND charged dose equivalent vs Geant4 model, uSv/h",
+   "value": 64.7,
+   "expected": 57.1,
+   "ok": true,
+   "note": "S-ZHANG-2020-LND vs S-MATTHIAE-BERGER-2024 Table 3"
+  },
+  {
+   "check": "Suit-only whole-body GCR, mSv/year",
+   "value": 306.8,
+   "expected": 310.0,
+   "ok": true,
+   "note": "paper: about 310"
+  },
+  {
+   "check": "Reduction by 180 g/cm2 of regolith",
+   "value": 0.345,
+   "expected": 0.35,
+   "ok": true,
+   "note": "Summary says 35%; the abstract's 25% does not match its own 0.84 and 0.55 mSv/d"
+  },
+  {
+   "check": "1972 event: regolith for the 250 mGy-Eq BFO limit, g/cm2",
+   "value": 2.1,
+   "expected": "below 4",
+   "ok": true,
+   "note": "paper: above 4 g/cm2 all organ doses fall below the 30-day limits"
+  },
+  {
+   "check": "NASA 1988 / Geant4 2024, 1972 BFO at 0, 5, 10, 20 g/cm2",
+   "value": [
+    7.5,
+    21.6,
+    23.2,
+    16.1
+   ],
+   "expected": "about 8 to over 20",
+   "ok": true,
+   "note": "older transport and quality factors; paper section 3.3"
+  },
+  {
+   "check": "Dobynde and Guo 2024 / this table at 1, 10, 30, 60 g/cm2",
+   "value": [
+    1.43,
+    1.53,
+    1.47,
+    1.51
+   ],
+   "expected": "1.4 to 1.5",
+   "ok": true,
+   "note": "paper: 40-50% greater (Al instead of regolith)"
+  }
+ ]
+}
