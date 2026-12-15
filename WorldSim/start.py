@@ -6,8 +6,9 @@ What it does, in order:
   1. Runs every test.
   2. Runs the Earth and Moon model and writes outputs/*.csv and summary.json.
   3. Checks for the NASA lunar maps in data/nasa/ and fetches them if missing
-     (NASA's 2023 LOLA maps, only the parts needed, and the GRAIL gravity model: about
-     0.25 GB of network and 0.3 GB on disk, once; asks first unless --yes).
+     (NASA's 2023 LOLA maps, only the parts needed, the GRAIL gravity model, JPL's
+     ephemeris kernels via PyPI and the 4 kB VPREMOON seismic table from SPECFEM3D_GLOBE on
+     GitHub: about 0.25 GB of network and 0.3 GB on disk, once; asks first unless --yes).
   4. Runs the Connecting Ridge sunlight check against published values.
   5. Runs the regolith (soil) mechanics checks against Apollo, Surveyor and Luna data.
   6. Runs the ground-temperature model: checks against Apollo heat-flow probes and NASA
@@ -16,12 +17,15 @@ What it does, in order:
      Chang'E 4 measurements (no transport calculation; instant).
   8. Tabulates moonquake loads: the Apollo shallow-moonquake record, published hazard results and
      what shaking means at lunar gravity for unanchored equipment and regolith slopes (instant).
-  9. Works out local gravity at CR1 from NASA's GRAIL model: strength, which way is down, the true
-     level surface around the base, and Earth and Sun tides (under a minute).
- 10. Writes outputs/report.html and opens it in your browser.
+  9. Works out local gravity at CR1 from NASA's GRAIL model and the finer LOLA terrain: strength,
+     which way is down, the true level surface around the base, and Earth and Sun tides (about a
+     minute).
+ 10. Works out how much the interior models stretch under Earth's tide (Love numbers k2, h2)
+     and compares them with GRAIL and LOLA (instant).
+ 11. Writes outputs/report.html and opens it in your browser.
 
 Options: --yes (download without asking), --no-download, --no-open,
-         --quick (skip steps 3 and 4, the CR1 part of step 6 and the live part of step 9).
+         --quick (skip steps 3 and 4, the CR1 part of step 6 and the live parts of steps 9 and 10).
 Standard library only. Python 3.10 or newer.
 """
 
@@ -70,6 +74,19 @@ def step_model():
     return {k: v for k, v in result.items() if k != "_objects"}
 
 
+DOWNLOAD_SOURCES = {"eph": "JPL's kernels via PyPI", "seis": "SPECFEM3D_GLOBE on GitHub"}
+
+
+def download_sources(missing):
+    """Where the missing files come from: NASA unless named in DOWNLOAD_SOURCES."""
+    names = []
+    for m in missing:
+        name = DOWNLOAD_SOURCES.get(m, "NASA")
+        if name not in names:
+            names.append(name)
+    return " and ".join(names) if len(names) < 3 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def step_data(assume_yes, allow_download):
     say("[3/11] Checking NASA lunar maps ...")
     import fetch_maps
@@ -83,7 +100,8 @@ def step_data(assume_yes, allow_download):
         size = f"about {total} MB" if total else "a few kB"
     else:
         size = "about 0.25 GB"
-    say(f"      missing: {', '.join(missing)} ({size} from NASA, fetched once into data/nasa)")
+    say(f"      missing: {', '.join(missing)} ({size} from {download_sources(missing)}, "
+        "fetched once into data/nasa)")
     if not allow_download:
         say("      skipped (--no-download): the sunlight check will not run")
         return False

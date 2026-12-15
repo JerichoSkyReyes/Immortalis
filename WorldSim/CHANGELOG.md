@@ -2,6 +2,7 @@
 
 ## In development
 
+- The launcher's download step now names where each missing file comes from: NASA for the maps and the gravity model, PyPI for JPL's ephemeris kernels and SPECFEM3D_GLOBE on GitHub for the seismic table. It said NASA for all of them. Its opening notes now list all 11 steps.
 - Added [T15c tidal stretch](README.md#tidal-stretch-of-the-interior-models): a standard-library solver for the tidal Love numbers of a layered, self-gravitating, compressible sphere with liquid layers, and the elastic k2 and h2 of every interior model with stiffness from VPREMOON. All models are 7–10% stiffer than GRAIL's monthly k2 and match LOLA's h2 within 0.3 sigma; the density models differ by only 2.4%. Checked against the exact fluid sphere, Kelvin's solid sphere and TidalPy (1e-8). The launcher now has eleven steps. 10 new tests.
 - The terrain-versus-GRAIL fit results in outputs/gravity.json are now rounded. On Windows nine of them differed from Linux in the 16th digit; every other number already matched.
 - Added [T22b terrain finer than GRAIL](README.md#terrain-finer-than-grail): the residual terrain method on the LOLA 20 m and 80 m maps, with exact prisms near each point and line masses farther out. The rock density, 2,520 kg/m³, is fitted to GRAIL in a shared spectral band (correlation 0.99). At CR1 the terrain adds 30 mGal, moves the plumb line by 1.5 arcsec and steepens the change of gravity with height by 15%. The launcher's gravity step now takes about a minute. 11 new tests.
