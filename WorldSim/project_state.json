@@ -45,7 +45,9 @@
     "worldsim/site.py": "terrain, horizon and solar visibility",
     "worldsim/regolith.py": "conditional, site-independent soil estimates",
     "sim_context.py": "optional metadata validation, no dynamic coupling",
-    "worldsim/orbit.py": "Earth-Moon-Sun short-arc check against DE421"
+    "worldsim/orbit.py": "Earth-Moon-Sun short-arc check against DE421",
+    "worldsim/thermal.py": "1-D regolith temperatures day and night (Hayne et al. 2017)",
+    "worldsim/radiation.py": "published dose against regolith cover; no transport code"
   },
   "status": {
     "earth": "radial PREM approximation with derived element inventory",
@@ -62,13 +64,15 @@
     "An Earth ocean shell covers the globe. Element counts inherit assumed fractions.",
     "Apollo soil data do not determine the strength at a specific polar site.",
     "Four 28-day lunar orbit comparisons do not establish long-term accuracy.",
+    "Ground temperatures at CR1 run colder than Diviner. Slope light, roughness and footprint size are open.",
+    "Radiation doses are published values. Recent models differ by 40-50% for cosmic rays.",
     "The optional context export cannot update either simulation."
   ],
   "worldsim_version": "0.5.0",
   "tests": {
-    "ran": 189,
+    "ran": 216,
     "failures": 0,
-    "skipped": 3,
+    "skipped": 0,
     "passing": true
   },
   "open_task_ids": [
@@ -94,7 +98,17 @@
     "T16e",
     "T16d",
     "T17",
-    "T18"
+    "T18",
+    "T19b",
+    "T19c",
+    "T19d",
+    "T19e",
+    "T19f",
+    "T20b",
+    "T20c",
+    "T20d",
+    "T20e",
+    "T20f"
   ],
   "headline_results": {
     "t15_rows": 15,

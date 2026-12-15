@@ -11,7 +11,7 @@ WorldSim models a layered Earth, a family of lunar interiors and an Earth–Moon
 | [Crust](outputs/Crust.html) | Compare four GRAIL models across both hemispheres. Select a location and save its latitude profile. |
 | [Surface](outputs/Surface.html) | Inspect NASA LOLA elevations, rotate the globe and compare radius conventions. |
 | [Interior](outputs/Moon.html) | Compare the same radius in 84 spherical models and export a radial profile. |
-| [Run report](outputs/report.html) | Review Earth, the default Moon, the terrain, dated sunlight and regolith diagnostics. |
+| [Run report](outputs/report.html) | Review Earth, the default Moon, the terrain, dated sunlight, regolith diagnostics, ground temperatures and radiation under cover. |
 | [Numerical report](MOON_REPORT.md) | Check assumptions, constraints, sensitivities and discrepancies. |
 
 ## Lunar orbit check
@@ -30,6 +30,48 @@ Each window starts at 12:00 TDB on the first day of the listed month in 2025. Bo
 The one-hour Runge–Kutta solution includes the Sun's differential pull. The two-body control omits it. Halving the step from four to two hours, then two to one, reduced the RMS change by a factor of about 17. Reducing the step from one hour to 30 minutes changed daily positions by at most 0.581 m. The next reduction to 15 minutes changed them by at most 0.036 m. At 15 minutes the largest difference from DE421 was still about 1.497 km. Doubling the initial velocity sampling interval changed daily positions by at most 0.026 m.
 
 DE421 supplies both the starting states and the comparison points. The test measures short-term propagation against that ephemeris. Other planets, nonspherical gravity, tides and relativity are omitted. Gravitational parameters use separate JPL DE440 values, with the rounded WorldSim lunar value. The residual includes those model choices. These windows cannot establish long-term accuracy.
+
+## Ground temperatures
+
+[T19](TASKS.md) follows one column of regolith through the lunar day. The [model](worldsim/thermal.py) uses the equations, grid and standard values of [Hayne et al. 2017](DATA_SOURCES.md), Appendix A: density rising from 1100 to 1800 kg/m³ with a 0.06 m scale height, contact and radiative conductivity, temperature-dependent heat capacity, emissivity 0.95 and an interior heat flow of 0.018 W/m². The paper steps explicitly. This version solves the same discrete equations implicitly, with Newton iterations on the surface energy balance. Below 1.5 m the steady conductive profile gives deeper temperatures.
+
+| Check | Model (K) | Published (K) | Within 5 K |
+|---|---:|---:|---|
+| Equator noon, A0 = 0.12 | 385.3 | 385 | yes |
+| Equator midnight | 99.9 | 101 | yes |
+| Equator night minimum | 93.4 | 95 | yes |
+| Apollo 17 diurnal mean, 1.30 m | 256.8 | 256 | yes |
+| Apollo 15 diurnal mean, 0.83 m | 248.8 | 252 | yes |
+| Apollo 17 diurnal mean, surface | 209.4 | 216 | no |
+| Apollo 15 diurnal mean, surface | 205.0 | 211 | no |
+
+The published values are quoted from Table A2 of Hayne et al. The Apollo albedos are 0.49 times the LOLA normal albedo at each site, as in that paper. The modelled mean temperature rises about 13 K within the top 5 mm, so the surface comparison depends on the depth the 1973 values represent ([T19d](TASKS.md)). Energy closes over a repeating day to 0.26 W/m² of 354 W/m² absorbed. Halving the time step changes the equatorial values by less than 0.5 K.
+
+At Connecting Ridge point 1 the run uses the dated DE421 Sun hourly from 2026 to 2045, the ground-level horizon, the 2.8° tilt of the 20 m map cell and a constant albedo of 0.188 from LOLA. Direct sunlight reaches that cell in 41% of the hours. The surface ranges from 54 to 199 K with a mean of 101 K. The mean is 111 K at 1 m, 116 K at 2 m and 120 K at 3 m. A level pad at the same point gives 96 K at 1 m. Albedo changes of ±0.03, scale heights from 0 to 0.12 m and interior heat flows from 0.014 to 0.021 W/m² move the 1 m mean by at most 2.2 K.
+
+[Diviner polar cumulative products](DATA_SOURCES.md) from 2009 to 2019 give measured temperatures in 240 m pixels by season and solar direction. The [extract](data/diviner_pcp_cr1.json) covers the 3 × 3 pixels around CR1. The model follows the measured pattern but is colder. The difference is −39.9 K on the central pixel and −15.9 K averaged over all nine pixels, with correlations of 0.76 and 0.83. The flat-ground albedo law of the 2017 paper is far colder at this grazing Sun, so the site run uses a constant albedo, as Hayne et al. 2021 do for polar terrain. Light and heat from nearby slopes, sub-map roughness and the Diviner footprint are not modelled ([T19b](TASKS.md)). Until that gap is explained, treat buried temperatures at CR1 as possibly up to about 15 K warmer than these values.
+
+Run `python tools/thermal_validation.py data/nasa` for the checks and the CR1 run, about two minutes with the site cache. Add `--diviner` to repeat the Diviner comparison, about 15 minutes on four processes. Without the cache, the command runs the equator and Apollo checks and keeps the stored Diviner summary. [tools/fetch_diviner_pcp.py](tools/fetch_diviner_pcp.py) rebuilds the Diviner extract from NASA PDS.
+
+## Radiation under regolith cover
+
+[T20](TASKS.md) turns published dose results into cover thicknesses. WorldSim runs no particle transport. The [module](worldsim/radiation.py) stores the Geant4 results of [Matthiä and Berger 2024](DATA_SOURCES.md) for a person in a 0.5 g/cm² suit on the surface under a half dome of regolith, with cosmic rays at solar minimum, when they are strongest. It converts shielding mass to thickness for piled regolith at 1.5 g/cm³, the density NASA's 1988 study assumed, and for undisturbed ground using the [regolith](worldsim/regolith.py) density profile.
+
+| Piled cover | Mass (g/cm²) | Cosmic rays, whole body (mSv/yr) | Days to 600 mSv | August 1972 event, blood-forming organs (mGy-Eq) |
+|---|---:|---:|---:|---:|
+| Suit only | 0 | 307 | 714 | 533 |
+| 2.5 cm | 3.75 | 290 | 755 | 138 |
+| 5 cm | 7.5 | 274 | 800 | 57 |
+| 10 cm | 15 | 241 | 909 | 23 |
+| 50 cm | 75 | 233 | 939 | |
+| 1 m | 150 | 213 | 1,029 | |
+| 1.2 m | 180 | 201 | 1,091 | |
+
+Solar particle events are easy to stop. About 4 g/cm², or 2.7 cm of piled regolith, keeps NASA's October 1989 design event at the 30-day limit of 250 mGy-Eq for blood-forming organs. About 10 g/cm² halves it. Cosmic rays are not. Even 180 g/cm², about 1.2 m piled or 1.05 m of natural ground, removes only 35% of the dose, because the shield itself produces neutrons and other secondaries. A 180-day stay under 1 m of piled regolith with 2 hours of suit time a day gives 109 mSv, compared with 151 mSv in a suit the whole time.
+
+Chang'E 4 measured 57.1 ± 10.6 µSv/h from charged particles in early 2019. The same Geant4 model gives 64.7 µSv/h for that thin-detector quantity, within the measurement error. The body shields its own organs, so the whole-body value is about half of that. Other recent models give 40–50% higher cosmic-ray doses at the same shielding, so the report also shows a value 1.5 times higher. NASA's 1988 flare results, used in earlier lunar-base plans, are 8 to 23 times higher than the 2024 calculation.
+
+The cosmic-ray points are sparse between 20 and 180 g/cm² and none exist beyond, so the module returns nothing outside the published range. The 600 mSv career limit is NASA's, quoted from memory because the standard could not be read ([T20f](TASKS.md)). These are planning numbers for exposure, not medical predictions. Run `python -m worldsim.radiation` to write `outputs/radiation.json`.
 
 ## Reproduce
 

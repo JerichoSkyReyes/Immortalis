@@ -25,10 +25,12 @@ TOP_FILES = [
     "HANDOFF.md", "README.md", "TASKS.md", "DATA_SOURCES.md", "CHANGELOG.md",
     "MOON_REPORT.md", "GRAIL_NOTICE.md", "sim_context.py", "PROMPT_FOR_NEXT_AI.md", "project_state.json", "start.py", "START_HERE.bat", "START_HERE.sh",
 ]
-FOLDERS = [("history", "*.md"), ("worldsim", "*.py"), ("worldsim", "*.html.in"), ("evidence", "*.csv"), ("evidence", "*.json"), ("tests", "*.py"), ("tools", "*.py"), ("data", "*.csv"),
+FOLDERS = [("history", "*.md"), ("worldsim", "*.py"), ("worldsim", "*.html.in"), ("evidence", "*.csv"), ("evidence", "*.json"), ("tests", "*.py"), ("tools", "*.py"), ("data", "*.csv"), ("data", "*.json"),
            ("data/moon_base", "*.csv"), ("data/moon_base", "*.py")]
 EXTRA = ["outputs/grail.json", "outputs/lola_global.json", "outputs/summary.json", "outputs/site_cr1.json", "outputs/site_cr1_clones.json", "outputs/regolith.json",
-         "outputs/lunar_audit.json", "outputs/world.json"]
+         "outputs/lunar_audit.json", "outputs/world.json", "outputs/thermal.json", "outputs/radiation.json"]
+# outputs/thermal_diviner_cr1.json holds per-patch detail. thermal.json keeps its summary, and
+# tools/thermal_validation.py retains that summary when the detail file is absent.
 
 HEADER = """Jericho WorldSim source bundle
 The files below contain the project and historical notes. Large terrain and ephemeris
