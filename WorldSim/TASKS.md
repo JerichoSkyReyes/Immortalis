@@ -44,3 +44,9 @@ The earlier list and completion notes are in [history/TASKS.md](history/TASKS.md
 - [ ] T21d Replace Earth ground-motion equations with lunar ones: synthetic moonquake motions with lunar scattering, low attenuation and hour-long duration (Mohanty et al. 2020; Schleicher et al. 2020).
 - [ ] T21e Map regolith slopes around CR1 from the NASA terrain and mark where shaking of a given size triggers landslides.
 - [ ] T21f Settle the magnitude scales: N9 is 3.2 on Nakamura's scale, Mw 3.8 from its moment and about mb 5-5.6 from its energy. Read Oberst 1987 for the moments and stress drops.
+- [x] T22 Work out local gravity at CR1 from NASA's GRAIL models: strength, plumb line, level surface, maps of the base footprint and the 20 × 20 km around it, and Earth and Sun tides. See [local gravity](README.md#local-gravity).
+- [ ] T22b Add the gravity of terrain finer than GRAIL resolves (about 4.5 km) from the 20 m and 5 m LOLA maps, so the plumb line and level surface include nearby hills and crater walls. The CR1 plumb line still changes by 14 arcsec over the model's last 300 degrees.
+- [ ] T22c Confirm which JPL ephemeris defines the principal-axis frame of the GRAIL models and apply its small difference from DE421 if it matters.
+- [ ] T22d Compare with JPL's GRAIL models (GL1500E, GL1800F) from the PDS once its server answers again; the three models used now all come from NASA Goddard.
+- [ ] T22e Propagate the full error covariance (NASA's GRGM1200B clone models, 1.7 GB each) instead of diagonal formal errors.
+- [ ] T22f Add the Moon's own tidal response (Love numbers h2 and k2) to the Earth tide, and give the tilt as a time series for precision instruments.
