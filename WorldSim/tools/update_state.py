@@ -53,6 +53,7 @@ def main():
         "worldsim/regolith.py": "conditional, site-independent soil estimates",
         "worldsim/thermal.py": "1-D regolith temperatures day and night (Hayne et al. 2017)",
         "worldsim/radiation.py": "published dose against regolith cover; no transport code",
+        "worldsim/seismic.py": "Apollo shallow-moonquake record, published hazard and pseudo-static checks",
         "sim_context.py": "optional metadata validation, no dynamic coupling"
     })
     state["status"] = {
@@ -72,6 +73,7 @@ def main():
         "Four 28-day lunar orbit comparisons do not establish long-term accuracy.",
         "Ground temperatures at CR1 run colder than Diviner. Slope light, roughness and footprint size are open.",
         "Radiation doses are published values. Recent models differ by 40-50% for cosmic rays.",
+        "Moonquake shaking comes from one Earth-equation hazard study at Apollo 17; CR1 has no site calculation.",
         "The optional context export cannot update either simulation."
     ]
     from worldsim.grail import replay
