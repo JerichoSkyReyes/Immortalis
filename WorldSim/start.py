@@ -185,7 +185,7 @@ def step_seismic():
 
 
 def step_gravity(live=True):
-    say("[9/10] Local gravity at CR1 from NASA's GRAIL model (under a minute) ...")
+    say("[9/10] Local gravity at CR1 from NASA's GRAIL model and the finer terrain (about a minute) ...")
     from worldsim import gravity
     try:
         out = gravity.report(str(DATA), live=live)
@@ -197,8 +197,12 @@ def step_gravity(live=True):
     bad = [c["check"] for c in out["checks"] if not c["ok"]]
     say(f"      {len(out['checks'])} checks, {len(bad)} failed ({out['computed']})")
     c = out["cr1"]
-    say(f"      CR1: g {c['g_m_s2']:.5f} m/s^2 ({c['vs_mean_surface_pct']:+.2f}% vs the mean surface value), "
+    say(f"      CR1, GRAIL alone: g {c['g_m_s2']:.5f} m/s^2 ({c['vs_mean_surface_pct']:+.2f}% vs the mean surface value), "
         f"plumb line {c['deflection_arcsec']:.0f} arcsec off the Moon's centre")
+    t = out.get("terrain")
+    if t:
+        say(f"      with the finer terrain ({t['density_kg_m3']:.0f} kg/m^3 fitted to GRAIL): g {t['cr1']['g_m_s2']:.5f} m/s^2, "
+            f"plumb line {t['cr1']['deflection_arcsec']:.0f} arcsec")
     return out
 
 
@@ -441,6 +445,10 @@ def seismic_section(sd):
     return parts
 
 
+def _vs_avg(rho, avg=2550.0):
+    return "close to" if abs(rho - avg) < 100 else ("below" if rho < avg else "above")
+
+
 def gravity_section(gd):
     """HTML for the local-gravity step (task T22)."""
     parts = ["<h2>Local gravity at CR1</h2>"]
@@ -486,6 +494,39 @@ def gravity_section(gd):
                      f"The three NASA models agree on that surface within {gd['model_spread']['area']['level_rise_spread_m'] * 100:.0f} cm. "
                      f"Ground gravity at {a['below_reference_sphere']} of the {a['points']} area points (deep in the craters, "
                      "below the model's 1738 km reference sphere) is less certain.</p>")
+    t = gd.get("terrain")
+    if t and mp:
+        f, bc, tc = t["density_fit"], t["band_check"], t["cr1"]
+        parts.append(f"<h3>Adding the terrain GRAIL cannot see</h3><p>Hills, ridges and crater walls smaller than "
+                     "about 4.5 km are missing from the GRAIL model. They are added here from NASA's LOLA 20 m and 80 m "
+                     "maps as the rock between the real ground and a smoothed copy that keeps only what GRAIL resolves "
+                     f"(residual terrain method). CR1 stands {tc['ground_above_smoothed_m']:.0f} m above that smoothed "
+                     f"ground. The rock density comes from GRAIL itself: in the band of degrees {f['degrees'][0]}-{f['degrees'][1]}, "
+                     f"where GRAIL is sharp, terrain gravity matches GRAIL with correlation {f['correlation']:.2f} when the "
+                     f"rock weighs {f['density_kg_m3']:,.0f} kg/m³ ({_vs_avg(f['density_kg_m3'])} the 2,550 GRAIL average for "
+                     f"the highlands). Next to GRAIL's cutoff, degrees {bc['degrees'][0]}-{bc['degrees'][1]}, the correlation "
+                     f"is still {bc['correlation']:.2f} and GRAIL carries {100 * bc['slope']:.0f}% of the terrain's pull, "
+                     "which fits the damping of the model's finest degrees.</p>")
+        rows = [("Gravity at CR1", f"{c['g_m_s2']:.5f} m/s²", f"{tc['g_m_s2']:.5f} m/s² ({tc['terrain_adds_mgal']:+.0f} mGal)"),
+                ("Plumb line at CR1", f"{c['deflection_arcsec']:.0f} arcsec toward {c['pull_azimuth_deg']:.0f}°",
+                 f"{tc['deflection_arcsec']:.0f} arcsec toward {tc['pull_azimuth_deg']:.0f}°"),
+                ("Change with height at CR1", f"{c['vertical_gradient_mgal_per_m']:.3f} mGal per metre",
+                 f"{tc['vertical_gradient_first_10m_mgal_per_m']:.3f} mGal per metre (first 10 m up)")]
+        for key, label in (("base", "base footprint"), ("area", "surrounding area")):
+            sm, tm = mp[key]["summary"], t["maps"][key]
+            rows.append((f"Gravity, {label}", f"{sm['g_min']:.5f} to {sm['g_max']:.5f}", f"{tm['g_min']:.5f} to {tm['g_max']:.5f}"))
+            rows.append((f"Plumb line, {label}", f"{sm['deflection_min_arcsec']:.0f} to {sm['deflection_max_arcsec']:.0f} arcsec",
+                         f"{tm['deflection_min_arcsec']:.0f} to {tm['deflection_max_arcsec']:.0f} arcsec"))
+            rows.append((f"Level surface vs LOLA sphere, {label}", f"{sm['level_rise_m'][0]:+.2f} to {sm['level_rise_m'][1]:+.2f} m",
+                         f"{tm['level_rise_m'][0]:+.2f} to {tm['level_rise_m'][1]:+.2f} m"))
+        parts.append("<table>" + _row(["", "GRAIL alone", "With the finer terrain (use this)"], True)
+                     + "".join(_row(list(r)) for r in rows) + "</table>")
+        sens = t["sensitivity"]
+        parts.append("<p class='muted'>Other choices at CR1: " + "; ".join(
+            f"cutoff degree {x['cutoff_degree']}, {x['density_kg_m3']:,.0f} kg/m³: {x['g_m_s2']:.5f} m/s², "
+            f"{x['deflection_arcsec']:.0f} arcsec" for x in sens)
+                     + f". These choices move CR1's gravity by up to {max(abs(x['g_m_s2'] - tc['g_m_s2']) for x in sens) / 1e-5:.0f} mGal "
+                     f"and its plumb line by up to {max(abs(x['deflection_arcsec'] - tc['deflection_arcsec']) for x in sens):.0f} arcseconds.</p>")
     parts.append("<table>" + _row(["NASA model", "Gravity at CR1", "Plumb line", "Pull toward", "Formal error (diagonal)"], True))
     for name, m in gd["models"].items():
         fs = m.get("formal_sigma")
@@ -498,8 +539,8 @@ def gravity_section(gd):
     parts.append("<table>" + _row(["Model detail kept (degree)"] + [str(x["nmax"]) for x in gd["convergence"]], True))
     parts.append(_row(["Gravity at CR1, m/s²"] + [f"{x['g_m_s2']:.5f}" for x in gd["convergence"]]))
     parts.append(_row(["Plumb line, arcsec"] + [f"{x['deflection_arcsec']:.0f}" for x in gd["convergence"]]))
-    parts.append("</table><p class='muted'>The plumb line still changes with the finest degrees: the local terrain "
-                 "matters, and features smaller than about 4.5 km are not in the model (task T22b).</p>")
+    parts.append("</table><p class='muted'>The plumb line still changes with the model's finest degrees, which is why "
+                 "the terrain finer than the model is added above.</p>")
     td = gd.get("tides")
     if td:
         e, s = td["earth"], td["sun"]

@@ -892,7 +892,11 @@
       "deflection_arcsec": 54.09,
       "pull_azimuth_deg": 182.3,
       "level_rise_m": 0.1566,
-      "above_cr1_level_m": -738.663
+      "above_cr1_level_m": -738.663,
+      "g_terrain_m_s2": 1.62389897,
+      "deflection_terrain_arcsec": 55.86,
+      "pull_azimuth_terrain_deg": 200.6,
+      "level_rise_terrain_m": -0.0824
      },
      {
       "dx_km": -1.5,
@@ -904,7 +908,11 @@
       "deflection_arcsec": 43.74,
       "pull_azimuth_deg": 185.2,
       "level_rise_m": 0.247,
-      "above_cr1_level_m": -655.278
+      "above_cr1_level_m": -655.278,
+      "g_terrain_m_s2": 1.62378681,
+      "deflection_terrain_arcsec": 54.24,
+      "pull_azimuth_terrain_deg": 211.5,
+      "level_rise_terrain_m": 0.0267
      },
      {
       "dx_km": -1.0,
@@ -916,7 +924,11 @@
       "deflection_arcsec": 34.38,
       "pull_azimuth_deg": 186.0,
       "level_rise_m": 0.3225,
-      "above_cr1_level_m": -547.852
+      "above_cr1_level_m": -547.852,
+      "g_terrain_m_s2": 1.62363885,
+      "deflection_terrain_arcsec": 47.54,
+      "pull_azimuth_terrain_deg": 220.6,
+      "level_rise_terrain_m": 0.1279
      },
      {
       "dx_km": -0.5,
@@ -928,7 +940,11 @@
       "deflection_arcsec": 26.24,
       "pull_azimuth_deg": 183.7,
       "level_rise_m": 0.3821,
-      "above_cr1_level_m": -437.069
+      "above_cr1_level_m": -437.069,
+      "g_terrain_m_s2": 1.62347699,
+      "deflection_terrain_arcsec": 40.05,
+      "pull_azimuth_terrain_deg": 233.6,
+      "level_rise_terrain_m": 0.2166
      },
      {
       "dx_km": 0.0,
@@ -940,7 +956,11 @@
       "deflection_arcsec": 19.27,
       "pull_azimuth_deg": 177.1,
       "level_rise_m": 0.4256,
-      "above_cr1_level_m": -353.568
+      "above_cr1_level_m": -353.568,
+      "g_terrain_m_s2": 1.623347,
+      "deflection_terrain_arcsec": 30.76,
+      "pull_azimuth_terrain_deg": 249.2,
+      "level_rise_terrain_m": 0.2869
      },
      {
       "dx_km": 0.5,
@@ -952,7 +972,11 @@
       "deflection_arcsec": 13.95,
       "pull_azimuth_deg": 162.5,
       "level_rise_m": 0.453,
-      "above_cr1_level_m": -300.423
+      "above_cr1_level_m": -300.423,
+      "g_terrain_m_s2": 1.62325423,
+      "deflection_terrain_arcsec": 22.12,
+      "pull_azimuth_terrain_deg": 269.9,
+      "level_rise_terrain_m": 0.3344
      },
      {
       "dx_km": 1.0,
@@ -964,7 +988,11 @@
       "deflection_arcsec": 11.65,
       "pull_azimuth_deg": 137.4,
       "level_rise_m": 0.4652,
-      "above_cr1_level_m": -264.489
+      "above_cr1_level_m": -264.489,
+      "g_terrain_m_s2": 1.62318055,
+      "deflection_terrain_arcsec": 17.46,
+      "pull_azimuth_terrain_deg": 298.5,
+      "level_rise_terrain_m": 0.3583
      },
      {
       "dx_km": 1.5,
@@ -976,7 +1004,11 @@
       "deflection_arcsec": 12.97,
       "pull_azimuth_deg": 113.2,
       "level_rise_m": 0.4634,
-      "above_cr1_level_m": -241.299
+      "above_cr1_level_m": -241.299,
+      "g_terrain_m_s2": 1.62312482,
+      "deflection_terrain_arcsec": 16.21,
+      "pull_azimuth_terrain_deg": 332.1,
+      "level_rise_terrain_m": 0.3601
      },
      {
       "dx_km": 2.0,
@@ -988,7 +1020,11 @@
       "deflection_arcsec": 16.17,
       "pull_azimuth_deg": 98.5,
       "level_rise_m": 0.4487,
-      "above_cr1_level_m": -256.738
+      "above_cr1_level_m": -256.738,
+      "g_terrain_m_s2": 1.62311826,
+      "deflection_terrain_arcsec": 19.49,
+      "pull_azimuth_terrain_deg": 0.8,
+      "level_rise_terrain_m": 0.341
      },
      {
       "dx_km": -2.0,
@@ -1000,7 +1036,11 @@
       "deflection_arcsec": 70.3,
       "pull_azimuth_deg": 177.8,
       "level_rise_m": 0.0421,
-      "above_cr1_level_m": -658.116
+      "above_cr1_level_m": -658.116,
+      "g_terrain_m_s2": 1.62380457,
+      "deflection_terrain_arcsec": 73.03,
+      "pull_azimuth_terrain_deg": 196.1,
+      "level_rise_terrain_m": -0.1716
      },
      {
       "dx_km": -1.5,
@@ -1012,7 +1052,11 @@
       "deflection_arcsec": 58.76,
       "pull_azimuth_deg": 178.3,
       "level_rise_m": 0.1493,
-      "above_cr1_level_m": -552.052
+      "above_cr1_level_m": -552.052,
+      "g_terrain_m_s2": 1.62366905,
+      "deflection_terrain_arcsec": 66.26,
+      "pull_azimuth_terrain_deg": 202.9,
+      "level_rise_terrain_m": -0.0392
      },
      {
       "dx_km": -1.0,
@@ -1024,7 +1068,11 @@
       "deflection_arcsec": 48.48,
       "pull_azimuth_deg": 176.7,
       "level_rise_m": 0.2392,
-      "above_cr1_level_m": -426.693
+      "above_cr1_level_m": -426.693,
+      "g_terrain_m_s2": 1.62350093,
+      "deflection_terrain_arcsec": 57.98,
+      "pull_azimuth_terrain_deg": 208.7,
+      "level_rise_terrain_m": 0.0834
      },
      {
       "dx_km": -0.5,
@@ -1036,7 +1084,11 @@
       "deflection_arcsec": 39.8,
       "pull_azimuth_deg": 172.5,
       "level_rise_m": 0.3107,
-      "above_cr1_level_m": -304.977
+      "above_cr1_level_m": -304.977,
+      "g_terrain_m_s2": 1.62333044,
+      "deflection_terrain_arcsec": 46.36,
+      "pull_azimuth_terrain_deg": 214.3,
+      "level_rise_terrain_m": 0.1908
      },
      {
       "dx_km": 0.0,
@@ -1048,7 +1100,11 @@
       "deflection_arcsec": 32.91,
       "pull_azimuth_deg": 165.4,
       "level_rise_m": 0.3633,
-      "above_cr1_level_m": -204.011
+      "above_cr1_level_m": -204.011,
+      "g_terrain_m_s2": 1.62318357,
+      "deflection_terrain_arcsec": 31.94,
+      "pull_azimuth_terrain_deg": 218.1,
+      "level_rise_terrain_m": 0.2756
      },
      {
       "dx_km": 0.5,
@@ -1060,7 +1116,11 @@
       "deflection_arcsec": 27.64,
       "pull_azimuth_deg": 155.0,
       "level_rise_m": 0.3971,
-      "above_cr1_level_m": -154.549
+      "above_cr1_level_m": -154.549,
+      "g_terrain_m_s2": 1.62309866,
+      "deflection_terrain_arcsec": 17.27,
+      "pull_azimuth_terrain_deg": 218.5,
+      "level_rise_terrain_m": 0.3314
      },
      {
       "dx_km": 1.0,
@@ -1072,7 +1132,11 @@
       "deflection_arcsec": 24.89,
       "pull_azimuth_deg": 141.5,
       "level_rise_m": 0.4131,
-      "above_cr1_level_m": -123.477
+      "above_cr1_level_m": -123.477,
+      "g_terrain_m_s2": 1.6230348,
+      "deflection_terrain_arcsec": 5.65,
+      "pull_azimuth_terrain_deg": 191.4,
+      "level_rise_terrain_m": 0.3576
      },
      {
       "dx_km": 1.5,
@@ -1084,7 +1148,11 @@
       "deflection_arcsec": 24.75,
       "pull_azimuth_deg": 127.6,
       "level_rise_m": 0.4124,
-      "above_cr1_level_m": -109.568
+      "above_cr1_level_m": -109.568,
+      "g_terrain_m_s2": 1.62299101,
+      "deflection_terrain_arcsec": 7.99,
+      "pull_azimuth_terrain_deg": 91.8,
+      "level_rise_terrain_m": 0.3569
      },
      {
       "dx_km": 2.0,
@@ -1096,7 +1164,11 @@
       "deflection_arcsec": 26.63,
       "pull_azimuth_deg": 116.6,
       "level_rise_m": 0.3969,
-      "above_cr1_level_m": -114.718
+      "above_cr1_level_m": -114.718,
+      "g_terrain_m_s2": 1.62297479,
+      "deflection_terrain_arcsec": 19.8,
+      "pull_azimuth_terrain_deg": 83.5,
+      "level_rise_terrain_m": 0.3311
      },
      {
       "dx_km": -2.0,
@@ -1108,7 +1180,11 @@
       "deflection_arcsec": 86.93,
       "pull_azimuth_deg": 175.0,
       "level_rise_m": -0.1033,
-      "above_cr1_level_m": -552.812
+      "above_cr1_level_m": -552.812,
+      "g_terrain_m_s2": 1.62367943,
+      "deflection_terrain_arcsec": 87.59,
+      "pull_azimuth_terrain_deg": 192.2,
+      "level_rise_terrain_m": -0.286
      },
      {
       "dx_km": -1.5,
@@ -1120,7 +1196,11 @@
       "deflection_arcsec": 74.6,
       "pull_azimuth_deg": 174.3,
       "level_rise_m": 0.0213,
-      "above_cr1_level_m": -432.498
+      "above_cr1_level_m": -432.498,
+      "g_terrain_m_s2": 1.62353019,
+      "deflection_terrain_arcsec": 78.88,
+      "pull_azimuth_terrain_deg": 196.5,
+      "level_rise_terrain_m": -0.1309
      },
      {
       "dx_km": -1.0,
@@ -1132,7 +1212,11 @@
       "deflection_arcsec": 63.62,
       "pull_azimuth_deg": 172.0,
       "level_rise_m": 0.1263,
-      "above_cr1_level_m": -306.228
+      "above_cr1_level_m": -306.228,
+      "g_terrain_m_s2": 1.62336424,
+      "deflection_terrain_arcsec": 68.41,
+      "pull_azimuth_terrain_deg": 199.0,
+      "level_rise_terrain_m": 0.0115
      },
      {
       "dx_km": -0.5,
@@ -1144,7 +1228,11 @@
       "deflection_arcsec": 54.43,
       "pull_azimuth_deg": 167.7,
       "level_rise_m": 0.2104,
-      "above_cr1_level_m": -183.22
+      "above_cr1_level_m": -183.22,
+      "g_terrain_m_s2": 1.62319818,
+      "deflection_terrain_arcsec": 55.97,
+      "pull_azimuth_terrain_deg": 197.4,
+      "level_rise_terrain_m": 0.135
      },
      {
       "dx_km": 0.0,
@@ -1156,7 +1244,11 @@
       "deflection_arcsec": 47.07,
       "pull_azimuth_deg": 161.6,
       "level_rise_m": 0.2729,
-      "above_cr1_level_m": -90.222
+      "above_cr1_level_m": -90.222,
+      "g_terrain_m_s2": 1.62306589,
+      "deflection_terrain_arcsec": 41.75,
+      "pull_azimuth_terrain_deg": 189.3,
+      "level_rise_terrain_m": 0.2311
      },
      {
       "dx_km": 0.5,
@@ -1168,7 +1260,11 @@
       "deflection_arcsec": 41.48,
       "pull_azimuth_deg": 153.5,
       "level_rise_m": 0.314,
-      "above_cr1_level_m": -41.374
+      "above_cr1_level_m": -41.374,
+      "g_terrain_m_s2": 1.62298417,
+      "deflection_terrain_arcsec": 30.61,
+      "pull_azimuth_terrain_deg": 170.0,
+      "level_rise_terrain_m": 0.2916
      },
      {
       "dx_km": 1.0,
@@ -1180,7 +1276,11 @@
       "deflection_arcsec": 37.71,
       "pull_azimuth_deg": 143.7,
       "level_rise_m": 0.3345,
-      "above_cr1_level_m": -43.255
+      "above_cr1_level_m": -43.255,
+      "g_terrain_m_s2": 1.62296511,
+      "deflection_terrain_arcsec": 28.27,
+      "pull_azimuth_terrain_deg": 142.2,
+      "level_rise_terrain_m": 0.3147
      },
      {
       "dx_km": 1.5,
@@ -1192,7 +1292,11 @@
       "deflection_arcsec": 36.51,
       "pull_azimuth_deg": 133.4,
       "level_rise_m": 0.336,
-      "above_cr1_level_m": -49.634
+      "above_cr1_level_m": -49.634,
+      "g_terrain_m_s2": 1.62294389,
+      "deflection_terrain_arcsec": 34.44,
+      "pull_azimuth_terrain_deg": 117.2,
+      "level_rise_terrain_m": 0.3064
      },
      {
       "dx_km": 2.0,
@@ -1204,7 +1308,11 @@
       "deflection_arcsec": 36.96,
       "pull_azimuth_deg": 123.5,
       "level_rise_m": 0.3205,
-      "above_cr1_level_m": -111.106
+      "above_cr1_level_m": -111.106,
+      "g_terrain_m_s2": 1.62299563,
+      "deflection_terrain_arcsec": 40.08,
+      "pull_azimuth_terrain_deg": 106.5,
+      "level_rise_terrain_m": 0.2694
      },
      {
       "dx_km": -2.0,
@@ -1216,7 +1324,11 @@
       "deflection_arcsec": 103.42,
       "pull_azimuth_deg": 173.1,
       "level_rise_m": -0.2805,
-      "above_cr1_level_m": -438.033
+      "above_cr1_level_m": -438.033,
+      "g_terrain_m_s2": 1.62354031,
+      "deflection_terrain_arcsec": 102.04,
+      "pull_azimuth_terrain_deg": 188.6,
+      "level_rise_terrain_m": -0.4284
      },
      {
       "dx_km": -1.5,
@@ -1228,7 +1340,11 @@
       "deflection_arcsec": 90.57,
       "pull_azimuth_deg": 172.0,
       "level_rise_m": -0.1383,
-      "above_cr1_level_m": -319.505
+      "above_cr1_level_m": -319.505,
+      "g_terrain_m_s2": 1.62339844,
+      "deflection_terrain_arcsec": 92.36,
+      "pull_azimuth_terrain_deg": 190.3,
+      "level_rise_terrain_m": -0.2527
      },
      {
       "dx_km": -1.0,
@@ -1240,7 +1356,11 @@
       "deflection_arcsec": 79.06,
       "pull_azimuth_deg": 169.5,
       "level_rise_m": -0.0178,
-      "above_cr1_level_m": -198.008
+      "above_cr1_level_m": -198.008,
+      "g_terrain_m_s2": 1.6232447,
+      "deflection_terrain_arcsec": 80.52,
+      "pull_azimuth_terrain_deg": 189.2,
+      "level_rise_terrain_m": -0.0934
      },
      {
       "dx_km": -0.5,
@@ -1252,7 +1372,11 @@
       "deflection_arcsec": 69.27,
       "pull_azimuth_deg": 165.5,
       "level_rise_m": 0.0794,
-      "above_cr1_level_m": -92.074
+      "above_cr1_level_m": -92.074,
+      "g_terrain_m_s2": 1.62310419,
+      "deflection_terrain_arcsec": 67.38,
+      "pull_azimuth_terrain_deg": 183.6,
+      "level_rise_terrain_m": 0.0415
      },
      {
       "dx_km": 0.0,
@@ -1264,7 +1388,11 @@
       "deflection_arcsec": 61.18,
       "pull_azimuth_deg": 160.2,
       "level_rise_m": 0.1524,
-      "above_cr1_level_m": -26.438
+      "above_cr1_level_m": -26.438,
+      "g_terrain_m_s2": 1.6230112,
+      "deflection_terrain_arcsec": 57.32,
+      "pull_azimuth_terrain_deg": 170.9,
+      "level_rise_terrain_m": 0.1413
      },
      {
       "dx_km": 0.5,
@@ -1276,7 +1404,11 @@
       "deflection_arcsec": 54.75,
       "pull_azimuth_deg": 153.5,
       "level_rise_m": 0.2015,
-      "above_cr1_level_m": -11.12
+      "above_cr1_level_m": -11.12,
+      "g_terrain_m_s2": 1.62297444,
+      "deflection_terrain_arcsec": 52.78,
+      "pull_azimuth_terrain_deg": 152.4,
+      "level_rise_terrain_m": 0.1978
      },
      {
       "dx_km": 1.0,
@@ -1288,7 +1420,11 @@
       "deflection_arcsec": 50.25,
       "pull_azimuth_deg": 145.4,
       "level_rise_m": 0.2274,
-      "above_cr1_level_m": -33.867
+      "above_cr1_level_m": -33.867,
+      "g_terrain_m_s2": 1.62297812,
+      "deflection_terrain_arcsec": 55.38,
+      "pull_azimuth_terrain_deg": 137.7,
+      "level_rise_terrain_m": 0.2131
      },
      {
       "dx_km": 1.5,
@@ -1300,7 +1436,11 @@
       "deflection_arcsec": 48.27,
       "pull_azimuth_deg": 136.7,
       "level_rise_m": 0.2319,
-      "above_cr1_level_m": -58.515
+      "above_cr1_level_m": -58.515,
+      "g_terrain_m_s2": 1.62298096,
+      "deflection_terrain_arcsec": 57.94,
+      "pull_azimuth_terrain_deg": 127.5,
+      "level_rise_terrain_m": 0.1996
      },
      {
       "dx_km": 2.0,
@@ -1312,7 +1452,11 @@
       "deflection_arcsec": 48.23,
       "pull_azimuth_deg": 128.4,
       "level_rise_m": 0.2173,
-      "above_cr1_level_m": -117.166
+      "above_cr1_level_m": -117.166,
+      "g_terrain_m_s2": 1.623025,
+      "deflection_terrain_arcsec": 60.85,
+      "pull_azimuth_terrain_deg": 118.4,
+      "level_rise_terrain_m": 0.16
      },
      {
       "dx_km": -2.0,
@@ -1324,7 +1468,11 @@
       "deflection_arcsec": 119.44,
       "pull_azimuth_deg": 171.8,
       "level_rise_m": -0.4903,
-      "above_cr1_level_m": -323.278
+      "above_cr1_level_m": -323.278,
+      "g_terrain_m_s2": 1.62340255,
+      "deflection_terrain_arcsec": 117.1,
+      "pull_azimuth_terrain_deg": 184.1,
+      "level_rise_terrain_m": -0.6038
      },
      {
       "dx_km": -1.5,
@@ -1336,7 +1484,11 @@
       "deflection_arcsec": 106.37,
       "pull_azimuth_deg": 170.5,
       "level_rise_m": -0.3305,
-      "above_cr1_level_m": -214.847
+      "above_cr1_level_m": -214.847,
+      "g_terrain_m_s2": 1.62327907,
+      "deflection_terrain_arcsec": 107.53,
+      "pull_azimuth_terrain_deg": 183.1,
+      "level_rise_terrain_m": -0.4115
      },
      {
       "dx_km": -1.0,
@@ -1348,7 +1500,11 @@
       "deflection_arcsec": 94.51,
       "pull_azimuth_deg": 168.1,
       "level_rise_m": -0.1945,
-      "above_cr1_level_m": -113.593
+      "above_cr1_level_m": -113.593,
+      "g_terrain_m_s2": 1.6231554,
+      "deflection_terrain_arcsec": 96.69,
+      "pull_azimuth_terrain_deg": 179.4,
+      "level_rise_terrain_m": -0.2403
      },
      {
       "dx_km": -0.5,
@@ -1360,7 +1516,11 @@
       "deflection_arcsec": 84.21,
       "pull_azimuth_deg": 164.5,
       "level_rise_m": -0.084,
-      "above_cr1_level_m": -32.34
+      "above_cr1_level_m": -32.34,
+      "g_terrain_m_s2": 1.62304854,
+      "deflection_terrain_arcsec": 86.06,
+      "pull_azimuth_terrain_deg": 172.3,
+      "level_rise_terrain_m": -0.0991
      },
      {
       "dx_km": 0.0,
@@ -1372,7 +1532,11 @@
       "deflection_arcsec": 75.5,
       "pull_azimuth_deg": 159.9,
       "level_rise_m": 0.0,
-      "above_cr1_level_m": 0.0
+      "above_cr1_level_m": 0.0,
+      "g_terrain_m_s2": 1.62299936,
+      "deflection_terrain_arcsec": 76.23,
+      "pull_azimuth_terrain_deg": 160.9,
+      "level_rise_terrain_m": 0.0
      },
      {
       "dx_km": 0.5,
@@ -1384,7 +1548,11 @@
       "deflection_arcsec": 68.26,
       "pull_azimuth_deg": 154.0,
       "level_rise_m": 0.0575,
-      "above_cr1_level_m": -29.493
+      "above_cr1_level_m": -29.493,
+      "g_terrain_m_s2": 1.62302119,
+      "deflection_terrain_arcsec": 72.22,
+      "pull_azimuth_terrain_deg": 146.6,
+      "level_rise_terrain_m": 0.0494
      },
      {
       "dx_km": 1.0,
@@ -1396,7 +1564,11 @@
       "deflection_arcsec": 62.53,
       "pull_azimuth_deg": 146.5,
       "level_rise_m": 0.0896,
-      "above_cr1_level_m": -129.716
+      "above_cr1_level_m": -129.716,
+      "g_terrain_m_s2": 1.62311987,
+      "deflection_terrain_arcsec": 71.36,
+      "pull_azimuth_terrain_deg": 135.7,
+      "level_rise_terrain_m": 0.0572
      },
      {
       "dx_km": 1.5,
@@ -1408,7 +1580,11 @@
       "deflection_arcsec": 60.18,
       "pull_azimuth_deg": 138.7,
       "level_rise_m": 0.098,
-      "above_cr1_level_m": -154.587
+      "above_cr1_level_m": -154.587,
+      "g_terrain_m_s2": 1.62312492,
+      "deflection_terrain_arcsec": 74.45,
+      "pull_azimuth_terrain_deg": 130.5,
+      "level_rise_terrain_m": 0.0425
      },
      {
       "dx_km": 2.0,
@@ -1420,7 +1596,11 @@
       "deflection_arcsec": 60.13,
       "pull_azimuth_deg": 131.7,
       "level_rise_m": 0.0851,
-      "above_cr1_level_m": -177.366
+      "above_cr1_level_m": -177.366,
+      "g_terrain_m_s2": 1.62312355,
+      "deflection_terrain_arcsec": 76.78,
+      "pull_azimuth_terrain_deg": 124.7,
+      "level_rise_terrain_m": 0.005
      },
      {
       "dx_km": -2.0,
@@ -1432,7 +1612,11 @@
       "deflection_arcsec": 135.1,
       "pull_azimuth_deg": 171.2,
       "level_rise_m": -0.7332,
-      "above_cr1_level_m": -242.871
+      "above_cr1_level_m": -242.871,
+      "g_terrain_m_s2": 1.62331042,
+      "deflection_terrain_arcsec": 135.65,
+      "pull_azimuth_terrain_deg": 177.5,
+      "level_rise_terrain_m": -0.8218
      },
      {
       "dx_km": -1.5,
@@ -1444,7 +1628,11 @@
       "deflection_arcsec": 122.16,
       "pull_azimuth_deg": 169.9,
       "level_rise_m": -0.5564,
-      "above_cr1_level_m": -172.525
+      "above_cr1_level_m": -172.525,
+      "g_terrain_m_s2": 1.62323823,
+      "deflection_terrain_arcsec": 128.47,
+      "pull_azimuth_terrain_deg": 174.9,
+      "level_rise_terrain_m": -0.6197
      },
      {
       "dx_km": -1.0,
@@ -1456,7 +1644,11 @@
       "deflection_arcsec": 110.0,
       "pull_azimuth_deg": 167.6,
       "level_rise_m": -0.4051,
-      "above_cr1_level_m": -95.586
+      "above_cr1_level_m": -95.586,
+      "g_terrain_m_s2": 1.62314576,
+      "deflection_terrain_arcsec": 118.87,
+      "pull_azimuth_terrain_deg": 171.4,
+      "level_rise_terrain_m": -0.442
      },
      {
       "dx_km": -0.5,
@@ -1468,7 +1660,11 @@
       "deflection_arcsec": 99.23,
       "pull_azimuth_deg": 164.4,
       "level_rise_m": -0.2813,
-      "above_cr1_level_m": -53.108
+      "above_cr1_level_m": -53.108,
+      "g_terrain_m_s2": 1.62309411,
+      "deflection_terrain_arcsec": 108.08,
+      "pull_azimuth_terrain_deg": 165.8,
+      "level_rise_terrain_m": -0.2979
      },
      {
       "dx_km": 0.0,
@@ -1480,7 +1676,11 @@
       "deflection_arcsec": 90.04,
       "pull_azimuth_deg": 160.0,
       "level_rise_m": -0.1861,
-      "above_cr1_level_m": -33.185
+      "above_cr1_level_m": -33.185,
+      "g_terrain_m_s2": 1.62306348,
+      "deflection_terrain_arcsec": 96.84,
+      "pull_azimuth_terrain_deg": 157.2,
+      "level_rise_terrain_m": -0.1962
      },
      {
       "dx_km": 0.5,
@@ -1492,7 +1692,11 @@
       "deflection_arcsec": 82.31,
       "pull_azimuth_deg": 154.6,
       "level_rise_m": -0.1196,
-      "above_cr1_level_m": -94.588
+      "above_cr1_level_m": -94.588,
+      "g_terrain_m_s2": 1.62312872,
+      "deflection_terrain_arcsec": 88.76,
+      "pull_azimuth_terrain_deg": 146.8,
+      "level_rise_terrain_m": -0.1444
      },
      {
       "dx_km": 1.0,
@@ -1504,7 +1708,11 @@
       "deflection_arcsec": 76.86,
       "pull_azimuth_deg": 148.0,
       "level_rise_m": -0.0809,
-      "above_cr1_level_m": -141.374
+      "above_cr1_level_m": -141.374,
+      "g_terrain_m_s2": 1.62316624,
+      "deflection_terrain_arcsec": 84.77,
+      "pull_azimuth_terrain_deg": 138.0,
+      "level_rise_terrain_m": -0.1317
      },
      {
       "dx_km": 1.5,
@@ -1516,7 +1724,11 @@
       "deflection_arcsec": 73.79,
       "pull_azimuth_deg": 141.0,
       "level_rise_m": -0.0678,
-      "above_cr1_level_m": -202.258
+      "above_cr1_level_m": -202.258,
+      "g_terrain_m_s2": 1.62321531,
+      "deflection_terrain_arcsec": 84.38,
+      "pull_azimuth_terrain_deg": 132.6,
+      "level_rise_terrain_m": -0.146
      },
      {
       "dx_km": 2.0,
@@ -1528,7 +1740,11 @@
       "deflection_arcsec": 73.12,
       "pull_azimuth_deg": 134.5,
       "level_rise_m": -0.0779,
-      "above_cr1_level_m": -254.631
+      "above_cr1_level_m": -254.631,
+      "g_terrain_m_s2": 1.62324803,
+      "deflection_terrain_arcsec": 87.02,
+      "pull_azimuth_terrain_deg": 128.3,
+      "level_rise_terrain_m": -0.1815
      },
      {
       "dx_km": -2.0,
@@ -1540,7 +1756,11 @@
       "deflection_arcsec": 151.62,
       "pull_azimuth_deg": 171.3,
       "level_rise_m": -1.0094,
-      "above_cr1_level_m": -263.293
+      "above_cr1_level_m": -263.293,
+      "g_terrain_m_s2": 1.62333981,
+      "deflection_terrain_arcsec": 155.22,
+      "pull_azimuth_terrain_deg": 171.9,
+      "level_rise_terrain_m": -1.0906
      },
      {
       "dx_km": -1.5,
@@ -1552,7 +1772,11 @@
       "deflection_arcsec": 139.12,
       "pull_azimuth_deg": 170.3,
       "level_rise_m": -0.8164,
-      "above_cr1_level_m": -256.823
+      "above_cr1_level_m": -256.823,
+      "g_terrain_m_s2": 1.62335191,
+      "deflection_terrain_arcsec": 148.46,
+      "pull_azimuth_terrain_deg": 170.5,
+      "level_rise_terrain_m": -0.8827
      },
      {
       "dx_km": -1.0,
@@ -1564,7 +1788,11 @@
       "deflection_arcsec": 126.4,
       "pull_azimuth_deg": 167.9,
       "level_rise_m": -0.6503,
-      "above_cr1_level_m": -198.868
+      "above_cr1_level_m": -198.868,
+      "g_terrain_m_s2": 1.62328955,
+      "deflection_terrain_arcsec": 139.17,
+      "pull_azimuth_terrain_deg": 168.7,
+      "level_rise_terrain_m": -0.6997
      },
      {
       "dx_km": -0.5,
@@ -1576,7 +1804,11 @@
       "deflection_arcsec": 114.9,
       "pull_azimuth_deg": 164.6,
       "level_rise_m": -0.5135,
-      "above_cr1_level_m": -132.272
+      "above_cr1_level_m": -132.272,
+      "g_terrain_m_s2": 1.62321331,
+      "deflection_terrain_arcsec": 125.18,
+      "pull_azimuth_terrain_deg": 165.7,
+      "level_rise_terrain_m": -0.547
      },
      {
       "dx_km": 0.0,
@@ -1588,7 +1820,11 @@
       "deflection_arcsec": 105.26,
       "pull_azimuth_deg": 160.3,
       "level_rise_m": -0.4072,
-      "above_cr1_level_m": -74.788
+      "above_cr1_level_m": -74.788,
+      "g_terrain_m_s2": 1.62313676,
+      "deflection_terrain_arcsec": 113.41,
+      "pull_azimuth_terrain_deg": 157.8,
+      "level_rise_terrain_m": -0.4358
      },
      {
       "dx_km": 0.5,
@@ -1600,7 +1836,11 @@
       "deflection_arcsec": 97.57,
       "pull_azimuth_deg": 155.3,
       "level_rise_m": -0.3315,
-      "above_cr1_level_m": -95.175
+      "above_cr1_level_m": -95.175,
+      "g_terrain_m_s2": 1.62315441,
+      "deflection_terrain_arcsec": 103.3,
+      "pull_azimuth_terrain_deg": 149.0,
+      "level_rise_terrain_m": -0.3732
      },
      {
       "dx_km": 1.0,
@@ -1612,7 +1852,11 @@
       "deflection_arcsec": 91.9,
       "pull_azimuth_deg": 149.5,
       "level_rise_m": -0.2855,
-      "above_cr1_level_m": -153.317
+      "above_cr1_level_m": -153.317,
+      "g_terrain_m_s2": 1.62320859,
+      "deflection_terrain_arcsec": 98.69,
+      "pull_azimuth_terrain_deg": 140.4,
+      "level_rise_terrain_m": -0.3533
      },
      {
       "dx_km": 1.5,
@@ -1624,7 +1868,11 @@
       "deflection_arcsec": 88.45,
       "pull_azimuth_deg": 143.1,
       "level_rise_m": -0.267,
-      "above_cr1_level_m": -244.962
+      "above_cr1_level_m": -244.962,
+      "g_terrain_m_s2": 1.62329537,
+      "deflection_terrain_arcsec": 98.5,
+      "pull_azimuth_terrain_deg": 134.4,
+      "level_rise_terrain_m": -0.3636
      },
      {
       "dx_km": 2.0,
@@ -1636,7 +1884,11 @@
       "deflection_arcsec": 87.38,
       "pull_azimuth_deg": 137.3,
       "level_rise_m": -0.2734,
-      "above_cr1_level_m": -295.424
+      "above_cr1_level_m": -295.424,
+      "g_terrain_m_s2": 1.62333168,
+      "deflection_terrain_arcsec": 96.7,
+      "pull_azimuth_terrain_deg": 131.6,
+      "level_rise_terrain_m": -0.395
      },
      {
       "dx_km": -2.0,
@@ -1648,7 +1900,11 @@
       "deflection_arcsec": 168.21,
       "pull_azimuth_deg": 171.5,
       "level_rise_m": -1.3187,
-      "above_cr1_level_m": -300.252
+      "above_cr1_level_m": -300.252,
+      "g_terrain_m_s2": 1.6233842,
+      "deflection_terrain_arcsec": 170.44,
+      "pull_azimuth_terrain_deg": 171.2,
+      "level_rise_terrain_m": -1.4025
      },
      {
       "dx_km": -1.5,
@@ -1660,7 +1916,11 @@
       "deflection_arcsec": 156.42,
       "pull_azimuth_deg": 170.5,
       "level_rise_m": -1.1104,
-      "above_cr1_level_m": -331.492
+      "above_cr1_level_m": -331.492,
+      "g_terrain_m_s2": 1.62344644,
+      "deflection_terrain_arcsec": 158.38,
+      "pull_azimuth_terrain_deg": 171.5,
+      "level_rise_terrain_m": -1.1845
      },
      {
       "dx_km": -1.0,
@@ -1672,7 +1932,11 @@
       "deflection_arcsec": 143.25,
       "pull_azimuth_deg": 168.1,
       "level_rise_m": -0.9304,
-      "above_cr1_level_m": -272.537
+      "above_cr1_level_m": -272.537,
+      "g_terrain_m_s2": 1.6233903,
+      "deflection_terrain_arcsec": 150.19,
+      "pull_azimuth_terrain_deg": 170.5,
+      "level_rise_terrain_m": -0.9923
      },
      {
       "dx_km": -0.5,
@@ -1684,7 +1948,11 @@
       "deflection_arcsec": 130.82,
       "pull_azimuth_deg": 164.7,
       "level_rise_m": -0.7811,
-      "above_cr1_level_m": -146.171
+      "above_cr1_level_m": -146.171,
+      "g_terrain_m_s2": 1.62324236,
+      "deflection_terrain_arcsec": 137.89,
+      "pull_azimuth_terrain_deg": 166.2,
+      "level_rise_terrain_m": -0.8288
      },
      {
       "dx_km": 0.0,
@@ -1696,7 +1964,11 @@
       "deflection_arcsec": 121.13,
       "pull_azimuth_deg": 160.8,
       "level_rise_m": -0.6638,
-      "above_cr1_level_m": -156.387
+      "above_cr1_level_m": -156.387,
+      "g_terrain_m_s2": 1.6232607,
+      "deflection_terrain_arcsec": 124.06,
+      "pull_azimuth_terrain_deg": 158.0,
+      "level_rise_terrain_m": -0.7112
      },
      {
       "dx_km": 0.5,
@@ -1708,7 +1980,11 @@
       "deflection_arcsec": 113.15,
       "pull_azimuth_deg": 156.1,
       "level_rise_m": -0.5789,
-      "above_cr1_level_m": -138.286
+      "above_cr1_level_m": -138.286,
+      "g_terrain_m_s2": 1.62322658,
+      "deflection_terrain_arcsec": 121.53,
+      "pull_azimuth_terrain_deg": 150.0,
+      "level_rise_terrain_m": -0.6403
      },
      {
       "dx_km": 1.0,
@@ -1720,7 +1996,11 @@
       "deflection_arcsec": 107.39,
       "pull_azimuth_deg": 150.8,
       "level_rise_m": -0.5252,
-      "above_cr1_level_m": -198.056
+      "above_cr1_level_m": -198.056,
+      "g_terrain_m_s2": 1.62328719,
+      "deflection_terrain_arcsec": 116.46,
+      "pull_azimuth_terrain_deg": 143.6,
+      "level_rise_terrain_m": -0.6112
      },
      {
       "dx_km": 1.5,
@@ -1732,7 +2012,11 @@
       "deflection_arcsec": 103.84,
       "pull_azimuth_deg": 145.1,
       "level_rise_m": -0.5007,
-      "above_cr1_level_m": -275.985
+      "above_cr1_level_m": -275.985,
+      "g_terrain_m_s2": 1.62336369,
+      "deflection_terrain_arcsec": 110.64,
+      "pull_azimuth_terrain_deg": 138.5,
+      "level_rise_terrain_m": -0.6128
      },
      {
       "dx_km": 2.0,
@@ -1744,7 +2028,11 @@
       "deflection_arcsec": 102.38,
       "pull_azimuth_deg": 139.9,
       "level_rise_m": -0.5026,
-      "above_cr1_level_m": -329.745
+      "above_cr1_level_m": -329.745,
+      "g_terrain_m_s2": 1.6234022,
+      "deflection_terrain_arcsec": 107.55,
+      "pull_azimuth_terrain_deg": 135.6,
+      "level_rise_terrain_m": -0.6365
      },
      {
       "dx_km": -2.0,
@@ -1756,7 +2044,11 @@
       "deflection_arcsec": 183.32,
       "pull_azimuth_deg": 171.6,
       "level_rise_m": -1.6601,
-      "above_cr1_level_m": -296.544
+      "above_cr1_level_m": -296.544,
+      "g_terrain_m_s2": 1.6233678,
+      "deflection_terrain_arcsec": 188.77,
+      "pull_azimuth_terrain_deg": 172.3,
+      "level_rise_terrain_m": -1.7505
      },
      {
       "dx_km": -1.5,
@@ -1768,7 +2060,11 @@
       "deflection_arcsec": 172.32,
       "pull_azimuth_deg": 170.5,
       "level_rise_m": -1.4379,
-      "above_cr1_level_m": -336.581
+      "above_cr1_level_m": -336.581,
+      "g_terrain_m_s2": 1.62345628,
+      "deflection_terrain_arcsec": 171.21,
+      "pull_azimuth_terrain_deg": 170.5,
+      "level_rise_terrain_m": -1.5174
      },
      {
       "dx_km": -1.0,
@@ -1780,7 +2076,11 @@
       "deflection_arcsec": 158.91,
       "pull_azimuth_deg": 168.0,
       "level_rise_m": -1.2449,
-      "above_cr1_level_m": -256.698
+      "above_cr1_level_m": -256.698,
+      "g_terrain_m_s2": 1.62337848,
+      "deflection_terrain_arcsec": 162.19,
+      "pull_azimuth_terrain_deg": 170.3,
+      "level_rise_terrain_m": -1.3137
      },
      {
       "dx_km": -0.5,
@@ -1792,7 +2092,11 @@
       "deflection_arcsec": 146.73,
       "pull_azimuth_deg": 164.9,
       "level_rise_m": -1.0838,
-      "above_cr1_level_m": -174.259
+      "above_cr1_level_m": -174.259,
+      "g_terrain_m_s2": 1.62328701,
+      "deflection_terrain_arcsec": 152.5,
+      "pull_azimuth_terrain_deg": 165.1,
+      "level_rise_terrain_m": -1.1434
      },
      {
       "dx_km": 0.0,
@@ -1804,7 +2108,11 @@
       "deflection_arcsec": 136.96,
       "pull_azimuth_deg": 161.2,
       "level_rise_m": -0.956,
-      "above_cr1_level_m": -166.332
+      "above_cr1_level_m": -166.332,
+      "g_terrain_m_s2": 1.62328202,
+      "deflection_terrain_arcsec": 142.99,
+      "pull_azimuth_terrain_deg": 157.2,
+      "level_rise_terrain_m": -1.0199
      },
      {
       "dx_km": 0.5,
@@ -1816,7 +2124,11 @@
       "deflection_arcsec": 129.26,
       "pull_azimuth_deg": 156.8,
       "level_rise_m": -0.8618,
-      "above_cr1_level_m": -220.194
+      "above_cr1_level_m": -220.194,
+      "g_terrain_m_s2": 1.62334567,
+      "deflection_terrain_arcsec": 137.04,
+      "pull_azimuth_terrain_deg": 151.0,
+      "level_rise_terrain_m": -0.9441
      },
      {
       "dx_km": 1.0,
@@ -1828,7 +2140,11 @@
       "deflection_arcsec": 123.39,
       "pull_azimuth_deg": 151.9,
       "level_rise_m": -0.8002,
-      "above_cr1_level_m": -270.073
+      "above_cr1_level_m": -270.073,
+      "g_terrain_m_s2": 1.62339509,
+      "deflection_terrain_arcsec": 131.43,
+      "pull_azimuth_terrain_deg": 146.7,
+      "level_rise_terrain_m": -0.9049
      },
      {
       "dx_km": 1.5,
@@ -1840,7 +2156,11 @@
       "deflection_arcsec": 119.56,
       "pull_azimuth_deg": 147.0,
       "level_rise_m": -0.7691,
-      "above_cr1_level_m": -312.426
+      "above_cr1_level_m": -312.426,
+      "g_terrain_m_s2": 1.623428,
+      "deflection_terrain_arcsec": 124.92,
+      "pull_azimuth_terrain_deg": 142.8,
+      "level_rise_terrain_m": -0.8945
      },
      {
       "dx_km": 2.0,
@@ -1852,7 +2172,11 @@
       "deflection_arcsec": 117.5,
       "pull_azimuth_deg": 142.5,
       "level_rise_m": -0.7656,
-      "above_cr1_level_m": -331.423
+      "above_cr1_level_m": -331.423,
+      "g_terrain_m_s2": 1.62342375,
+      "deflection_terrain_arcsec": 120.26,
+      "pull_azimuth_terrain_deg": 139.5,
+      "level_rise_terrain_m": -0.9081
      }
     ],
     "summary": {
@@ -1890,7 +2214,11 @@
       "deflection_arcsec": 102.06,
       "pull_azimuth_deg": 306.6,
       "level_rise_m": -0.5712,
-      "above_cr1_level_m": -1525.053
+      "above_cr1_level_m": -1525.053,
+      "g_terrain_m_s2": 1.62435869,
+      "deflection_terrain_arcsec": 97.95,
+      "pull_azimuth_terrain_deg": 304.2,
+      "level_rise_terrain_m": -0.9063
      },
      {
       "dx_km": -8.0,
@@ -1902,7 +2230,11 @@
       "deflection_arcsec": 138.9,
       "pull_azimuth_deg": 300.3,
       "level_rise_m": -0.884,
-      "above_cr1_level_m": -1587.316
+      "above_cr1_level_m": -1587.316,
+      "g_terrain_m_s2": 1.62429796,
+      "deflection_terrain_arcsec": 151.48,
+      "pull_azimuth_terrain_deg": 301.8,
+      "level_rise_terrain_m": -1.2316
      },
      {
       "dx_km": -6.0,
@@ -1914,7 +2246,11 @@
       "deflection_arcsec": 181.5,
       "pull_azimuth_deg": 293.1,
       "level_rise_m": -1.1665,
-      "above_cr1_level_m": -2039.697
+      "above_cr1_level_m": -2039.697,
+      "g_terrain_m_s2": 1.62457189,
+      "deflection_terrain_arcsec": 207.12,
+      "pull_azimuth_terrain_deg": 297.1,
+      "level_rise_terrain_m": -1.5618
      },
      {
       "dx_km": -4.0,
@@ -1926,7 +2262,11 @@
       "deflection_arcsec": 193.35,
       "pull_azimuth_deg": 282.3,
       "level_rise_m": -1.3414,
-      "above_cr1_level_m": -2395.32
+      "above_cr1_level_m": -2395.32,
+      "g_terrain_m_s2": 1.62487927,
+      "deflection_terrain_arcsec": 221.37,
+      "pull_azimuth_terrain_deg": 282.9,
+      "level_rise_terrain_m": -1.7751
      },
      {
       "dx_km": -2.0,
@@ -1938,7 +2278,11 @@
       "deflection_arcsec": 163.96,
       "pull_azimuth_deg": 274.4,
       "level_rise_m": -1.3803,
-      "above_cr1_level_m": -2290.406
+      "above_cr1_level_m": -2290.406,
+      "g_terrain_m_s2": 1.62492997,
+      "deflection_terrain_arcsec": 192.93,
+      "pull_azimuth_terrain_deg": 271.7,
+      "level_rise_terrain_m": -1.8062
      },
      {
       "dx_km": 0.0,
@@ -1950,7 +2294,11 @@
       "deflection_arcsec": 135.62,
       "pull_azimuth_deg": 274.1,
       "level_rise_m": -1.3226,
-      "above_cr1_level_m": -1935.995
+      "above_cr1_level_m": -1935.995,
+      "g_terrain_m_s2": 1.62459426,
+      "deflection_terrain_arcsec": 158.01,
+      "pull_azimuth_terrain_deg": 268.7,
+      "level_rise_terrain_m": -1.7059
      },
      {
       "dx_km": 2.0,
@@ -1962,7 +2310,11 @@
       "deflection_arcsec": 125.25,
       "pull_azimuth_deg": 273.3,
       "level_rise_m": -1.2074,
-      "above_cr1_level_m": -1501.547
+      "above_cr1_level_m": -1501.547,
+      "g_terrain_m_s2": 1.62411117,
+      "deflection_terrain_arcsec": 138.47,
+      "pull_azimuth_terrain_deg": 271.7,
+      "level_rise_terrain_m": -1.5469
      },
      {
       "dx_km": 4.0,
@@ -1974,7 +2326,11 @@
       "deflection_arcsec": 136.67,
       "pull_azimuth_deg": 269.8,
       "level_rise_m": -1.0383,
-      "above_cr1_level_m": -1478.552
+      "above_cr1_level_m": -1478.552,
+      "g_terrain_m_s2": 1.62413666,
+      "deflection_terrain_arcsec": 137.27,
+      "pull_azimuth_terrain_deg": 272.8,
+      "level_rise_terrain_m": -1.362
      },
      {
       "dx_km": 6.0,
@@ -1986,7 +2342,11 @@
       "deflection_arcsec": 127.42,
       "pull_azimuth_deg": 273.2,
       "level_rise_m": -0.8623,
-      "above_cr1_level_m": -1352.757
+      "above_cr1_level_m": -1352.757,
+      "g_terrain_m_s2": 1.62422477,
+      "deflection_terrain_arcsec": 139.53,
+      "pull_azimuth_terrain_deg": 271.5,
+      "level_rise_terrain_m": -1.1423
      },
      {
       "dx_km": 8.0,
@@ -1998,7 +2358,11 @@
       "deflection_arcsec": 71.41,
       "pull_azimuth_deg": 309.2,
       "level_rise_m": -0.8584,
-      "above_cr1_level_m": -920.896
+      "above_cr1_level_m": -920.896,
+      "g_terrain_m_s2": 1.62384568,
+      "deflection_terrain_arcsec": 93.21,
+      "pull_azimuth_terrain_deg": 287.1,
+      "level_rise_terrain_m": -1.0007
      },
      {
       "dx_km": 10.0,
@@ -2010,7 +2374,11 @@
       "deflection_arcsec": 75.48,
       "pull_azimuth_deg": 47.3,
       "level_rise_m": -1.2683,
-      "above_cr1_level_m": -463.831
+      "above_cr1_level_m": -463.831,
+      "g_terrain_m_s2": 1.62328966,
+      "deflection_terrain_arcsec": 86.75,
+      "pull_azimuth_terrain_deg": 50.4,
+      "level_rise_terrain_m": -1.2919
      },
      {
       "dx_km": -10.0,
@@ -2022,7 +2390,11 @@
       "deflection_arcsec": 57.9,
       "pull_azimuth_deg": 286.3,
       "level_rise_m": -0.2751,
-      "above_cr1_level_m": -1310.025
+      "above_cr1_level_m": -1310.025,
+      "g_terrain_m_s2": 1.62448399,
+      "deflection_terrain_arcsec": 65.58,
+      "pull_azimuth_terrain_deg": 283.1,
+      "level_rise_terrain_m": -0.5682
      },
      {
       "dx_km": -8.0,
@@ -2034,7 +2406,11 @@
       "deflection_arcsec": 92.82,
       "pull_azimuth_deg": 294.0,
       "level_rise_m": -0.3227,
-      "above_cr1_level_m": -1178.61
+      "above_cr1_level_m": -1178.61,
+      "g_terrain_m_s2": 1.6243067,
+      "deflection_terrain_arcsec": 96.71,
+      "pull_azimuth_terrain_deg": 287.4,
+      "level_rise_terrain_m": -0.5967
      },
      {
       "dx_km": -6.0,
@@ -2046,7 +2422,11 @@
       "deflection_arcsec": 123.04,
       "pull_azimuth_deg": 296.4,
       "level_rise_m": -0.4286,
-      "above_cr1_level_m": -1302.431
+      "above_cr1_level_m": -1302.431,
+      "g_terrain_m_s2": 1.62431123,
+      "deflection_terrain_arcsec": 146.61,
+      "pull_azimuth_terrain_deg": 299.0,
+      "level_rise_terrain_m": -0.7104
      },
      {
       "dx_km": -4.0,
@@ -2058,7 +2438,11 @@
       "deflection_arcsec": 138.57,
       "pull_azimuth_deg": 294.3,
       "level_rise_m": -0.528,
-      "above_cr1_level_m": -1533.849
+      "above_cr1_level_m": -1533.849,
+      "g_terrain_m_s2": 1.6244367,
+      "deflection_terrain_arcsec": 167.71,
+      "pull_azimuth_terrain_deg": 293.2,
+      "level_rise_terrain_m": -0.8426
      },
      {
       "dx_km": -2.0,
@@ -2070,7 +2454,11 @@
       "deflection_arcsec": 123.96,
       "pull_azimuth_deg": 290.2,
       "level_rise_m": -0.5667,
-      "above_cr1_level_m": -1420.319
+      "above_cr1_level_m": -1420.319,
+      "g_terrain_m_s2": 1.62425388,
+      "deflection_terrain_arcsec": 149.32,
+      "pull_azimuth_terrain_deg": 287.0,
+      "level_rise_terrain_m": -0.8865
      },
      {
       "dx_km": 0.0,
@@ -2082,7 +2470,11 @@
       "deflection_arcsec": 108.65,
       "pull_azimuth_deg": 286.5,
       "level_rise_m": -0.5354,
-      "above_cr1_level_m": -1231.142
+      "above_cr1_level_m": -1231.142,
+      "g_terrain_m_s2": 1.6240175,
+      "deflection_terrain_arcsec": 121.38,
+      "pull_azimuth_terrain_deg": 284.3,
+      "level_rise_terrain_m": -0.8435
      },
      {
       "dx_km": 2.0,
@@ -2094,7 +2486,11 @@
       "deflection_arcsec": 106.2,
       "pull_azimuth_deg": 282.2,
       "level_rise_m": -0.441,
-      "above_cr1_level_m": -1258.217
+      "above_cr1_level_m": -1258.217,
+      "g_terrain_m_s2": 1.6240747,
+      "deflection_terrain_arcsec": 97.8,
+      "pull_azimuth_terrain_deg": 287.0,
+      "level_rise_terrain_m": -0.7507
      },
      {
       "dx_km": 4.0,
@@ -2106,7 +2502,11 @@
       "deflection_arcsec": 104.73,
       "pull_azimuth_deg": 280.4,
       "level_rise_m": -0.3065,
-      "above_cr1_level_m": -1292.319
+      "above_cr1_level_m": -1292.319,
+      "g_terrain_m_s2": 1.62428188,
+      "deflection_terrain_arcsec": 97.31,
+      "pull_azimuth_terrain_deg": 278.7,
+      "level_rise_terrain_m": -0.6196
      },
      {
       "dx_km": 6.0,
@@ -2118,7 +2518,11 @@
       "deflection_arcsec": 73.58,
       "pull_azimuth_deg": 299.2,
       "level_rise_m": -0.244,
-      "above_cr1_level_m": -1020.634
+      "above_cr1_level_m": -1020.634,
+      "g_terrain_m_s2": 1.62413761,
+      "deflection_terrain_arcsec": 80.75,
+      "pull_azimuth_terrain_deg": 286.6,
+      "level_rise_terrain_m": -0.4818
      },
      {
       "dx_km": 8.0,
@@ -2130,7 +2534,11 @@
       "deflection_arcsec": 59.13,
       "pull_azimuth_deg": 19.8,
       "level_rise_m": -0.4857,
-      "above_cr1_level_m": -527.039
+      "above_cr1_level_m": -527.039,
+      "g_terrain_m_s2": 1.62347458,
+      "deflection_terrain_arcsec": 47.24,
+      "pull_azimuth_terrain_deg": 345.4,
+      "level_rise_terrain_m": -0.5393
      },
      {
       "dx_km": 10.0,
@@ -2142,7 +2550,11 @@
       "deflection_arcsec": 127.61,
       "pull_azimuth_deg": 75.1,
       "level_rise_m": -1.2526,
-      "above_cr1_level_m": -662.539
+      "above_cr1_level_m": -662.539,
+      "g_terrain_m_s2": 1.62351888,
+      "deflection_terrain_arcsec": 173.05,
+      "pull_azimuth_terrain_deg": 77.5,
+      "level_rise_terrain_m": -1.3059
      },
      {
       "dx_km": -10.0,
@@ -2154,7 +2566,11 @@
       "deflection_arcsec": 43.72,
       "pull_azimuth_deg": 163.7,
       "level_rise_m": -0.3514,
-      "above_cr1_level_m": -848.916
+      "above_cr1_level_m": -848.916,
+      "g_terrain_m_s2": 1.62405767,
+      "deflection_terrain_arcsec": 35.98,
+      "pull_azimuth_terrain_deg": 199.1,
+      "level_rise_terrain_m": -0.5427
      },
      {
       "dx_km": -8.0,
@@ -2166,7 +2582,11 @@
       "deflection_arcsec": 18.08,
       "pull_azimuth_deg": 229.0,
       "level_rise_m": -0.1104,
-      "above_cr1_level_m": -779.159
+      "above_cr1_level_m": -779.159,
+      "g_terrain_m_s2": 1.62395133,
+      "deflection_terrain_arcsec": 41.18,
+      "pull_azimuth_terrain_deg": 252.0,
+      "level_rise_terrain_m": -0.2716
      },
      {
       "dx_km": -6.0,
@@ -2178,7 +2598,11 @@
       "deflection_arcsec": 31.72,
       "pull_azimuth_deg": 288.0,
       "level_rise_m": -0.0012,
-      "above_cr1_level_m": -601.021
+      "above_cr1_level_m": -601.021,
+      "g_terrain_m_s2": 1.62365357,
+      "deflection_terrain_arcsec": 51.66,
+      "pull_azimuth_terrain_deg": 287.5,
+      "level_rise_terrain_m": -0.1424
      },
      {
       "dx_km": -4.0,
@@ -2190,7 +2614,11 @@
       "deflection_arcsec": 53.82,
       "pull_azimuth_deg": 296.7,
       "level_rise_m": 0.0336,
-      "above_cr1_level_m": -692.587
+      "above_cr1_level_m": -692.587,
+      "g_terrain_m_s2": 1.623685,
+      "deflection_terrain_arcsec": 72.09,
+      "pull_azimuth_terrain_deg": 304.9,
+      "level_rise_terrain_m": -0.15
      },
      {
       "dx_km": -2.0,
@@ -2202,7 +2630,11 @@
       "deflection_arcsec": 72.24,
       "pull_azimuth_deg": 298.3,
       "level_rise_m": 0.0545,
-      "above_cr1_level_m": -953.797
+      "above_cr1_level_m": -953.797,
+      "g_terrain_m_s2": 1.62394276,
+      "deflection_terrain_arcsec": 62.21,
+      "pull_azimuth_terrain_deg": 310.1,
+      "level_rise_terrain_m": -0.2035
      },
      {
       "dx_km": 0.0,
@@ -2214,7 +2646,11 @@
       "deflection_arcsec": 77.45,
       "pull_azimuth_deg": 297.6,
       "level_rise_m": 0.0868,
-      "above_cr1_level_m": -1125.797
+      "above_cr1_level_m": -1125.797,
+      "g_terrain_m_s2": 1.62405744,
+      "deflection_terrain_arcsec": 67.65,
+      "pull_azimuth_terrain_deg": 303.5,
+      "level_rise_terrain_m": -0.2117
      },
      {
       "dx_km": 2.0,
@@ -2226,7 +2662,11 @@
       "deflection_arcsec": 68.84,
       "pull_azimuth_deg": 293.4,
       "level_rise_m": 0.1384,
-      "above_cr1_level_m": -1118.048
+      "above_cr1_level_m": -1118.048,
+      "g_terrain_m_s2": 1.6240881,
+      "deflection_terrain_arcsec": 60.97,
+      "pull_azimuth_terrain_deg": 292.4,
+      "level_rise_terrain_m": -0.1801
      },
      {
       "dx_km": 4.0,
@@ -2238,7 +2678,11 @@
       "deflection_arcsec": 56.3,
       "pull_azimuth_deg": 290.1,
       "level_rise_m": 0.1854,
-      "above_cr1_level_m": -1292.878
+      "above_cr1_level_m": -1292.878,
+      "g_terrain_m_s2": 1.62440865,
+      "deflection_terrain_arcsec": 55.69,
+      "pull_azimuth_terrain_deg": 297.9,
+      "level_rise_terrain_m": -0.146
      },
      {
       "dx_km": 6.0,
@@ -2250,7 +2694,11 @@
       "deflection_arcsec": 30.41,
       "pull_azimuth_deg": 346.9,
       "level_rise_m": 0.0996,
-      "above_cr1_level_m": -1012.853
+      "above_cr1_level_m": -1012.853,
+      "g_terrain_m_s2": 1.62417699,
+      "deflection_terrain_arcsec": 26.66,
+      "pull_azimuth_terrain_deg": 282.7,
+      "level_rise_terrain_m": -0.1511
      },
      {
       "dx_km": 8.0,
@@ -2262,7 +2710,11 @@
       "deflection_arcsec": 78.45,
       "pull_azimuth_deg": 59.2,
       "level_rise_m": -0.3557,
-      "above_cr1_level_m": -389.026
+      "above_cr1_level_m": -389.026,
+      "g_terrain_m_s2": 1.62327805,
+      "deflection_terrain_arcsec": 43.79,
+      "pull_azimuth_terrain_deg": 68.3,
+      "level_rise_terrain_m": -0.3913
      },
      {
       "dx_km": 10.0,
@@ -2274,7 +2726,11 @@
       "deflection_arcsec": 165.6,
       "pull_azimuth_deg": 82.9,
       "level_rise_m": -1.3651,
-      "above_cr1_level_m": -816.023
+      "above_cr1_level_m": -816.023,
+      "g_terrain_m_s2": 1.62358724,
+      "deflection_terrain_arcsec": 213.33,
+      "pull_azimuth_terrain_deg": 83.6,
+      "level_rise_terrain_m": -1.4647
      },
      {
       "dx_km": -10.0,
@@ -2286,7 +2742,11 @@
       "deflection_arcsec": 124.79,
       "pull_azimuth_deg": 143.7,
       "level_rise_m": -1.0214,
-      "above_cr1_level_m": -480.556
+      "above_cr1_level_m": -480.556,
+      "g_terrain_m_s2": 1.62356355,
+      "deflection_terrain_arcsec": 126.48,
+      "pull_azimuth_terrain_deg": 148.5,
+      "level_rise_terrain_m": -1.1018
      },
      {
       "dx_km": -8.0,
@@ -2298,7 +2758,11 @@
       "deflection_arcsec": 88.82,
       "pull_azimuth_deg": 144.2,
       "level_rise_m": -0.5039,
-      "above_cr1_level_m": -296.004
+      "above_cr1_level_m": -296.004,
+      "g_terrain_m_s2": 1.62332588,
+      "deflection_terrain_arcsec": 86.76,
+      "pull_azimuth_terrain_deg": 145.9,
+      "level_rise_terrain_m": -0.5433
      },
      {
       "dx_km": -6.0,
@@ -2310,7 +2774,11 @@
       "deflection_arcsec": 54.4,
       "pull_azimuth_deg": 148.7,
       "level_rise_m": -0.1379,
-      "above_cr1_level_m": -597.08
+      "above_cr1_level_m": -597.08,
+      "g_terrain_m_s2": 1.62365759,
+      "deflection_terrain_arcsec": 51.44,
+      "pull_azimuth_terrain_deg": 126.4,
+      "level_rise_terrain_m": -0.2567
      },
      {
       "dx_km": -4.0,
@@ -2322,7 +2790,11 @@
       "deflection_arcsec": 23.95,
       "pull_azimuth_deg": 181.0,
       "level_rise_m": 0.1284,
-      "above_cr1_level_m": -651.976
+      "above_cr1_level_m": -651.976,
+      "g_terrain_m_s2": 1.6237453,
+      "deflection_terrain_arcsec": 25.22,
+      "pull_azimuth_terrain_deg": 127.5,
+      "level_rise_terrain_m": -0.0674
      },
      {
       "dx_km": -2.0,
@@ -2334,7 +2806,11 @@
       "deflection_arcsec": 26.92,
       "pull_azimuth_deg": 275.7,
       "level_rise_m": 0.3216,
-      "above_cr1_level_m": -944.007
+      "above_cr1_level_m": -944.007,
+      "g_terrain_m_s2": 1.62406545,
+      "deflection_terrain_arcsec": 24.22,
+      "pull_azimuth_terrain_deg": 282.3,
+      "level_rise_terrain_m": 0.0447
      },
      {
       "dx_km": 0.0,
@@ -2346,7 +2822,11 @@
       "deflection_arcsec": 37.94,
       "pull_azimuth_deg": 302.7,
       "level_rise_m": 0.4273,
-      "above_cr1_level_m": -903.284
+      "above_cr1_level_m": -903.284,
+      "g_terrain_m_s2": 1.62393169,
+      "deflection_terrain_arcsec": 48.08,
+      "pull_azimuth_terrain_deg": 299.7,
+      "level_rise_terrain_m": 0.1481
      },
      {
       "dx_km": 2.0,
@@ -2358,7 +2838,11 @@
       "deflection_arcsec": 32.4,
       "pull_azimuth_deg": 316.9,
       "level_rise_m": 0.4437,
-      "above_cr1_level_m": -934.129
+      "above_cr1_level_m": -934.129,
+      "g_terrain_m_s2": 1.62387193,
+      "deflection_terrain_arcsec": 50.18,
+      "pull_azimuth_terrain_deg": 324.1,
+      "level_rise_terrain_m": 0.1623
      },
      {
       "dx_km": 4.0,
@@ -2370,7 +2854,11 @@
       "deflection_arcsec": 14.8,
       "pull_azimuth_deg": 349.4,
       "level_rise_m": 0.3788,
-      "above_cr1_level_m": -916.093
+      "above_cr1_level_m": -916.093,
+      "g_terrain_m_s2": 1.62389851,
+      "deflection_terrain_arcsec": 32.68,
+      "pull_azimuth_terrain_deg": 324.5,
+      "level_rise_terrain_m": 0.0951
      },
      {
       "dx_km": 6.0,
@@ -2382,7 +2870,11 @@
       "deflection_arcsec": 35.06,
       "pull_azimuth_deg": 65.8,
       "level_rise_m": 0.1574,
-      "above_cr1_level_m": -797.584
+      "above_cr1_level_m": -797.584,
+      "g_terrain_m_s2": 1.62380486,
+      "deflection_terrain_arcsec": 20.66,
+      "pull_azimuth_terrain_deg": 29.5,
+      "level_rise_terrain_m": -0.0735
      },
      {
       "dx_km": 8.0,
@@ -2394,7 +2886,11 @@
       "deflection_arcsec": 89.64,
       "pull_azimuth_deg": 74.8,
       "level_rise_m": -0.4095,
-      "above_cr1_level_m": -414.795
+      "above_cr1_level_m": -414.795,
+      "g_terrain_m_s2": 1.62325462,
+      "deflection_terrain_arcsec": 58.67,
+      "pull_azimuth_terrain_deg": 77.4,
+      "level_rise_terrain_m": -0.4753
      },
      {
       "dx_km": 10.0,
@@ -2406,7 +2902,11 @@
       "deflection_arcsec": 166.52,
       "pull_azimuth_deg": 81.5,
       "level_rise_m": -1.4791,
-      "above_cr1_level_m": -798.206
+      "above_cr1_level_m": -798.206,
+      "g_terrain_m_s2": 1.62348368,
+      "deflection_terrain_arcsec": 207.07,
+      "pull_azimuth_terrain_deg": 80.0,
+      "level_rise_terrain_m": -1.5967
      },
      {
       "dx_km": -10.0,
@@ -2418,7 +2918,11 @@
       "deflection_arcsec": 204.13,
       "pull_azimuth_deg": 144.0,
       "level_rise_m": -2.3197,
-      "above_cr1_level_m": -807.164
+      "above_cr1_level_m": -807.164,
+      "g_terrain_m_s2": 1.62388915,
+      "deflection_terrain_arcsec": 235.81,
+      "pull_azimuth_terrain_deg": 143.4,
+      "level_rise_terrain_m": -2.5015
      },
      {
       "dx_km": -8.0,
@@ -2430,7 +2934,11 @@
       "deflection_arcsec": 172.83,
       "pull_azimuth_deg": 144.1,
       "level_rise_m": -1.5611,
-      "above_cr1_level_m": -764.953
+      "above_cr1_level_m": -764.953,
+      "g_terrain_m_s2": 1.62380222,
+      "deflection_terrain_arcsec": 196.73,
+      "pull_azimuth_terrain_deg": 138.2,
+      "level_rise_terrain_m": -1.7286
      },
      {
       "dx_km": -6.0,
@@ -2442,7 +2950,11 @@
       "deflection_arcsec": 136.09,
       "pull_azimuth_deg": 150.2,
       "level_rise_m": -0.9106,
-      "above_cr1_level_m": -627.587
+      "above_cr1_level_m": -627.587,
+      "g_terrain_m_s2": 1.62363813,
+      "deflection_terrain_arcsec": 157.11,
+      "pull_azimuth_terrain_deg": 147.6,
+      "level_rise_terrain_m": -1.0916
      },
      {
       "dx_km": -4.0,
@@ -2454,7 +2966,11 @@
       "deflection_arcsec": 97.9,
       "pull_azimuth_deg": 163.8,
       "level_rise_m": -0.3234,
-      "above_cr1_level_m": -752.937
+      "above_cr1_level_m": -752.937,
+      "g_terrain_m_s2": 1.62387018,
+      "deflection_terrain_arcsec": 86.52,
+      "pull_azimuth_terrain_deg": 156.8,
+      "level_rise_terrain_m": -0.5531
      },
      {
       "dx_km": -2.0,
@@ -2466,7 +2982,11 @@
       "deflection_arcsec": 54.09,
       "pull_azimuth_deg": 182.3,
       "level_rise_m": 0.1566,
-      "above_cr1_level_m": -738.663
+      "above_cr1_level_m": -738.663,
+      "g_terrain_m_s2": 1.62389897,
+      "deflection_terrain_arcsec": 55.86,
+      "pull_azimuth_terrain_deg": 200.6,
+      "level_rise_terrain_m": -0.0824
      },
      {
       "dx_km": 0.0,
@@ -2478,7 +2998,11 @@
       "deflection_arcsec": 19.27,
       "pull_azimuth_deg": 177.1,
       "level_rise_m": 0.4256,
-      "above_cr1_level_m": -353.568
+      "above_cr1_level_m": -353.568,
+      "g_terrain_m_s2": 1.623347,
+      "deflection_terrain_arcsec": 30.76,
+      "pull_azimuth_terrain_deg": 249.2,
+      "level_rise_terrain_m": 0.2869
      },
      {
       "dx_km": 2.0,
@@ -2490,7 +3014,11 @@
       "deflection_arcsec": 16.17,
       "pull_azimuth_deg": 98.5,
       "level_rise_m": 0.4487,
-      "above_cr1_level_m": -256.738
+      "above_cr1_level_m": -256.738,
+      "g_terrain_m_s2": 1.62311826,
+      "deflection_terrain_arcsec": 19.49,
+      "pull_azimuth_terrain_deg": 0.8,
+      "level_rise_terrain_m": 0.341
      },
      {
       "dx_km": 4.0,
@@ -2502,7 +3030,11 @@
       "deflection_arcsec": 33.0,
       "pull_azimuth_deg": 94.8,
       "level_rise_m": 0.2888,
-      "above_cr1_level_m": -331.328
+      "above_cr1_level_m": -331.328,
+      "g_terrain_m_s2": 1.62317507,
+      "deflection_terrain_arcsec": 32.67,
+      "pull_azimuth_terrain_deg": 69.7,
+      "level_rise_terrain_m": 0.1438
      },
      {
       "dx_km": 6.0,
@@ -2514,7 +3046,11 @@
       "deflection_arcsec": 52.31,
       "pull_azimuth_deg": 96.5,
       "level_rise_m": -0.0235,
-      "above_cr1_level_m": -534.726
+      "above_cr1_level_m": -534.726,
+      "g_terrain_m_s2": 1.6234321,
+      "deflection_terrain_arcsec": 62.18,
+      "pull_azimuth_terrain_deg": 96.5,
+      "level_rise_terrain_m": -0.2201
      },
      {
       "dx_km": 8.0,
@@ -2526,7 +3062,11 @@
       "deflection_arcsec": 86.44,
       "pull_azimuth_deg": 87.5,
       "level_rise_m": -0.5912,
-      "above_cr1_level_m": -574.111
+      "above_cr1_level_m": -574.111,
+      "g_terrain_m_s2": 1.62344334,
+      "deflection_terrain_arcsec": 76.71,
+      "pull_azimuth_terrain_deg": 110.6,
+      "level_rise_terrain_m": -0.7359
      },
      {
       "dx_km": 10.0,
@@ -2538,7 +3078,11 @@
       "deflection_arcsec": 135.27,
       "pull_azimuth_deg": 82.7,
       "level_rise_m": -1.5537,
-      "above_cr1_level_m": -519.565
+      "above_cr1_level_m": -519.565,
+      "g_terrain_m_s2": 1.62327775,
+      "deflection_terrain_arcsec": 155.15,
+      "pull_azimuth_terrain_deg": 79.8,
+      "level_rise_terrain_m": -1.6483
      },
      {
       "dx_km": -10.0,
@@ -2550,7 +3094,11 @@
       "deflection_arcsec": 276.48,
       "pull_azimuth_deg": 146.2,
       "level_rise_m": -4.1093,
-      "above_cr1_level_m": -1481.72
+      "above_cr1_level_m": -1481.72,
+      "g_terrain_m_s2": 1.62459305,
+      "deflection_terrain_arcsec": 286.7,
+      "pull_azimuth_terrain_deg": 146.9,
+      "level_rise_terrain_m": -4.4064
      },
      {
       "dx_km": -8.0,
@@ -2562,7 +3110,11 @@
       "deflection_arcsec": 239.87,
       "pull_azimuth_deg": 148.1,
       "level_rise_m": -3.1575,
-      "above_cr1_level_m": -1062.421
+      "above_cr1_level_m": -1062.421,
+      "g_terrain_m_s2": 1.62400398,
+      "deflection_terrain_arcsec": 243.75,
+      "pull_azimuth_terrain_deg": 150.6,
+      "level_rise_terrain_m": -3.4144
      },
      {
       "dx_km": -6.0,
@@ -2574,7 +3126,11 @@
       "deflection_arcsec": 208.86,
       "pull_azimuth_deg": 156.7,
       "level_rise_m": -2.2352,
-      "above_cr1_level_m": -826.593
+      "above_cr1_level_m": -826.593,
+      "g_terrain_m_s2": 1.62372251,
+      "deflection_terrain_arcsec": 202.06,
+      "pull_azimuth_terrain_deg": 157.6,
+      "level_rise_terrain_m": -2.4619
      },
      {
       "dx_km": -4.0,
@@ -2586,7 +3142,11 @@
       "deflection_arcsec": 170.46,
       "pull_azimuth_deg": 167.6,
       "level_rise_m": -1.3047,
-      "above_cr1_level_m": -604.801
+      "above_cr1_level_m": -604.801,
+      "g_terrain_m_s2": 1.62361793,
+      "deflection_terrain_arcsec": 167.0,
+      "pull_azimuth_terrain_deg": 171.1,
+      "level_rise_terrain_m": -1.4954
      },
      {
       "dx_km": -2.0,
@@ -2598,7 +3158,11 @@
       "deflection_arcsec": 119.44,
       "pull_azimuth_deg": 171.8,
       "level_rise_m": -0.4903,
-      "above_cr1_level_m": -323.278
+      "above_cr1_level_m": -323.278,
+      "g_terrain_m_s2": 1.62340255,
+      "deflection_terrain_arcsec": 117.1,
+      "pull_azimuth_terrain_deg": 184.1,
+      "level_rise_terrain_m": -0.6038
      },
      {
       "dx_km": 0.0,
@@ -2610,7 +3174,11 @@
       "deflection_arcsec": 75.5,
       "pull_azimuth_deg": 159.9,
       "level_rise_m": 0.0,
-      "above_cr1_level_m": 0.0
+      "above_cr1_level_m": 0.0,
+      "g_terrain_m_s2": 1.62299936,
+      "deflection_terrain_arcsec": 76.23,
+      "pull_azimuth_terrain_deg": 160.9,
+      "level_rise_terrain_m": 0.0
      },
      {
       "dx_km": 2.0,
@@ -2622,7 +3190,11 @@
       "deflection_arcsec": 60.13,
       "pull_azimuth_deg": 131.7,
       "level_rise_m": 0.0851,
-      "above_cr1_level_m": -177.366
+      "above_cr1_level_m": -177.366,
+      "g_terrain_m_s2": 1.62312355,
+      "deflection_terrain_arcsec": 76.78,
+      "pull_azimuth_terrain_deg": 124.7,
+      "level_rise_terrain_m": 0.005
      },
      {
       "dx_km": 4.0,
@@ -2634,7 +3206,11 @@
       "deflection_arcsec": 69.7,
       "pull_azimuth_deg": 119.4,
       "level_rise_m": -0.1211,
-      "above_cr1_level_m": -344.311
+      "above_cr1_level_m": -344.311,
+      "g_terrain_m_s2": 1.62323412,
+      "deflection_terrain_arcsec": 76.88,
+      "pull_azimuth_terrain_deg": 124.4,
+      "level_rise_terrain_m": -0.274
      },
      {
       "dx_km": 6.0,
@@ -2646,7 +3222,11 @@
       "deflection_arcsec": 78.45,
       "pull_azimuth_deg": 121.2,
       "level_rise_m": -0.4743,
-      "above_cr1_level_m": -588.611
+      "above_cr1_level_m": -588.611,
+      "g_terrain_m_s2": 1.62349924,
+      "deflection_terrain_arcsec": 88.5,
+      "pull_azimuth_terrain_deg": 109.7,
+      "level_rise_terrain_m": -0.6916
      },
      {
       "dx_km": 8.0,
@@ -2658,7 +3238,11 @@
       "deflection_arcsec": 87.03,
       "pull_azimuth_deg": 114.3,
       "level_rise_m": -0.9776,
-      "above_cr1_level_m": -738.245
+      "above_cr1_level_m": -738.245,
+      "g_terrain_m_s2": 1.62374737,
+      "deflection_terrain_arcsec": 72.17,
+      "pull_azimuth_terrain_deg": 119.9,
+      "level_rise_terrain_m": -1.193
      },
      {
       "dx_km": 10.0,
@@ -2670,7 +3254,11 @@
       "deflection_arcsec": 108.29,
       "pull_azimuth_deg": 99.3,
       "level_rise_m": -1.7443,
-      "above_cr1_level_m": -520.312
+      "above_cr1_level_m": -520.312,
+      "g_terrain_m_s2": 1.62346206,
+      "deflection_terrain_arcsec": 101.14,
+      "pull_azimuth_terrain_deg": 109.5,
+      "level_rise_terrain_m": -1.8542
      },
      {
       "dx_km": -10.0,
@@ -2682,7 +3270,11 @@
       "deflection_arcsec": 299.98,
       "pull_azimuth_deg": 149.9,
       "level_rise_m": -6.1913,
-      "above_cr1_level_m": -1577.517
+      "above_cr1_level_m": -1577.517,
+      "g_terrain_m_s2": 1.6245118,
+      "deflection_terrain_arcsec": 307.12,
+      "pull_azimuth_terrain_deg": 150.5,
+      "level_rise_terrain_m": -6.53
      },
      {
       "dx_km": -8.0,
@@ -2694,7 +3286,11 @@
       "deflection_arcsec": 282.94,
       "pull_azimuth_deg": 152.7,
       "level_rise_m": -5.0987,
-      "above_cr1_level_m": -1430.845
+      "above_cr1_level_m": -1430.845,
+      "g_terrain_m_s2": 1.6241093,
+      "deflection_terrain_arcsec": 297.46,
+      "pull_azimuth_terrain_deg": 152.3,
+      "level_rise_terrain_m": -5.4
      },
      {
       "dx_km": -6.0,
@@ -2706,7 +3302,11 @@
       "deflection_arcsec": 265.04,
       "pull_azimuth_deg": 162.9,
       "level_rise_m": -3.964,
-      "above_cr1_level_m": -1068.384
+      "above_cr1_level_m": -1068.384,
+      "g_terrain_m_s2": 1.6237551,
+      "deflection_terrain_arcsec": 273.02,
+      "pull_azimuth_terrain_deg": 160.7,
+      "level_rise_terrain_m": -4.2291
      },
      {
       "dx_km": -4.0,
@@ -2718,7 +3318,11 @@
       "deflection_arcsec": 235.57,
       "pull_azimuth_deg": 171.5,
       "level_rise_m": -2.7571,
-      "above_cr1_level_m": -701.091
+      "above_cr1_level_m": -701.091,
+      "g_terrain_m_s2": 1.62359914,
+      "deflection_terrain_arcsec": 252.12,
+      "pull_azimuth_terrain_deg": 173.7,
+      "level_rise_terrain_m": -2.9516
      },
      {
       "dx_km": -2.0,
@@ -2730,7 +3334,11 @@
       "deflection_arcsec": 183.32,
       "pull_azimuth_deg": 171.6,
       "level_rise_m": -1.6601,
-      "above_cr1_level_m": -296.544
+      "above_cr1_level_m": -296.544,
+      "g_terrain_m_s2": 1.6233678,
+      "deflection_terrain_arcsec": 188.77,
+      "pull_azimuth_terrain_deg": 172.3,
+      "level_rise_terrain_m": -1.7505
      },
      {
       "dx_km": 0.0,
@@ -2742,7 +3350,11 @@
       "deflection_arcsec": 136.96,
       "pull_azimuth_deg": 161.2,
       "level_rise_m": -0.956,
-      "above_cr1_level_m": -166.332
+      "above_cr1_level_m": -166.332,
+      "g_terrain_m_s2": 1.62328202,
+      "deflection_terrain_arcsec": 142.99,
+      "pull_azimuth_terrain_deg": 157.2,
+      "level_rise_terrain_m": -1.0199
      },
      {
       "dx_km": 2.0,
@@ -2754,7 +3366,11 @@
       "deflection_arcsec": 117.5,
       "pull_azimuth_deg": 142.5,
       "level_rise_m": -0.7656,
-      "above_cr1_level_m": -331.423
+      "above_cr1_level_m": -331.423,
+      "g_terrain_m_s2": 1.62342375,
+      "deflection_terrain_arcsec": 120.26,
+      "pull_azimuth_terrain_deg": 139.5,
+      "level_rise_terrain_m": -0.9081
      },
      {
       "dx_km": 4.0,
@@ -2766,7 +3382,11 @@
       "deflection_arcsec": 119.66,
       "pull_azimuth_deg": 133.5,
       "level_rise_m": -0.9513,
-      "above_cr1_level_m": -511.295
+      "above_cr1_level_m": -511.295,
+      "g_terrain_m_s2": 1.62347635,
+      "deflection_terrain_arcsec": 122.51,
+      "pull_azimuth_terrain_deg": 128.4,
+      "level_rise_terrain_m": -1.1554
      },
      {
       "dx_km": 6.0,
@@ -2778,7 +3398,11 @@
       "deflection_arcsec": 121.13,
       "pull_azimuth_deg": 137.7,
       "level_rise_m": -1.2956,
-      "above_cr1_level_m": -650.637
+      "above_cr1_level_m": -650.637,
+      "g_terrain_m_s2": 1.62359048,
+      "deflection_terrain_arcsec": 126.06,
+      "pull_azimuth_terrain_deg": 137.5,
+      "level_rise_terrain_m": -1.5371
      },
      {
       "dx_km": 8.0,
@@ -2790,7 +3414,11 @@
       "deflection_arcsec": 119.84,
       "pull_azimuth_deg": 141.0,
       "level_rise_m": -1.7194,
-      "above_cr1_level_m": -793.472
+      "above_cr1_level_m": -793.472,
+      "g_terrain_m_s2": 1.62383783,
+      "deflection_terrain_arcsec": 124.86,
+      "pull_azimuth_terrain_deg": 145.0,
+      "level_rise_terrain_m": -1.9689
      },
      {
       "dx_km": 10.0,
@@ -2802,7 +3430,11 @@
       "deflection_arcsec": 116.34,
       "pull_azimuth_deg": 133.6,
       "level_rise_m": -2.288,
-      "above_cr1_level_m": -852.308
+      "above_cr1_level_m": -852.308,
+      "g_terrain_m_s2": 1.62393573,
+      "deflection_terrain_arcsec": 124.99,
+      "pull_azimuth_terrain_deg": 142.3,
+      "level_rise_terrain_m": -2.4997
      },
      {
       "dx_km": -10.0,
@@ -2814,7 +3446,11 @@
       "deflection_arcsec": 316.83,
       "pull_azimuth_deg": 153.7,
       "level_rise_m": -8.3925,
-      "above_cr1_level_m": -2108.725
+      "above_cr1_level_m": -2108.725,
+      "g_terrain_m_s2": 1.62490812,
+      "deflection_terrain_arcsec": 328.61,
+      "pull_azimuth_terrain_deg": 153.1,
+      "level_rise_terrain_m": -8.7787
      },
      {
       "dx_km": -8.0,
@@ -2826,7 +3462,11 @@
       "deflection_arcsec": 298.24,
       "pull_azimuth_deg": 157.7,
       "level_rise_m": -7.2028,
-      "above_cr1_level_m": -1763.066
+      "above_cr1_level_m": -1763.066,
+      "g_terrain_m_s2": 1.62427556,
+      "deflection_terrain_arcsec": 300.78,
+      "pull_azimuth_terrain_deg": 158.9,
+      "level_rise_terrain_m": -7.5603
      },
      {
       "dx_km": -6.0,
@@ -2838,7 +3478,11 @@
       "deflection_arcsec": 308.78,
       "pull_azimuth_deg": 168.7,
       "level_rise_m": -5.9334,
-      "above_cr1_level_m": -1653.331
+      "above_cr1_level_m": -1653.331,
+      "g_terrain_m_s2": 1.62407466,
+      "deflection_terrain_arcsec": 318.56,
+      "pull_azimuth_terrain_deg": 166.8,
+      "level_rise_terrain_m": -6.2682
      },
      {
       "dx_km": -4.0,
@@ -2850,7 +3494,11 @@
       "deflection_arcsec": 297.63,
       "pull_azimuth_deg": 175.9,
       "level_rise_m": -4.5672,
-      "above_cr1_level_m": -1214.336
+      "above_cr1_level_m": -1214.336,
+      "g_terrain_m_s2": 1.624004,
+      "deflection_terrain_arcsec": 322.25,
+      "pull_azimuth_terrain_deg": 175.9,
+      "level_rise_terrain_m": -4.8444
      },
      {
       "dx_km": -2.0,
@@ -2862,7 +3510,11 @@
       "deflection_arcsec": 241.9,
       "pull_azimuth_deg": 173.4,
       "level_rise_m": -3.3051,
-      "above_cr1_level_m": -599.06
+      "above_cr1_level_m": -599.06,
+      "g_terrain_m_s2": 1.6236415,
+      "deflection_terrain_arcsec": 263.82,
+      "pull_azimuth_terrain_deg": 175.0,
+      "level_rise_terrain_m": -3.4706
      },
      {
       "dx_km": 0.0,
@@ -2874,7 +3526,11 @@
       "deflection_arcsec": 197.46,
       "pull_azimuth_deg": 163.6,
       "level_rise_m": -2.4484,
-      "above_cr1_level_m": -441.846
+      "above_cr1_level_m": -441.846,
+      "g_terrain_m_s2": 1.62357339,
+      "deflection_terrain_arcsec": 197.56,
+      "pull_azimuth_terrain_deg": 160.2,
+      "level_rise_terrain_m": -2.5768
      },
      {
       "dx_km": 2.0,
@@ -2886,7 +3542,11 @@
       "deflection_arcsec": 172.86,
       "pull_azimuth_deg": 150.5,
       "level_rise_m": -2.1315,
-      "above_cr1_level_m": -457.336
+      "above_cr1_level_m": -457.336,
+      "g_terrain_m_s2": 1.62350391,
+      "deflection_terrain_arcsec": 174.11,
+      "pull_azimuth_terrain_deg": 151.0,
+      "level_rise_terrain_m": -2.2962
      },
      {
       "dx_km": 4.0,
@@ -2898,7 +3558,11 @@
       "deflection_arcsec": 164.51,
       "pull_azimuth_deg": 143.9,
       "level_rise_m": -2.2241,
-      "above_cr1_level_m": -600.521
+      "above_cr1_level_m": -600.521,
+      "g_terrain_m_s2": 1.62349121,
+      "deflection_terrain_arcsec": 165.39,
+      "pull_azimuth_terrain_deg": 141.5,
+      "level_rise_terrain_m": -2.4279
      },
      {
       "dx_km": 6.0,
@@ -2910,7 +3574,11 @@
       "deflection_arcsec": 159.6,
       "pull_azimuth_deg": 146.7,
       "level_rise_m": -2.4996,
-      "above_cr1_level_m": -799.2
+      "above_cr1_level_m": -799.2,
+      "g_terrain_m_s2": 1.62363567,
+      "deflection_terrain_arcsec": 160.88,
+      "pull_azimuth_terrain_deg": 144.3,
+      "level_rise_terrain_m": -2.7595
      },
      {
       "dx_km": 8.0,
@@ -2922,7 +3590,11 @@
       "deflection_arcsec": 160.84,
       "pull_azimuth_deg": 152.5,
       "level_rise_m": -2.842,
-      "above_cr1_level_m": -1076.777
+      "above_cr1_level_m": -1076.777,
+      "g_terrain_m_s2": 1.62399381,
+      "deflection_terrain_arcsec": 172.74,
+      "pull_azimuth_terrain_deg": 149.9,
+      "level_rise_terrain_m": -3.152
      },
      {
       "dx_km": 10.0,
@@ -2934,7 +3606,11 @@
       "deflection_arcsec": 159.4,
       "pull_azimuth_deg": 155.2,
       "level_rise_m": -3.2581,
-      "above_cr1_level_m": -1225.166
+      "above_cr1_level_m": -1225.166,
+      "g_terrain_m_s2": 1.62422849,
+      "deflection_terrain_arcsec": 173.44,
+      "pull_azimuth_terrain_deg": 157.4,
+      "level_rise_terrain_m": -3.5795
      },
      {
       "dx_km": -10.0,
@@ -2946,7 +3622,11 @@
       "deflection_arcsec": 320.76,
       "pull_azimuth_deg": 159.1,
       "level_rise_m": -10.5918,
-      "above_cr1_level_m": -2646.312
+      "above_cr1_level_m": -2646.312,
+      "g_terrain_m_s2": 1.62536866,
+      "deflection_terrain_arcsec": 337.37,
+      "pull_azimuth_terrain_deg": 159.8,
+      "level_rise_terrain_m": -11.0253
      },
      {
       "dx_km": -8.0,
@@ -2958,7 +3638,11 @@
       "deflection_arcsec": 294.44,
       "pull_azimuth_deg": 163.9,
       "level_rise_m": -9.3273,
-      "above_cr1_level_m": -2193.774
+      "above_cr1_level_m": -2193.774,
+      "g_terrain_m_s2": 1.62459942,
+      "deflection_terrain_arcsec": 308.27,
+      "pull_azimuth_terrain_deg": 163.0,
+      "level_rise_terrain_m": -9.7327
      },
      {
       "dx_km": -6.0,
@@ -2970,7 +3654,11 @@
       "deflection_arcsec": 308.1,
       "pull_azimuth_deg": 174.8,
       "level_rise_m": -7.9783,
-      "above_cr1_level_m": -1968.254
+      "above_cr1_level_m": -1968.254,
+      "g_terrain_m_s2": 1.62430292,
+      "deflection_terrain_arcsec": 313.36,
+      "pull_azimuth_terrain_deg": 171.8,
+      "level_rise_terrain_m": -8.365
      },
      {
       "dx_km": -4.0,
@@ -2982,7 +3670,11 @@
       "deflection_arcsec": 321.61,
       "pull_azimuth_deg": 180.8,
       "level_rise_m": -6.5508,
-      "above_cr1_level_m": -1701.714
+      "above_cr1_level_m": -1701.714,
+      "g_terrain_m_s2": 1.6243186,
+      "deflection_terrain_arcsec": 345.05,
+      "pull_azimuth_terrain_deg": 181.8,
+      "level_rise_terrain_m": -6.8942
      },
      {
       "dx_km": -2.0,
@@ -2994,7 +3686,11 @@
       "deflection_arcsec": 275.87,
       "pull_azimuth_deg": 176.4,
       "level_rise_m": -5.2346,
-      "above_cr1_level_m": -1029.491
+      "above_cr1_level_m": -1029.491,
+      "g_terrain_m_s2": 1.6239682,
+      "deflection_terrain_arcsec": 289.99,
+      "pull_azimuth_terrain_deg": 179.7,
+      "level_rise_terrain_m": -5.4794
      },
      {
       "dx_km": 0.0,
@@ -3006,7 +3702,11 @@
       "deflection_arcsec": 231.14,
       "pull_azimuth_deg": 167.2,
       "level_rise_m": -4.2972,
-      "above_cr1_level_m": -670.461
+      "above_cr1_level_m": -670.461,
+      "g_terrain_m_s2": 1.62364093,
+      "deflection_terrain_arcsec": 232.44,
+      "pull_azimuth_terrain_deg": 165.2,
+      "level_rise_terrain_m": -4.4773
      },
      {
       "dx_km": 2.0,
@@ -3018,7 +3718,11 @@
       "deflection_arcsec": 203.04,
       "pull_azimuth_deg": 157.5,
       "level_rise_m": -3.8547,
-      "above_cr1_level_m": -599.184
+      "above_cr1_level_m": -599.184,
+      "g_terrain_m_s2": 1.62346499,
+      "deflection_terrain_arcsec": 207.02,
+      "pull_azimuth_terrain_deg": 157.9,
+      "level_rise_terrain_m": -4.0331
      },
      {
       "dx_km": 4.0,
@@ -3030,7 +3734,11 @@
       "deflection_arcsec": 184.86,
       "pull_azimuth_deg": 152.6,
       "level_rise_m": -3.7971,
-      "above_cr1_level_m": -731.493
+      "above_cr1_level_m": -731.493,
+      "g_terrain_m_s2": 1.62349092,
+      "deflection_terrain_arcsec": 188.51,
+      "pull_azimuth_terrain_deg": 150.2,
+      "level_rise_terrain_m": -4.0162
      },
      {
       "dx_km": 6.0,
@@ -3042,7 +3750,11 @@
       "deflection_arcsec": 171.24,
       "pull_azimuth_deg": 152.9,
       "level_rise_m": -3.9398,
-      "above_cr1_level_m": -1036.883
+      "above_cr1_level_m": -1036.883,
+      "g_terrain_m_s2": 1.62377591,
+      "deflection_terrain_arcsec": 183.36,
+      "pull_azimuth_terrain_deg": 149.2,
+      "level_rise_terrain_m": -4.2367
      },
      {
       "dx_km": 8.0,
@@ -3054,7 +3766,11 @@
       "deflection_arcsec": 167.47,
       "pull_azimuth_deg": 155.2,
       "level_rise_m": -4.1805,
-      "above_cr1_level_m": -1414.283
+      "above_cr1_level_m": -1414.283,
+      "g_terrain_m_s2": 1.62419588,
+      "deflection_terrain_arcsec": 180.85,
+      "pull_azimuth_terrain_deg": 152.2,
+      "level_rise_terrain_m": -4.55
      },
      {
       "dx_km": 10.0,
@@ -3066,7 +3782,11 @@
       "deflection_arcsec": 171.54,
       "pull_azimuth_deg": 159.5,
       "level_rise_m": -4.4849,
-      "above_cr1_level_m": -1638.027
+      "above_cr1_level_m": -1638.027,
+      "g_terrain_m_s2": 1.62436366,
+      "deflection_terrain_arcsec": 181.07,
+      "pull_azimuth_terrain_deg": 160.2,
+      "level_rise_terrain_m": -4.8835
      },
      {
       "dx_km": -10.0,
@@ -3078,7 +3798,11 @@
       "deflection_arcsec": 320.18,
       "pull_azimuth_deg": 167.6,
       "level_rise_m": -12.7181,
-      "above_cr1_level_m": -3008.904
+      "above_cr1_level_m": -3008.904,
+      "g_terrain_m_s2": 1.62572104,
+      "deflection_terrain_arcsec": 324.92,
+      "pull_azimuth_terrain_deg": 168.9,
+      "level_rise_terrain_m": -13.1842
      },
      {
       "dx_km": -8.0,
@@ -3090,7 +3814,11 @@
       "deflection_arcsec": 286.79,
       "pull_azimuth_deg": 172.8,
       "level_rise_m": -11.3874,
-      "above_cr1_level_m": -2632.232
+      "above_cr1_level_m": -2632.232,
+      "g_terrain_m_s2": 1.62510331,
+      "deflection_terrain_arcsec": 288.55,
+      "pull_azimuth_terrain_deg": 174.0,
+      "level_rise_terrain_m": -11.822
      },
      {
       "dx_km": -6.0,
@@ -3102,7 +3830,11 @@
       "deflection_arcsec": 293.72,
       "pull_azimuth_deg": 182.6,
       "level_rise_m": -9.9806,
-      "above_cr1_level_m": -2293.497
+      "above_cr1_level_m": -2293.497,
+      "g_terrain_m_s2": 1.6246879,
+      "deflection_terrain_arcsec": 285.56,
+      "pull_azimuth_terrain_deg": 184.0,
+      "level_rise_terrain_m": -10.3842
      },
      {
       "dx_km": -4.0,
@@ -3114,7 +3846,11 @@
       "deflection_arcsec": 300.37,
       "pull_azimuth_deg": 186.3,
       "level_rise_m": -8.5336,
-      "above_cr1_level_m": -1893.59
+      "above_cr1_level_m": -1893.59,
+      "g_terrain_m_s2": 1.62450687,
+      "deflection_terrain_arcsec": 303.86,
+      "pull_azimuth_terrain_deg": 190.7,
+      "level_rise_terrain_m": -8.8889
      },
      {
       "dx_km": -2.0,
@@ -3126,7 +3862,11 @@
       "deflection_arcsec": 267.45,
       "pull_azimuth_deg": 180.5,
       "level_rise_m": -7.2177,
-      "above_cr1_level_m": -1255.444
+      "above_cr1_level_m": -1255.444,
+      "g_terrain_m_s2": 1.62408883,
+      "deflection_terrain_arcsec": 277.1,
+      "pull_azimuth_terrain_deg": 183.2,
+      "level_rise_terrain_m": -7.4941
      },
      {
       "dx_km": 0.0,
@@ -3138,7 +3878,11 @@
       "deflection_arcsec": 235.2,
       "pull_azimuth_deg": 171.6,
       "level_rise_m": -6.2482,
-      "above_cr1_level_m": -1004.893
+      "above_cr1_level_m": -1004.893,
+      "g_terrain_m_s2": 1.62384859,
+      "deflection_terrain_arcsec": 237.79,
+      "pull_azimuth_terrain_deg": 171.5,
+      "level_rise_terrain_m": -6.4764
      },
      {
       "dx_km": 2.0,
@@ -3150,7 +3894,11 @@
       "deflection_arcsec": 210.55,
       "pull_azimuth_deg": 163.9,
       "level_rise_m": -5.7024,
-      "above_cr1_level_m": -924.047
+      "above_cr1_level_m": -924.047,
+      "g_terrain_m_s2": 1.62368981,
+      "deflection_terrain_arcsec": 220.23,
+      "pull_azimuth_terrain_deg": 163.8,
+      "level_rise_terrain_m": -5.9299
      },
      {
       "dx_km": 4.0,
@@ -3162,7 +3910,11 @@
       "deflection_arcsec": 189.22,
       "pull_azimuth_deg": 161.0,
       "level_rise_m": -5.4824,
-      "above_cr1_level_m": -1080.055
+      "above_cr1_level_m": -1080.055,
+      "g_terrain_m_s2": 1.62383712,
+      "deflection_terrain_arcsec": 199.95,
+      "pull_azimuth_terrain_deg": 157.4,
+      "level_rise_terrain_m": -5.7559
      },
      {
       "dx_km": 6.0,
@@ -3174,7 +3926,11 @@
       "deflection_arcsec": 165.06,
       "pull_azimuth_deg": 160.7,
       "level_rise_m": -5.4553,
-      "above_cr1_level_m": -1395.493
+      "above_cr1_level_m": -1395.493,
+      "g_terrain_m_s2": 1.62427983,
+      "deflection_terrain_arcsec": 175.13,
+      "pull_azimuth_terrain_deg": 156.8,
+      "level_rise_terrain_m": -5.8045
      },
      {
       "dx_km": 8.0,
@@ -3186,7 +3942,11 @@
       "deflection_arcsec": 146.13,
       "pull_azimuth_deg": 156.7,
       "level_rise_m": -5.5605,
-      "above_cr1_level_m": -1697.808
+      "above_cr1_level_m": -1697.808,
+      "g_terrain_m_s2": 1.62467405,
+      "deflection_terrain_arcsec": 149.83,
+      "pull_azimuth_terrain_deg": 153.5,
+      "level_rise_terrain_m": -5.9684
      },
      {
       "dx_km": 10.0,
@@ -3198,7 +3958,11 @@
       "deflection_arcsec": 140.1,
       "pull_azimuth_deg": 155.6,
       "level_rise_m": -5.7565,
-      "above_cr1_level_m": -1833.711
+      "above_cr1_level_m": -1833.711,
+      "g_terrain_m_s2": 1.62460326,
+      "deflection_terrain_arcsec": 142.35,
+      "pull_azimuth_terrain_deg": 156.6,
+      "level_rise_terrain_m": -6.1884
      },
      {
       "dx_km": -10.0,
@@ -3210,7 +3974,11 @@
       "deflection_arcsec": 325.43,
       "pull_azimuth_deg": 176.9,
       "level_rise_m": -14.743,
-      "above_cr1_level_m": -3316.898
+      "above_cr1_level_m": -3316.898,
+      "g_terrain_m_s2": 1.62597974,
+      "deflection_terrain_arcsec": 334.62,
+      "pull_azimuth_terrain_deg": 177.3,
+      "level_rise_terrain_m": -15.2258
      },
      {
       "dx_km": -8.0,
@@ -3222,7 +3990,11 @@
       "deflection_arcsec": 297.61,
       "pull_azimuth_deg": 180.4,
       "level_rise_m": -13.3676,
-      "above_cr1_level_m": -2791.737
+      "above_cr1_level_m": -2791.737,
+      "g_terrain_m_s2": 1.62543316,
+      "deflection_terrain_arcsec": 304.33,
+      "pull_azimuth_terrain_deg": 182.4,
+      "level_rise_terrain_m": -13.8108
      },
      {
       "dx_km": -6.0,
@@ -3234,7 +4006,11 @@
       "deflection_arcsec": 295.67,
       "pull_azimuth_deg": 186.7,
       "level_rise_m": -11.9202,
-      "above_cr1_level_m": -2243.769
+      "above_cr1_level_m": -2243.769,
+      "g_terrain_m_s2": 1.62488861,
+      "deflection_terrain_arcsec": 300.19,
+      "pull_azimuth_terrain_deg": 188.7,
+      "level_rise_terrain_m": -12.3158
      },
      {
       "dx_km": -4.0,
@@ -3246,7 +4022,11 @@
       "deflection_arcsec": 286.42,
       "pull_azimuth_deg": 188.9,
       "level_rise_m": -10.4596,
-      "above_cr1_level_m": -1789.836
+      "above_cr1_level_m": -1789.836,
+      "g_terrain_m_s2": 1.62459893,
+      "deflection_terrain_arcsec": 289.95,
+      "pull_azimuth_terrain_deg": 190.5,
+      "level_rise_terrain_m": -10.8004
      },
      {
       "dx_km": -2.0,
@@ -3258,7 +4038,11 @@
       "deflection_arcsec": 257.49,
       "pull_azimuth_deg": 184.5,
       "level_rise_m": -9.1479,
-      "above_cr1_level_m": -1510.321
+      "above_cr1_level_m": -1510.321,
+      "g_terrain_m_s2": 1.62440526,
+      "deflection_terrain_arcsec": 253.57,
+      "pull_azimuth_terrain_deg": 189.1,
+      "level_rise_terrain_m": -9.4322
      },
      {
       "dx_km": 0.0,
@@ -3270,7 +4054,11 @@
       "deflection_arcsec": 226.75,
       "pull_azimuth_deg": 175.2,
       "level_rise_m": -8.1652,
-      "above_cr1_level_m": -1197.27
+      "above_cr1_level_m": -1197.27,
+      "g_terrain_m_s2": 1.62409238,
+      "deflection_terrain_arcsec": 227.88,
+      "pull_azimuth_terrain_deg": 173.8,
+      "level_rise_terrain_m": -8.4243
      },
      {
       "dx_km": 2.0,
@@ -3282,7 +4070,11 @@
       "deflection_arcsec": 212.22,
       "pull_azimuth_deg": 168.4,
       "level_rise_m": -7.5553,
-      "above_cr1_level_m": -1253.093
+      "above_cr1_level_m": -1253.093,
+      "g_terrain_m_s2": 1.62409946,
+      "deflection_terrain_arcsec": 213.51,
+      "pull_azimuth_terrain_deg": 166.8,
+      "level_rise_terrain_m": -7.8341
      },
      {
       "dx_km": 4.0,
@@ -3294,7 +4086,11 @@
       "deflection_arcsec": 202.05,
       "pull_azimuth_deg": 168.3,
       "level_rise_m": -7.2138,
-      "above_cr1_level_m": -1468.225
+      "above_cr1_level_m": -1468.225,
+      "g_terrain_m_s2": 1.62438049,
+      "deflection_terrain_arcsec": 205.33,
+      "pull_azimuth_terrain_deg": 164.0,
+      "level_rise_terrain_m": -7.5451
      },
      {
       "dx_km": 6.0,
@@ -3306,7 +4102,11 @@
       "deflection_arcsec": 184.21,
       "pull_azimuth_deg": 170.5,
       "level_rise_m": -7.0313,
-      "above_cr1_level_m": -1734.766
+      "above_cr1_level_m": -1734.766,
+      "g_terrain_m_s2": 1.62492809,
+      "deflection_terrain_arcsec": 187.76,
+      "pull_azimuth_terrain_deg": 168.6,
+      "level_rise_terrain_m": -7.4203
      },
      {
       "dx_km": 8.0,
@@ -3318,7 +4118,11 @@
       "deflection_arcsec": 158.56,
       "pull_azimuth_deg": 165.7,
       "level_rise_m": -6.9804,
-      "above_cr1_level_m": -1857.46
+      "above_cr1_level_m": -1857.46,
+      "g_terrain_m_s2": 1.62521806,
+      "deflection_terrain_arcsec": 159.57,
+      "pull_azimuth_terrain_deg": 164.6,
+      "level_rise_terrain_m": -7.4042
      },
      {
       "dx_km": 10.0,
@@ -3330,7 +4134,11 @@
       "deflection_arcsec": 137.34,
       "pull_azimuth_deg": 159.5,
       "level_rise_m": -7.0397,
-      "above_cr1_level_m": -1974.509
+      "above_cr1_level_m": -1974.509,
+      "g_terrain_m_s2": 1.62509135,
+      "deflection_terrain_arcsec": 133.03,
+      "pull_azimuth_terrain_deg": 158.7,
+      "level_rise_terrain_m": -7.4753
      }
     ],
     "summary": {
@@ -3355,7 +4163,99 @@
     }
    }
   },
-  "level_residual_m2_s2": 9.313225746154785e-10
+  "level_residual_m2_s2": 9.313225746154785e-10,
+  "terrain": {
+   "method": "residual terrain model (Forsberg 1984): LOLA 20 m / 80 m ground minus a Gaussian-smoothed copy with response 1/2 at degree 1199; exact prisms within 12 widths of the point and vertical line masses beyond, on a nested 640/320/80/20/5 m lattice",
+   "density_fit": {
+    "degrees": [
+     300,
+     600
+    ],
+    "values": 404,
+    "slope": 0.9883807834383364,
+    "correlation": 0.9897333549836868,
+    "density_kg_m3": 2520.3709977677577,
+    "grail_rms_mgal": 20.229022102575,
+    "terrain_rms_mgal": 20.2637675861878
+   },
+   "band_check": {
+    "degrees": [
+     600,
+     1199
+    ],
+    "values": 404,
+    "slope": 0.9045806278805367,
+    "correlation": 0.9067490612427149,
+    "density_kg_m3": 2306.6806010953687,
+    "grail_rms_mgal": 10.740141405276084,
+    "terrain_rms_mgal": 10.75067108934094
+   },
+   "density_kg_m3": 2520.3709977677577,
+   "density_range_kg_m3": [
+    2520.3709977677577,
+    2550.0
+   ],
+   "cr1": {
+    "g_m_s2": 1.62299936,
+    "deflection_arcsec": 76.234,
+    "pull_azimuth_deg": 160.88,
+    "terrain_adds_mgal": 29.894,
+    "terrain_pull_mgal": [
+     -0.777,
+     -0.906
+    ],
+    "ground_above_smoothed_m": 297.7,
+    "vertical_gradient_first_10m_mgal_per_m": -0.2604,
+    "resolution_check_mgal": -0.055
+   },
+   "sensitivity": [
+    {
+     "cutoff_degree": 1199,
+     "density_kg_m3": 2550.0,
+     "g_m_s2": 1.623002874,
+     "deflection_arcsec": 76.243,
+     "pull_azimuth_deg": 160.89
+    },
+    {
+     "cutoff_degree": 900,
+     "density_kg_m3": 2520.4,
+     "g_m_s2": 1.623097597,
+     "deflection_arcsec": 74.219,
+     "pull_azimuth_deg": 162.77
+    },
+    {
+     "cutoff_degree": 1500,
+     "density_kg_m3": 2520.4,
+     "g_m_s2": 1.622936088,
+     "deflection_arcsec": 77.02,
+     "pull_azimuth_deg": 159.84
+    }
+   ],
+   "maps": {
+    "base": {
+     "g_min": 1.62294389,
+     "g_max": 1.62389897,
+     "g_range_mgal": 95.5079999999997,
+     "deflection_min_arcsec": 5.65,
+     "deflection_max_arcsec": 188.77,
+     "level_rise_m": [
+      -1.7505,
+      0.3601
+     ]
+    },
+    "area": {
+     "g_min": 1.62299936,
+     "g_max": 1.62597974,
+     "g_range_mgal": 298.03800000001155,
+     "deflection_min_arcsec": 19.49,
+     "deflection_max_arcsec": 345.05,
+     "level_rise_m": [
+      -15.2258,
+      0.341
+     ]
+    }
+   }
+  }
  },
  "anomaly_grid_check": {
   "nodes": 120,
@@ -3386,5 +4286,5 @@
   "max_rel_diff_V": 0.0,
   "max_abs_diff_gr_m_s2": 2.4424906541753444e-15
  },
- "seconds": 47.9
+ "seconds": 96.8
 }

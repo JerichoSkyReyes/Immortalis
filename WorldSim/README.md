@@ -113,7 +113,24 @@ The checks reproduce the moment magnitudes, the fault's maximum magnitude and th
 
 For structural loads, gravity at CR1 is within 0.1% of the usual 1.62 m/s². Direction matters more. Liquids follow the level surface, and over a few kilometres it departs from LOLA's heights by metres. Pipes, tanks and drainage should be laid out on level heights. `outputs/gravity.json` lists them on a 500 m grid over the base footprint and a 2 km grid over the 20 × 20 km around it.
 
-The sums match pyshtools, an independent code, to rounding. That check ran once; WorldSim itself needs no numpy. Free-air anomalies match NASA's own GRGM1200L grid near the south pole with an RMS difference of 13.5 mGal on a 194 mGal signal. The grid is the local solution before NASA turned it into coefficients, a step that is not exact at the grid spacing. Two other NASA models from the same data, GRGM1200B and its topography-constrained twin (Goossens et al. 2020), agree at CR1 within 1.3 mGal and 0.6 arcsec. Their formal errors are larger, 14–28 mGal and 18–36 arcsec, and set the conservative band. The plumb line still moves with the model's finest degrees, so terrain smaller than 4.5 km matters ([T22b](TASKS.md)).
+The sums match pyshtools, an independent code, to rounding. That check ran once; WorldSim itself needs no numpy. Free-air anomalies match NASA's own GRGM1200L grid near the south pole with an RMS difference of 13.5 mGal on a 194 mGal signal. The grid is the local solution before NASA turned it into coefficients, a step that is not exact at the grid spacing. Two other NASA models from the same data, GRGM1200B and its topography-constrained twin (Goossens et al. 2020), agree at CR1 within 1.3 mGal and 0.6 arcsec. Their formal errors are larger, 14–28 mGal and 18–36 arcsec, and set the conservative band. The plumb line still moves with the model's finest degrees, so terrain smaller than 4.5 km matters; it is added below.
+
+### Terrain finer than GRAIL
+
+GRAIL misses hills, ridges and crater walls smaller than about 4.5 km. [T22b](TASKS.md) adds them with the residual terrain method (Forsberg 1984): the [module](worldsim/rtm.py) takes the rock between the LOLA 20 m and 80 m ground and a smoothed copy that keeps only what the model's degree 1199 resolves, over the 61 × 61 km around CR1. Columns near each point are exact prisms (Nagy et al. 2000); farther ones are vertical line masses. CR1 stands on a ridge, 298 m above the smoothed ground.
+
+The rock density comes from GRAIL itself. GRAIL and the terrain are passed through the same spectral window, degrees 300–600, where GRAIL is sharp. Over 202 points around CR1 their horizontal pulls then correlate at 0.99 and match at 2,520 kg/m³, next to the 2,550 GRAIL average for highland crust (Wieczorek et al. 2013). Next to GRAIL's cutoff, degrees 600–1199, the correlation is 0.91 and GRAIL carries 90% of the terrain's pull.
+
+| Quantity | GRAIL alone | With the finer terrain (use this) |
+|---|---:|---:|
+| Gravity at CR1 | 1.62270 m/s² | 1.62300 m/s² (+30 mGal) |
+| Plumb line at CR1 | 75 arcsec toward 160° | 76 arcsec toward 161° |
+| Change with height at CR1 | −0.226 mGal per metre | −0.260 mGal per metre (first 10 m up) |
+| Gravity across the base footprint | 1.62266–1.62407 m/s² | 1.62294–1.62390 m/s² |
+| Plumb line across the base footprint | 12–183 arcsec | 6–189 arcsec |
+| Level surface against LOLA's sphere | −1.66 to +0.47 m within 2 km; −14.7 to +0.4 m within 10 km | −1.75 to +0.36 m within 2 km; −15.2 to +0.3 m within 10 km |
+
+Changing the smoothing cutoff to degree 900 or 1500, or the density to 2,550, moves CR1's gravity by up to 10 mGal and its plumb line by up to 2 arcseconds. Using 5 m columns instead of 80 m ones next to CR1 changes its gravity by 0.06 mGal. Not included: buried density changes, boulders and anything smaller than the 20 m map, and the lower density of the top metres of regolith ([T22g](TASKS.md)).
 
 Run `python -m worldsim.gravity` to write `outputs/gravity.json`. `python -m worldsim.gravity --evidence --fetch` rebuilds the stored comparison in `evidence/gravity_cr1.json` (about 0.2 GB of downloads, one minute of computing).
 
