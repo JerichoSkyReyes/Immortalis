@@ -134,6 +134,25 @@ Changing the smoothing cutoff to degree 900 or 1500, or the density to 2,550, mo
 
 Run `python -m worldsim.gravity` to write `outputs/gravity.json`. `python -m worldsim.gravity --evidence --fetch` rebuilds the stored comparison in `evidence/gravity_cr1.json` (about 0.2 GB of downloads, one minute of computing).
 
+## Tidal stretch of the interior models
+
+Earth's tide stretches the Moon. GRAIL measures the extra gravity this adds (Love number k2) and LOLA how far the ground rises (h2). Mass and moment of inertia only say where the mass sits; k2 and h2 say how stiff the inside is. [T15c](TASKS.md) computes both for every interior model with a [solver](worldsim/love.py) for a layered, self-gravitating, compressible sphere with liquid layers (Takeuchi and Saito 1972; Saito 1974). Each [model](worldsim/moon_love.py) keeps its own densities and takes its stiffness from the seismic model VPREMOON (Garcia et al. 2011) at the same depth. The values are elastic: rock that does not creep. Over a month real rock creeps a little and stretches further, so the measured monthly k2 should be somewhat larger.
+
+| Model | Elastic k2 at 1738 km | vs measured monthly k2 | h2 |
+|---|---:|---:|---:|
+| VPREMOON with its own densities | 0.02234 | −7.1% | 0.0392 |
+| weber2011 | 0.02177 | −9.5% | 0.0381 |
+| weber2011, mantle fitted to mass and moment of inertia | 0.02171 | −9.8% | 0.0380 |
+| garcia2011 | 0.02218 | −7.8% | 0.0388 |
+| garcia2011, mantle fitted to mass and moment of inertia | 0.02224 | −7.6% | 0.0389 |
+| Measured | 0.024053 ± 0.00022 (GRAIL, Goossens et al. 2024) | | 0.0387 ± 0.0025 (LOLA, Thor et al. 2021) |
+
+Every model is stiffer than the measured monthly k2 by 7–10%, and its h2 agrees with LOLA within 0.3 sigma. The density models differ from each other by only 2.4% in k2, less than the unknown creep, so the tide cannot tell them apart; it tests stiffness instead. In the weber2011 model a soft layer at the base of the mantle (330–480 km from the centre) with the rigidities proposed in the literature, 25 or 35 GPa, raises k2 by 4.7% or 3.5%. Shear waves 5% slower everywhere would match the monthly k2 without creep. Published interior models that fit k2, h2, k3 and the tidal Q with creep have an elastic k2 of 0.0195–0.024 (Walterová et al. 2023), which includes every model here. Weber et al. (2011) give 0.0232 for their own seismic model, which has a slower partial-melt layer.
+
+The solver gives k2 = 3/2 for a fluid sphere, approaches Kelvin's solution for an incompressible solid as the bulk modulus grows, and agrees with TidalPy, an independent code, to 1e-8 on VPREMOON. That check ran once; WorldSim itself needs no numpy. The VPREMOON copy (SPECFEM3D_GLOBE) is fetched once, 3.5 kB. Its mantle and crust densities equal the Garcia et al. values the garcia2011 model was built from, which had only been relayed. Its crust-mantle step is at 28 km, while the models use 40 km ([T15e](TASKS.md)). Creep is the next step ([T15d](TASKS.md)).
+
+Run `python -m worldsim.moon_love` to write `outputs/moon_love.json`.
+
 ## Reproduce
 
 From this directory in a fresh checkout, run the following commands.

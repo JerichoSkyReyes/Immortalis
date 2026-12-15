@@ -39,6 +39,10 @@ The [three PDS LOLA products](evidence/lola_global.json) have 4, 8 and 16 pixels
 
 [The Garcia benchmark](outputs/garcia_benchmark.csv) uses 21 density nodes from the corrected profile and compares 17 radii for gravity and pressure. The largest discrepancies occur at the listed 1,467.1 km. Inverting those two readings separately gives radii near 1,461.69 km. This diagnostic leaves the published radius untouched. The ratio of fluid inertia to solid inertia also remains different from the tabulation in Williams et al. The T15 Garcia family and the corrected reference interpolation are separate models.
 
+## Tidal Love numbers
+
+The [tidal stretch](README.md#tidal-stretch-of-the-interior-models) step gives every density model the stiffness of VPREMOON at the same depth. Elastic k2 then lies between 0.0217 and 0.0223 at 1738 km, 7–10% below GRAIL's monthly value, and h2 within 0.3 sigma of LOLA. Fitting the mantle to mass and moment of inertia changes k2 by under 0.3%; the core choice changes it by about 2%. The tide therefore constrains mantle stiffness and creep, not the density scenarios. A soft basal layer of 25–35 GPa adds 3.5–4.7%, and 5% slower shear waves would close the gap elastically.
+
 ## Optional raw-data reproduction
 
     python -m worldsim.grail --fetch

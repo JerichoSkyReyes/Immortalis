@@ -6,7 +6,10 @@ The earlier list and completion notes are in [history/TASKS.md](history/TASKS.md
 - [ ] T3b Trace the Earth and Moon comparison moments and mean distance to original sources, keeping the different moment definitions separate.
 - [ ] T3c Investigate the legacy discrepancies among rounded mass references without replacing the GM/G convention.
 - [ ] T3d Resolve the historical JPL radius provenance. The LOLA volume and angular means alone do not account for the full difference.
-- [ ] T15b Determine which mantle and core scenarios survive independent seismic and tidal constraints, including a physical model of k2. Retain the Garcia outlier and fluid fraction as unresolved.
+- [ ] T15b Determine which mantle and core scenarios survive independent seismic and tidal constraints. Retain the Garcia outlier and fluid fraction as unresolved. The elastic k2 and h2 part is T15c; the density scenarios differ by only 2.4% in k2, so the tide alone does not separate them.
+- [x] T15c Compute the elastic tidal Love numbers k2 and h2 of every interior model with stiffness from the seismic model VPREMOON, and compare them with GRAIL's monthly k2 and LOLA's h2. See [tidal stretch](README.md#tidal-stretch-of-the-interior-models).
+- [ ] T15d Add creep (an Andrade or Maxwell mantle and a possible soft basal layer) so the models give the monthly k2, h2, k3 and tidal Q together, as Walterová et al. (2023) do, instead of only the elastic limit.
+- [ ] T15e Read Garcia et al. (2011) Table 6 directly. SPECFEM's copy puts the crust-mantle step at 28 km, while the WorldSim models and the paper's text use 40 km.
 - [ ] T4 Investigate the light element inventory of the derived Earth core.
 - [ ] T13 Confirm the bulk Earth composition table caption and the source IDs.
 - [ ] T5 Add sourced trace element data and monitor total untracked mass.

@@ -4172,11 +4172,11 @@
      600
     ],
     "values": 404,
-    "slope": 0.9883807834383364,
-    "correlation": 0.9897333549836868,
-    "density_kg_m3": 2520.3709977677577,
-    "grail_rms_mgal": 20.229022102575,
-    "terrain_rms_mgal": 20.2637675861878
+    "slope": 0.988380783,
+    "correlation": 0.989733355,
+    "density_kg_m3": 2520.370998,
+    "grail_rms_mgal": 20.229022,
+    "terrain_rms_mgal": 20.263768
    },
    "band_check": {
     "degrees": [
@@ -4184,15 +4184,15 @@
      1199
     ],
     "values": 404,
-    "slope": 0.9045806278805367,
-    "correlation": 0.9067490612427149,
-    "density_kg_m3": 2306.6806010953687,
-    "grail_rms_mgal": 10.740141405276084,
-    "terrain_rms_mgal": 10.75067108934094
+    "slope": 0.904580628,
+    "correlation": 0.906749061,
+    "density_kg_m3": 2306.680601,
+    "grail_rms_mgal": 10.740141,
+    "terrain_rms_mgal": 10.750671
    },
-   "density_kg_m3": 2520.3709977677577,
+   "density_kg_m3": 2520.370998,
    "density_range_kg_m3": [
-    2520.3709977677577,
+    2520.370998,
     2550.0
    ],
    "cr1": {
@@ -4286,5 +4286,5 @@
   "max_rel_diff_V": 0.0,
   "max_abs_diff_gr_m_s2": 2.4424906541753444e-15
  },
- "seconds": 96.8
+ "seconds": 87.9
 }

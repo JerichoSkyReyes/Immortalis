@@ -29,7 +29,7 @@ FOLDERS = [("history", "*.md"), ("worldsim", "*.py"), ("worldsim", "*.html.in"),
            ("data/moon_base", "*.csv"), ("data/moon_base", "*.py")]
 EXTRA = ["outputs/grail.json", "outputs/lola_global.json", "outputs/summary.json", "outputs/site_cr1.json", "outputs/site_cr1_clones.json", "outputs/regolith.json",
          "outputs/lunar_audit.json", "outputs/world.json", "outputs/thermal.json", "outputs/radiation.json", "outputs/seismic.json",
-         "outputs/gravity.json", "evidence/gravity_cr1.json"]
+         "outputs/gravity.json", "evidence/gravity_cr1.json", "outputs/moon_love.json", "evidence/moon_love.json"]
 # outputs/thermal_diviner_cr1.json holds per-patch detail. thermal.json keeps its summary, and
 # tools/thermal_validation.py retains that summary when the detail file is absent.
 

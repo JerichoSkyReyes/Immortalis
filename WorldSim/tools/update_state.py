@@ -56,6 +56,8 @@ def main():
         "worldsim/seismic.py": "Apollo shallow-moonquake record, published hazard and pseudo-static checks",
         "worldsim/gravity.py": "Local gravity at CR1 from NASA's GRAIL model GRGM1200L: plumb line, level surface, tides",
         "worldsim/rtm.py": "gravity of terrain finer than GRAIL (residual terrain, prisms and line masses)",
+        "worldsim/love.py": "elastic tidal Love numbers of a layered sphere with liquid layers",
+        "worldsim/moon_love.py": "k2 and h2 of the interior models with VPREMOON stiffness, against GRAIL and LOLA",
         "sim_context.py": "optional metadata validation, no dynamic coupling"
     })
     state["status"] = {
@@ -77,6 +79,7 @@ def main():
         "Radiation doses are published values. Recent models differ by 40-50% for cosmic rays.",
         "Moonquake shaking comes from one Earth-equation hazard study at Apollo 17; CR1 has no site calculation.",
         "Terrain finer than GRAIL is rock of one fitted density from 20 m maps; regolith and buried changes are not in it.",
+        "Tidal Love numbers are elastic; monthly creep is not modelled, so k2 cannot yet rank the interior models.",
         "The optional context export cannot update either simulation."
     ]
     from worldsim.grail import replay

@@ -50,7 +50,7 @@ def say(msg=""):
 
 
 def step_tests():
-    say("[1/10] Running tests ...")
+    say("[1/11] Running tests ...")
     stream = io.StringIO()
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"), top_level_dir=str(ROOT))
     res = unittest.TextTestRunner(stream=stream, verbosity=0).run(suite)
@@ -62,7 +62,7 @@ def step_tests():
 
 
 def step_model():
-    say("[2/10] Running the Earth and Moon model ...")
+    say("[2/11] Running the Earth and Moon model ...")
     from worldsim.report import run_all, write_outputs
     result = run_all()
     write_outputs(result, OUT)
@@ -71,15 +71,16 @@ def step_model():
 
 
 def step_data(assume_yes, allow_download):
-    say("[3/10] Checking NASA lunar maps ...")
+    say("[3/11] Checking NASA lunar maps ...")
     import fetch_maps
     missing = fetch_maps.needed(str(DATA))
     if not missing:
         say("      all present")
         return True
-    small = {"eph": 19, "grav": 36}
+    small = {"eph": 19, "grav": 36, "seis": 0}
     if all(m in small for m in missing):
-        size = f"about {sum(small[m] for m in missing)} MB"
+        total = sum(small[m] for m in missing)
+        size = f"about {total} MB" if total else "a few kB"
     else:
         size = "about 0.25 GB"
     say(f"      missing: {', '.join(missing)} ({size} from NASA, fetched once into data/nasa)")
@@ -103,7 +104,7 @@ def step_data(assume_yes, allow_download):
 
 
 def step_sunlight(have_data):
-    say("[4/10] South-pole sunlight check, including 20 years of real dated Sun (2 to 5 minutes) ...")
+    say("[4/11] South-pole sunlight check, including 20 years of real dated Sun (2 to 5 minutes) ...")
     if not have_data:
         say("      skipped (maps missing)")
         return None
@@ -117,7 +118,7 @@ def step_sunlight(have_data):
 
 
 def step_regolith(allow_download):
-    say("[5/10] Regolith (lunar soil) mechanics vs Apollo, Surveyor and Luna data ...")
+    say("[5/11] Regolith (lunar soil) mechanics vs Apollo, Surveyor and Luna data ...")
     import regolith_validation
     try:
         out = regolith_validation.run(str(DATA), out_dir=str(OUT), allow_download=allow_download)
@@ -130,7 +131,7 @@ def step_regolith(allow_download):
 
 
 def step_thermal(have_data, site=True):
-    say("[6/10] Ground temperatures day and night: checks, then CR1 2026-2045 (1-3 minutes) ...")
+    say("[6/11] Ground temperatures day and night: checks, then CR1 2026-2045 (1-3 minutes) ...")
     import thermal_validation
     try:
         out = thermal_validation.run(str(DATA) if (have_data and site) else str(DATA / "_none"), out_dir=str(OUT))
@@ -149,7 +150,7 @@ def step_thermal(have_data, site=True):
 
 
 def step_radiation():
-    say("[7/10] Radiation dose against regolith cover (published results) ...")
+    say("[7/11] Radiation dose against regolith cover (published results) ...")
     from worldsim import radiation
     try:
         out = radiation.report()
@@ -167,7 +168,7 @@ def step_radiation():
 
 
 def step_seismic():
-    say("[8/10] Moonquake loads (Apollo record and published hazard results) ...")
+    say("[8/11] Moonquake loads (Apollo record and published hazard results) ...")
     from worldsim import seismic
     try:
         out = seismic.report()
@@ -185,7 +186,7 @@ def step_seismic():
 
 
 def step_gravity(live=True):
-    say("[9/10] Local gravity at CR1 from NASA's GRAIL model and the finer terrain (about a minute) ...")
+    say("[9/11] Local gravity at CR1 from NASA's GRAIL model and the finer terrain (about a minute) ...")
     from worldsim import gravity
     try:
         out = gravity.report(str(DATA), live=live)
@@ -203,6 +204,25 @@ def step_gravity(live=True):
     if t:
         say(f"      with the finer terrain ({t['density_kg_m3']:.0f} kg/m^3 fitted to GRAIL): g {t['cr1']['g_m_s2']:.5f} m/s^2, "
             f"plumb line {t['cr1']['deflection_arcsec']:.0f} arcsec")
+    return out
+
+
+def step_love(live=True):
+    say("[10/11] The Moon's tidal stretch (k2, h2) for the interior models ...")
+    from worldsim import moon_love
+    try:
+        out = moon_love.report(str(DATA), live=live)
+        OUT.mkdir(exist_ok=True)
+        (OUT / "moon_love.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\r\n")
+    except Exception as exc:
+        say(f"      failed: {exc}")
+        return None
+    bad = [c["check"] for c in out["checks"] if not c["ok"]]
+    say(f"      {len(out['checks'])} checks, {len(bad)} failed ({out['computed']})")
+    ks = [s["k2_at_1738km"] for s in out["scenarios"]]
+    say(f"      elastic k2 {min(ks):.4f}-{max(ks):.4f} against the measured monthly {out['measured']['k2_monthly_at_1738km']:.4f}; "
+        f"h2 {min(s['h2'] for s in out['scenarios']):.4f}-{max(s['h2'] for s in out['scenarios']):.4f} against "
+        f"{out['measured']['h2']:.4f}")
     return out
 
 
@@ -563,7 +583,55 @@ def gravity_section(gd):
     return parts
 
 
-def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismic=None, gravity=None):
+def love_section(ld):
+    """HTML for the tidal Love number step (task T15b)."""
+    parts = ["<h2>The Moon's tidal stretch and the interior models</h2>"]
+    if ld is None:
+        return parts + ["<p class='warn'>Not run.</p>"]
+    ms = ld["measured"]
+    sc = ld["scenarios"]
+    ks = [x["k2_at_1738km"] for x in sc]
+    parts.append("<p>Earth's tide stretches the Moon. GRAIL measures the extra gravity this adds (Love number k2) and "
+                 "LOLA how far the ground rises (h2). Mass and moment of inertia only say where the mass sits; k2 and h2 "
+                 "say how stiff the inside is. Each interior model keeps its own densities and takes its stiffness from "
+                 "the seismic model VPREMOON (Garcia et al. 2011) at the same depth. These are elastic values, for rock "
+                 "that does not creep; over a month real rock creeps a little and stretches more. Numbers from "
+                 f"{html.escape(ld['computed'])}.</p>")
+    parts.append("<table>" + _row(["Model", "Elastic k2 (at 1738 km)", "vs measured monthly k2", "h2", "vs measured h2"], True))
+    for x in sc:
+        extra = ""
+        if x.get("mantle_density_kg_m3"):
+            extra = f" <span class='muted'>(mantle {x['mantle_density_kg_m3'][0]:,.0f} to {x['mantle_density_kg_m3'][1]:,.0f} kg/m³)</span>"
+        parts.append(_row([html.escape(x["model"]) + extra, f"{x['k2_at_1738km']:.5f}", f"{x['k2_vs_monthly_pct']:+.1f}%",
+                           f"{x['h2']:.4f}", f"{x['h2_vs_measured_sigma']:+.1f} σ"]))
+    parts.append(_row(["<b>Measured</b>", f"{ms['k2_monthly_at_1738km']:.5f} ± {ms['k2_sigma']:.5f} (GRAIL, monthly)", "",
+                       f"{ms['h2']:.4f} ± {ms['h2_sigma']:.4f} (LOLA)", ""]) + "</table>")
+    sv = ld["sensitivity"]
+    bl = sv["basal_layer"]
+    sm = sv["slower_mantle"]
+    parts.append(f"<p>All models are {abs(max(x['k2_vs_monthly_pct'] for x in sc)):.0f}–{abs(min(x['k2_vs_monthly_pct'] for x in sc)):.0f}% "
+                 "stiffer than the measured monthly k2, and their h2 agrees with LOLA within its error. The density models "
+                 f"differ from each other by only {100 * (max(ks) / min(ks) - 1):.1f}% in k2, so the tide cannot tell them apart; it "
+                 "tests the stiffness instead. In the weber2011 model a soft layer at the base of the mantle "
+                 f"({bl[0]['r_in_km']:.0f}–{bl[0]['r_out_km']:.0f} km from the centre) with the rigidities proposed in the literature "
+                 + ", ".join(f"{b['shear_modulus_gpa']:.0f} GPa gives k2 {b['k2_at_1738km']:.5f}" for b in bl)
+                 + f"; shear waves {abs(sm[0]['vs_change_pct']):.0f}% slower everywhere give {sm[0]['k2_at_1738km']:.5f}, and "
+                 f"{abs(sv['vs_change_to_match_monthly_pct']):.0f}% slower match the monthly value. Published interior models "
+                 "that fit the tides with creep have an elastic k2 of "
+                 f"{ms['k2_elastic_range_of_fitted_models'][0]}–{ms['k2_elastic_range_of_fitted_models'][1]} (Walterová et al. 2023), "
+                 f"which includes every model here. Weber et al. (2011) give {ld['comparison']['weber2011_elastic_k2_published']} for "
+                 "their own seismic model, which has a slower partial-melt layer.</p>")
+    parts.append("<table>" + _row(["Check", "Value", "Expected", "Result"], True))
+    for ch in ld["checks"]:
+        verdict = "<span class='ok'>passed</span>" if ch["ok"] else "<span class='bad'>failed</span>"
+        note = f"<br><span class='muted'>{html.escape(ch['note'])}</span>" if ch.get("note") else ""
+        parts.append(_row([html.escape(ch["check"]) + note, html.escape(str(ch["value"])),
+                           html.escape(str(ch["expected"])), verdict]))
+    parts.append("</table><ul class='muted'>" + "".join(f"<li>{html.escape(x)}</li>" for x in ld["limits"]) + "</ul>")
+    return parts
+
+
+def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismic=None, gravity=None, love=None):
     from worldsim.constants import (GM_EARTH_M3_S2, GM_MOON_M3_S2, M_MOON_KG, R_MOON_M,
                                     surface_gravity_from_gm, moon_i_mr2_grail_at)
     e, m, s = model["earth"], model["moon"], model["earth_moon_system"]
@@ -734,6 +802,7 @@ def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismi
     parts.extend(radiation_section(radiation))
     parts.extend(seismic_section(seismic))
     parts.extend(gravity_section(gravity))
+    parts.extend(love_section(love))
 
     tasks = []
     tp = ROOT / "TASKS.md"
@@ -767,10 +836,11 @@ def main(argv):
     rad = step_radiation()
     quake = step_seismic()
     grav = step_gravity(live="--quick" not in argv)
-    say("[10/10] Writing results page ...")
+    tides = step_love(live="--quick" not in argv)
+    say("[11/11] Writing results page ...")
     OUT.mkdir(exist_ok=True)
     page = OUT / "report.html"
-    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake, grav), encoding="utf-8", newline="\r\n")
+    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake, grav, tides), encoding="utf-8", newline="\r\n")
     say(f"      {page}")
     if "--no-open" not in argv:
         webbrowser.open(page.as_uri())

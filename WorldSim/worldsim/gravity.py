@@ -616,10 +616,11 @@ def band_fit(model, T, pts, lo, hi):
     ma, mb = sum(a) / len(a), sum(b) / len(b)
     corr = sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(
         sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b))
-    return {"degrees": [lo, hi], "values": len(a), "slope": k, "correlation": corr,
-            "density_kg_m3": k * rtm.RHO,
-            "grail_rms_mgal": math.sqrt(sum(x * x for x in a) / len(a)) / MGAL,
-            "terrain_rms_mgal": math.sqrt(sum(y * y for y in b) / len(b)) / MGAL}
+    # rounded so that Windows and Linux write the same file (the sums differ in the 16th digit)
+    return {"degrees": [lo, hi], "values": len(a), "slope": round(k, 9), "correlation": round(corr, 9),
+            "density_kg_m3": round(k * rtm.RHO, 6),
+            "grail_rms_mgal": round(math.sqrt(sum(x * x for x in a) / len(a)) / MGAL, 6),
+            "terrain_rms_mgal": round(math.sqrt(sum(y * y for y in b) / len(b)) / MGAL, 6)}
 
 
 def _combine(T, x, y, h, ge, gn, gu, n=1199):
