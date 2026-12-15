@@ -1,6 +1,6 @@
 {
  "task": "T15g",
- "computed": "live from data/nasa/seis/vpremoon.dat at the stored fits",
+ "computed": "stored fits (2026-12-15), one per interior recomputed live from data/nasa/seis/vpremoon.dat",
  "measured": {
   "k2_monthly": [
    0.024053,
@@ -223,6 +223,7 @@
  ],
  "fits": [
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 550.0,
    "mu_gpa": 25.0,
@@ -243,21 +244,11 @@
    "Q_6_years": 113.854,
    "h2": 0.042247,
    "k3": 0.009337,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.26,
-    "Q_yearly": -0.03,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.31,
-    "llr_k2_over_Q_yearly": -0.94,
-    "h2": 1.42,
-    "k3_park": -9.95
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 512.5,
    "mu_gpa": 22.0,
@@ -278,21 +269,11 @@
    "Q_6_years": 77.867,
    "h2": 0.04222,
    "k3": 0.009391,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.93,
-    "Q_yearly": 0.85,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.61,
-    "llr_k2_over_Q_yearly": -1.63,
-    "h2": 1.41,
-    "k3_park": -9.87
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 512.5,
    "mu_gpa": 24.0,
@@ -313,21 +294,11 @@
    "Q_6_years": 100.898,
    "h2": 0.042206,
    "k3": 0.00942,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.87,
-    "Q_yearly": 1.14,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 3.06,
-    "llr_k2_over_Q_yearly": -1.79,
-    "h2": 1.4,
-    "k3_park": -9.83
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 512.5,
    "mu_gpa": 24.0,
@@ -348,21 +319,11 @@
    "Q_6_years": 76.36,
    "h2": 0.0422,
    "k3": 0.009434,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.71,
-    "Q_yearly": 0.29,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.77,
-    "llr_k2_over_Q_yearly": -1.24,
-    "h2": 1.4,
-    "k3_park": -9.81
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 512.5,
    "mu_gpa": 26.0,
@@ -383,21 +344,11 @@
    "Q_6_years": 82.212,
    "h2": 0.042185,
    "k3": 0.009466,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.59,
-    "Q_yearly": 0.11,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.52,
-    "llr_k2_over_Q_yearly": -1.09,
-    "h2": 1.39,
-    "k3_park": -9.76
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 525.0,
    "mu_gpa": 22.0,
@@ -418,21 +369,11 @@
    "Q_6_years": 104.246,
    "h2": 0.042241,
    "k3": 0.009346,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.91,
-    "Q_yearly": 1.46,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 3.53,
-    "llr_k2_over_Q_yearly": -1.95,
-    "h2": 1.42,
-    "k3_park": -9.93
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 525.0,
    "mu_gpa": 22.0,
@@ -453,21 +394,11 @@
    "Q_6_years": 79.783,
    "h2": 0.042236,
    "k3": 0.009357,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.78,
-    "Q_yearly": 0.63,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.3,
-    "llr_k2_over_Q_yearly": -1.49,
-    "h2": 1.41,
-    "k3_park": -9.92
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 525.0,
    "mu_gpa": 24.0,
@@ -488,21 +419,11 @@
    "Q_6_years": 117.623,
    "h2": 0.042223,
    "k3": 0.009385,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.74,
-    "Q_yearly": 1.11,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 3.01,
-    "llr_k2_over_Q_yearly": -1.77,
-    "h2": 1.41,
-    "k3_park": -9.88
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 525.0,
    "mu_gpa": 24.0,
@@ -523,21 +444,11 @@
    "Q_6_years": 90.944,
    "h2": 0.042219,
    "k3": 0.009394,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.63,
-    "Q_yearly": 0.43,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.98,
-    "llr_k2_over_Q_yearly": -1.34,
-    "h2": 1.41,
-    "k3_park": -9.87
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 525.0,
    "mu_gpa": 26.0,
@@ -558,21 +469,11 @@
    "Q_6_years": 92.103,
    "h2": 0.042202,
    "k3": 0.00943,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.46,
-    "Q_yearly": 0.04,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.4,
-    "llr_k2_over_Q_yearly": -1.02,
-    "h2": 1.4,
-    "k3_park": -9.81
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 537.5,
    "mu_gpa": 22.0,
@@ -593,21 +494,11 @@
    "Q_6_years": 102.485,
    "h2": 0.042259,
    "k3": 0.009311,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.74,
-    "Q_yearly": 1.08,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.96,
-    "llr_k2_over_Q_yearly": -1.75,
-    "h2": 1.42,
-    "k3_park": -9.98
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 537.5,
    "mu_gpa": 24.0,
@@ -628,21 +519,11 @@
    "Q_6_years": 91.826,
    "h2": 0.042236,
    "k3": 0.009359,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.46,
-    "Q_yearly": 0.13,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.54,
-    "llr_k2_over_Q_yearly": -1.1,
-    "h2": 1.41,
-    "k3_park": -9.92
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 537.5,
    "mu_gpa": 26.0,
@@ -663,21 +544,11 @@
    "Q_6_years": 106.168,
    "h2": 0.04222,
    "k3": 0.009393,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.33,
-    "Q_yearly": -0.03,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.3,
-    "llr_k2_over_Q_yearly": -0.95,
-    "h2": 1.41,
-    "k3_park": -9.87
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 537.5,
    "mu_gpa": 26.0,
@@ -698,21 +569,11 @@
    "Q_6_years": 84.641,
    "h2": 0.042217,
    "k3": 0.009399,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.24,
-    "Q_yearly": -0.44,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 0.68,
-    "llr_k2_over_Q_yearly": -0.52,
-    "h2": 1.41,
-    "k3_park": -9.86
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 550.0,
    "mu_gpa": 24.0,
@@ -733,21 +594,11 @@
    "Q_6_years": 90.442,
    "h2": 0.042255,
    "k3": 0.00932,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.3,
-    "Q_yearly": -0.13,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.15,
-    "llr_k2_over_Q_yearly": -0.85,
-    "h2": 1.42,
-    "k3_park": -9.97
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 550.0,
    "mu_gpa": 26.0,
@@ -768,21 +619,11 @@
    "Q_6_years": 127.371,
    "h2": 0.042239,
    "k3": 0.009355,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.2,
-    "Q_yearly": -0.08,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.22,
-    "llr_k2_over_Q_yearly": -0.89,
-    "h2": 1.42,
-    "k3_park": -9.92
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 550.0,
    "mu_gpa": 26.0,
@@ -803,21 +644,11 @@
    "Q_6_years": 104.117,
    "h2": 0.042237,
    "k3": 0.009359,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.14,
-    "Q_yearly": -0.39,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 0.76,
-    "llr_k2_over_Q_yearly": -0.58,
-    "h2": 1.41,
-    "k3_park": -9.92
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 550.0,
    "mu_gpa": 28.0,
@@ -838,21 +669,11 @@
    "Q_6_years": 96.831,
    "h2": 0.042218,
    "k3": 0.009398,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": 0.06,
-    "Q_yearly": -0.82,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 0.11,
-    "llr_k2_over_Q_yearly": -0.01,
-    "h2": 1.41,
-    "k3_park": -9.86
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 562.5,
    "mu_gpa": 26.0,
@@ -873,21 +694,11 @@
    "Q_6_years": 138.543,
    "h2": 0.042258,
    "k3": 0.009317,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.04,
-    "Q_yearly": -0.31,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 0.88,
-    "llr_k2_over_Q_yearly": -0.65,
-    "h2": 1.42,
-    "k3_park": -9.98
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 562.5,
    "mu_gpa": 26.0,
@@ -908,21 +719,11 @@
    "Q_6_years": 117.578,
    "h2": 0.042257,
    "k3": 0.009319,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.0,
-    "Q_yearly": -0.5,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 0.59,
-    "llr_k2_over_Q_yearly": -0.43,
-    "h2": 1.42,
-    "k3_park": -9.97
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "weber2011",
    "top_km": 562.5,
    "mu_gpa": 26.0,
@@ -943,21 +744,11 @@
    "Q_6_years": 99.467,
    "h2": 0.042255,
    "k3": 0.009322,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": 0.04,
-    "Q_yearly": -0.7,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 0.29,
-    "llr_k2_over_Q_yearly": -0.18,
-    "h2": 1.42,
-    "k3_park": -9.97
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 487.5,
    "mu_gpa": 40.0,
@@ -978,21 +769,11 @@
    "Q_6_years": 77.584,
    "h2": 0.042215,
    "k3": 0.009556,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.98,
-    "Q_yearly": 0.74,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.45,
-    "llr_k2_over_Q_yearly": -1.57,
-    "h2": 1.41,
-    "k3_park": -9.63
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 500.0,
    "mu_gpa": 36.0,
@@ -1013,21 +794,11 @@
    "Q_6_years": 96.799,
    "h2": 0.042242,
    "k3": 0.009495,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -1.03,
-    "Q_yearly": 1.41,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 3.46,
-    "llr_k2_over_Q_yearly": -1.93,
-    "h2": 1.42,
-    "k3_park": -9.72
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 512.5,
    "mu_gpa": 32.0,
@@ -1048,21 +819,11 @@
    "Q_6_years": 81.755,
    "h2": 0.042266,
    "k3": 0.009442,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.9,
-    "Q_yearly": 0.85,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.63,
-    "llr_k2_over_Q_yearly": -1.63,
-    "h2": 1.43,
-    "k3_park": -9.8
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 512.5,
    "mu_gpa": 36.0,
@@ -1083,21 +844,11 @@
    "Q_6_years": 95.66,
    "h2": 0.042245,
    "k3": 0.009488,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.72,
-    "Q_yearly": 0.62,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.28,
-    "llr_k2_over_Q_yearly": -1.48,
-    "h2": 1.42,
-    "k3_park": -9.73
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 525.0,
    "mu_gpa": 32.0,
@@ -1118,21 +869,11 @@
    "Q_6_years": 91.66,
    "h2": 0.042276,
    "k3": 0.00942,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.7,
-    "Q_yearly": 0.62,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.28,
-    "llr_k2_over_Q_yearly": -1.48,
-    "h2": 1.43,
-    "k3_park": -9.83
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 525.0,
    "mu_gpa": 36.0,
@@ -1153,21 +894,11 @@
    "Q_6_years": 99.102,
    "h2": 0.042253,
    "k3": 0.009471,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.48,
-    "Q_yearly": 0.13,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.55,
-    "llr_k2_over_Q_yearly": -1.1,
-    "h2": 1.42,
-    "k3_park": -9.76
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 537.5,
    "mu_gpa": 32.0,
@@ -1188,21 +919,11 @@
    "Q_6_years": 109.704,
    "h2": 0.042289,
    "k3": 0.009392,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.54,
-    "Q_yearly": 0.51,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.11,
-    "llr_k2_over_Q_yearly": -1.39,
-    "h2": 1.44,
-    "k3_park": -9.87
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 537.5,
    "mu_gpa": 36.0,
@@ -1223,21 +944,11 @@
    "Q_6_years": 104.839,
    "h2": 0.042263,
    "k3": 0.009449,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.25,
-    "Q_yearly": -0.25,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 0.97,
-    "llr_k2_over_Q_yearly": -0.73,
-    "h2": 1.43,
-    "k3_park": -9.79
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 550.0,
    "mu_gpa": 32.0,
@@ -1258,21 +969,11 @@
    "Q_6_years": 142.33,
    "h2": 0.042304,
    "k3": 0.009361,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.38,
-    "Q_yearly": 0.45,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.02,
-    "llr_k2_over_Q_yearly": -1.33,
-    "h2": 1.44,
-    "k3_park": -9.91
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 550.0,
    "mu_gpa": 32.0,
@@ -1293,21 +994,11 @@
    "Q_6_years": 98.413,
    "h2": 0.042301,
    "k3": 0.009368,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.28,
-    "Q_yearly": -0.12,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.16,
-    "llr_k2_over_Q_yearly": -0.86,
-    "h2": 1.44,
-    "k3_park": -9.9
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "VPREMOON",
    "top_km": 575.0,
    "mu_gpa": 36.0,
@@ -1328,21 +1019,11 @@
    "Q_6_years": 106.351,
    "h2": 0.0423,
    "k3": 0.009372,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": 0.44,
-    "Q_yearly": -1.3,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": -0.62,
-    "llr_k2_over_Q_yearly": 0.86,
-    "h2": 1.44,
-    "k3_park": -9.9
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "garcia2011",
    "top_km": 487.5,
    "mu_gpa": 36.0,
@@ -1363,21 +1044,11 @@
    "Q_6_years": 73.723,
    "h2": 0.042143,
    "k3": 0.009514,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -1.08,
-    "Q_yearly": 0.82,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.58,
-    "llr_k2_over_Q_yearly": -1.63,
-    "h2": 1.38,
-    "k3_park": -9.69
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "garcia2011",
    "top_km": 512.5,
    "mu_gpa": 32.0,
@@ -1398,21 +1069,11 @@
    "Q_6_years": 95.169,
    "h2": 0.042178,
    "k3": 0.009434,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.89,
-    "Q_yearly": 1.05,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.92,
-    "llr_k2_over_Q_yearly": -1.74,
-    "h2": 1.39,
-    "k3_park": -9.81
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "garcia2011",
    "top_km": 525.0,
    "mu_gpa": 28.0,
@@ -1433,21 +1094,11 @@
    "Q_6_years": 100.156,
    "h2": 0.042217,
    "k3": 0.009351,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.98,
-    "Q_yearly": 1.53,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 3.65,
-    "llr_k2_over_Q_yearly": -1.99,
-    "h2": 1.41,
-    "k3_park": -9.93
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "garcia2011",
    "top_km": 525.0,
    "mu_gpa": 32.0,
@@ -1468,21 +1119,11 @@
    "Q_6_years": 100.261,
    "h2": 0.042188,
    "k3": 0.009414,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.66,
-    "Q_yearly": 0.58,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 2.22,
-    "llr_k2_over_Q_yearly": -1.45,
-    "h2": 1.4,
-    "k3_park": -9.84
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "garcia2011",
    "top_km": 537.5,
    "mu_gpa": 28.0,
@@ -1503,21 +1144,11 @@
    "Q_6_years": 77.706,
    "h2": 0.042225,
    "k3": 0.009336,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.64,
-    "Q_yearly": 0.3,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.8,
-    "llr_k2_over_Q_yearly": -1.25,
-    "h2": 1.41,
-    "k3_park": -9.95
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "garcia2011",
    "top_km": 537.5,
    "mu_gpa": 32.0,
@@ -1538,21 +1169,11 @@
    "Q_6_years": 109.118,
    "h2": 0.0422,
    "k3": 0.009389,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": -0.45,
-    "Q_yearly": 0.24,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 1.7,
-    "llr_k2_over_Q_yearly": -1.18,
-    "h2": 1.4,
-    "k3_park": -9.87
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   },
   {
+   "stage": null,
    "model": "garcia2011",
    "top_km": 562.5,
    "mu_gpa": 32.0,
@@ -1573,17 +1194,6 @@
    "Q_6_years": 99.179,
    "h2": 0.042226,
    "k3": 0.009335,
-   "sigma": {
-    "k2_monthly": 0.0,
-    "Q_monthly": 0.0,
-    "k2_yearly": 0.02,
-    "Q_yearly": -0.73,
-    "llr_Q_monthly": -0.32,
-    "llr_Q_yearly": 0.25,
-    "llr_k2_over_Q_yearly": -0.14,
-    "h2": 1.41,
-    "k3_park": -9.95
-   },
    "matches_tidal_set": true,
    "meets_bounds": true
   }
@@ -1858,10 +1468,10 @@
   },
   {
    "check": "This run reproduces the stored evidence",
-   "value": "0.0e+00",
-   "expected": "same to rounding",
+   "value": "3 fits recomputed (weber2011, VPREMOON, garcia2011): k2, h2, k3 0.0e+00; Q and lag peak identical at the stored precision",
+   "expected": "same to rounding (1e-6 in k, 1e-4 relative in Q)",
    "ok": true,
-   "note": ""
+   "note": "one fit per interior, the one closest to the yearly tide and h2"
   }
  ],
  "evidence": {

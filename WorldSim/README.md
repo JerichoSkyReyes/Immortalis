@@ -188,7 +188,7 @@ The passing layers lie inside the 16th–84th percentiles of Goossens et al.'s s
 
 Only the Andrade time times the mantle viscosity acts between a fortnight and 6 years: refitting with an Andrade time 100 times shorter or longer moves the fitted mantle viscosity by 2 decades and changes no prediction. The fitted mantle viscosities (10^25–10^31 Pa s) therefore stand for little transient creep, not for a stiff mantle in flow. The scan uses 10 km radial steps; every passing fit was refitted with 1 km steps and agrees to 2e-5.
 
-Run `python -m worldsim.moon_soft_layer` to write `outputs/moon_soft_layer.json` at the stored fits (about 15 seconds). `--evidence` rescans and refits (about 15 minutes on four cores).
+Run `python -m worldsim.moon_soft_layer` to write `outputs/moon_soft_layer.json` from the stored fits, recomputing the one closest to the yearly tide for each interior (about 10 seconds). `--evidence` rescans and refits (about 15 minutes on four cores).
 
 ## Near side and far side: the degree-3 tide
 
@@ -209,7 +209,7 @@ Per percent of mu11, these interiors move k3 about 1.6 times more than Park et a
 
 The perturbation formula agrees with the layered solver for a uniform change of mantle rigidity to 7.6e-5. It obeys reciprocity and the selection rule (a cos φ pattern couples only orders that differ by one) to rounding, and the quadrature reproduces the orthonormality and gradient identities of the harmonics to 1e-12.
 
-Run `python -m worldsim.moon_lateral` to write `outputs/moon_lateral.json` (about 30 seconds, with the JPL kernels and VPREMOON in data/nasa). `--evidence` also stores the result in `evidence/moon_lateral.json`.
+Run `python -m worldsim.moon_lateral` to write `outputs/moon_lateral.json` (about 5 seconds, with the JPL kernels and VPREMOON in data/nasa). `--evidence` also stores the result in `evidence/moon_lateral.json`.
 
 ## Reproduce
 

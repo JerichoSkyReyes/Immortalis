@@ -24,7 +24,8 @@ What it does, in order:
      and compares them with GRAIL and LOLA, then fits creep in the mantle to the measured monthly
      tide and lag and predicts the yearly lag, checks the stored fits with a free soft layer
      above the core against the lag at 3 and 6 years, and finds the nearside-farside difference
-     in mantle stiffness that GRAIL's degree-3 tide k3 needs (about a minute).
+     in mantle stiffness that GRAIL's degree-3 tide k3 needs (about 20 seconds, up to a minute on
+     a slower computer).
  11. Writes outputs/report.html and opens it in your browser.
 
 Options: --yes (download without asking), --no-download, --no-open,
