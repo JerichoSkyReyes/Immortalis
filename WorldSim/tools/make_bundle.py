@@ -31,7 +31,7 @@ EXTRA = ["outputs/grail.json", "outputs/lola_global.json", "outputs/summary.json
          "outputs/lunar_audit.json", "outputs/world.json", "outputs/thermal.json", "outputs/radiation.json", "outputs/seismic.json",
          "outputs/gravity.json", "evidence/gravity_cr1.json", "outputs/moon_love.json", "evidence/moon_love.json",
          "outputs/moon_creep.json", "evidence/moon_creep.json", "outputs/moon_soft_layer.json",
-         "evidence/moon_soft_layer.json"]
+         "evidence/moon_soft_layer.json", "outputs/moon_lateral.json", "evidence/moon_lateral.json"]
 # outputs/thermal_diviner_cr1.json holds per-patch detail. thermal.json keeps its summary, and
 # tools/thermal_validation.py retains that summary when the detail file is absent.
 

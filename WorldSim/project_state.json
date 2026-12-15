@@ -55,7 +55,8 @@
     "worldsim/moon_love.py": "k2 and h2 of the interior models with VPREMOON stiffness, against GRAIL and LOLA",
     "worldsim/creep.py": "Maxwell and Andrade creep laws as complex shear moduli at a tidal frequency",
     "worldsim/moon_creep.py": "creep fitted to the monthly k2 and tidal Q; predicted yearly lag, h2 and k3",
-    "worldsim/moon_soft_layer.py": "soft layer above the core with free top, rigidity and viscosity vs the 3- and 6-year lag"
+    "worldsim/moon_soft_layer.py": "soft layer above the core with free top, rigidity and viscosity vs the 3- and 6-year lag",
+    "worldsim/moon_lateral.py": "nearside-farside mantle rigidity difference and the degree-3 tide k3 (perturbation theory)"
   },
   "status": {
     "earth": "radial PREM approximation with derived element inventory",
@@ -76,12 +77,12 @@
     "Radiation doses are published values. Recent models differ by 40-50% for cosmic rays.",
     "Moonquake shaking comes from one Earth-equation hazard study at Apollo 17; CR1 has no site calculation.",
     "Terrain finer than GRAIL is rock of one fitted density from 20 m maps; regolith and buried changes are not in it.",
-    "Creep is fitted to the monthly tide in layered models; only a narrow family with a soft layer near 1e16 Pa s also keeps Q high at 3 and 6 years, and the newest k3 needs a nearside-farside difference.",
+    "Creep is fitted to the monthly tide in layered models; only a narrow family with a soft layer near 1e16 Pa s also keeps Q high at 3 and 6 years. The newest k3 needs a nearside-farside rigidity difference of 1.6-1.7% at first order, less than Park et al. (2025) find; the reason is not traced.",
     "The optional context export cannot update either simulation."
   ],
   "worldsim_version": "0.5.0",
   "tests": {
-    "ran": 288,
+    "ran": 300,
     "failures": 0,
     "skipped": 0,
     "passing": true
@@ -92,7 +93,7 @@
     "T3c",
     "T3d",
     "T15b",
-    "T15f",
+    "T15i",
     "T15h",
     "T15e",
     "T4",

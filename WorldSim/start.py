@@ -22,8 +22,9 @@ What it does, in order:
      minute).
  10. Works out how much the interior models stretch under Earth's tide (Love numbers k2, h2)
      and compares them with GRAIL and LOLA, then fits creep in the mantle to the measured monthly
-     tide and lag and predicts the yearly lag, and checks the stored fits with a free soft layer
-     above the core against the lag at 3 and 6 years (about 20 seconds).
+     tide and lag and predicts the yearly lag, checks the stored fits with a free soft layer
+     above the core against the lag at 3 and 6 years, and finds the nearside-farside difference
+     in mantle stiffness that GRAIL's degree-3 tide k3 needs (about a minute).
  11. Writes outputs/report.html and opens it in your browser.
 
 Options: --yes (download without asking), --no-download, --no-open,
@@ -286,6 +287,27 @@ def step_soft_layer(live=True):
         peak = [f["lag_peak_days"] for f in fits]
         say(f"      {len(fits)} fits also keep Q >= 74 at 3 years and >= 58 at 6 years: layer top {min(top):.0f}-{max(top):.0f} km, "
             f"viscosity 10^{min(eta):.1f}-10^{max(eta):.1f} Pa s, lag peak {min(peak):.0f}-{max(peak):.0f} days")
+    return out
+
+
+def step_lateral(live=True):
+    """End of step 10: the nearside-farside difference in mantle rigidity that the measured k3 needs (T15f)."""
+    from worldsim import moon_lateral
+    try:
+        out = moon_lateral.report(str(DATA), live=live)
+        OUT.mkdir(exist_ok=True)
+        (OUT / "moon_lateral.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\r\n")
+    except Exception as exc:
+        say(f"      near and far side: failed: {exc}")
+        return None
+    bad = [c["check"] for c in out["checks"] if not c["ok"]]
+    say(f"      near and far side (k3): {len(out['checks'])} checks, {len(bad)} failed ({out['computed']})")
+    rows = out["interiors"]
+    if rows:
+        mu = [abs(r["mu11_for_measured_k3"]) for r in rows]
+        sw = [r["nearside_farside_swing_pct"] for r in rows]
+        say(f"      k3 {out['measured']['k3'][0]} needs a near side {min(sw):.2f}-{max(sw):.2f}% softer than the far side "
+            f"(|mu11| {min(mu):.2f}-{max(mu):.2f}; Park et al. 2025: 2.74 +/- 1.3)")
     return out
 
 
@@ -789,8 +811,45 @@ def soft_layer_section(sd):
     return parts
 
 
+def lateral_section(ld):
+    """HTML for the nearside-farside difference and k3 (task T15f)."""
+    parts = ["<h2>Near side and far side: the degree-3 tide</h2>"]
+    if ld is None:
+        return parts + ["<p class='warn'>Not run.</p>"]
+    ms = ld["measured"]
+    parts.append("<p>GRAIL's newest degree-3 Love number, k3 = "
+                 f"{ms['k3'][0]} ± {ms['k3'][1]} (Park et al. 2025), is far above what any layered Moon gives. Park et al. "
+                 "explain it by a mantle a few percent softer on the near side than on the far side: Earth's much stronger "
+                 "degree-2 tide then raises degree-3 gravity in step with the degree-3 tide. Here that coupling is computed "
+                 "by first-order perturbation theory on each layered interior, with Earth's tide over the GRAIL mapping "
+                 f"from JPL's DE421 ephemeris. Numbers from {html.escape(ld['computed'])}.</p>")
+    parts.append("<table>" + _row(["Interior", "Layered k3", "k3 per % mu11", "mu11 for the measured k3",
+                                   "Near minus far side", "Hemisphere step", "Warmer near side",
+                                   "k3 by order 0 / 1 / 2 / 3"], True))
+    for r in ld["interiors"]:
+        by = r["k3_by_order_at_fit"]
+        parts.append(_row([html.escape(r["interior"]), f"{r['k3_layered']:.5f}", f"{r['k3_per_percent_mu11']:.5f}",
+                           f"{r['mu11_for_measured_k3']:.2f}", f"{r['nearside_farside_swing_pct']:.2f}% softer",
+                           f"{abs(r['hemisphere_step_pct']):.2f}%", f"{r['temperature_difference_k']:.0f} K",
+                           " / ".join(f"{by[str(m)]:.4f}" for m in range(4))]))
+    kb = ms["k3_by_order"]
+    parts.append(_row(["<b>Measured / Park et al. (2025)</b>", f"{ms['park_layered_k3']} (their layered model)", "",
+                       f"|mu11| {ms['park_mu11_pct'][0]} ± {ms['park_mu11_pct'][1]} (3 sigma)", "", "",
+                       f"{ms['park_temperature_k'][0]:.0f}-{ms['park_temperature_k'][1]:.0f} K",
+                       " / ".join(f"{kb[str(m)][0]:.4f}" for m in range(4))]) + "</table>")
+    parts.append("<ul>" + "".join(f"<li>{html.escape(x)}</li>" for x in ld["findings"]) + "</ul>")
+    parts.append("<table>" + _row(["Check", "Value", "Expected", "Result"], True))
+    for ch in ld["checks"]:
+        verdict = "<span class='ok'>passed</span>" if ch["ok"] else "<span class='bad'>failed</span>"
+        note = f"<br><span class='muted'>{html.escape(ch['note'])}</span>" if ch.get("note") else ""
+        parts.append(_row([html.escape(ch["check"]) + note, html.escape(str(ch["value"])),
+                           html.escape(str(ch["expected"])), verdict]))
+    parts.append("</table><ul class='muted'>" + "".join(f"<li>{html.escape(x)}</li>" for x in ld["limits"]) + "</ul>")
+    return parts
+
+
 def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismic=None, gravity=None, love=None,
-               creep=None, soft=None):
+               creep=None, soft=None, lateral=None):
     from worldsim.constants import (GM_EARTH_M3_S2, GM_MOON_M3_S2, M_MOON_KG, R_MOON_M,
                                     surface_gravity_from_gm, moon_i_mr2_grail_at)
     e, m, s = model["earth"], model["moon"], model["earth_moon_system"]
@@ -964,6 +1023,7 @@ def build_page(tests, model, sun, reg=None, thermal=None, radiation=None, seismi
     parts.extend(love_section(love))
     parts.extend(creep_section(creep))
     parts.extend(soft_layer_section(soft))
+    parts.extend(lateral_section(lateral))
 
     tasks = []
     tp = ROOT / "TASKS.md"
@@ -1000,10 +1060,11 @@ def main(argv):
     tides = step_love(live="--quick" not in argv)
     lag = step_creep(live="--quick" not in argv)
     soft = step_soft_layer(live="--quick" not in argv)
+    lateral = step_lateral(live="--quick" not in argv)
     say("[11/11] Writing results page ...")
     OUT.mkdir(exist_ok=True)
     page = OUT / "report.html"
-    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake, grav, tides, lag, soft), encoding="utf-8",
+    page.write_text(build_page(tests, model, sun, reg, thermal, rad, quake, grav, tides, lag, soft, lateral), encoding="utf-8",
                     newline="\r\n")
     say(f"      {page}")
     if "--no-open" not in argv:

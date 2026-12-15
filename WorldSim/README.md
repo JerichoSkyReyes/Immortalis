@@ -166,7 +166,7 @@ Over a month lunar rock also creeps, so the Moon stretches more than its elastic
 
 Creep in the whole mantle alone fits the month but not the year: its lag grows with period, so the yearly Q comes out 2.1–2.4 sigma below the tracking value and far below the laser-ranging bounds at 3 and 6 years. The published Andrade models of Goossens et al. without a soft layer show the same, with a yearly Q of 25–35. Making weber2011's partial-melt layer (330–480 km from the centre) a Maxwell body of about 3–4 × 10^15 Pa s fixes the year: with alpha 0.3 the yearly Q is 49 and every yearly value is within 2 sigma. That viscosity is inside the 1e15–1e16 Pa s Park et al. (2025) find for a layer at the same depths and inside the range of Goossens et al.'s models with a soft layer (10^12.6–10^16.7 Pa s). No fit keeps Q at or above the laser-ranging bounds at 3 and 6 years together with the yearly values; that needs the lag to peak between a month and a year, which the [next section](#the-lag-over-years-a-soft-layer-above-the-core) finds by freeing the layer's size and rigidity.
 
-Creep raises h2 to 0.0420–0.0422, 1.3–1.4 sigma above LOLA. k3 is 0.0093–0.0100 in every fit, close to the 0.00945 Park et al. compute for a layered Moon and within 1.7 sigma of the older primary-mission values. GRAIL's newest k3, 0.0163 ± 0.0007, is 9–10 sigma higher. Park et al. explain it by a 2–3% difference in mantle stiffness between the near and far side, which a layered model cannot have ([T15f](TASKS.md)).
+Creep raises h2 to 0.0420–0.0422, 1.3–1.4 sigma above LOLA. k3 is 0.0093–0.0100 in every fit, close to the 0.00945 Park et al. compute for a layered Moon and within 1.7 sigma of the older primary-mission values. GRAIL's newest k3, 0.0163 ± 0.0007, is 9–10 sigma higher. Park et al. explain it by a 2–3% difference in mantle stiffness between the near and far side, which a layered model cannot have; the [last section](#near-side-and-far-side-the-degree-3-tide) adds it.
 
 The creep laws agree with TidalPy's own to 1e-16, and the complex k2 and h2 of a fitted model agree with TidalPy to 5e-8. A homogeneous creeping sphere matches its closed form, with the difference shrinking as the rigidity over the bulk modulus. With Park et al.'s slightly larger monthly k2, 0.024223, the fits move little (alpha 0.18 to 0.17; layer 3.4e15 to 2.8e15 Pa s).
 
@@ -189,6 +189,27 @@ The passing layers lie inside the 16th–84th percentiles of Goossens et al.'s s
 Only the Andrade time times the mantle viscosity acts between a fortnight and 6 years: refitting with an Andrade time 100 times shorter or longer moves the fitted mantle viscosity by 2 decades and changes no prediction. The fitted mantle viscosities (10^25–10^31 Pa s) therefore stand for little transient creep, not for a stiff mantle in flow. The scan uses 10 km radial steps; every passing fit was refitted with 1 km steps and agrees to 2e-5.
 
 Run `python -m worldsim.moon_soft_layer` to write `outputs/moon_soft_layer.json` at the stored fits (about 15 seconds). `--evidence` rescans and refits (about 15 minutes on four cores).
+
+## Near side and far side: the degree-3 tide
+
+Every layered model gives k3 between 0.0090 (elastic) and 0.0100 (with creep), close to the 0.00945 of Park et al.'s layered model. GRAIL's newest value, with the extended mission, is 0.0163 ± 0.0007 (Park et al. 2025). Park et al. explain the gap by a mantle a few percent softer on the near side. Earth's degree-2 tide acting on such a Moon raises degree-3 gravity in step with the degree-3 tide, which is about 190 times weaker, so a small coupling moves the measured k3 a lot. [T15f](TASKS.md) computes that coupling with [first-order perturbation theory](worldsim/moon_lateral.py): the tidal solution of each layered interior at every radius (love.love_profile) gives the change of each degree-3 response to each degree-2 forcing through the reciprocity theorem, and Earth's tide over the two GRAIL mapping periods in 2012 (DE421 and its lunar orientation, hourly) turns that into the k3 GRAIL would fit. The pattern is Park et al.'s: the rigidity changes by mu11 percent times the orthonormal harmonic Y11 from the Moho to the core.
+
+| Interior | Layered k3 | k3 per % of mu11 | mu11 for k3 0.0163 | Near side softer by (peak to peak) | Hemispheric step | Near side warmer by |
+|---|---:|---:|---:|---:|---:|---:|
+| VPREMOON, elastic | 0.00912 | −0.00422 | −1.70 | 1.66% | 1.04% | 87 K |
+| weber2011, elastic | 0.00902 | −0.00416 | −1.75 | 1.71% | 1.08% | 89 K |
+| garcia2011, elastic | 0.00905 | −0.00418 | −1.74 | 1.70% | 1.07% | 88 K |
+| weber2011 with Park et al.'s soft layer (97% softer, 330–480 km from the centre) | 0.00918 | −0.00428 | −1.66 | 1.63% | 1.01% | 85 K |
+| weber2011 with the best T15g soft layer, crept at a month | 0.00936 | −0.00437 | −1.59 | 1.55% | 0.97% | 80 K |
+| Park et al. (2025) | 0.00945 | | \|mu11\| 2.74 ± 1.3 (3 sigma) | | 2–3% | 100–200 K |
+
+The measured k3 needs a near side 1.6–1.7% softer than the far side, about 80–90 K warmer with olivine's −0.0135 GPa/K. That is within Park et al.'s range for a warmer near side, at its low end. At that difference the k3 of each order comes out 0.0161, 0.0168, 0.0161 and 0.0163 (orders 0–3), against GRAIL's 0.0159, 0.0141, 0.0173 and 0.0145 (chi-square 4.4 for four values). The mantle about 580 km deep matters most, as Park et al. find (about 600 km). A degree-1 pattern couples degree 2 only to degree 3, so k2 and the creep fits above do not change.
+
+Per percent of mu11, these interiors move k3 about 1.6 times more than Park et al.'s model, which is why less difference is needed here. The reason is not yet traced ([T15i](TASKS.md)). Here every degree-3 coefficient and every hour count alike, while GRAIL's k3 comes from orbit fits.
+
+The perturbation formula agrees with the layered solver for a uniform change of mantle rigidity to 7.6e-5. It obeys reciprocity and the selection rule (a cos φ pattern couples only orders that differ by one) to rounding, and the quadrature reproduces the orthonormality and gradient identities of the harmonics to 1e-12.
+
+Run `python -m worldsim.moon_lateral` to write `outputs/moon_lateral.json` (about 30 seconds, with the JPL kernels and VPREMOON in data/nasa). `--evidence` also stores the result in `evidence/moon_lateral.json`.
 
 ## Reproduce
 
