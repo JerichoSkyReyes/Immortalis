@@ -230,7 +230,7 @@ def run(out_dir):
                                           for k in ("mass_rel","solid_moment_rel","central_pressure_rel")},
                   max_ode_pressure_residual_128=max(abs(x["pressure_rel_error"]) for x in cases
                                                     if x["pressure_segments"] is not None))
-    (out/"lunar_audit.json").write_text(json.dumps(result, indent=2, allow_nan=False)+"\n",encoding="utf8")
+    (out/"lunar_audit.json").write_text(json.dumps(result, indent=2, allow_nan=False)+"\n",encoding="utf8",newline="\r\n")
     return result
 
 

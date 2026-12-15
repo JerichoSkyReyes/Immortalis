@@ -107,7 +107,7 @@ def run(out_path, lat=CR1[0], lon=CR1[1], half_bins=1, threads=4):
            "target_xy": [x, y], "bin": BIN, "half_bins": half_bins,
            "fetched_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "seconds": round(time.time() - t0, 1), "rows": rows}
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", newline="\r\n") as fh:
         json.dump(out, fh)
     return out
 

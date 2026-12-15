@@ -279,7 +279,7 @@ def main():
     a = parser.parse_args()
     result = run(a.cache, a.fetch)
     a.out.parent.mkdir(parents=True,exist_ok=True)
-    a.out.write_text(json.dumps(result, indent=2,allow_nan=False)+"\n",encoding="utf8")
+    a.out.write_text(json.dumps(result, indent=2,allow_nan=False)+"\n",encoding="utf8",newline="\r\n")
     for row in result["products"]:
         print(row["product"], row["version"], row["angular_mean_radius_m"],
               row["volume_equivalent_radius_m"],row["volume_minus_mean_m"],"m")

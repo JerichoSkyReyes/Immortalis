@@ -145,7 +145,7 @@ def step_radiation():
     try:
         out = radiation.report()
         OUT.mkdir(exist_ok=True)
-        (OUT / "radiation.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+        (OUT / "radiation.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\r\n")
     except Exception as exc:
         say(f"      failed: {exc}")
         return None
@@ -532,7 +532,7 @@ def main(argv):
     say("[8/8] Writing results page ...")
     OUT.mkdir(exist_ok=True)
     page = OUT / "report.html"
-    page.write_text(build_page(tests, model, sun, reg, thermal, rad), encoding="utf-8")
+    page.write_text(build_page(tests, model, sun, reg, thermal, rad), encoding="utf-8", newline="\r\n")
     say(f"      {page}")
     if "--no-open" not in argv:
         webbrowser.open(page.as_uri())

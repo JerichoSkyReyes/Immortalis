@@ -93,7 +93,7 @@ def fetch_sfs(d):
     path = os.path.join(d, "sfs_cr.f32")
     with open(path, "wb") as fh:
         array("f", g.h).tofile(fh)
-    with open(path + ".json", "w") as fh:
+    with open(path + ".json", "w", newline="\r\n") as fh:
         json.dump({"source": SFS_ZIP + " :: " + SFS_MEMBER, "n_rows": g.n_rows, "n_cols": g.n_cols,
                    "cell_m": g.cell, "x0_m": g.x0, "y0_m": g.y0, "radius_m": g.radius}, fh, indent=1)
 
@@ -202,7 +202,7 @@ def main(argv):
             g = src.read_all()
             with open(path, "wb") as fh:
                 array("f", g.h).tofile(fh)
-            with open(path + ".json", "w") as fh:
+            with open(path + ".json", "w", newline="\r\n") as fh:
                 json.dump({"source": url, "n_rows": g.n_rows, "n_cols": g.n_cols, "cell_m": g.cell,
                            "x0_m": g.x0, "y0_m": g.y0, "radius_m": g.radius}, fh, indent=1)
         else:

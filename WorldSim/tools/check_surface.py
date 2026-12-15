@@ -118,5 +118,5 @@ if __name__=="__main__":
     a=cli.parse_args()
     result=check(a.page,a.shots)
     if a.record:
-        a.record.write_text(json.dumps(result,indent=2)+"\n",encoding="utf8")
+        a.record.write_text(json.dumps(result,indent=2)+"\n",encoding="utf8",newline="\n")
     print(result)

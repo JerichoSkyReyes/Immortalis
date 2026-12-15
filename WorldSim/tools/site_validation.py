@@ -161,7 +161,7 @@ def run(d, out_path=None, **_ignored):
     path = out_path or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                     "outputs", "site_cr1.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as fh:
+    with open(path, "w", newline="\r\n") as fh:
         json.dump(out, fh, indent=1)
     out["path"] = path
     return out

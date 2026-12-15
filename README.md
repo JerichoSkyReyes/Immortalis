@@ -59,7 +59,7 @@ From the repository root, with Python 3.11 or newer, run the following for the f
 
 Each project can also be used separately. See [WorldSim setup](WorldSim/README.md) and [UniverseSim setup](UniverseSim/README.md) for their own environments and tests. The numerical comparisons read the stored spectra, so a fresh solver build is optional.
 
-[UniverseSim passed 242 tests](UniverseSim/TESTS_FORCE.txt) on Windows with native kernels enabled. WorldSim passed 206 tests with the full site cache on Linux with Python 3.13. An offline checkout passed 203 and skipped the three checks that require external data. These are software checks. Their scope is narrower than the physical questions above.
+[UniverseSim passed 242 tests](UniverseSim/TESTS_FORCE.txt) on Windows with native kernels enabled. WorldSim passed 219 tests with the full site cache on Linux with Python 3.13. The merged 15 December version passed all 216 of its tests on Windows with Python 3.15, and its ground temperature and radiation results matched Linux exactly. An offline checkout skips the three checks that require external data. These are software checks. Their scope is narrower than the physical questions above.
 
 ## Project records
 

@@ -85,7 +85,7 @@ def derive_core(bulk, mantle, core_mass_fraction=0.324):
     """
     mantle_share = 1.0 - core_mass_fraction
     core, clamped = {}, []
-    for element in set(bulk) | set(mantle):
+    for element in dict.fromkeys([*bulk, *mantle]):  # input order, not set order
         value = (bulk.get(element, 0.0) - mantle_share * mantle.get(element, 0.0)) / core_mass_fraction
         if value < 0:
             clamped.append(element)
