@@ -9,9 +9,13 @@ What it does, in order:
      (NASA's 2023 LOLA maps, only the parts needed: about 0.2 GB of network and
      0.26 GB on disk, once; asks first unless --yes).
   4. Runs the Connecting Ridge sunlight check against published values.
-  5. Writes outputs/report.html and opens it in your browser.
+  5. Runs the regolith (soil) mechanics checks against Apollo, Surveyor and Luna data.
+  6. Runs the ground-temperature model: checks against Apollo heat-flow probes and NASA
+     Diviner, then CR1 temperatures 2026-2045 at the surface and buried (about 1-3 min).
+  7. Writes outputs/report.html and opens it in your browser.
 
-Options: --yes (download without asking), --no-download, --no-open, --quick (skip step 4).
+Options: --yes (download without asking), --no-download, --no-open,
+         --quick (skip steps 3 and 4 and the CR1 part of step 6).
 Standard library only. Python 3.10 or newer.
 """
 
@@ -39,7 +43,7 @@ def say(msg=""):
 
 
 def step_tests():
-    say("[1/6] Running tests ...")
+    say("[1/7] Running tests ...")
     stream = io.StringIO()
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"), top_level_dir=str(ROOT))
     res = unittest.TextTestRunner(stream=stream, verbosity=0).run(suite)
@@ -51,7 +55,7 @@ def step_tests():
 
 
 def step_model():
-    say("[2/6] Running the Earth and Moon model ...")
+    say("[2/7] Running the Earth and Moon model ...")
     from worldsim.report import run_all, write_outputs
     result = run_all()
     write_outputs(result, OUT)
@@ -60,7 +64,7 @@ def step_model():
 
 
 def step_data(assume_yes, allow_download):
-    say("[3/6] Checking NASA lunar maps ...")
+    say("[3/7] Checking NASA lunar maps ...")
     import fetch_maps
     missing = fetch_maps.needed(str(DATA))
     if not missing:
@@ -88,7 +92,7 @@ def step_data(assume_yes, allow_download):
 
 
 def step_sunlight(have_data):
-    say("[4/6] South-pole sunlight check, including 20 years of real dated Sun (2 to 5 minutes) ...")
+    say("[4/7] South-pole sunlight check, including 20 years of real dated Sun (2 to 5 minutes) ...")
     if not have_data:
         say("      skipped (maps missing)")
         return None
@@ -102,7 +106,7 @@ def step_sunlight(have_data):
 
 
 def step_regolith(allow_download):
-    say("[5/6] Regolith (lunar soil) mechanics vs Apollo, Surveyor and Luna data ...")
+    say("[5/7] Regolith (lunar soil) mechanics vs Apollo, Surveyor and Luna data ...")
     import regolith_validation
     try:
         out = regolith_validation.run(str(DATA), out_dir=str(OUT), allow_download=allow_download)
@@ -111,6 +115,25 @@ def step_regolith(allow_download):
         return None
     for c in out["checks"]:
         say(f"      [{c['verdict']}] {c['name']}")
+    return out
+
+
+def step_thermal(have_data, site=True):
+    say("[6/7] Ground temperatures day and night: checks, then CR1 2026-2045 (1-3 minutes) ...")
+    import thermal_validation
+    try:
+        out = thermal_validation.run(str(DATA) if (have_data and site) else str(DATA / "_none"), out_dir=str(OUT))
+    except Exception as exc:
+        say(f"      failed: {exc}")
+        return None
+    for r in out["flat"]["rows"]:
+        say(f"      {r['check']}: model {r['model_k']:.1f} K, published {r['published_k']:.0f} K "
+            f"({'ok' if r['ok'] else 'outside +/-5 K'})")
+    if out.get("cr1"):
+        nat = out["cr1"]["runs"][0]
+        one = next(x for x in nat["depths"] if x["depth_m"] == 1.0)
+        say(f"      CR1 ground 2026-2045: surface {nat['surface']['min']:.0f} to {nat['surface']['max']:.0f} K, "
+            f"1 m down {one['mean']:.0f} K")
     return out
 
 
@@ -146,7 +169,95 @@ def _status(model, ref, tol_rel=None, band=None):
     return f'<span class="warn">{rel * 100:.3f}% off</span>'
 
 
-def build_page(tests, model, sun, reg=None):
+def thermal_section(th):
+    """HTML for the ground-temperature step (task T19)."""
+    parts = ["<h2>Ground temperature, day and night</h2>"]
+    if th is None:
+        return parts + ["<p class='warn'>Not run.</p>"]
+    parts.append("<p>One column of lunar soil heated by the Sun and by the Moon's interior, cooling to space: "
+                 "NASA's Diviner team model (Hayne et al. 2017), every number from that paper. "
+                 "Temperatures in kelvin (K); subtract 273 for degrees C.</p>")
+    parts.append("<h3>Checks against measurements</h3><table>"
+                 + _row(["Check", "Model", "Measured", "Difference", "Verdict", "Source"], True))
+    for r in th["flat"]["rows"]:
+        verdict = "<span class='ok'>within 5 K</span>" if r["ok"] else "<span class='warn'>outside 5 K</span>"
+        parts.append(_row([html.escape(r["check"]), f"{r['model_k']:.1f} K", f"{r['published_k']:.0f} K",
+                           f"{r['diff_k']:+.1f} K", verdict, html.escape(r["source"])]))
+    parts.append("</table><p class='muted'>Apollo albedo from NASA's LOLA map the way the paper does it (0.49 x "
+                 "LOLA brightness). The model's mean temperature climbs about 13 K in the top 5 mm of soil, so "
+                 "the 'surface' Apollo numbers depend on exactly where they were measured; the deep ones agree. "
+                 "Other settings for the Apollo runs:</p><table>"
+                 + _row(["Site", "Settings", "Surface mean", "Deep mean"], True))
+    for v in th["flat"]["apollo_variants"]:
+        parts.append(_row([v["site"], html.escape(v["variant"]), f"{v['surface_k']:.1f} K",
+                           f"{v['deep_k']:.1f} K at {v['depth_m']:.2f} m"]))
+    parts.append("</table>")
+    c = th.get("cr1")
+    if c:
+        parts.append(f"<h3>Connecting Ridge (CR1), {c['from_utc'][:4]} to {int(c['to_utc'][:4]) - 1}, "
+                     "real dated Sun, hourly</h3>")
+        parts.append(f"<p>Ground at {c['ground_m']:.0f} m on the ridge, its 20 m patch tilted {c['slope_deg']:.1f} deg; "
+                     f"albedo {c['albedo']:.3f} from NASA's LOLA map; shadows from the ground-level horizon. "
+                     "Below 1.5 m the temperature hardly moves during a day or a year, so the deep rows are "
+                     "the steady values.</p>")
+        for run in c["runs"][:2]:
+            s = run["surface"]
+            parts.append(f"<h4>{html.escape(run['label'])}</h4><table>"
+                         + _row(["Depth", "Coldest", "Average", "Hottest"], True)
+                         + _row(["Surface", f"{s['min']:.0f} K ({s['min_utc'][:10]})", f"{s['mean']:.0f} K",
+                                 f"{s['max']:.0f} K ({s['max_utc'][:10]})"]))
+            for d in run["depths"]:
+                parts.append(_row([f"{d['depth_m']:g} m", f"{d['min']:.0f} K", f"{d['mean']:.0f} K", f"{d['max']:.0f} K"]))
+            for d in run["deep"]:
+                parts.append(_row([f"{d['depth_m']:g} m", "", f"{d['mean']:.0f} K (steady)", ""]))
+            parts.append("</table>")
+        parts.append("<h4>How much the answer moves with each uncertain input</h4><table>"
+                     + _row(["Run", "Surface coldest / average / hottest", "1 m average", "3 m"], True))
+        for run in c["runs"]:
+            s = run["surface"]
+            one = next(x for x in run["depths"] if x["depth_m"] == 1.0)
+            three = next(x for x in run["deep"] if x["depth_m"] == 3.0)
+            parts.append(_row([html.escape(run["label"]), f"{s['min']:.0f} / {s['mean']:.0f} / {s['max']:.0f} K",
+                               f"{one['mean']:.0f} K", f"{three['mean']:.0f} K"]))
+        parts.append("</table>")
+    elif th.get("cr1_skipped"):
+        parts.append(f"<p class='warn'>CR1 part not run: {html.escape(th['cr1_skipped'])}.</p>")
+    dv = th.get("diviner")
+    if dv:
+        parts.append("<h3>CR1 against NASA Diviner measurements (2009 to 2019)</h3>"
+                     f"<p>Diviner's bolometric temperature in its 240 m pixel on CR1, by season and Sun direction "
+                     f"(3.75 deg bins), against the model over the same ground: {dv['patches']} patches of "
+                     f"{dv['patch_m']:.0f} m, each with its own tilt and horizon. Diviner's footprint is wider than "
+                     "its 240 m pixel, so the model is also shown averaged over the 3 x 3 pixels around it.</p><table>"
+                     + _row(["Albedo law", "Model averaged over", "Model minus Diviner (mean)", "Scatter (rms)",
+                             "Correlation", "Summer / winter difference"], True))
+        for law, blocks in dv["centre"].items():
+            for b in blocks:
+                a, su, wi = (b["stats"].get(k, {}) for k in ("all", "sum", "win"))
+                parts.append(_row([html.escape(law.replace("_", " ")), html.escape(b["model_area"]),
+                                   f"{a.get('bias_k', 0):+.1f} K", f"{a.get('rms_k', 0):.1f} K",
+                                   f"{a.get('corr', 0):.2f}",
+                                   f"{su.get('bias_k', 0):+.1f} / {wi.get('bias_k', 0):+.1f} K"]))
+        parts.append("</table>")
+        px = [p for p in dv.get("pixels", []) if p["albedo_law"] == "constant_albedo"]
+        if px:
+            parts.append("<details><summary>Each of the 9 pixels on its own (constant albedo)</summary><table>"
+                         + _row(["Pixel offset", "Diviner mean", "Model mean", "Difference", "rms", "Correlation"], True))
+            for p in sorted(px, key=lambda q: (-q["dy_m"], q["dx_m"])):
+                a = p["stats"].get("all", {})
+                parts.append(_row([f"{p['dx_m']:+.0f} m E-W, {p['dy_m']:+.0f} m N-S (map)",
+                                   f"{a.get('diviner_mean_k', 0):.0f} K", f"{a.get('model_mean_k', 0):.0f} K",
+                                   f"{a.get('bias_k', 0):+.1f} K", f"{a.get('rms_k', 0):.1f} K", f"{a.get('corr', 0):.2f}"]))
+            parts.append("</table></details>")
+        parts.append("<p class='muted'>Constant albedo is what the same team uses for 3-D polar terrain "
+                     "(Hayne et al. 2021); the paper's flat-ground albedo law, which climbs steeply at grazing "
+                     "Sun, is far colder than Diviner here and is not used for the site. What is still left out: "
+                     "sunlight and heat bounced off nearby slopes, roughness smaller than the 20 m map, and when "
+                     "exactly Diviner looked (it is a 10-year average per bin).</p>")
+    return parts
+
+
+def build_page(tests, model, sun, reg=None, thermal=None):
     from worldsim.constants import (GM_EARTH_M3_S2, GM_MOON_M3_S2, M_MOON_KG, R_MOON_M,
                                     surface_gravity_from_gm, moon_i_mr2_grail_at)
     e, m, s = model["earth"], model["moon"], model["earth_moon_system"]
@@ -313,6 +424,8 @@ def build_page(tests, model, sun, reg=None):
                                        for x in c["rows"]) + "</table>")
         parts.append("</ul>")
 
+    parts.extend(thermal_section(thermal))
+
     tasks = []
     tp = ROOT / "TASKS.md"
     if tp.exists():
@@ -341,10 +454,11 @@ def main(argv):
     have = False if "--quick" in argv else step_data("--yes" in argv, allow)
     sun = None if "--quick" in argv else step_sunlight(have)
     reg = step_regolith(allow and "--yes" in argv)
-    say("[6/6] Writing results page ...")
+    thermal = step_thermal(have, site="--quick" not in argv)
+    say("[7/7] Writing results page ...")
     OUT.mkdir(exist_ok=True)
     page = OUT / "report.html"
-    page.write_text(build_page(tests, model, sun, reg), encoding="utf-8")
+    page.write_text(build_page(tests, model, sun, reg, thermal), encoding="utf-8")
     say(f"      {page}")
     if "--no-open" not in argv:
         webbrowser.open(page.as_uri())

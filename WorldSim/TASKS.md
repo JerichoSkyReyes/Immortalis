@@ -26,3 +26,10 @@ The earlier list and completion notes are in [history/TASKS.md](history/TASKS.md
 - [ ] T16d Quantify the limitations of static soil estimates in changing conditions.
 - [ ] T17 Verify the 90 S node against the original GRAIL release history and other principal-axis products.
 - [ ] T18 Cross-check the GRAIL projection and test depth-dependent crust density under consistent porosity assumptions.
+- [x] T19 Model ground temperatures through the lunar day and check them against measurements. See [ground temperatures](README.md#ground-temperatures).
+- [ ] T19b Close the gap with Diviner at CR1, where the model runs colder. Use individual Diviner footprints with their own times and sizes, add light and heat from nearby slopes, add roughness below the 20 m map and check the 0.49 albedo factor at the pole.
+- [ ] T19c Run Hayne's heat1d code on the equator and Apollo cases as an independent implementation check.
+- [ ] T19d Compare with the Apollo 15 and 17 heat-flow records at many depths and times. Establish what depth the published surface means refer to.
+- [ ] T19e Extend the model to permanently shadowed ground below 50 K with low-temperature heat capacity, scattered light, earthshine and crater-wall infrared.
+- [ ] T19f Replace the global density scale height at CR1 with a local thermal inertia map from Diviner.
+- [ ] T20 Estimate cosmic-ray and solar-particle dose against regolith depth at the site from published transport calculations and surface measurements.
