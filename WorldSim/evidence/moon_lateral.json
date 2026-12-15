@@ -1,0 +1,346 @@
+{
+ "samples": 4728,
+ "forcing_rms_by_harmonic": {
+  "20c": 5.367e-12,
+  "21c": 1.204e-11,
+  "21s": 7.496e-13,
+  "22c": 9.333e-12,
+  "22s": 1.241e-11,
+  "30c": 3.985e-14,
+  "31c": 3.371e-14,
+  "31s": 1.624e-14,
+  "32c": 5.078e-14,
+  "32s": 6.367e-15,
+  "33c": 4.387e-14,
+  "33s": 6.436e-14
+ },
+ "degree3_to_degree2_forcing": 0.005301,
+ "interiors": [
+  {
+   "interior": "VPREMOON, elastic",
+   "k2": 0.022342,
+   "k3_layered": 0.009125,
+   "k3_per_percent_mu11": -0.0042157,
+   "mu11_for_measured_k3": -1.702,
+   "mu11_one_sigma": [
+    -1.868,
+    -1.536
+   ],
+   "nearside_farside_swing_pct": 1.66,
+   "rigidity_at_700_km_gpa": 70.5,
+   "temperature_difference_k": 87,
+   "k3_by_order_at_fit": {
+    "0": 0.01606,
+    "1": 0.01676,
+    "2": 0.0161,
+    "3": 0.01635
+   },
+   "chi2_by_order": 4.39,
+   "hemisphere_step_pct": -1.04,
+   "couplings_per_percent": {
+    "20c<-31c": -2.67113e-05,
+    "21c<-30c": 1.88877e-05,
+    "21c<-32c": -2.4384e-05,
+    "21s<-32s": -2.4384e-05,
+    "22c<-31c": 7.71088e-06,
+    "22c<-33c": -2.98641e-05,
+    "22s<-31s": 7.71088e-06,
+    "22s<-33s": -2.98641e-05,
+    "30c<-21c": 1.34912e-05,
+    "31c<-20c": -1.90795e-05,
+    "31c<-22c": 5.50777e-06,
+    "31s<-22s": 5.50777e-06,
+    "32c<-21c": -1.74171e-05,
+    "32s<-21s": -1.74171e-05,
+    "33c<-22c": -2.13315e-05,
+    "33s<-22s": -2.13315e-05
+   }
+  },
+  {
+   "interior": "weber2011, elastic",
+   "k2": 0.021775,
+   "k3_layered": 0.009017,
+   "k3_per_percent_mu11": -0.0041586,
+   "mu11_for_measured_k3": -1.751,
+   "mu11_one_sigma": [
+    -1.92,
+    -1.583
+   ],
+   "nearside_farside_swing_pct": 1.71,
+   "rigidity_at_700_km_gpa": 70.5,
+   "temperature_difference_k": 89,
+   "k3_by_order_at_fit": {
+    "0": 0.01606,
+    "1": 0.01676,
+    "2": 0.01609,
+    "3": 0.01635
+   },
+   "chi2_by_order": 4.41,
+   "hemisphere_step_pct": -1.08,
+   "couplings_per_percent": {
+    "20c<-31c": -2.63495e-05,
+    "21c<-30c": 1.86319e-05,
+    "21c<-32c": -2.40537e-05,
+    "21s<-32s": -2.40537e-05,
+    "22c<-31c": 7.60646e-06,
+    "22c<-33c": -2.94597e-05,
+    "22s<-31s": 7.60646e-06,
+    "22s<-33s": -2.94597e-05,
+    "30c<-21c": 1.33085e-05,
+    "31c<-20c": -1.88211e-05,
+    "31c<-22c": 5.43318e-06,
+    "31s<-22s": 5.43318e-06,
+    "32c<-21c": -1.71812e-05,
+    "32s<-21s": -1.71812e-05,
+    "33c<-22c": -2.10426e-05,
+    "33s<-22s": -2.10426e-05
+   }
+  },
+  {
+   "interior": "garcia2011, elastic",
+   "k2": 0.022181,
+   "k3_layered": 0.009048,
+   "k3_per_percent_mu11": -0.0041788,
+   "mu11_for_measured_k3": -1.735,
+   "mu11_one_sigma": [
+    -1.903,
+    -1.568
+   ],
+   "nearside_farside_swing_pct": 1.7,
+   "rigidity_at_700_km_gpa": 70.1,
+   "temperature_difference_k": 88,
+   "k3_by_order_at_fit": {
+    "0": 0.01606,
+    "1": 0.01676,
+    "2": 0.01609,
+    "3": 0.01635
+   },
+   "chi2_by_order": 4.41,
+   "hemisphere_step_pct": -1.07,
+   "couplings_per_percent": {
+    "20c<-31c": -2.64776e-05,
+    "21c<-30c": 1.87225e-05,
+    "21c<-32c": -2.41706e-05,
+    "21s<-32s": -2.41706e-05,
+    "22c<-31c": 7.64343e-06,
+    "22c<-33c": -2.96029e-05,
+    "22s<-31s": 7.64343e-06,
+    "22s<-33s": -2.96029e-05,
+    "30c<-21c": 1.33732e-05,
+    "31c<-20c": -1.89126e-05,
+    "31c<-22c": 5.45959e-06,
+    "31s<-22s": 5.45959e-06,
+    "32c<-21c": -1.72647e-05,
+    "32s<-21s": -1.72647e-05,
+    "33c<-22c": -2.11449e-05,
+    "33s<-22s": -2.11449e-05
+   }
+  },
+  {
+   "interior": "weber2011, layer 330-480 km from the centre 97% softer (Park et al. 2025)",
+   "k2": 0.023654,
+   "k3_layered": 0.009182,
+   "k3_per_percent_mu11": -0.0042799,
+   "mu11_for_measured_k3": -1.663,
+   "mu11_one_sigma": [
+    -1.827,
+    -1.5
+   ],
+   "nearside_farside_swing_pct": 1.63,
+   "rigidity_at_700_km_gpa": 70.5,
+   "temperature_difference_k": 85,
+   "k3_by_order_at_fit": {
+    "0": 0.01606,
+    "1": 0.01675,
+    "2": 0.0161,
+    "3": 0.01634
+   },
+   "chi2_by_order": 4.38,
+   "hemisphere_step_pct": -1.01,
+   "couplings_per_percent": {
+    "20c<-31c": -2.71181e-05,
+    "21c<-30c": 1.91754e-05,
+    "21c<-32c": -2.47553e-05,
+    "21s<-32s": -2.47553e-05,
+    "22c<-31c": 7.82832e-06,
+    "22c<-33c": -3.0319e-05,
+    "22s<-31s": 7.82832e-06,
+    "22s<-33s": -3.0319e-05,
+    "30c<-21c": 1.36967e-05,
+    "31c<-20c": -1.93701e-05,
+    "31c<-22c": 5.59166e-06,
+    "31s<-22s": 5.59166e-06,
+    "32c<-21c": -1.76824e-05,
+    "32s<-21s": -1.76824e-05,
+    "33c<-22c": -2.16564e-05,
+    "33s<-22s": -2.16564e-05
+   }
+  },
+  {
+   "interior": "weber2011 with the T15g soft layer (top 550.0 km, 26 GPa, alpha 0.12), crept at a month",
+   "k2": 0.024053,
+   "k3_layered": 0.009355,
+   "k3_per_percent_mu11": -0.0043722,
+   "mu11_for_measured_k3": -1.588,
+   "mu11_one_sigma": [
+    -1.749,
+    -1.428
+   ],
+   "nearside_farside_swing_pct": 1.55,
+   "rigidity_at_700_km_gpa": 69.3,
+   "temperature_difference_k": 80,
+   "k3_by_order_at_fit": {
+    "0": 0.01607,
+    "1": 0.01674,
+    "2": 0.0161,
+    "3": 0.01634
+   },
+   "chi2_by_order": 4.35,
+   "hemisphere_step_pct": -0.97,
+   "couplings_per_percent": {
+    "20c<-31c": -2.77027e-05,
+    "21c<-30c": 1.95887e-05,
+    "21c<-32c": -2.5289e-05,
+    "21s<-32s": -2.5289e-05,
+    "22c<-31c": 7.99707e-06,
+    "22c<-33c": -3.09725e-05,
+    "22s<-31s": 7.99707e-06,
+    "22s<-33s": -3.09725e-05,
+    "30c<-21c": 1.3992e-05,
+    "31c<-20c": -1.97876e-05,
+    "31c<-22c": 5.71219e-06,
+    "31s<-22s": 5.71219e-06,
+    "32c<-21c": -1.80635e-05,
+    "32s<-21s": -1.80635e-05,
+    "33c<-22c": -2.21232e-05,
+    "33s<-22s": -2.21232e-05
+   }
+  }
+ ],
+ "depth_kernel": [
+  {
+   "depth_km": [
+    28.0,
+    128.0
+   ],
+   "dk3_per_percent": -0.000143,
+   "per_100_km": -0.000143
+  },
+  {
+   "depth_km": [
+    128.0,
+    228.0
+   ],
+   "dk3_per_percent": -0.0002424,
+   "per_100_km": -0.0002424
+  },
+  {
+   "depth_km": [
+    228.0,
+    328.0
+   ],
+   "dk3_per_percent": -0.0003568,
+   "per_100_km": -0.0003568
+  },
+  {
+   "depth_km": [
+    328.0,
+    428.0
+   ],
+   "dk3_per_percent": -0.0004476,
+   "per_100_km": -0.0004476
+  },
+  {
+   "depth_km": [
+    428.0,
+    528.0
+   ],
+   "dk3_per_percent": -0.0005015,
+   "per_100_km": -0.0005015
+  },
+  {
+   "depth_km": [
+    528.0,
+    628.0
+   ],
+   "dk3_per_percent": -0.0005148,
+   "per_100_km": -0.0005148
+  },
+  {
+   "depth_km": [
+    628.0,
+    728.0
+   ],
+   "dk3_per_percent": -0.0004869,
+   "per_100_km": -0.0004869
+  },
+  {
+   "depth_km": [
+    728.0,
+    828.0
+   ],
+   "dk3_per_percent": -0.0004381,
+   "per_100_km": -0.0004381
+  },
+  {
+   "depth_km": [
+    828.0,
+    928.0
+   ],
+   "dk3_per_percent": -0.0003675,
+   "per_100_km": -0.0003675
+  },
+  {
+   "depth_km": [
+    928.0,
+    1028.0
+   ],
+   "dk3_per_percent": -0.0002885,
+   "per_100_km": -0.0002885
+  },
+  {
+   "depth_km": [
+    1028.0,
+    1128.0
+   ],
+   "dk3_per_percent": -0.0002112,
+   "per_100_km": -0.0002112
+  },
+  {
+   "depth_km": [
+    1128.0,
+    1228.0
+   ],
+   "dk3_per_percent": -0.0001425,
+   "per_100_km": -0.0001425
+  },
+  {
+   "depth_km": [
+    1228.0,
+    1328.0
+   ],
+   "dk3_per_percent": -8.729e-05,
+   "per_100_km": -8.729e-05
+  },
+  {
+   "depth_km": [
+    1328.0,
+    1357.1
+   ],
+   "dk3_per_percent": -2.178e-05,
+   "per_100_km": -7.485e-05
+  }
+ ],
+ "numeric_checks": {
+  "uniform_vs_solver_max_rel": 7.6e-05,
+  "uniform_off_diagonal_rel": 0.0,
+  "symmetry_rel": 0.0,
+  "same_degree_coupling_rel": 0.0
+ },
+ "angular_checks": {
+  "orthonormality": 0.0,
+  "gradient_identities_rel": 0.0
+ },
+ "task": "T15f",
+ "made": "2026-12-15"
+}

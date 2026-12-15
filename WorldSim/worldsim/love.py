@@ -1,4 +1,4 @@
-"""Tidal Love numbers of a layered, self-gravitating, elastic or creeping sphere (tasks T15c and T15d, standard library only).
+"""Tidal Love numbers of a layered, self-gravitating, elastic or creeping sphere (tasks T15c, T15d and T15f, standard library only).
 
 A tidal potential of degree n stretches a planet. The Love numbers say by how much: k is the
 extra gravitational potential the deformed planet adds (as a fraction of the tidal potential), h
@@ -19,7 +19,8 @@ Without creep the result is the purely elastic response. Real rock also creeps a
 month (anelasticity), which raises the tidal k2 above the elastic value. A solid segment can carry
 a creep law (worldsim/creep.py): a function that turns its unrelaxed shear modulus into the complex
 shear modulus at one tidal frequency. By the correspondence principle (Biot 1954) the same equations
-then give complex Love numbers, whose phase is the tidal lag (T15d).
+then give complex Love numbers, whose phase is the tidal lag (T15d). love_profile returns the same
+solution at every radial step, which the strain integrals of a laterally varying Moon need (T15f).
 
 Layers are given as segments (r_in, r_out, rho_in, rho_out, K_in, K_out, mu_in, mu_out) in SI
 units, with properties linear in radius inside a segment. mu = 0 on both ends marks a liquid.
@@ -153,9 +154,13 @@ def _steps(r0, r1, h_max):
     return out
 
 
-def _propagate(body, i, sols, r0, n, h_max):
+def _propagate(body, i, sols, r0, n, h_max, record=None):
+    """Carry the solutions through segment i. With a record (dict with "rows" and "scale"), keep every
+    step's solutions and the running rescale factor, so a profile can be rebuilt afterwards."""
     s = body.segments[i]
     radii = _steps(r0, s.r_out, h_max)
+    if record is not None:
+        record["rows"].append((i, radii[0], sols, record["scale"]))
     if s.liquid:
         def f(r, y):
             rho = s.at(r)[0]
@@ -169,6 +174,10 @@ def _propagate(body, i, sols, r0, n, h_max):
         big = max(max(abs(v) for v in y) for y in sols)
         if big > 1e200:                       # keep the numbers finite; only ratios matter
             sols = [tuple(v / big for v in y) for y in sols]
+            if record is not None:
+                record["scale"] *= big
+        if record is not None:
+            record["rows"].append((i, rb, sols, record["scale"]))
     return sols
 
 
@@ -232,17 +241,16 @@ def _solve3(m, v):
 
 # --- driver -----------------------------------------------------------------------------
 
-def love_numbers(body, n=2, h_max=H_MAX):
-    """Tidal Love numbers (k, h, l) of degree n at the surface of `body`: real for elastic layers,
-    complex when a segment carries a creep law (the imaginary part is negative for a lag)."""
-    if not isinstance(body, Body):
-        body = Body(body)
+def _surface_solutions(body, n, h_max, record=None):
+    """The regular solutions carried from the centre to the surface; with a record, every step above
+    the outermost liquid layer is kept (below it the solutions are not combinations of the final ones)."""
     segs = body.segments
     first = segs[0]
     r0 = START_FRACTION * first.r_out
     rho, k, mu = first.at(r0)
     sols = _liquid_start(n, r0) if first.liquid else _solid_start(n, r0, rho, k, mu)
     r = r0
+    last_liquid = max((i for i, s in enumerate(segs) if s.liquid), default=-1)
     for i, s in enumerate(segs):
         if i > 0:
             prev = segs[i - 1]
@@ -252,7 +260,17 @@ def love_numbers(body, n=2, h_max=H_MAX):
             elif s.liquid and not prev.liquid:
                 sols = _solid_to_liquid(sols, s.at(s.r_in)[0], g)
             r = s.r_in
-        sols = _propagate(body, i, sols, r, n, h_max)
+        sols = _propagate(body, i, sols, r, n, h_max, record if i > last_liquid else None)
+    return sols
+
+
+def love_numbers(body, n=2, h_max=H_MAX):
+    """Tidal Love numbers (k, h, l) of degree n at the surface of `body`: real for elastic layers,
+    complex when a segment carries a creep law (the imaginary part is negative for a lag)."""
+    if not isinstance(body, Body):
+        body = Body(body)
+    segs = body.segments
+    sols = _surface_solutions(body, n, h_max)
     a = body.radius
     ga = body.surface_gravity
     top = segs[-1]
@@ -265,6 +283,26 @@ def love_numbers(body, n=2, h_max=H_MAX):
     c = _solve3(m, [0.0, 0.0, (2 * n + 1) / a])
     y = [sum(ci * s[j] for ci, s in zip(c, sols)) for j in range(6)]
     return {"k": y[4] - 1.0, "h": ga * y[0], "l": ga * y[2], "surface_gravity": ga, "mass": body.mass}
+
+
+def love_profile(body, n=2, h_max=H_MAX):
+    """The tidal solution y1..y6 of degree n at every radial step above the outermost liquid layer, for
+    a unit tidal potential at the surface (the same solution love_numbers ends with). Returns
+    (k, rows) with rows (segment index, r, (y1, ..., y6)) from the bottom up; a solid surface is needed."""
+    if not isinstance(body, Body):
+        body = Body(body)
+    if body.segments[-1].liquid:
+        raise ValueError("love_profile needs a solid surface layer")
+    record = {"rows": [], "scale": 1.0}
+    sols = _surface_solutions(body, n, h_max, record)
+    a = body.radius
+    m = [[y[1] for y in sols], [y[3] for y in sols], [y[5] for y in sols]]
+    c = _solve3(m, [0.0, 0.0, (2 * n + 1) / a])
+    rows = []
+    for i, r, step, scale in record["rows"]:
+        f = scale / record["scale"]
+        rows.append((i, r, tuple(sum(ci * s[j] for ci, s in zip(c, step)) * f for j in range(6))))
+    return rows[-1][2][4] - 1.0, rows
 
 
 def kelvin(n, rho, mu, radius):
