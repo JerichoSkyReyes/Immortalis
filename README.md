@@ -9,6 +9,8 @@ The long-term goal is to connect these scales through a tested physical history.
 | Question | Where to look |
 |---|---|
 | How well do two simulation engines agree? | [Three-seed comparison](UniverseSim/RESULTS.md) and [independent checks](UniverseSim/CROSSCHECK.md) |
+| Why does the 20–40 Mpc comparison fail? | [Particle count, mesh size and measurement effects](UniverseSim/REFINEMENT.md) |
+| How closely does the simulated Moon follow JPL's orbit? | [Four 28-day comparisons](WorldSim/README.md#lunar-orbit-check) and [reference samples](WorldSim/evidence/orbit_de421.json) |
 | What did the Moon data constrain? | [Lunar models, fitted values and discrepancies](WorldSim/MOON_REPORT.md) |
 | What still fails? | [Research status](STATUS.md), [universe priorities](UniverseSim/ROADMAP.md) and [WorldSim questions](WorldSim/TASKS.md) |
 | Can I reproduce the checks? | [Data inventory](DATA.md), [UniverseSim commands](UniverseSim/REPRODUCE.md) and [WorldSim setup](WorldSim/README.md) |
@@ -27,9 +29,9 @@ Clone the repository or download and extract its ZIP. Open the following HTML fi
 
 ## What the evidence supports
 
-**UniverseSim 8.5 development** passed the smooth two-component pilot checks. Across three matched seeds, density and velocity comparisons passed the project criteria at wavelengths of 40–160 comoving Mpc. The 20–40 Mpc band fails spatial refinement. Cold gas pressure is sensitive to numerical choices. The simulation cannot support temperature predictions. See [measured results](UniverseSim/RESULTS.md), [independent checks](UniverseSim/CROSSCHECK.md) and [reproduction commands](UniverseSim/REPRODUCE.md).
+**UniverseSim 8.5 development** passed the smooth two-component pilot checks. Across three matched seeds, density and velocity comparisons passed the project criteria at wavelengths of 40–160 comoving Mpc. The 20–40 Mpc band still fails spatial refinement. [The new measurements](UniverseSim/REFINEMENT.md) separate the effects of particle count, grid spacing and how the density is measured. Cold gas pressure is sensitive to numerical choices. The simulation cannot support temperature predictions. See [measured results](UniverseSim/RESULTS.md), [independent checks](UniverseSim/CROSSCHECK.md) and [reproduction commands](UniverseSim/REPRODUCE.md).
 
-**WorldSim 0.5** reproduces the 15 supplied T15 results byte for byte. Eight additional fits use four [GRAIL crust maps](https://doi.org/10.5281/zenodo.997347). The far side averages 7.95–8.84 km thicker than the near side in those models. Mass and the solid moment of inertia constrain the fitted mantles. The [Moon report](WorldSim/MOON_REPORT.md) documents nonuniqueness, a south-pole data discrepancy and the unresolved radial benchmark.
+**WorldSim 0.5** reproduces the 15 supplied T15 results byte for byte. Eight additional fits use four [GRAIL crust maps](https://doi.org/10.5281/zenodo.997347). The far side averages 7.95–8.84 km thicker than the near side in those models. Mass and the solid moment of inertia constrain the fitted mantles. The [Moon report](WorldSim/MOON_REPORT.md) documents nonuniqueness, a south-pole data discrepancy and the unresolved radial benchmark. In a separate [Earth–Moon–Sun test](WorldSim/README.md#lunar-orbit-check), daily lunar positions stayed within 1.50 km of JPL DE421 across four 28-day windows. Each window starts from DE421 data. Long-term orbital accuracy remains open.
 
 **[Exchange](Exchange/README.md)** checks metadata and reports why the simulations cannot yet share live dynamics. The final cosmological sample is at redshift 2. No lunar site, orbit, temperature or position is inferred from that volume.
 
@@ -41,7 +43,7 @@ From the repository root, with Python 3.11 or newer, run the following for the f
 
 Each project can also be used separately. See [WorldSim setup](WorldSim/README.md) and [UniverseSim setup](UniverseSim/README.md) for their own environments and tests. The numerical comparisons read the stored spectra, so a fresh solver build is optional.
 
-The [UniverseSim test log](UniverseSim/TESTS_85.txt) records 219 passing tests with the native kernels enabled. WorldSim passed 183 tests with the full site cache. An offline checkout passed 180 and skipped the three checks that require external data. These are software checks. Their scope is narrower than the physical questions above.
+[UniverseSim test runs](UniverseSim/TESTS_REFINEMENT.txt) passed 227 distinct checks on Windows. The full run passed 226 tests with native kernels enabled, then all eight refinement tests passed after adding one more check. WorldSim passed 189 tests with the full site cache. An offline checkout passed 186 and skipped the three checks that require external data. These are software checks. Their scope is narrower than the physical questions above.
 
 ## Project records
 

@@ -12,7 +12,7 @@ Use a separate Python environment. The recorded Windows run used 64-bit CPython 
 
 The [numerical verifier](validation/verify_release.py) checks the HTML digest, the compact RAMSES allocation control, CLASS transfers, the pilot, spectral and volume comparisons, plane collapse, entropy controls and cold-volume sensitivity. It recomputes decisions from reduced measurements. It does not integrate the large three-dimensional trajectories again.
 
-The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [recorded Windows run](TESTS_85.txt) passed 219 tests with the native library available. The optional native test skips without that library.
+The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [original Windows run](TESTS_85.txt) passed 219 tests with the native library available. The [follow-up log](TESTS_REFINEMENT.txt) records a full 226-test run and an eight-test rerun with one new cell-average check, covering 227 distinct tests. The optional native test skips without that library.
 
 To repeat the comparison with the stored pmwd fields, use the following command in a working copy. It rewrites the summary in [runs/lpt_check.json](runs/lpt_check.json).
 
@@ -92,6 +92,14 @@ The first two runs isolate spatial and temporal changes for seed 42 in the full 
     python -m validation.cosmic $exe $cases --grids 64 128 --seed 44 --label seed44
     python -m validation.volume --native $lib --threads 3 --grids 64 128 --matched --seed 44 --label seed44
     python -m validation.extended --through128
+
+## Separate the effects of particle count and mesh size
+
+The [refinement study](REFINEMENT.md) adds three 64³ volumes with the same 128³ particle count as the fine mesh runs. The generation command recomputes those three trajectories. The projection command reads the original matched seed-42 endpoint from the local array archive. Both commands replace the corresponding measurements. A checkout with the compact data can skip both and run just the final command to rebuild the summary.
+
+    python -m validation.refinement_split --generate 42 43 44 --native $lib --threads 3
+    python -m validation.refinement_split --project runs/arrays
+    python -m validation.refinement_split
 
 ## Check second-order growth
 

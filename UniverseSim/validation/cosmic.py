@@ -22,7 +22,7 @@ def inputs(out):
 
 
 def initial(tab,n,*,matched=False,length=160.,seed=42,z0=19.,z1=2.,
-            order=2,cut=8,cs=400.,common=False,map_order=None,kernel="eds"):
+            order=2,cut=8,cs=400.,common=False,map_order=None,kernel="eds",particle_n=None):
     if type(n) is not int or n<32 or n%2 or not z0>z1>=0:
         raise ValueError("Invalid resolution or integration interval")
     a0,a1=1/(1+z0),1/(1+z1)
@@ -31,7 +31,7 @@ def initial(tab,n,*,matched=False,length=160.,seed=42,z0=19.,z1=2.,
         om=bg.Omega_b+bg.Omega_cdm
         bg=matter_background(bg.Omega_b/om,om)
     data=fields(tab,z0,length,seed,cut,order,common,map_order,kernel=kernel)
-    pos,v,q=sample(data,n,length,a0,bg.params.H0,cs)
+    pos,v,q=sample(data,n,length,a0,bg.params.H0,cs,particle_n=particle_n)
     return pos,v,q,Mesh(n,length),bg,a0,a1
 
 

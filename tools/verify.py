@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import hashlib
 import json
+import math
 import sys
 from zipfile import ZipFile
 
@@ -35,7 +36,8 @@ def inventory():
             raise ValueError("Missing, changed or repeated file "+rel)
         seen.add(rel)
     require({"README.md","WorldSim/outputs/summary.json","UniverseSim/runs/Immortalis.html",
-             "Exchange/pair.json","tools/verify.py"}<=seen,"Incomplete index")
+             "Exchange/pair.json","tools/verify.py","WorldSim/evidence/orbit_de421.json",
+             "UniverseSim/runs/refinement_split.json"}<=seen,"Incomplete index")
     print("File digests matched",len(seen))
 
 
@@ -50,6 +52,23 @@ def contexts():
     print("Source digests and context comparison matched. Dynamics disabled.")
 
 
+def refinement(previous):
+    """Check the new decomposition against the original two-resolution errors."""
+    report=record("UniverseSim/runs/refinement_split.json")
+    require(report["seeds"].keys()==previous["seeds"].keys(),"Seed set changed")
+    for seed,row in previous["seeds"].items():
+        current=report["seeds"][seed]
+        for epoch,bands in row["local_64_128"].items():
+            for band,fields in bands.items():
+                for field,expected in fields.items():
+                    parts=current[epoch][band][field]
+                    squared=parts["first"]**2+parts["second"]**2+parts["cross"]
+                    require(math.isclose(parts["joint"],expected,rel_tol=1e-12,abs_tol=1e-15)
+                            and math.isclose(squared,expected**2,rel_tol=1e-12,abs_tol=1e-15),
+                            f"Refinement mismatch for {seed}, {epoch}, {band}, {field}")
+    print("Refinement components reproduce the original three-seed differences.")
+
+
 def measurements():
     root=ROOT/"UniverseSim/runs"
     data=record("UniverseSim/runs/extended_128.json")
@@ -57,6 +76,7 @@ def measurements():
     require(len(checks)==28 and all(checks.values()),"Pilot checks changed")
     require(data["matched_density_velocity_checks"]=={"0_2":True,"2_4":True,"4_8":False}
         and set(data["seeds"])=={"42","43","44"},"Unexpected convergence scope")
+    refinement(data)
     require(record("UniverseSim/runs/cold_volume_64.json")["pressure_validated"] is False,
             "Cold pressure status changed")
     for f in (root/"volume").glob("*.json"):

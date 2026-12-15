@@ -10,7 +10,7 @@ import hashlib
 import math
 import json
 import numpy as np
-from . import qualification, extended, volume_check, cold_volume, layer_check
+from . import qualification, extended, volume_check, cold_volume, layer_check, refinement_split
 from . import pancake_check, plane_controls, dual_check, class_check
 from .ramses.interface import sha
 
@@ -72,6 +72,7 @@ def check(out,archives=False):
     assessment["spectral"]=volume_check.independent_solution(out)
     saved("volume_check",assessment)
     saved("extended_128",extended.assess(out,fine=False))
+    saved("refinement_split",refinement_split.assess(out,out/"arrays" if archives else None))
     saved("pancake",pancake_check.assess(out))
     saved("plane_controls",plane_controls.assess(out))
     saved("layer_check",layer_check.assess(out))

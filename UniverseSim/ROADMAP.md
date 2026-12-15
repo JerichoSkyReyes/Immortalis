@@ -4,7 +4,7 @@ This development snapshot covers a periodic box from redshift 19 to 2. The immed
 
 ## 1. Separate gravity resolution from particle sampling
 
-Repeat the matched 128³ → 192³ local refinement for all three seeds. Hold the initial phases, bandwidth, volume and expansion history fixed. Repeat selected runs at higher particle counts with the same mesh, then change the mesh at fixed particle count. Track mass drift, momentum, step rejection, particle displacement and complex Fourier errors.
+The [64³ → 128³ sampling experiment](REFINEMENT.md) now covers all three matched seeds. Extend it to 128³ → 192³ with the same initial phases, bandwidth, volume and expansion history. Compare the same particle endpoints on both grids, then test whether a change in force interpolation or gas transport explains the remaining differences. Track mass drift, momentum, step rejection, particle displacement and complex Fourier errors.
 
 Keep the 20–40 comoving Mpc band visible even when a test fails. The 64³ → 128³ comparison fails there in both codes. The single 192³ full-background result gives useful evidence for seed 42 only. Before attempting 256³, measure memory use and repeat the allocation check on a smaller grid.
 

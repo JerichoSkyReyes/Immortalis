@@ -1,5 +1,9 @@
 # Changelog
 
+## In development
+
+- Added [the T11 lunar orbit comparison](README.md#lunar-orbit-check), four sets of DE421 reference samples, a two-body control and time-step checks. The default simulation and exchange stay independent of this diagnostic.
+
 ## 0.5.0 · 14 December 2026
 
 - Integrated the T15 model with the 0.4 baseline. Reproduced 15 supplied rows and kept the default Moon unchanged. Fixed the solid inertia comparison by removing the fluid contribution.

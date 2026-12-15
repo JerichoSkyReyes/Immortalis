@@ -7,6 +7,8 @@
 - [Garcia et al. corrected table 6](https://doi.org/10.1016/j.pepi.2012.03.009) supplies a small numerical benchmark from the right-hand profile, recorded as S-GARCIA-2012-T6. The [earlier model](https://doi.org/10.1016/j.pepi.2011.06.015) and [Weber et al.](https://doi.org/10.1126/science.1199375) motivate the simplified T15 cases. Those cases retain the supplied approximations. [Williams et al.](https://doi.org/10.1002/2013JE004559) supplies the comparison solid moment. [Han et al.](https://doi.org/10.1002/2014GL059378) motivates investigating crust compaction. The two pressure scales are sensitivity choices.
 - [Input hashes](evidence/inputs.json) identify the supplied T15 files and WorldSim 0.4 baseline. The original result CSV is preserved verbatim. No exchange field comes from a terrain map.
 
+- [JPL astrodynamic parameters](https://ssd.jpl.nasa.gov/astro_par.html) give the solar GM of 1.32712440041279419 × 10²⁰ m³/s² for [T11](README.md#lunar-orbit-check). Earth and Moon values come from the existing WorldSim constants. The [SPK format](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/spk.html) and S-DE421 below identify the geometric position data. The [reference file](evidence/orbit_de421.json) stores geocentric Moon and Sun positions in km followed by their velocities in km/s. Each state uses four consecutive triples in that order. Daily reference positions are sampled directly from DE421's Moon and Earth vectors relative to their barycentre. Times are TDB seconds past J2000.
+
 ## Earlier source ledger
 
 The entries below preserve earlier review notes, including uncertain sources and legacy values. Current numerical qualifications are in [MOON_REPORT.md](MOON_REPORT.md).

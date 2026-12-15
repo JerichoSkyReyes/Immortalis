@@ -12,6 +12,8 @@ The main experiment has fixed initial bandwidth and phases at each refinement, s
 
 [The seed comparison](runs/extended_128.json) uses a matched matter-plus-Λ background for both engines. It checks density at 3% and the velocity diagnostic at 5% for the paired 128³ runs and both refinement comparisons. At 20–40 Mpc the velocity changes also exceed 5% under refinement. [The original seed-42 checks](runs/volume_check.json) additionally test time steps and improvement over the previous spatial refinement. Limits are internal numerical criteria for this problem. They do not represent observational error bars.
 
+[The follow-up experiment](REFINEMENT.md) uses an extra 64³ mesh run with 128³ particles for each seed. It separates the effects of changing particle count and mesh resolution and checks the effect of measuring the same particles on different grids. The original decisions above are unchanged.
+
 ## Higher resolution and time control
 
 In the separate full-background seed-42 volume, the grid spacing fell from 1.25 to 0.8333 comoving Mpc. The finer 192³ run used 288 requested steps. The 128³ run had 192 requests, 3 bisections and 195 accepted substeps. It reached a maximum summed Courant number of 0.44655. A previous fixed-step matched attempt exceeded the 0.45 limit. Adaptive runs roll back a rejected step before bisecting.

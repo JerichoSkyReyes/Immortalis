@@ -39,7 +39,7 @@ def main():
     state["worldsim_version"] = __version__
     state["schema_version"] = 2
     state["entrypoints"].update(offline="python start.py --quick --no-download --no-open",
-                                 export="python -m worldsim.export_context")
+                                 export="python -m worldsim.export_context", orbit="python -m worldsim.orbit")
     state["read_first"] = ["README.md", "MOON_REPORT.md", "TASKS.md", "DATA_SOURCES.md"]
     state["modules"].update({
         "worldsim/moon_interior.py": "T15 scenarios and two-constraint inversion",
@@ -48,6 +48,7 @@ def main():
         "worldsim/grail.py": "four principal-axis crustal models and a pole audit",
         "worldsim/lola_global.py": "solid-angle means and relief sensitivity",
         "worldsim/ephem.py": "dated Sun from JPL DE421",
+        "worldsim/orbit.py": "Earth-Moon-Sun short-arc check against DE421",
         "worldsim/site.py": "terrain, horizon and solar visibility",
         "worldsim/regolith.py": "conditional, site-independent soil estimates",
         "sim_context.py": "optional metadata validation, no dynamic coupling"
@@ -66,6 +67,7 @@ def main():
         "The Garcia 1467.1 km residual and fluid inertia ratio remain unresolved.",
         "An Earth ocean shell covers the globe. Element counts inherit assumed fractions.",
         "Apollo soil data do not determine the strength at a specific polar site.",
+        "Four 28-day lunar orbit comparisons do not establish long-term accuracy.",
         "The optional context export cannot update either simulation."
     ]
     from worldsim.grail import replay

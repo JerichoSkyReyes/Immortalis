@@ -6,6 +6,7 @@ This is a research snapshot. The [results](RESULTS.md) and [independent checks](
 
 - Added distinct cold and baryon transfer calculations with CAMB and CLASS comparisons. Extended 2LPT checks to a pressureless matter-plus-Λ growth solution and an optional shared-coefficient sensitivity test.
 - Added matched RAMSES experiments, a coupled smooth-wave pilot, three-seed comparisons through 128³ and a separate full-background refinement to 192³ for seed 42. Retained the failing 20–40 Mpc band.
+- Measured [sampling and mesh effects](REFINEMENT.md) separately across the three matched seeds, replayed a fixed-particle projection and compared finite-volume cell averages with RAMSES.
 - Added adaptive step bisection, conservative flux retries, optional C++ kernels with NumPy comparisons, particle tracking and a cosmological energy diagnostic.
 - Added experimental gas entropy updates, boosted impact and shear tests, plane collapse, a separate moving-layer reference and cold-pressure controls. Total energy remains the default. The cold-pressure comparison failed.
 - Added a [25-epoch offline replay](runs/Immortalis.html), [numerical verification](REPRODUCE.md) and an optional metadata export for the independent WorldSim project.

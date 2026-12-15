@@ -25,6 +25,17 @@ After validation, extract the arrays ZIP at the repository root and the RAMSES Z
 
 The [WorldSim cache inventory](world_cache_index.json) describes the files used by the full local site run. It contains file names relative to WorldSim/data/nasa, sizes and digests only. The large raw elevation maps, JPL kernels and external regolith database are omitted. The WorldSim launcher can request missing inputs. The offline suite skips three data-dependent tests without this cache.
 
+## Check a development snapshot
+
+The [refinement measurements](UniverseSim/REFINEMENT.md) and [lunar orbit reference samples](WorldSim/README.md#lunar-orbit-check) are included. The small matched128_on64.npz measurement comes from the seed-42 endpoint in the original arrays ZIP. The orbit reference file contains four short samples from DE421. The public checkout can replay both analyses offline.
+
+For maintainers, stage the specific files you have reviewed before updating the inventory. From the root run the following steps in order. The index tool rejects unstaged changes to tracked files. It does not add new files automatically.
+
+    python tools/checksums.py --write
+    python tools/verify.py
+    git add -- SHA256SUMS
+    python tools/checksums.py
+
 ## How to check changes
 
 Run `python tools/verify.py` in a fresh checkout with Python 3.11 or later. The file inventory covers the tracked snapshot except for SHA256SUMS itself. Rebuilding model outputs may change these files. Preserve a clean copy for comparisons. Checksums detect changes to the recorded bytes. Repeating a numerical experiment is a separate test.

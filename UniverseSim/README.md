@@ -9,6 +9,7 @@ The two components are collisionless cold particles and an adiabatic ideal gas. 
 | Document | Purpose |
 |---|---|
 | [Measured results](RESULTS.md) | Scale limits, seed dependence, time control, pressure sensitivity and the finer reference |
+| [Gravity and gas refinement](REFINEMENT.md) | Separate particle sampling, mesh spacing and density measurements |
 | [Independent checks](CROSSCHECK.md) | Which code tested which quantity, plus rejected runs |
 | [Reproduction](REPRODUCE.md) | Test environment, offline checks, optional raw archives and solver commands |
 | [Roadmap](ROADMAP.md) | Priorities and open numerical questions |

@@ -16,7 +16,8 @@ The earlier list and completion notes are in [history/TASKS.md](history/TASKS.md
 - [ ] T8 Compare the atmospheric column with the 1976 US Standard Atmosphere.
 - [ ] T10d Validate near-surface illumination sensitivity across different terrain models at the same coordinates.
 - [ ] T10e Compute an Earth visibility diagnostic with explicitly stated geometry and epochs.
-- [ ] T11 Compare a three-body Earth-Moon-Sun solution with an independent ephemeris.
+- [x] T11 Compare four 28-day Earth–Moon–Sun trajectories with DE421. See [the orbit check](README.md#lunar-orbit-check).
+- [ ] T11a Measure sensitivity to the choice of gravitational parameters and nonspherical gravity over additional epochs.
 - [ ] T12 Extend the existing offline diagnostics to additional Earth profiles.
 - [ ] T14 Review which site observables can inform the separate conceptual lunar base model.
 - [ ] T16b Seek independent polar-soil data before drawing site-specific inferences.
