@@ -4,7 +4,7 @@ Where the work stands and a short log of recent sessions, newest first. The rule
 
 ## Where things stand · 16 December 2026
 
-- **main** holds all finished work. There are no open pull requests, and every feature branch on GitHub is already merged. Jericho's PC clone was clean and at the same commit as GitHub (`6969027`) before this session's change.
+- **main** holds all finished work. There are no open pull requests, and every feature branch on GitHub is already merged. Jericho's PC clone is clean and up to date with GitHub.
 - **WorldSim 0.5** plus the work of 15 December: ground temperatures (T19), radiation under regolith (T20), moonquake loads (T21), local gravity (T22, T22b), the tidal stretch of the interior models (T15c), creep and the tidal lag (T15d), a soft layer above the core for the lag over years (T15g), near side against far side for GRAIL's k3 (T15f), and a faster launcher. 301 tests passed on Linux with Python 3.13 on 16 December, with 17 skipped because the NASA cache was absent. On 15 December the PC passed the same 301 tests and the full launcher at `6969027`.
 - **UniverseSim 8.5 development** last changed on 15 December from the PC: a doubled gravity grid and revised gas transport against RAMSES ([FORCE_STUDY.md](UniverseSim/FORCE_STUDY.md), [TRANSPORT.md](UniverseSim/TRANSPORT.md)). [TESTS_FORCE.txt](UniverseSim/TESTS_FORCE.txt) records 242 passing tests on Windows. Still failing: spatial refinement in the 20–40 Mpc band, pressure perturbations that differ by 14–29% in the shortest band, and cold-gas pressure against an independent code. Runs cut short by a workspace change are listed in [STATUS.md](STATUS.md#interrupted-work).
 - **Exchange** is unchanged since 14 December.
@@ -21,7 +21,7 @@ Where the work stands and a short log of recent sessions, newest first. The rule
 
 ### 16 Dec 2026 · Claude (cloud)
 
-Added [AGENTS.md](AGENTS.md) with shared rules and checks for every assistant, [CLAUDE.md](CLAUDE.md), which loads it into Claude Code, and this file. The README links to them. Checked the PC clone through a remote session: it was clean and matched `main`, with nothing unpushed. Two older Immortalis copies in ChatGPT's working folder under `Documents\Codex` are snapshots of commits already in `main`, and AGENTS.md now says to work in `Documents\Codex\Immortalis`. Ran `python tools/verify.py`, `python tools/checksums.py` and the 301 WorldSim tests on Linux with Python 3.13.
+Added [AGENTS.md](AGENTS.md) with shared rules and checks for every assistant, [CLAUDE.md](CLAUDE.md), which loads it into Claude Code, and this file. The README links to them. Checked the PC clone through a remote session: it was clean and matched `main`, with nothing unpushed. Two older Immortalis copies in ChatGPT's working folder under `Documents\Codex` are snapshots of commits already in `main`, and AGENTS.md now says to work in `Documents\Codex\Immortalis`. Ran `python tools/verify.py`, `python tools/checksums.py` and the 301 WorldSim tests on Linux with Python 3.13. Pulled `ee00611` onto the PC, where `verify.py` and `checksums.py` also passed (Windows 11, Python 3.15.2). In a plain PowerShell window there, `python` and `git` are not found, so AGENTS.md now says to use `py` and to add GitHub Desktop's Git to PATH first.
 
 ### 15 Dec 2026 · Claude (cloud), pull requests #1–#14
 

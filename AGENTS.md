@@ -100,7 +100,11 @@ The tests finish in seconds. Without the NASA cache 17 of them skip. The second 
 
 The native-kernel test skips without that library. Building RAMSES, CLASS and the native kernels and running the large volumes are described in [UniverseSim/REPRODUCE.md](UniverseSim/REPRODUCE.md). Those runs use PowerShell and MSYS2 GCC and need much more CPU time, memory and disk than the offline checks. So far they have run on Jericho's PC.
 
-**Windows.** `python` and `py` both start Python 3.15 on the PC. Git is not on PATH there; GitHub Desktop's bundled `git.exe` works, or use GitHub Desktop itself. The clone sets `core.autocrlf=false`. Keep it that way. Set `$env:PYTHONUTF8 = '1'` in PowerShell before the UniverseSim commands.
+**Windows.** In a PowerShell window on Jericho's PC, type `py` wherever this file says `python`. There `python` opens the Microsoft Store shortcut instead of Python 3.15. Git is not on PATH either, and `tools/checksums.py` calls `git`, so run this line first in each new window. It adds GitHub Desktop's bundled Git for that window only and changes nothing permanently.
+
+    $env:PATH = (Get-Item "$env:LOCALAPPDATA\GitHubDesktop\app-*\resources\app\git\cmd" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName + ";$env:PATH"
+
+Committing and pushing from GitHub Desktop also works. The clone sets `core.autocrlf=false`. Keep it that way. Set `$env:PYTHONUTF8 = '1'` before the UniverseSim commands.
 
 ## Checksums
 
