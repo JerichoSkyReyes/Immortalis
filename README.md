@@ -69,6 +69,7 @@ Each project can also be used separately. See [WorldSim setup](WorldSim/README.m
 
 ## Project records
 
+- **Working on the project with an AI assistant?** Start with [AGENTS.md](AGENTS.md) for the shared rules and checks, then [HANDOFF.md](HANDOFF.md) for where the work stands and what comes next. Claude and ChatGPT both follow them.
 - [Research status](STATUS.md) records completed and interrupted work. [Universe roadmap](UniverseSim/ROADMAP.md) and [WorldSim questions](WorldSim/TASKS.md) keep the plans separate.
 - [Original inputs](Originals/README.md) retain the supplied files and prior source material for comparison. Historical instructions are documents of earlier work.
 - [Data inventory](DATA.md) explains which measurements are in Git, how to check the optional large archives and how to reproduce external inputs.
