@@ -1,5 +1,7 @@
 # WorldSim handoff
 
+For the whole repository, start with [AGENTS.md](../AGENTS.md) and [HANDOFF.md](../HANDOFF.md) at the top level. They hold the shared rules, the checks and the current state.
+
 WorldSim runs independently. Begin with [README.md](README.md) and [MOON_REPORT.md](MOON_REPORT.md). Keep published constants, original scenario results, exploratory inversions and sensitivity tests distinguishable. The source for the original rounded table is [T15_crust_supplied.csv](evidence/T15_crust_supplied.csv).
 
 The [task list](TASKS.md) and [state file](project_state.json) track uncertainties. Historical notes describe the earlier version. Standard-library refresh commands are available for a fresh copy.
