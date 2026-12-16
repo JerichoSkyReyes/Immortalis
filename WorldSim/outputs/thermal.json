@@ -1,0 +1,3814 @@
+{
+ "task": "T19",
+ "model": "worldsim.thermal (S-HAYNE-2017 Appendix A, implicit time steps)",
+ "flat": {
+  "rows": [
+   {
+    "check": "Equator noon surface temperature (A0 = 0.12)",
+    "model_k": 385.3,
+    "published_k": 385.0,
+    "tol_k": 5.0,
+    "diff_k": 0.3,
+    "ok": true,
+    "source": "Vasavada et al. 2012 via S-HAYNE-2017 Table A2"
+   },
+   {
+    "check": "Equator midnight surface temperature (A0 = 0.12)",
+    "model_k": 99.9,
+    "published_k": 101.0,
+    "tol_k": 5.0,
+    "diff_k": -1.1,
+    "ok": true,
+    "source": "Vasavada et al. 2012 via S-HAYNE-2017 Table A2"
+   },
+   {
+    "check": "Equator minimum surface temperature (A0 = 0.12)",
+    "model_k": 93.4,
+    "published_k": 95.0,
+    "tol_k": 5.0,
+    "diff_k": -1.6,
+    "ok": true,
+    "source": "Vasavada et al. 2012 via S-HAYNE-2017 Table A2"
+   },
+   {
+    "check": "Apollo 17 diurnal mean, surface",
+    "model_k": 209.4,
+    "published_k": 216.0,
+    "tol_k": 5.0,
+    "diff_k": -6.6,
+    "ok": false,
+    "source": "Keihm et al. 1973 via S-HAYNE-2017 Table A2",
+    "albedo": 0.081,
+    "lola_albedo": 0.166
+   },
+   {
+    "check": "Apollo 17 diurnal mean, 1.30 m deep",
+    "model_k": 256.8,
+    "published_k": 256.0,
+    "tol_k": 5.0,
+    "diff_k": 0.8,
+    "ok": true,
+    "source": "Keihm et al. 1973 via S-HAYNE-2017 Table A2",
+    "albedo": 0.081,
+    "lola_albedo": 0.166
+   },
+   {
+    "check": "Apollo 15 diurnal mean, surface",
+    "model_k": 205.0,
+    "published_k": 211.0,
+    "tol_k": 5.0,
+    "diff_k": -6.0,
+    "ok": false,
+    "source": "Keihm & Langseth 1973 via S-HAYNE-2017 Table A2",
+    "albedo": 0.109,
+    "lola_albedo": 0.222
+   },
+   {
+    "check": "Apollo 15 diurnal mean, 0.83 m deep",
+    "model_k": 248.8,
+    "published_k": 252.0,
+    "tol_k": 5.0,
+    "diff_k": -3.2,
+    "ok": true,
+    "source": "Keihm & Langseth 1973 via S-HAYNE-2017 Table A2",
+    "albedo": 0.109,
+    "lola_albedo": 0.222
+   }
+  ],
+  "apollo_variants": [
+   {
+    "site": "Apollo 17",
+    "variant": "paper Fig. A1 settings: A0 0.12, Sun at 1.017 au",
+    "surface_k": 205.4,
+    "deep_k": 250.7,
+    "depth_m": 1.3
+   },
+   {
+    "site": "Apollo 17",
+    "variant": "mare albedo 0.06 (heat1d code), 1 au",
+    "surface_k": 210.6,
+    "deep_k": 258.8,
+    "depth_m": 1.3
+   },
+   {
+    "site": "Apollo 17",
+    "variant": "LOLA albedo, Sun at 0.983 au (closest)",
+    "surface_k": 211.0,
+    "deep_k": 259.4,
+    "depth_m": 1.3
+   },
+   {
+    "site": "Apollo 17",
+    "variant": "LOLA albedo, Sun at 1.017 au (farthest)",
+    "surface_k": 207.8,
+    "deep_k": 254.3,
+    "depth_m": 1.3
+   },
+   {
+    "site": "Apollo 15",
+    "variant": "paper Fig. A1 settings: A0 0.12, Sun at 1.017 au",
+    "surface_k": 202.8,
+    "deep_k": 245.3,
+    "depth_m": 0.83
+   },
+   {
+    "site": "Apollo 15",
+    "variant": "mare albedo 0.06 (heat1d code), 1 au",
+    "surface_k": 208.0,
+    "deep_k": 253.3,
+    "depth_m": 0.83
+   },
+   {
+    "site": "Apollo 15",
+    "variant": "LOLA albedo, Sun at 0.983 au (closest)",
+    "surface_k": 206.6,
+    "deep_k": 251.4,
+    "depth_m": 0.83
+   },
+   {
+    "site": "Apollo 15",
+    "variant": "LOLA albedo, Sun at 1.017 au (farthest)",
+    "surface_k": 203.5,
+    "deep_k": 246.4,
+    "depth_m": 0.83
+   }
+  ],
+  "equator_spinup_days": 75,
+  "grid_nodes": 22
+ },
+ "cr1": {
+  "site": "CR1 point 1",
+  "lat": -89.4394,
+  "lon_e": 222.8065,
+  "ground_m": 1958.64,
+  "slope_deg": 2.84,
+  "aspect_deg": 129.2,
+  "albedo": 0.188,
+  "lola_albedo": 0.384,
+  "from_utc": "2026-01-01",
+  "to_utc": "2046-01-01",
+  "spinup_years": 6,
+  "step_s": 3600.0,
+  "runs": [
+   {
+    "key": "natural",
+    "label": "CR1 natural ground (its 20 m patch: slope 2.8 deg)",
+    "albedo": 0.188,
+    "h_m": 0.06,
+    "q_w_m2": 0.018,
+    "sunlit_pct": 41.16,
+    "surface": {
+     "min": 53.5,
+     "max": 199.4,
+     "mean": 101.0,
+     "min_utc": "2042-09-11 17:00",
+     "max_utc": "2044-11-23 07:00"
+    },
+    "depths": [
+     {
+      "depth_m": 0.1,
+      "min": 77.4,
+      "mean": 105.1,
+      "max": 134.6
+     },
+     {
+      "depth_m": 0.3,
+      "min": 94.7,
+      "mean": 106.6,
+      "max": 116.9
+     },
+     {
+      "depth_m": 0.5,
+      "min": 102.3,
+      "mean": 107.8,
+      "max": 113.4
+     },
+     {
+      "depth_m": 1.0,
+      "min": 109.0,
+      "mean": 110.6,
+      "max": 113.2
+     }
+    ],
+    "deep": [
+     {
+      "depth_m": 2.0,
+      "mean": 115.6
+     },
+     {
+      "depth_m": 3.0,
+      "mean": 120.4
+     },
+     {
+      "depth_m": 5.0,
+      "mean": 129.8
+     }
+    ],
+    "bottom_swing_k": 4.08,
+    "z_bottom_m": 1.712
+   },
+   {
+    "key": "pad",
+    "label": "Level graded pad at CR1",
+    "albedo": 0.188,
+    "h_m": 0.06,
+    "q_w_m2": 0.018,
+    "sunlit_pct": 43.87,
+    "surface": {
+     "min": 47.7,
+     "max": 166.0,
+     "mean": 87.8,
+     "min_utc": "2043-09-28 07:00",
+     "max_utc": "2043-01-07 14:00"
+    },
+    "depths": [
+     {
+      "depth_m": 0.1,
+      "min": 63.2,
+      "mean": 90.2,
+      "max": 123.8
+     },
+     {
+      "depth_m": 0.3,
+      "min": 77.3,
+      "mean": 91.6,
+      "max": 106.2
+     },
+     {
+      "depth_m": 0.5,
+      "min": 85.7,
+      "mean": 92.8,
+      "max": 99.8
+     },
+     {
+      "depth_m": 1.0,
+      "min": 93.8,
+      "mean": 95.5,
+      "max": 97.8
+     }
+    ],
+    "deep": [
+     {
+      "depth_m": 2.0,
+      "mean": 100.6
+     },
+     {
+      "depth_m": 3.0,
+      "mean": 105.6
+     },
+     {
+      "depth_m": 5.0,
+      "mean": 115.3
+     }
+    ],
+    "bottom_swing_k": 3.22,
+    "z_bottom_m": 1.712
+   },
+   {
+    "key": "albedo_low",
+    "label": "Natural ground, albedo 0.03 lower",
+    "albedo": 0.158,
+    "h_m": 0.06,
+    "q_w_m2": 0.018,
+    "sunlit_pct": 41.16,
+    "surface": {
+     "min": 53.7,
+     "max": 201.2,
+     "mean": 101.7,
+     "min_utc": "2042-09-11 17:00",
+     "max_utc": "2044-11-23 07:00"
+    },
+    "depths": [
+     {
+      "depth_m": 0.1,
+      "min": 78.0,
+      "mean": 106.0,
+      "max": 135.7
+     },
+     {
+      "depth_m": 0.3,
+      "min": 95.5,
+      "mean": 107.4,
+      "max": 117.9
+     },
+     {
+      "depth_m": 0.5,
+      "min": 103.2,
+      "mean": 108.6,
+      "max": 114.3
+     },
+     {
+      "depth_m": 1.0,
+      "min": 109.9,
+      "mean": 111.5,
+      "max": 114.1
+     }
+    ],
+    "deep": [
+     {
+      "depth_m": 2.0,
+      "mean": 116.5
+     },
+     {
+      "depth_m": 3.0,
+      "mean": 121.2
+     },
+     {
+      "depth_m": 5.0,
+      "mean": 130.6
+     }
+    ],
+    "bottom_swing_k": 4.16,
+    "z_bottom_m": 1.712
+   },
+   {
+    "key": "albedo_high",
+    "label": "Natural ground, albedo 0.03 higher",
+    "albedo": 0.218,
+    "h_m": 0.06,
+    "q_w_m2": 0.018,
+    "sunlit_pct": 41.16,
+    "surface": {
+     "min": 53.3,
+     "max": 197.5,
+     "mean": 100.2,
+     "min_utc": "2042-09-11 17:00",
+     "max_utc": "2044-11-23 07:00"
+    },
+    "depths": [
+     {
+      "depth_m": 0.1,
+      "min": 76.8,
+      "mean": 104.2,
+      "max": 133.4
+     },
+     {
+      "depth_m": 0.3,
+      "min": 93.9,
+      "mean": 105.7,
+      "max": 115.9
+     },
+     {
+      "depth_m": 0.5,
+      "min": 101.4,
+      "mean": 106.8,
+      "max": 112.4
+     },
+     {
+      "depth_m": 1.0,
+      "min": 108.1,
+      "mean": 109.7,
+      "max": 112.2
+     }
+    ],
+    "deep": [
+     {
+      "depth_m": 2.0,
+      "mean": 114.7
+     },
+     {
+      "depth_m": 3.0,
+      "mean": 119.5
+     },
+     {
+      "depth_m": 5.0,
+      "mean": 128.9
+     }
+    ],
+    "bottom_swing_k": 3.99,
+    "z_bottom_m": 1.712
+   },
+   {
+    "key": "h0",
+    "label": "Natural ground, dense soil to the surface (H = 0)",
+    "albedo": 0.188,
+    "h_m": 0.0,
+    "q_w_m2": 0.018,
+    "sunlit_pct": 41.16,
+    "surface": {
+     "min": 55.6,
+     "max": 198.6,
+     "mean": 104.6,
+     "min_utc": "2041-09-22 16:00",
+     "max_utc": "2044-11-23 11:00"
+    },
+    "depths": [
+     {
+      "depth_m": 0.1,
+      "min": 71.3,
+      "mean": 107.5,
+      "max": 148.6
+     },
+     {
+      "depth_m": 0.3,
+      "min": 93.0,
+      "mean": 109.0,
+      "max": 122.4
+     },
+     {
+      "depth_m": 0.5,
+      "min": 103.1,
+      "mean": 110.1,
+      "max": 116.4
+     },
+     {
+      "depth_m": 1.0,
+      "min": 111.4,
+      "mean": 112.8,
+      "max": 114.4
+     }
+    ],
+    "deep": [
+     {
+      "depth_m": 2.0,
+      "mean": 117.7
+     },
+     {
+      "depth_m": 3.0,
+      "mean": 122.4
+     },
+     {
+      "depth_m": 5.0,
+      "mean": 131.8
+     }
+    ],
+    "bottom_swing_k": 2.14,
+    "z_bottom_m": 1.712
+   },
+   {
+    "key": "h012",
+    "label": "Natural ground, deeper fluffy layer (H = 0.12 m)",
+    "albedo": 0.188,
+    "h_m": 0.12,
+    "q_w_m2": 0.018,
+    "sunlit_pct": 41.16,
+    "surface": {
+     "min": 51.1,
+     "max": 199.6,
+     "mean": 99.5,
+     "min_utc": "2042-09-11 17:00",
+     "max_utc": "2044-11-23 07:00"
+    },
+    "depths": [
+     {
+      "depth_m": 0.1,
+      "min": 77.5,
+      "mean": 104.2,
+      "max": 132.5
+     },
+     {
+      "depth_m": 0.3,
+      "min": 95.3,
+      "mean": 105.9,
+      "max": 115.7
+     },
+     {
+      "depth_m": 0.5,
+      "min": 102.2,
+      "mean": 107.2,
+      "max": 112.9
+     },
+     {
+      "depth_m": 1.0,
+      "min": 108.3,
+      "mean": 110.2,
+      "max": 113.5
+     }
+    ],
+    "deep": [
+     {
+      "depth_m": 2.0,
+      "mean": 115.2
+     },
+     {
+      "depth_m": 3.0,
+      "mean": 120.0
+     },
+     {
+      "depth_m": 5.0,
+      "mean": 129.5
+     }
+    ],
+    "bottom_swing_k": 5.39,
+    "z_bottom_m": 1.712
+   },
+   {
+    "key": "q_low",
+    "label": "Natural ground, interior heat 0.014 W/m2",
+    "albedo": 0.188,
+    "h_m": 0.06,
+    "q_w_m2": 0.014,
+    "sunlit_pct": 41.16,
+    "surface": {
+     "min": 53.4,
+     "max": 199.4,
+     "mean": 100.9,
+     "min_utc": "2042-09-11 17:00",
+     "max_utc": "2044-11-23 07:00"
+    },
+    "depths": [
+     {
+      "depth_m": 0.1,
+      "min": 77.1,
+      "mean": 104.9,
+      "max": 134.4
+     },
+     {
+      "depth_m": 0.3,
+      "min": 94.1,
+      "mean": 106.1,
+      "max": 116.5
+     },
+     {
+      "depth_m": 0.5,
+      "min": 101.6,
+      "mean": 107.1,
+      "max": 112.8
+     },
+     {
+      "depth_m": 1.0,
+      "min": 107.7,
+      "mean": 109.3,
+      "max": 112.0
+     }
+    ],
+    "deep": [
+     {
+      "depth_m": 2.0,
+      "mean": 113.3
+     },
+     {
+      "depth_m": 3.0,
+      "mean": 117.0
+     },
+     {
+      "depth_m": 5.0,
+      "mean": 124.5
+     }
+    ],
+    "bottom_swing_k": 4.21,
+    "z_bottom_m": 1.712
+   },
+   {
+    "key": "q_high",
+    "label": "Natural ground, interior heat 0.021 W/m2",
+    "albedo": 0.188,
+    "h_m": 0.06,
+    "q_w_m2": 0.021,
+    "sunlit_pct": 41.16,
+    "surface": {
+     "min": 53.6,
+     "max": 199.4,
+     "mean": 101.0,
+     "min_utc": "2042-09-11 17:00",
+     "max_utc": "2044-11-23 07:00"
+    },
+    "depths": [
+     {
+      "depth_m": 0.1,
+      "min": 77.6,
+      "mean": 105.3,
+      "max": 134.7
+     },
+     {
+      "depth_m": 0.3,
+      "min": 95.1,
+      "mean": 106.9,
+      "max": 117.2
+     },
+     {
+      "depth_m": 0.5,
+      "min": 102.9,
+      "mean": 108.3,
+      "max": 113.8
+     },
+     {
+      "depth_m": 1.0,
+      "min": 109.9,
+      "mean": 111.5,
+      "max": 114.0
+     }
+    ],
+    "deep": [
+     {
+      "depth_m": 2.0,
+      "mean": 117.3
+     },
+     {
+      "depth_m": 3.0,
+      "mean": 122.8
+     },
+     {
+      "depth_m": 5.0,
+      "mean": 133.7
+     }
+    ],
+    "bottom_swing_k": 3.97,
+    "z_bottom_m": 1.712
+   },
+   {
+    "key": "hayne_angle",
+    "label": "Natural ground with the flat-ground albedo law A(theta) (rejected by Diviner)",
+    "albedo": 0.188,
+    "h_m": 0.06,
+    "q_w_m2": 0.018,
+    "sunlit_pct": 41.16,
+    "surface": {
+     "min": 45.2,
+     "max": 144.5,
+     "mean": 73.5,
+     "min_utc": "2042-09-11 17:00",
+     "max_utc": "2044-11-23 09:00"
+    },
+    "depths": [
+     {
+      "depth_m": 0.1,
+      "min": 57.6,
+      "mean": 75.1,
+      "max": 96.4
+     },
+     {
+      "depth_m": 0.3,
+      "min": 67.7,
+      "mean": 76.3,
+      "max": 84.0
+     },
+     {
+      "depth_m": 0.5,
+      "min": 73.0,
+      "mean": 77.4,
+      "max": 81.4
+     },
+     {
+      "depth_m": 1.0,
+      "min": 79.0,
+      "mean": 80.0,
+      "max": 81.3
+     }
+    ],
+    "deep": [
+     {
+      "depth_m": 2.0,
+      "mean": 85.2
+     },
+     {
+      "depth_m": 3.0,
+      "mean": 90.3
+     },
+     {
+      "depth_m": 5.0,
+      "mean": 100.3
+     }
+    ],
+    "bottom_swing_k": 1.6,
+    "z_bottom_m": 1.712
+   }
+  ]
+ },
+ "diviner": {
+  "pcp_file": "data/diviner_pcp_cr1.json",
+  "period_utc": [
+   "2009-07-05T16:50:00",
+   "2019-02-17T00:00:00"
+  ],
+  "albedo": 0.188,
+  "patch_m": 40.0,
+  "patches": 324,
+  "area_half_m": 360.0,
+  "footprint_sigma_m": 150.0,
+  "centre_pixel": [
+   -48,
+   -52
+  ],
+  "seconds": 883.9,
+  "pixels": [
+   {
+    "albedo_law": "constant_albedo",
+    "pixel": [
+     -49,
+     -51
+    ],
+    "dx_m": -240.0,
+    "dy_m": 240.0,
+    "stats": {
+     "sum": {
+      "n": 75,
+      "diviner_mean_k": 167.7,
+      "model_mean_k": 134.8,
+      "bias_k": -32.9,
+      "rms_k": 44.1,
+      "corr": 0.885,
+      "inside_model_range": 20
+     },
+     "win": {
+      "n": 62,
+      "diviner_mean_k": 132.0,
+      "model_mean_k": 120.4,
+      "bias_k": -11.6,
+      "rms_k": 34.0,
+      "corr": 0.849,
+      "inside_model_range": 21
+     },
+     "all": {
+      "n": 137,
+      "diviner_mean_k": 151.5,
+      "model_mean_k": 128.3,
+      "bias_k": -23.2,
+      "rms_k": 39.8,
+      "corr": 0.841,
+      "inside_model_range": 41
+     }
+    }
+   },
+   {
+    "albedo_law": "constant_albedo",
+    "pixel": [
+     -48,
+     -51
+    ],
+    "dx_m": 0.0,
+    "dy_m": 240.0,
+    "stats": {
+     "sum": {
+      "n": 76,
+      "diviner_mean_k": 174.7,
+      "model_mean_k": 124.9,
+      "bias_k": -49.7,
+      "rms_k": 59.5,
+      "corr": 0.707,
+      "inside_model_range": 7
+     },
+     "win": {
+      "n": 63,
+      "diviner_mean_k": 131.7,
+      "model_mean_k": 93.7,
+      "bias_k": -38.1,
+      "rms_k": 49.4,
+      "corr": 0.735,
+      "inside_model_range": 13
+     },
+     "all": {
+      "n": 139,
+      "diviner_mean_k": 155.2,
+      "model_mean_k": 110.8,
+      "bias_k": -44.5,
+      "rms_k": 55.1,
+      "corr": 0.729,
+      "inside_model_range": 20
+     }
+    }
+   },
+   {
+    "albedo_law": "constant_albedo",
+    "pixel": [
+     -47,
+     -51
+    ],
+    "dx_m": 240.0,
+    "dy_m": 240.0,
+    "stats": {
+     "sum": {
+      "n": 73,
+      "diviner_mean_k": 180.1,
+      "model_mean_k": 148.1,
+      "bias_k": -32.0,
+      "rms_k": 36.9,
+      "corr": 0.529,
+      "inside_model_range": 7
+     },
+     "win": {
+      "n": 69,
+      "diviner_mean_k": 131.4,
+      "model_mean_k": 100.4,
+      "bias_k": -31.0,
+      "rms_k": 43.5,
+      "corr": 0.76,
+      "inside_model_range": 22
+     },
+     "all": {
+      "n": 142,
+      "diviner_mean_k": 156.4,
+      "model_mean_k": 124.9,
+      "bias_k": -31.5,
+      "rms_k": 40.3,
+      "corr": 0.804,
+      "inside_model_range": 29
+     }
+    }
+   },
+   {
+    "albedo_law": "constant_albedo",
+    "pixel": [
+     -49,
+     -52
+    ],
+    "dx_m": -240.0,
+    "dy_m": 0.0,
+    "stats": {
+     "sum": {
+      "n": 75,
+      "diviner_mean_k": 170.2,
+      "model_mean_k": 128.4,
+      "bias_k": -41.8,
+      "rms_k": 46.6,
+      "corr": 0.897,
+      "inside_model_range": 6
+     },
+     "win": {
+      "n": 64,
+      "diviner_mean_k": 128.9,
+      "model_mean_k": 107.4,
+      "bias_k": -21.6,
+      "rms_k": 37.8,
+      "corr": 0.792,
+      "inside_model_range": 16
+     },
+     "all": {
+      "n": 139,
+      "diviner_mean_k": 151.2,
+      "model_mean_k": 118.7,
+      "bias_k": -32.5,
+      "rms_k": 42.8,
+      "corr": 0.83,
+      "inside_model_range": 22
+     }
+    }
+   },
+   {
+    "albedo_law": "constant_albedo",
+    "pixel": [
+     -48,
+     -52
+    ],
+    "dx_m": 0.0,
+    "dy_m": 0.0,
+    "stats": {
+     "sum": {
+      "n": 74,
+      "diviner_mean_k": 178.0,
+      "model_mean_k": 139.5,
+      "bias_k": -38.5,
+      "rms_k": 43.0,
+      "corr": 0.748,
+      "inside_model_range": 9
+     },
+     "win": {
+      "n": 66,
+      "diviner_mean_k": 131.5,
+      "model_mean_k": 90.0,
+      "bias_k": -41.5,
+      "rms_k": 52.4,
+      "corr": 0.623,
+      "inside_model_range": 18
+     },
+     "all": {
+      "n": 140,
+      "diviner_mean_k": 156.1,
+      "model_mean_k": 116.1,
+      "bias_k": -39.9,
+      "rms_k": 47.7,
+      "corr": 0.757,
+      "inside_model_range": 27
+     }
+    }
+   },
+   {
+    "albedo_law": "constant_albedo",
+    "pixel": [
+     -47,
+     -52
+    ],
+    "dx_m": 240.0,
+    "dy_m": 0.0,
+    "stats": {
+     "sum": {
+      "n": 71,
+      "diviner_mean_k": 175.1,
+      "model_mean_k": 148.9,
+      "bias_k": -26.2,
+      "rms_k": 37.4,
+      "corr": 0.782,
+      "inside_model_range": 22
+     },
+     "win": {
+      "n": 69,
+      "diviner_mean_k": 129.8,
+      "model_mean_k": 103.9,
+      "bias_k": -25.9,
+      "rms_k": 39.1,
+      "corr": 0.814,
+      "inside_model_range": 21
+     },
+     "all": {
+      "n": 140,
+      "diviner_mean_k": 152.8,
+      "model_mean_k": 126.7,
+      "bias_k": -26.0,
+      "rms_k": 38.2,
+      "corr": 0.838,
+      "inside_model_range": 43
+     }
+    }
+   },
+   {
+    "albedo_law": "constant_albedo",
+    "pixel": [
+     -49,
+     -53
+    ],
+    "dx_m": -240.0,
+    "dy_m": -240.0,
+    "stats": {
+     "sum": {
+      "n": 73,
+      "diviner_mean_k": 162.2,
+      "model_mean_k": 125.2,
+      "bias_k": -36.9,
+      "rms_k": 45.5,
+      "corr": 0.864,
+      "inside_model_range": 6
+     },
+     "win": {
+      "n": 64,
+      "diviner_mean_k": 121.7,
+      "model_mean_k": 99.2,
+      "bias_k": -22.5,
+      "rms_k": 37.2,
+      "corr": 0.77,
+      "inside_model_range": 14
+     },
+     "all": {
+      "n": 137,
+      "diviner_mean_k": 143.3,
+      "model_mean_k": 113.1,
+      "bias_k": -30.2,
+      "rms_k": 41.8,
+      "corr": 0.823,
+      "inside_model_range": 20
+     }
+    }
+   },
+   {
+    "albedo_law": "constant_albedo",
+    "pixel": [
+     -48,
+     -53
+    ],
+    "dx_m": 0.0,
+    "dy_m": -240.0,
+    "stats": {
+     "sum": {
+      "n": 72,
+      "diviner_mean_k": 168.8,
+      "model_mean_k": 133.0,
+      "bias_k": -35.8,
+      "rms_k": 43.7,
+      "corr": 0.891,
+      "inside_model_range": 8
+     },
+     "win": {
+      "n": 66,
+      "diviner_mean_k": 125.2,
+      "model_mean_k": 104.8,
+      "bias_k": -20.4,
+      "rms_k": 38.6,
+      "corr": 0.744,
+      "inside_model_range": 10
+     },
+     "all": {
+      "n": 138,
+      "diviner_mean_k": 148.0,
+      "model_mean_k": 119.5,
+      "bias_k": -28.4,
+      "rms_k": 41.3,
+      "corr": 0.821,
+      "inside_model_range": 18
+     }
+    }
+   },
+   {
+    "albedo_law": "constant_albedo",
+    "pixel": [
+     -47,
+     -53
+    ],
+    "dx_m": 240.0,
+    "dy_m": -240.0,
+    "stats": {
+     "sum": {
+      "n": 73,
+      "diviner_mean_k": 163.1,
+      "model_mean_k": 149.6,
+      "bias_k": -13.5,
+      "rms_k": 25.1,
+      "corr": 0.958,
+      "inside_model_range": 27
+     },
+     "win": {
+      "n": 70,
+      "diviner_mean_k": 125.2,
+      "model_mean_k": 119.9,
+      "bias_k": -5.3,
+      "rms_k": 25.3,
+      "corr": 0.912,
+      "inside_model_range": 14
+     },
+     "all": {
+      "n": 143,
+      "diviner_mean_k": 144.6,
+      "model_mean_k": 135.1,
+      "bias_k": -9.5,
+      "rms_k": 25.2,
+      "corr": 0.928,
+      "inside_model_range": 41
+     }
+    }
+   },
+   {
+    "albedo_law": "hayne_angle_albedo",
+    "pixel": [
+     -49,
+     -51
+    ],
+    "dx_m": -240.0,
+    "dy_m": 240.0,
+    "stats": {
+     "sum": {
+      "n": 75,
+      "diviner_mean_k": 167.7,
+      "model_mean_k": 105.8,
+      "bias_k": -61.9,
+      "rms_k": 65.2,
+      "corr": 0.9,
+      "inside_model_range": 0
+     },
+     "win": {
+      "n": 62,
+      "diviner_mean_k": 132.0,
+      "model_mean_k": 93.3,
+      "bias_k": -38.7,
+      "rms_k": 52.8,
+      "corr": 0.843,
+      "inside_model_range": 5
+     },
+     "all": {
+      "n": 137,
+      "diviner_mean_k": 151.5,
+      "model_mean_k": 100.2,
+      "bias_k": -51.4,
+      "rms_k": 59.9,
+      "corr": 0.845,
+      "inside_model_range": 5
+     }
+    }
+   },
+   {
+    "albedo_law": "hayne_angle_albedo",
+    "pixel": [
+     -48,
+     -51
+    ],
+    "dx_m": 0.0,
+    "dy_m": 240.0,
+    "stats": {
+     "sum": {
+      "n": 76,
+      "diviner_mean_k": 174.7,
+      "model_mean_k": 92.9,
+      "bias_k": -81.8,
+      "rms_k": 84.7,
+      "corr": 0.742,
+      "inside_model_range": 0
+     },
+     "win": {
+      "n": 63,
+      "diviner_mean_k": 131.7,
+      "model_mean_k": 72.4,
+      "bias_k": -59.4,
+      "rms_k": 67.2,
+      "corr": 0.744,
+      "inside_model_range": 5
+     },
+     "all": {
+      "n": 139,
+      "diviner_mean_k": 155.2,
+      "model_mean_k": 83.6,
+      "bias_k": -71.6,
+      "rms_k": 77.3,
+      "corr": 0.727,
+      "inside_model_range": 5
+     }
+    }
+   },
+   {
+    "albedo_law": "hayne_angle_albedo",
+    "pixel": [
+     -47,
+     -51
+    ],
+    "dx_m": 240.0,
+    "dy_m": 240.0,
+    "stats": {
+     "sum": {
+      "n": 73,
+      "diviner_mean_k": 180.1,
+      "model_mean_k": 106.5,
+      "bias_k": -73.5,
+      "rms_k": 75.4,
+      "corr": 0.559,
+      "inside_model_range": 0
+     },
+     "win": {
+      "n": 69,
+      "diviner_mean_k": 131.4,
+      "model_mean_k": 73.0,
+      "bias_k": -58.5,
+      "rms_k": 68.6,
+      "corr": 0.728,
+      "inside_model_range": 14
+     },
+     "all": {
+      "n": 142,
+      "diviner_mean_k": 156.4,
+      "model_mean_k": 90.2,
+      "bias_k": -66.2,
+      "rms_k": 72.2,
+      "corr": 0.776,
+      "inside_model_range": 14
+     }
+    }
+   },
+   {
+    "albedo_law": "hayne_angle_albedo",
+    "pixel": [
+     -49,
+     -52
+    ],
+    "dx_m": -240.0,
+    "dy_m": 0.0,
+    "stats": {
+     "sum": {
+      "n": 75,
+      "diviner_mean_k": 170.2,
+      "model_mean_k": 94.2,
+      "bias_k": -76.0,
+      "rms_k": 78.5,
+      "corr": 0.857,
+      "inside_model_range": 0
+     },
+     "win": {
+      "n": 64,
+      "diviner_mean_k": 128.9,
+      "model_mean_k": 79.3,
+      "bias_k": -49.7,
+      "rms_k": 60.8,
+      "corr": 0.76,
+      "inside_model_range": 3
+     },
+     "all": {
+      "n": 139,
+      "diviner_mean_k": 151.2,
+      "model_mean_k": 87.3,
+      "bias_k": -63.9,
+      "rms_k": 70.9,
+      "corr": 0.797,
+      "inside_model_range": 3
+     }
+    }
+   },
+   {
+    "albedo_law": "hayne_angle_albedo",
+    "pixel": [
+     -48,
+     -52
+    ],
+    "dx_m": 0.0,
+    "dy_m": 0.0,
+    "stats": {
+     "sum": {
+      "n": 74,
+      "diviner_mean_k": 178.0,
+      "model_mean_k": 96.7,
+      "bias_k": -81.3,
+      "rms_k": 83.8,
+      "corr": 0.777,
+      "inside_model_range": 0
+     },
+     "win": {
+      "n": 66,
+      "diviner_mean_k": 131.5,
+      "model_mean_k": 63.5,
+      "bias_k": -68.0,
+      "rms_k": 76.4,
+      "corr": 0.641,
+      "inside_model_range": 8
+     },
+     "all": {
+      "n": 140,
+      "diviner_mean_k": 156.1,
+      "model_mean_k": 81.0,
+      "bias_k": -75.0,
+      "rms_k": 80.4,
+      "corr": 0.75,
+      "inside_model_range": 8
+     }
+    }
+   },
+   {
+    "albedo_law": "hayne_angle_albedo",
+    "pixel": [
+     -47,
+     -52
+    ],
+    "dx_m": 240.0,
+    "dy_m": 0.0,
+    "stats": {
+     "sum": {
+      "n": 71,
+      "diviner_mean_k": 175.1,
+      "model_mean_k": 112.4,
+      "bias_k": -62.7,
+      "rms_k": 67.4,
+      "corr": 0.764,
+      "inside_model_range": 3
+     },
+     "win": {
+      "n": 69,
+      "diviner_mean_k": 129.8,
+      "model_mean_k": 81.9,
+      "bias_k": -47.9,
+      "rms_k": 57.2,
+      "corr": 0.806,
+      "inside_model_range": 14
+     },
+     "all": {
+      "n": 140,
+      "diviner_mean_k": 152.8,
+      "model_mean_k": 97.4,
+      "bias_k": -55.4,
+      "rms_k": 62.6,
+      "corr": 0.817,
+      "inside_model_range": 17
+     }
+    }
+   },
+   {
+    "albedo_law": "hayne_angle_albedo",
+    "pixel": [
+     -49,
+     -53
+    ],
+    "dx_m": -240.0,
+    "dy_m": -240.0,
+    "stats": {
+     "sum": {
+      "n": 73,
+      "diviner_mean_k": 162.2,
+      "model_mean_k": 95.1,
+      "bias_k": -67.1,
+      "rms_k": 71.1,
+      "corr": 0.827,
+      "inside_model_range": 0
+     },
+     "win": {
+      "n": 64,
+      "diviner_mean_k": 121.7,
+      "model_mean_k": 75.7,
+      "bias_k": -46.0,
+      "rms_k": 56.2,
+      "corr": 0.724,
+      "inside_model_range": 6
+     },
+     "all": {
+      "n": 137,
+      "diviner_mean_k": 143.3,
+      "model_mean_k": 86.1,
+      "bias_k": -57.2,
+      "rms_k": 64.5,
+      "corr": 0.789,
+      "inside_model_range": 6
+     }
+    }
+   },
+   {
+    "albedo_law": "hayne_angle_albedo",
+    "pixel": [
+     -48,
+     -53
+    ],
+    "dx_m": 0.0,
+    "dy_m": -240.0,
+    "stats": {
+     "sum": {
+      "n": 72,
+      "diviner_mean_k": 168.8,
+      "model_mean_k": 101.4,
+      "bias_k": -67.5,
+      "rms_k": 70.5,
+      "corr": 0.867,
+      "inside_model_range": 0
+     },
+     "win": {
+      "n": 66,
+      "diviner_mean_k": 125.2,
+      "model_mean_k": 80.0,
+      "bias_k": -45.2,
+      "rms_k": 56.6,
+      "corr": 0.726,
+      "inside_model_range": 8
+     },
+     "all": {
+      "n": 138,
+      "diviner_mean_k": 148.0,
+      "model_mean_k": 91.2,
+      "bias_k": -56.8,
+      "rms_k": 64.2,
+      "corr": 0.805,
+      "inside_model_range": 8
+     }
+    }
+   },
+   {
+    "albedo_law": "hayne_angle_albedo",
+    "pixel": [
+     -47,
+     -53
+    ],
+    "dx_m": 240.0,
+    "dy_m": -240.0,
+    "stats": {
+     "sum": {
+      "n": 73,
+      "diviner_mean_k": 163.1,
+      "model_mean_k": 120.4,
+      "bias_k": -42.7,
+      "rms_k": 46.1,
+      "corr": 0.944,
+      "inside_model_range": 0
+     },
+     "win": {
+      "n": 70,
+      "diviner_mean_k": 125.2,
+      "model_mean_k": 97.2,
+      "bias_k": -28.0,
+      "rms_k": 40.2,
+      "corr": 0.906,
+      "inside_model_range": 23
+     },
+     "all": {
+      "n": 143,
+      "diviner_mean_k": 144.6,
+      "model_mean_k": 109.1,
+      "bias_k": -35.5,
+      "rms_k": 43.3,
+      "corr": 0.916,
+      "inside_model_range": 23
+     }
+    }
+   }
+  ],
+  "centre": {
+   "constant_albedo": [
+    {
+     "model_area": "pixel 240 m",
+     "stats": {
+      "sum": {
+       "n": 74,
+       "diviner_mean_k": 178.0,
+       "model_mean_k": 139.5,
+       "bias_k": -38.5,
+       "rms_k": 43.0,
+       "corr": 0.748,
+       "inside_model_range": 9
+      },
+      "win": {
+       "n": 66,
+       "diviner_mean_k": 131.5,
+       "model_mean_k": 90.0,
+       "bias_k": -41.5,
+       "rms_k": 52.4,
+       "corr": 0.623,
+       "inside_model_range": 18
+      },
+      "all": {
+       "n": 140,
+       "diviner_mean_k": 156.1,
+       "model_mean_k": 116.1,
+       "bias_k": -39.9,
+       "rms_k": 47.7,
+       "corr": 0.757,
+       "inside_model_range": 27
+      }
+     }
+    },
+    {
+     "model_area": "3 x 3 pixels, equal weight",
+     "stats": {
+      "sum": {
+       "n": 74,
+       "diviner_mean_k": 178.0,
+       "model_mean_k": 155.9,
+       "bias_k": -22.1,
+       "rms_k": 26.4,
+       "corr": 0.806,
+       "inside_model_range": 8
+      },
+      "win": {
+       "n": 66,
+       "diviner_mean_k": 131.5,
+       "model_mean_k": 122.6,
+       "bias_k": -8.8,
+       "rms_k": 29.6,
+       "corr": 0.699,
+       "inside_model_range": 30
+      },
+      "all": {
+       "n": 140,
+       "diviner_mean_k": 156.1,
+       "model_mean_k": 140.2,
+       "bias_k": -15.9,
+       "rms_k": 27.9,
+       "corr": 0.827,
+       "inside_model_range": 38
+      }
+     },
+     "bins": [
+      {
+       "season": "sum",
+       "slon": 1,
+       "diviner_k": 162.6,
+       "model_k": 142.8,
+       "model_min_k": 128.0,
+       "model_max_k": 151.6
+      },
+      {
+       "season": "sum",
+       "slon": 2,
+       "diviner_k": 168.1,
+       "model_k": 140.5,
+       "model_min_k": 124.5,
+       "model_max_k": 149.8
+      },
+      {
+       "season": "sum",
+       "slon": 3,
+       "diviner_k": 164.1,
+       "model_k": 138.4,
+       "model_min_k": 121.5,
+       "model_max_k": 148.2
+      },
+      {
+       "season": "sum",
+       "slon": 4,
+       "diviner_k": 157.0,
+       "model_k": 136.0,
+       "model_min_k": 117.6,
+       "model_max_k": 146.7
+      },
+      {
+       "season": "sum",
+       "slon": 5,
+       "diviner_k": 160.2,
+       "model_k": 133.5,
+       "model_min_k": 113.5,
+       "model_max_k": 144.8
+      },
+      {
+       "season": "sum",
+       "slon": 6,
+       "diviner_k": 151.5,
+       "model_k": 131.2,
+       "model_min_k": 109.1,
+       "model_max_k": 143.0
+      },
+      {
+       "season": "sum",
+       "slon": 7,
+       "diviner_k": 148.9,
+       "model_k": 129.2,
+       "model_min_k": 106.6,
+       "model_max_k": 141.6
+      },
+      {
+       "season": "sum",
+       "slon": 8,
+       "diviner_k": 119.6,
+       "model_k": 127.4,
+       "model_min_k": 100.4,
+       "model_max_k": 140.8
+      },
+      {
+       "season": "sum",
+       "slon": 9,
+       "diviner_k": 106.2,
+       "model_k": 125.0,
+       "model_min_k": 93.7,
+       "model_max_k": 139.6
+      },
+      {
+       "season": "sum",
+       "slon": 10,
+       "diviner_k": 119.1,
+       "model_k": 123.4,
+       "model_min_k": 85.5,
+       "model_max_k": 139.1
+      },
+      {
+       "season": "sum",
+       "slon": 11,
+       "diviner_k": 153.4,
+       "model_k": 121.8,
+       "model_min_k": 83.3,
+       "model_max_k": 138.2
+      },
+      {
+       "season": "sum",
+       "slon": 12,
+       "diviner_k": 151.5,
+       "model_k": 121.8,
+       "model_min_k": 85.1,
+       "model_max_k": 137.4
+      },
+      {
+       "season": "sum",
+       "slon": 13,
+       "diviner_k": 157.3,
+       "model_k": 123.4,
+       "model_min_k": 96.0,
+       "model_max_k": 137.5
+      },
+      {
+       "season": "sum",
+       "slon": 14,
+       "diviner_k": 160.1,
+       "model_k": 125.7,
+       "model_min_k": 103.5,
+       "model_max_k": 138.2
+      },
+      {
+       "season": "sum",
+       "slon": 15,
+       "diviner_k": 139.3,
+       "model_k": 128.5,
+       "model_min_k": 110.2,
+       "model_max_k": 140.4
+      },
+      {
+       "season": "sum",
+       "slon": 16,
+       "diviner_k": 140.8,
+       "model_k": 132.1,
+       "model_min_k": 115.9,
+       "model_max_k": 143.0
+      },
+      {
+       "season": "sum",
+       "slon": 17,
+       "diviner_k": 143.2,
+       "model_k": 135.3,
+       "model_min_k": 120.4,
+       "model_max_k": 145.4
+      },
+      {
+       "season": "sum",
+       "slon": 18,
+       "diviner_k": 136.8,
+       "model_k": 138.5,
+       "model_min_k": 124.5,
+       "model_max_k": 148.0
+      },
+      {
+       "season": "sum",
+       "slon": 19,
+       "diviner_k": 163.8,
+       "model_k": 141.4,
+       "model_min_k": 127.9,
+       "model_max_k": 150.7
+      },
+      {
+       "season": "sum",
+       "slon": 20,
+       "diviner_k": 136.6,
+       "model_k": 144.1,
+       "model_min_k": 131.0,
+       "model_max_k": 153.0
+      },
+      {
+       "season": "sum",
+       "slon": 21,
+       "diviner_k": 184.2,
+       "model_k": 146.8,
+       "model_min_k": 133.4,
+       "model_max_k": 155.5
+      },
+      {
+       "season": "sum",
+       "slon": 22,
+       "diviner_k": 179.8,
+       "model_k": 149.2,
+       "model_min_k": 135.9,
+       "model_max_k": 157.7
+      },
+      {
+       "season": "sum",
+       "slon": 23,
+       "diviner_k": 190.3,
+       "model_k": 151.5,
+       "model_min_k": 139.0,
+       "model_max_k": 159.8
+      },
+      {
+       "season": "sum",
+       "slon": 24,
+       "diviner_k": 178.4,
+       "model_k": 153.8,
+       "model_min_k": 141.5,
+       "model_max_k": 162.0
+      },
+      {
+       "season": "sum",
+       "slon": 25,
+       "diviner_k": 164.7,
+       "model_k": 155.8,
+       "model_min_k": 144.1,
+       "model_max_k": 163.7
+      },
+      {
+       "season": "sum",
+       "slon": 26,
+       "diviner_k": 179.0,
+       "model_k": 157.6,
+       "model_min_k": 146.2,
+       "model_max_k": 165.7
+      },
+      {
+       "season": "sum",
+       "slon": 29,
+       "diviner_k": 174.6,
+       "model_k": 163.3,
+       "model_min_k": 152.6,
+       "model_max_k": 171.1
+      },
+      {
+       "season": "sum",
+       "slon": 30,
+       "diviner_k": 181.3,
+       "model_k": 165.0,
+       "model_min_k": 154.1,
+       "model_max_k": 172.7
+      },
+      {
+       "season": "sum",
+       "slon": 31,
+       "diviner_k": 199.6,
+       "model_k": 166.6,
+       "model_min_k": 155.6,
+       "model_max_k": 174.1
+      },
+      {
+       "season": "sum",
+       "slon": 32,
+       "diviner_k": 191.5,
+       "model_k": 168.2,
+       "model_min_k": 157.2,
+       "model_max_k": 175.9
+      },
+      {
+       "season": "sum",
+       "slon": 33,
+       "diviner_k": 192.8,
+       "model_k": 169.6,
+       "model_min_k": 158.5,
+       "model_max_k": 177.1
+      },
+      {
+       "season": "sum",
+       "slon": 34,
+       "diviner_k": 199.1,
+       "model_k": 170.9,
+       "model_min_k": 159.8,
+       "model_max_k": 178.4
+      },
+      {
+       "season": "sum",
+       "slon": 36,
+       "diviner_k": 200.6,
+       "model_k": 173.1,
+       "model_min_k": 162.5,
+       "model_max_k": 180.3
+      },
+      {
+       "season": "sum",
+       "slon": 37,
+       "diviner_k": 199.2,
+       "model_k": 173.9,
+       "model_min_k": 163.5,
+       "model_max_k": 181.0
+      },
+      {
+       "season": "sum",
+       "slon": 38,
+       "diviner_k": 188.0,
+       "model_k": 174.9,
+       "model_min_k": 164.3,
+       "model_max_k": 181.7
+      },
+      {
+       "season": "sum",
+       "slon": 39,
+       "diviner_k": 188.8,
+       "model_k": 175.5,
+       "model_min_k": 164.9,
+       "model_max_k": 182.2
+      },
+      {
+       "season": "sum",
+       "slon": 40,
+       "diviner_k": 204.3,
+       "model_k": 176.0,
+       "model_min_k": 165.3,
+       "model_max_k": 182.6
+      },
+      {
+       "season": "sum",
+       "slon": 41,
+       "diviner_k": 212.2,
+       "model_k": 176.4,
+       "model_min_k": 165.7,
+       "model_max_k": 183.0
+      },
+      {
+       "season": "sum",
+       "slon": 42,
+       "diviner_k": 197.8,
+       "model_k": 176.4,
+       "model_min_k": 165.9,
+       "model_max_k": 183.3
+      },
+      {
+       "season": "sum",
+       "slon": 43,
+       "diviner_k": 208.1,
+       "model_k": 176.6,
+       "model_min_k": 165.8,
+       "model_max_k": 183.5
+      },
+      {
+       "season": "sum",
+       "slon": 44,
+       "diviner_k": 211.0,
+       "model_k": 176.7,
+       "model_min_k": 165.5,
+       "model_max_k": 183.6
+      },
+      {
+       "season": "sum",
+       "slon": 45,
+       "diviner_k": 198.3,
+       "model_k": 176.6,
+       "model_min_k": 164.9,
+       "model_max_k": 183.6
+      },
+      {
+       "season": "sum",
+       "slon": 46,
+       "diviner_k": 133.0,
+       "model_k": 176.4,
+       "model_min_k": 164.4,
+       "model_max_k": 183.5
+      },
+      {
+       "season": "sum",
+       "slon": 48,
+       "diviner_k": 214.4,
+       "model_k": 175.7,
+       "model_min_k": 164.7,
+       "model_max_k": 183.0
+      },
+      {
+       "season": "sum",
+       "slon": 49,
+       "diviner_k": 203.3,
+       "model_k": 175.2,
+       "model_min_k": 164.0,
+       "model_max_k": 182.5
+      },
+      {
+       "season": "sum",
+       "slon": 50,
+       "diviner_k": 207.2,
+       "model_k": 174.6,
+       "model_min_k": 163.2,
+       "model_max_k": 182.3
+      },
+      {
+       "season": "sum",
+       "slon": 51,
+       "diviner_k": 203.0,
+       "model_k": 174.0,
+       "model_min_k": 162.1,
+       "model_max_k": 181.9
+      },
+      {
+       "season": "sum",
+       "slon": 52,
+       "diviner_k": 199.0,
+       "model_k": 173.3,
+       "model_min_k": 161.1,
+       "model_max_k": 181.3
+      },
+      {
+       "season": "sum",
+       "slon": 53,
+       "diviner_k": 202.9,
+       "model_k": 172.3,
+       "model_min_k": 159.8,
+       "model_max_k": 180.5
+      },
+      {
+       "season": "sum",
+       "slon": 56,
+       "diviner_k": 188.0,
+       "model_k": 170.0,
+       "model_min_k": 156.2,
+       "model_max_k": 178.9
+      },
+      {
+       "season": "sum",
+       "slon": 57,
+       "diviner_k": 186.2,
+       "model_k": 169.3,
+       "model_min_k": 155.0,
+       "model_max_k": 178.2
+      },
+      {
+       "season": "sum",
+       "slon": 58,
+       "diviner_k": 187.9,
+       "model_k": 168.6,
+       "model_min_k": 153.6,
+       "model_max_k": 177.6
+      },
+      {
+       "season": "sum",
+       "slon": 63,
+       "diviner_k": 185.0,
+       "model_k": 166.6,
+       "model_min_k": 151.6,
+       "model_max_k": 175.1
+      },
+      {
+       "season": "sum",
+       "slon": 66,
+       "diviner_k": 189.0,
+       "model_k": 166.4,
+       "model_min_k": 152.1,
+       "model_max_k": 174.5
+      },
+      {
+       "season": "sum",
+       "slon": 72,
+       "diviner_k": 175.8,
+       "model_k": 166.3,
+       "model_min_k": 153.1,
+       "model_max_k": 173.7
+      },
+      {
+       "season": "sum",
+       "slon": 73,
+       "diviner_k": 182.2,
+       "model_k": 166.0,
+       "model_min_k": 152.9,
+       "model_max_k": 173.4
+      },
+      {
+       "season": "sum",
+       "slon": 74,
+       "diviner_k": 179.2,
+       "model_k": 165.8,
+       "model_min_k": 152.8,
+       "model_max_k": 173.1
+      },
+      {
+       "season": "sum",
+       "slon": 75,
+       "diviner_k": 183.2,
+       "model_k": 165.6,
+       "model_min_k": 154.4,
+       "model_max_k": 172.6
+      },
+      {
+       "season": "sum",
+       "slon": 77,
+       "diviner_k": 188.3,
+       "model_k": 164.6,
+       "model_min_k": 153.8,
+       "model_max_k": 171.7
+      },
+      {
+       "season": "sum",
+       "slon": 81,
+       "diviner_k": 202.2,
+       "model_k": 162.4,
+       "model_min_k": 151.4,
+       "model_max_k": 169.3
+      },
+      {
+       "season": "sum",
+       "slon": 82,
+       "diviner_k": 183.5,
+       "model_k": 161.7,
+       "model_min_k": 150.9,
+       "model_max_k": 168.6
+      },
+      {
+       "season": "sum",
+       "slon": 83,
+       "diviner_k": 204.4,
+       "model_k": 161.0,
+       "model_min_k": 150.4,
+       "model_max_k": 167.6
+      },
+      {
+       "season": "sum",
+       "slon": 84,
+       "diviner_k": 202.8,
+       "model_k": 160.5,
+       "model_min_k": 150.8,
+       "model_max_k": 166.7
+      },
+      {
+       "season": "sum",
+       "slon": 85,
+       "diviner_k": 184.0,
+       "model_k": 159.6,
+       "model_min_k": 150.1,
+       "model_max_k": 165.8
+      },
+      {
+       "season": "sum",
+       "slon": 86,
+       "diviner_k": 194.9,
+       "model_k": 158.9,
+       "model_min_k": 149.3,
+       "model_max_k": 165.2
+      },
+      {
+       "season": "sum",
+       "slon": 87,
+       "diviner_k": 186.7,
+       "model_k": 158.1,
+       "model_min_k": 148.4,
+       "model_max_k": 164.5
+      },
+      {
+       "season": "sum",
+       "slon": 88,
+       "diviner_k": 183.7,
+       "model_k": 157.1,
+       "model_min_k": 147.1,
+       "model_max_k": 163.7
+      },
+      {
+       "season": "sum",
+       "slon": 89,
+       "diviner_k": 172.2,
+       "model_k": 155.9,
+       "model_min_k": 145.5,
+       "model_max_k": 162.6
+      },
+      {
+       "season": "sum",
+       "slon": 91,
+       "diviner_k": 188.2,
+       "model_k": 153.3,
+       "model_min_k": 142.2,
+       "model_max_k": 160.3
+      },
+      {
+       "season": "sum",
+       "slon": 92,
+       "diviner_k": 196.9,
+       "model_k": 151.7,
+       "model_min_k": 140.4,
+       "model_max_k": 159.1
+      },
+      {
+       "season": "sum",
+       "slon": 93,
+       "diviner_k": 192.9,
+       "model_k": 149.9,
+       "model_min_k": 137.3,
+       "model_max_k": 157.5
+      },
+      {
+       "season": "sum",
+       "slon": 94,
+       "diviner_k": 178.8,
+       "model_k": 148.3,
+       "model_min_k": 135.5,
+       "model_max_k": 156.1
+      },
+      {
+       "season": "sum",
+       "slon": 95,
+       "diviner_k": 167.1,
+       "model_k": 146.5,
+       "model_min_k": 133.2,
+       "model_max_k": 154.8
+      },
+      {
+       "season": "sum",
+       "slon": 96,
+       "diviner_k": 162.3,
+       "model_k": 144.7,
+       "model_min_k": 130.7,
+       "model_max_k": 153.3
+      },
+      {
+       "season": "win",
+       "slon": 1,
+       "diviner_k": 127.7,
+       "model_k": 83.0,
+       "model_min_k": 65.3,
+       "model_max_k": 131.3
+      },
+      {
+       "season": "win",
+       "slon": 2,
+       "diviner_k": 107.9,
+       "model_k": 81.1,
+       "model_min_k": 66.0,
+       "model_max_k": 128.3
+      },
+      {
+       "season": "win",
+       "slon": 3,
+       "diviner_k": 83.9,
+       "model_k": 85.5,
+       "model_min_k": 67.1,
+       "model_max_k": 125.4
+      },
+      {
+       "season": "win",
+       "slon": 4,
+       "diviner_k": 93.1,
+       "model_k": 101.4,
+       "model_min_k": 70.5,
+       "model_max_k": 122.0
+      },
+      {
+       "season": "win",
+       "slon": 5,
+       "diviner_k": 62.4,
+       "model_k": 99.1,
+       "model_min_k": 85.5,
+       "model_max_k": 118.5
+      },
+      {
+       "season": "win",
+       "slon": 6,
+       "diviner_k": 62.5,
+       "model_k": 92.4,
+       "model_min_k": 71.8,
+       "model_max_k": 115.1
+      },
+      {
+       "season": "win",
+       "slon": 7,
+       "diviner_k": 91.9,
+       "model_k": 84.2,
+       "model_min_k": 66.0,
+       "model_max_k": 110.8
+      },
+      {
+       "season": "win",
+       "slon": 8,
+       "diviner_k": 105.2,
+       "model_k": 76.0,
+       "model_min_k": 65.7,
+       "model_max_k": 106.8
+      },
+      {
+       "season": "win",
+       "slon": 10,
+       "diviner_k": 72.9,
+       "model_k": 71.4,
+       "model_min_k": 66.2,
+       "model_max_k": 94.3
+      },
+      {
+       "season": "win",
+       "slon": 11,
+       "diviner_k": 82.6,
+       "model_k": 70.7,
+       "model_min_k": 66.6,
+       "model_max_k": 83.9
+      },
+      {
+       "season": "win",
+       "slon": 12,
+       "diviner_k": 55.1,
+       "model_k": 71.6,
+       "model_min_k": 66.9,
+       "model_max_k": 91.8
+      },
+      {
+       "season": "win",
+       "slon": 13,
+       "diviner_k": 63.8,
+       "model_k": 73.6,
+       "model_min_k": 67.3,
+       "model_max_k": 99.4
+      },
+      {
+       "season": "win",
+       "slon": 14,
+       "diviner_k": 68.2,
+       "model_k": 76.2,
+       "model_min_k": 67.8,
+       "model_max_k": 107.7
+      },
+      {
+       "season": "win",
+       "slon": 15,
+       "diviner_k": 61.8,
+       "model_k": 80.0,
+       "model_min_k": 68.4,
+       "model_max_k": 113.6
+      },
+      {
+       "season": "win",
+       "slon": 17,
+       "diviner_k": 59.6,
+       "model_k": 93.3,
+       "model_min_k": 69.8,
+       "model_max_k": 123.3
+      },
+      {
+       "season": "win",
+       "slon": 18,
+       "diviner_k": 137.6,
+       "model_k": 96.1,
+       "model_min_k": 71.1,
+       "model_max_k": 127.3
+      },
+      {
+       "season": "win",
+       "slon": 19,
+       "diviner_k": 138.8,
+       "model_k": 106.1,
+       "model_min_k": 73.5,
+       "model_max_k": 130.3
+      },
+      {
+       "season": "win",
+       "slon": 21,
+       "diviner_k": 125.9,
+       "model_k": 118.8,
+       "model_min_k": 90.3,
+       "model_max_k": 136.2
+      },
+      {
+       "season": "win",
+       "slon": 22,
+       "diviner_k": 128.4,
+       "model_k": 122.8,
+       "model_min_k": 100.1,
+       "model_max_k": 138.9
+      },
+      {
+       "season": "win",
+       "slon": 23,
+       "diviner_k": 129.3,
+       "model_k": 124.3,
+       "model_min_k": 93.0,
+       "model_max_k": 142.0
+      },
+      {
+       "season": "win",
+       "slon": 24,
+       "diviner_k": 130.3,
+       "model_k": 124.0,
+       "model_min_k": 88.3,
+       "model_max_k": 144.5
+      },
+      {
+       "season": "win",
+       "slon": 25,
+       "diviner_k": 132.2,
+       "model_k": 127.5,
+       "model_min_k": 95.1,
+       "model_max_k": 146.9
+      },
+      {
+       "season": "win",
+       "slon": 26,
+       "diviner_k": 131.4,
+       "model_k": 118.5,
+       "model_min_k": 74.6,
+       "model_max_k": 149.3
+      },
+      {
+       "season": "win",
+       "slon": 27,
+       "diviner_k": 171.2,
+       "model_k": 107.0,
+       "model_min_k": 75.2,
+       "model_max_k": 151.1
+      },
+      {
+       "season": "win",
+       "slon": 28,
+       "diviner_k": 180.4,
+       "model_k": 115.5,
+       "model_min_k": 77.7,
+       "model_max_k": 152.7
+      },
+      {
+       "season": "win",
+       "slon": 30,
+       "diviner_k": 185.0,
+       "model_k": 145.0,
+       "model_min_k": 126.7,
+       "model_max_k": 155.9
+      },
+      {
+       "season": "win",
+       "slon": 31,
+       "diviner_k": 166.2,
+       "model_k": 147.0,
+       "model_min_k": 139.9,
+       "model_max_k": 157.7
+      },
+      {
+       "season": "win",
+       "slon": 32,
+       "diviner_k": 144.2,
+       "model_k": 148.3,
+       "model_min_k": 141.5,
+       "model_max_k": 159.2
+      },
+      {
+       "season": "win",
+       "slon": 33,
+       "diviner_k": 157.0,
+       "model_k": 149.6,
+       "model_min_k": 142.7,
+       "model_max_k": 160.7
+      },
+      {
+       "season": "win",
+       "slon": 34,
+       "diviner_k": 155.4,
+       "model_k": 150.7,
+       "model_min_k": 143.8,
+       "model_max_k": 162.3
+      },
+      {
+       "season": "win",
+       "slon": 38,
+       "diviner_k": 158.7,
+       "model_k": 154.5,
+       "model_min_k": 146.7,
+       "model_max_k": 165.7
+      },
+      {
+       "season": "win",
+       "slon": 39,
+       "diviner_k": 159.4,
+       "model_k": 155.4,
+       "model_min_k": 147.4,
+       "model_max_k": 166.2
+      },
+      {
+       "season": "win",
+       "slon": 40,
+       "diviner_k": 192.2,
+       "model_k": 156.0,
+       "model_min_k": 148.5,
+       "model_max_k": 166.6
+      },
+      {
+       "season": "win",
+       "slon": 45,
+       "diviner_k": 147.4,
+       "model_k": 156.0,
+       "model_min_k": 148.7,
+       "model_max_k": 166.5
+      },
+      {
+       "season": "win",
+       "slon": 46,
+       "diviner_k": 153.6,
+       "model_k": 155.6,
+       "model_min_k": 148.0,
+       "model_max_k": 166.0
+      },
+      {
+       "season": "win",
+       "slon": 54,
+       "diviner_k": 114.4,
+       "model_k": 147.1,
+       "model_min_k": 138.2,
+       "model_max_k": 160.1
+      },
+      {
+       "season": "win",
+       "slon": 55,
+       "diviner_k": 127.5,
+       "model_k": 145.6,
+       "model_min_k": 136.2,
+       "model_max_k": 159.1
+      },
+      {
+       "season": "win",
+       "slon": 56,
+       "diviner_k": 185.8,
+       "model_k": 144.1,
+       "model_min_k": 133.9,
+       "model_max_k": 158.3
+      },
+      {
+       "season": "win",
+       "slon": 58,
+       "diviner_k": 176.9,
+       "model_k": 140.0,
+       "model_min_k": 129.4,
+       "model_max_k": 155.8
+      },
+      {
+       "season": "win",
+       "slon": 60,
+       "diviner_k": 120.5,
+       "model_k": 136.7,
+       "model_min_k": 127.0,
+       "model_max_k": 153.3
+      },
+      {
+       "season": "win",
+       "slon": 61,
+       "diviner_k": 124.4,
+       "model_k": 135.9,
+       "model_min_k": 126.2,
+       "model_max_k": 152.5
+      },
+      {
+       "season": "win",
+       "slon": 65,
+       "diviner_k": 132.3,
+       "model_k": 137.3,
+       "model_min_k": 126.1,
+       "model_max_k": 154.0
+      },
+      {
+       "season": "win",
+       "slon": 66,
+       "diviner_k": 133.5,
+       "model_k": 137.6,
+       "model_min_k": 126.3,
+       "model_max_k": 153.4
+      },
+      {
+       "season": "win",
+       "slon": 67,
+       "diviner_k": 134.1,
+       "model_k": 138.2,
+       "model_min_k": 126.4,
+       "model_max_k": 153.8
+      },
+      {
+       "season": "win",
+       "slon": 68,
+       "diviner_k": 130.0,
+       "model_k": 138.5,
+       "model_min_k": 126.9,
+       "model_max_k": 154.0
+      },
+      {
+       "season": "win",
+       "slon": 69,
+       "diviner_k": 165.5,
+       "model_k": 139.1,
+       "model_min_k": 127.9,
+       "model_max_k": 154.2
+      },
+      {
+       "season": "win",
+       "slon": 73,
+       "diviner_k": 81.4,
+       "model_k": 140.8,
+       "model_min_k": 130.9,
+       "model_max_k": 154.4
+      },
+      {
+       "season": "win",
+       "slon": 74,
+       "diviner_k": 166.9,
+       "model_k": 141.4,
+       "model_min_k": 131.4,
+       "model_max_k": 154.6
+      },
+      {
+       "season": "win",
+       "slon": 75,
+       "diviner_k": 155.7,
+       "model_k": 141.8,
+       "model_min_k": 132.7,
+       "model_max_k": 154.6
+      },
+      {
+       "season": "win",
+       "slon": 76,
+       "diviner_k": 195.3,
+       "model_k": 141.9,
+       "model_min_k": 133.5,
+       "model_max_k": 154.5
+      },
+      {
+       "season": "win",
+       "slon": 77,
+       "diviner_k": 190.7,
+       "model_k": 142.1,
+       "model_min_k": 134.1,
+       "model_max_k": 154.4
+      },
+      {
+       "season": "win",
+       "slon": 79,
+       "diviner_k": 143.7,
+       "model_k": 141.2,
+       "model_min_k": 121.3,
+       "model_max_k": 153.8
+      },
+      {
+       "season": "win",
+       "slon": 80,
+       "diviner_k": 182.9,
+       "model_k": 139.6,
+       "model_min_k": 118.3,
+       "model_max_k": 153.5
+      },
+      {
+       "season": "win",
+       "slon": 81,
+       "diviner_k": 194.4,
+       "model_k": 140.4,
+       "model_min_k": 120.9,
+       "model_max_k": 153.2
+      },
+      {
+       "season": "win",
+       "slon": 83,
+       "diviner_k": 62.6,
+       "model_k": 135.7,
+       "model_min_k": 75.6,
+       "model_max_k": 152.6
+      },
+      {
+       "season": "win",
+       "slon": 84,
+       "diviner_k": 63.5,
+       "model_k": 117.6,
+       "model_min_k": 71.4,
+       "model_max_k": 152.4
+      },
+      {
+       "season": "win",
+       "slon": 87,
+       "diviner_k": 150.4,
+       "model_k": 137.8,
+       "model_min_k": 130.0,
+       "model_max_k": 149.0
+      },
+      {
+       "season": "win",
+       "slon": 88,
+       "diviner_k": 162.7,
+       "model_k": 136.5,
+       "model_min_k": 128.3,
+       "model_max_k": 148.2
+      },
+      {
+       "season": "win",
+       "slon": 89,
+       "diviner_k": 163.5,
+       "model_k": 134.7,
+       "model_min_k": 126.4,
+       "model_max_k": 146.9
+      },
+      {
+       "season": "win",
+       "slon": 90,
+       "diviner_k": 168.6,
+       "model_k": 133.0,
+       "model_min_k": 124.3,
+       "model_max_k": 145.0
+      },
+      {
+       "season": "win",
+       "slon": 91,
+       "diviner_k": 159.3,
+       "model_k": 131.0,
+       "model_min_k": 120.5,
+       "model_max_k": 144.4
+      },
+      {
+       "season": "win",
+       "slon": 92,
+       "diviner_k": 158.6,
+       "model_k": 120.6,
+       "model_min_k": 70.5,
+       "model_max_k": 142.7
+      },
+      {
+       "season": "win",
+       "slon": 93,
+       "diviner_k": 136.7,
+       "model_k": 118.2,
+       "model_min_k": 72.7,
+       "model_max_k": 140.7
+      },
+      {
+       "season": "win",
+       "slon": 94,
+       "diviner_k": 135.6,
+       "model_k": 122.1,
+       "model_min_k": 94.0,
+       "model_max_k": 138.0
+      },
+      {
+       "season": "win",
+       "slon": 95,
+       "diviner_k": 110.7,
+       "model_k": 119.5,
+       "model_min_k": 90.3,
+       "model_max_k": 136.1
+      },
+      {
+       "season": "win",
+       "slon": 96,
+       "diviner_k": 125.7,
+       "model_k": 100.5,
+       "model_min_k": 65.1,
+       "model_max_k": 133.7
+      }
+     ]
+    },
+    {
+     "model_area": "Gaussian footprint, sigma 150 m",
+     "stats": {
+      "sum": {
+       "n": 74,
+       "diviner_mean_k": 178.0,
+       "model_mean_k": 146.4,
+       "bias_k": -31.6,
+       "rms_k": 35.2,
+       "corr": 0.785,
+       "inside_model_range": 5
+      },
+      "win": {
+       "n": 66,
+       "diviner_mean_k": 131.5,
+       "model_mean_k": 108.3,
+       "bias_k": -23.2,
+       "rms_k": 37.6,
+       "corr": 0.665,
+       "inside_model_range": 17
+      },
+      "all": {
+       "n": 140,
+       "diviner_mean_k": 156.1,
+       "model_mean_k": 128.4,
+       "bias_k": -27.6,
+       "rms_k": 36.4,
+       "corr": 0.816,
+       "inside_model_range": 22
+      }
+     }
+    }
+   ],
+   "hayne_angle_albedo": [
+    {
+     "model_area": "pixel 240 m",
+     "stats": {
+      "sum": {
+       "n": 74,
+       "diviner_mean_k": 178.0,
+       "model_mean_k": 96.7,
+       "bias_k": -81.3,
+       "rms_k": 83.8,
+       "corr": 0.777,
+       "inside_model_range": 0
+      },
+      "win": {
+       "n": 66,
+       "diviner_mean_k": 131.5,
+       "model_mean_k": 63.5,
+       "bias_k": -68.0,
+       "rms_k": 76.4,
+       "corr": 0.641,
+       "inside_model_range": 8
+      },
+      "all": {
+       "n": 140,
+       "diviner_mean_k": 156.1,
+       "model_mean_k": 81.0,
+       "bias_k": -75.0,
+       "rms_k": 80.4,
+       "corr": 0.75,
+       "inside_model_range": 8
+      }
+     }
+    },
+    {
+     "model_area": "3 x 3 pixels, equal weight",
+     "stats": {
+      "sum": {
+       "n": 74,
+       "diviner_mean_k": 178.0,
+       "model_mean_k": 117.3,
+       "bias_k": -60.7,
+       "rms_k": 62.5,
+       "corr": 0.809,
+       "inside_model_range": 1
+      },
+      "win": {
+       "n": 66,
+       "diviner_mean_k": 131.5,
+       "model_mean_k": 91.9,
+       "bias_k": -39.6,
+       "rms_k": 49.5,
+       "corr": 0.711,
+       "inside_model_range": 9
+      },
+      "all": {
+       "n": 140,
+       "diviner_mean_k": 156.1,
+       "model_mean_k": 105.3,
+       "bias_k": -50.7,
+       "rms_k": 56.7,
+       "corr": 0.833,
+       "inside_model_range": 10
+      }
+     },
+     "bins": [
+      {
+       "season": "sum",
+       "slon": 1,
+       "diviner_k": 162.6,
+       "model_k": 105.5,
+       "model_min_k": 93.4,
+       "model_max_k": 112.8
+      },
+      {
+       "season": "sum",
+       "slon": 2,
+       "diviner_k": 168.1,
+       "model_k": 103.3,
+       "model_min_k": 90.6,
+       "model_max_k": 111.0
+      },
+      {
+       "season": "sum",
+       "slon": 3,
+       "diviner_k": 164.1,
+       "model_k": 101.4,
+       "model_min_k": 88.2,
+       "model_max_k": 109.4
+      },
+      {
+       "season": "sum",
+       "slon": 4,
+       "diviner_k": 157.0,
+       "model_k": 99.2,
+       "model_min_k": 85.1,
+       "model_max_k": 107.7
+      },
+      {
+       "season": "sum",
+       "slon": 5,
+       "diviner_k": 160.2,
+       "model_k": 97.0,
+       "model_min_k": 81.9,
+       "model_max_k": 105.7
+      },
+      {
+       "season": "sum",
+       "slon": 6,
+       "diviner_k": 151.5,
+       "model_k": 94.9,
+       "model_min_k": 78.8,
+       "model_max_k": 103.9
+      },
+      {
+       "season": "sum",
+       "slon": 7,
+       "diviner_k": 148.9,
+       "model_k": 93.2,
+       "model_min_k": 76.9,
+       "model_max_k": 102.5
+      },
+      {
+       "season": "sum",
+       "slon": 8,
+       "diviner_k": 119.6,
+       "model_k": 91.7,
+       "model_min_k": 72.8,
+       "model_max_k": 101.8
+      },
+      {
+       "season": "sum",
+       "slon": 9,
+       "diviner_k": 106.2,
+       "model_k": 90.0,
+       "model_min_k": 69.3,
+       "model_max_k": 100.6
+      },
+      {
+       "season": "sum",
+       "slon": 10,
+       "diviner_k": 119.1,
+       "model_k": 89.3,
+       "model_min_k": 66.0,
+       "model_max_k": 100.6
+      },
+      {
+       "season": "sum",
+       "slon": 11,
+       "diviner_k": 153.4,
+       "model_k": 88.9,
+       "model_min_k": 65.4,
+       "model_max_k": 100.1
+      },
+      {
+       "season": "sum",
+       "slon": 12,
+       "diviner_k": 151.5,
+       "model_k": 89.5,
+       "model_min_k": 66.9,
+       "model_max_k": 99.6
+      },
+      {
+       "season": "sum",
+       "slon": 13,
+       "diviner_k": 157.3,
+       "model_k": 91.1,
+       "model_min_k": 74.5,
+       "model_max_k": 100.1
+      },
+      {
+       "season": "sum",
+       "slon": 14,
+       "diviner_k": 160.1,
+       "model_k": 93.2,
+       "model_min_k": 79.3,
+       "model_max_k": 101.5
+      },
+      {
+       "season": "sum",
+       "slon": 15,
+       "diviner_k": 139.3,
+       "model_k": 95.4,
+       "model_min_k": 83.3,
+       "model_max_k": 103.4
+      },
+      {
+       "season": "sum",
+       "slon": 16,
+       "diviner_k": 140.8,
+       "model_k": 98.1,
+       "model_min_k": 86.8,
+       "model_max_k": 105.8
+      },
+      {
+       "season": "sum",
+       "slon": 17,
+       "diviner_k": 143.2,
+       "model_k": 100.6,
+       "model_min_k": 89.9,
+       "model_max_k": 108.1
+      },
+      {
+       "season": "sum",
+       "slon": 18,
+       "diviner_k": 136.8,
+       "model_k": 103.1,
+       "model_min_k": 92.7,
+       "model_max_k": 110.4
+      },
+      {
+       "season": "sum",
+       "slon": 19,
+       "diviner_k": 163.8,
+       "model_k": 105.6,
+       "model_min_k": 95.1,
+       "model_max_k": 113.0
+      },
+      {
+       "season": "sum",
+       "slon": 20,
+       "diviner_k": 136.6,
+       "model_k": 108.0,
+       "model_min_k": 97.6,
+       "model_max_k": 115.2
+      },
+      {
+       "season": "sum",
+       "slon": 21,
+       "diviner_k": 184.2,
+       "model_k": 110.5,
+       "model_min_k": 99.8,
+       "model_max_k": 117.7
+      },
+      {
+       "season": "sum",
+       "slon": 22,
+       "diviner_k": 179.8,
+       "model_k": 112.7,
+       "model_min_k": 102.0,
+       "model_max_k": 119.8
+      },
+      {
+       "season": "sum",
+       "slon": 23,
+       "diviner_k": 190.3,
+       "model_k": 115.0,
+       "model_min_k": 104.7,
+       "model_max_k": 122.0
+      },
+      {
+       "season": "sum",
+       "slon": 24,
+       "diviner_k": 178.4,
+       "model_k": 117.2,
+       "model_min_k": 106.8,
+       "model_max_k": 124.2
+      },
+      {
+       "season": "sum",
+       "slon": 25,
+       "diviner_k": 164.7,
+       "model_k": 119.2,
+       "model_min_k": 109.2,
+       "model_max_k": 126.0
+      },
+      {
+       "season": "sum",
+       "slon": 26,
+       "diviner_k": 179.0,
+       "model_k": 121.0,
+       "model_min_k": 111.1,
+       "model_max_k": 128.0
+      },
+      {
+       "season": "sum",
+       "slon": 29,
+       "diviner_k": 174.6,
+       "model_k": 126.4,
+       "model_min_k": 117.3,
+       "model_max_k": 133.0
+      },
+      {
+       "season": "sum",
+       "slon": 30,
+       "diviner_k": 181.3,
+       "model_k": 127.9,
+       "model_min_k": 118.9,
+       "model_max_k": 134.3
+      },
+      {
+       "season": "sum",
+       "slon": 31,
+       "diviner_k": 199.6,
+       "model_k": 129.2,
+       "model_min_k": 120.2,
+       "model_max_k": 135.5
+      },
+      {
+       "season": "sum",
+       "slon": 32,
+       "diviner_k": 191.5,
+       "model_k": 130.6,
+       "model_min_k": 121.5,
+       "model_max_k": 137.0
+      },
+      {
+       "season": "sum",
+       "slon": 33,
+       "diviner_k": 192.8,
+       "model_k": 131.7,
+       "model_min_k": 122.6,
+       "model_max_k": 138.0
+      },
+      {
+       "season": "sum",
+       "slon": 34,
+       "diviner_k": 199.1,
+       "model_k": 132.7,
+       "model_min_k": 123.5,
+       "model_max_k": 139.0
+      },
+      {
+       "season": "sum",
+       "slon": 36,
+       "diviner_k": 200.6,
+       "model_k": 134.3,
+       "model_min_k": 125.3,
+       "model_max_k": 140.5
+      },
+      {
+       "season": "sum",
+       "slon": 37,
+       "diviner_k": 199.2,
+       "model_k": 134.9,
+       "model_min_k": 126.0,
+       "model_max_k": 141.2
+      },
+      {
+       "season": "sum",
+       "slon": 38,
+       "diviner_k": 188.0,
+       "model_k": 135.6,
+       "model_min_k": 126.4,
+       "model_max_k": 141.6
+      },
+      {
+       "season": "sum",
+       "slon": 39,
+       "diviner_k": 188.8,
+       "model_k": 135.9,
+       "model_min_k": 126.7,
+       "model_max_k": 141.9
+      },
+      {
+       "season": "sum",
+       "slon": 40,
+       "diviner_k": 204.3,
+       "model_k": 136.2,
+       "model_min_k": 126.9,
+       "model_max_k": 142.2
+      },
+      {
+       "season": "sum",
+       "slon": 41,
+       "diviner_k": 212.2,
+       "model_k": 136.4,
+       "model_min_k": 126.8,
+       "model_max_k": 142.3
+      },
+      {
+       "season": "sum",
+       "slon": 42,
+       "diviner_k": 197.8,
+       "model_k": 136.2,
+       "model_min_k": 126.6,
+       "model_max_k": 142.3
+      },
+      {
+       "season": "sum",
+       "slon": 43,
+       "diviner_k": 208.1,
+       "model_k": 136.1,
+       "model_min_k": 126.2,
+       "model_max_k": 142.3
+      },
+      {
+       "season": "sum",
+       "slon": 44,
+       "diviner_k": 211.0,
+       "model_k": 135.9,
+       "model_min_k": 125.7,
+       "model_max_k": 142.3
+      },
+      {
+       "season": "sum",
+       "slon": 45,
+       "diviner_k": 198.3,
+       "model_k": 135.5,
+       "model_min_k": 124.9,
+       "model_max_k": 142.0
+      },
+      {
+       "season": "sum",
+       "slon": 46,
+       "diviner_k": 133.0,
+       "model_k": 135.1,
+       "model_min_k": 124.3,
+       "model_max_k": 141.7
+      },
+      {
+       "season": "sum",
+       "slon": 48,
+       "diviner_k": 214.4,
+       "model_k": 133.9,
+       "model_min_k": 123.9,
+       "model_max_k": 140.6
+      },
+      {
+       "season": "sum",
+       "slon": 49,
+       "diviner_k": 203.3,
+       "model_k": 133.1,
+       "model_min_k": 122.8,
+       "model_max_k": 139.9
+      },
+      {
+       "season": "sum",
+       "slon": 50,
+       "diviner_k": 207.2,
+       "model_k": 132.1,
+       "model_min_k": 121.5,
+       "model_max_k": 139.2
+      },
+      {
+       "season": "sum",
+       "slon": 51,
+       "diviner_k": 203.0,
+       "model_k": 131.2,
+       "model_min_k": 120.2,
+       "model_max_k": 138.3
+      },
+      {
+       "season": "sum",
+       "slon": 52,
+       "diviner_k": 199.0,
+       "model_k": 130.1,
+       "model_min_k": 118.9,
+       "model_max_k": 137.4
+      },
+      {
+       "season": "sum",
+       "slon": 53,
+       "diviner_k": 202.9,
+       "model_k": 128.9,
+       "model_min_k": 117.3,
+       "model_max_k": 136.4
+      },
+      {
+       "season": "sum",
+       "slon": 56,
+       "diviner_k": 188.0,
+       "model_k": 125.6,
+       "model_min_k": 113.2,
+       "model_max_k": 133.5
+      },
+      {
+       "season": "sum",
+       "slon": 57,
+       "diviner_k": 186.2,
+       "model_k": 124.5,
+       "model_min_k": 111.8,
+       "model_max_k": 132.5
+      },
+      {
+       "season": "sum",
+       "slon": 58,
+       "diviner_k": 187.9,
+       "model_k": 123.5,
+       "model_min_k": 110.4,
+       "model_max_k": 131.5
+      },
+      {
+       "season": "sum",
+       "slon": 63,
+       "diviner_k": 185.0,
+       "model_k": 121.2,
+       "model_min_k": 108.3,
+       "model_max_k": 128.5
+      },
+      {
+       "season": "sum",
+       "slon": 66,
+       "diviner_k": 189.0,
+       "model_k": 121.1,
+       "model_min_k": 108.6,
+       "model_max_k": 128.2
+      },
+      {
+       "season": "sum",
+       "slon": 72,
+       "diviner_k": 175.8,
+       "model_k": 122.5,
+       "model_min_k": 110.7,
+       "model_max_k": 129.3
+      },
+      {
+       "season": "sum",
+       "slon": 73,
+       "diviner_k": 182.2,
+       "model_k": 122.7,
+       "model_min_k": 110.9,
+       "model_max_k": 129.4
+      },
+      {
+       "season": "sum",
+       "slon": 74,
+       "diviner_k": 179.2,
+       "model_k": 122.9,
+       "model_min_k": 111.3,
+       "model_max_k": 129.4
+      },
+      {
+       "season": "sum",
+       "slon": 75,
+       "diviner_k": 183.2,
+       "model_k": 123.1,
+       "model_min_k": 113.2,
+       "model_max_k": 129.4
+      },
+      {
+       "season": "sum",
+       "slon": 77,
+       "diviner_k": 188.3,
+       "model_k": 123.2,
+       "model_min_k": 113.6,
+       "model_max_k": 129.3
+      },
+      {
+       "season": "sum",
+       "slon": 81,
+       "diviner_k": 202.2,
+       "model_k": 122.9,
+       "model_min_k": 113.2,
+       "model_max_k": 128.8
+      },
+      {
+       "season": "sum",
+       "slon": 82,
+       "diviner_k": 183.5,
+       "model_k": 122.5,
+       "model_min_k": 113.0,
+       "model_max_k": 128.5
+      },
+      {
+       "season": "sum",
+       "slon": 83,
+       "diviner_k": 204.4,
+       "model_k": 122.2,
+       "model_min_k": 112.6,
+       "model_max_k": 128.0
+      },
+      {
+       "season": "sum",
+       "slon": 84,
+       "diviner_k": 202.8,
+       "model_k": 121.9,
+       "model_min_k": 113.2,
+       "model_max_k": 127.5
+      },
+      {
+       "season": "sum",
+       "slon": 85,
+       "diviner_k": 184.0,
+       "model_k": 121.2,
+       "model_min_k": 112.6,
+       "model_max_k": 126.9
+      },
+      {
+       "season": "sum",
+       "slon": 86,
+       "diviner_k": 194.9,
+       "model_k": 120.7,
+       "model_min_k": 111.8,
+       "model_max_k": 126.4
+      },
+      {
+       "season": "sum",
+       "slon": 87,
+       "diviner_k": 186.7,
+       "model_k": 119.9,
+       "model_min_k": 111.0,
+       "model_max_k": 125.8
+      },
+      {
+       "season": "sum",
+       "slon": 88,
+       "diviner_k": 183.7,
+       "model_k": 119.0,
+       "model_min_k": 109.8,
+       "model_max_k": 124.9
+      },
+      {
+       "season": "sum",
+       "slon": 89,
+       "diviner_k": 172.2,
+       "model_k": 117.9,
+       "model_min_k": 108.4,
+       "model_max_k": 124.0
+      },
+      {
+       "season": "sum",
+       "slon": 91,
+       "diviner_k": 188.2,
+       "model_k": 115.4,
+       "model_min_k": 105.5,
+       "model_max_k": 121.7
+      },
+      {
+       "season": "sum",
+       "slon": 92,
+       "diviner_k": 196.9,
+       "model_k": 114.0,
+       "model_min_k": 103.9,
+       "model_max_k": 120.5
+      },
+      {
+       "season": "sum",
+       "slon": 93,
+       "diviner_k": 192.9,
+       "model_k": 112.2,
+       "model_min_k": 101.8,
+       "model_max_k": 119.0
+      },
+      {
+       "season": "sum",
+       "slon": 94,
+       "diviner_k": 178.8,
+       "model_k": 110.7,
+       "model_min_k": 100.0,
+       "model_max_k": 117.5
+      },
+      {
+       "season": "sum",
+       "slon": 95,
+       "diviner_k": 167.1,
+       "model_k": 109.0,
+       "model_min_k": 97.9,
+       "model_max_k": 116.1
+      },
+      {
+       "season": "sum",
+       "slon": 96,
+       "diviner_k": 162.3,
+       "model_k": 107.3,
+       "model_min_k": 95.7,
+       "model_max_k": 114.5
+      },
+      {
+       "season": "win",
+       "slon": 1,
+       "diviner_k": 127.7,
+       "model_k": 66.5,
+       "model_min_k": 56.0,
+       "model_max_k": 96.5
+      },
+      {
+       "season": "win",
+       "slon": 2,
+       "diviner_k": 107.9,
+       "model_k": 65.5,
+       "model_min_k": 56.4,
+       "model_max_k": 94.1
+      },
+      {
+       "season": "win",
+       "slon": 3,
+       "diviner_k": 83.9,
+       "model_k": 67.7,
+       "model_min_k": 57.1,
+       "model_max_k": 91.9
+      },
+      {
+       "season": "win",
+       "slon": 4,
+       "diviner_k": 93.1,
+       "model_k": 75.0,
+       "model_min_k": 59.0,
+       "model_max_k": 89.2
+      },
+      {
+       "season": "win",
+       "slon": 5,
+       "diviner_k": 62.4,
+       "model_k": 73.0,
+       "model_min_k": 64.5,
+       "model_max_k": 86.4
+      },
+      {
+       "season": "win",
+       "slon": 6,
+       "diviner_k": 62.5,
+       "model_k": 69.1,
+       "model_min_k": 58.5,
+       "model_max_k": 83.9
+      },
+      {
+       "season": "win",
+       "slon": 7,
+       "diviner_k": 91.9,
+       "model_k": 65.2,
+       "model_min_k": 56.6,
+       "model_max_k": 80.8
+      },
+      {
+       "season": "win",
+       "slon": 8,
+       "diviner_k": 105.2,
+       "model_k": 61.7,
+       "model_min_k": 56.4,
+       "model_max_k": 78.1
+      },
+      {
+       "season": "win",
+       "slon": 10,
+       "diviner_k": 72.9,
+       "model_k": 60.1,
+       "model_min_k": 56.9,
+       "model_max_k": 71.1
+      },
+      {
+       "season": "win",
+       "slon": 11,
+       "diviner_k": 82.6,
+       "model_k": 60.1,
+       "model_min_k": 57.1,
+       "model_max_k": 66.3
+      },
+      {
+       "season": "win",
+       "slon": 12,
+       "diviner_k": 55.1,
+       "model_k": 60.8,
+       "model_min_k": 57.4,
+       "model_max_k": 70.9
+      },
+      {
+       "season": "win",
+       "slon": 13,
+       "diviner_k": 63.8,
+       "model_k": 61.9,
+       "model_min_k": 57.7,
+       "model_max_k": 75.8
+      },
+      {
+       "season": "win",
+       "slon": 14,
+       "diviner_k": 68.2,
+       "model_k": 63.4,
+       "model_min_k": 58.1,
+       "model_max_k": 81.2
+      },
+      {
+       "season": "win",
+       "slon": 15,
+       "diviner_k": 61.8,
+       "model_k": 65.7,
+       "model_min_k": 58.4,
+       "model_max_k": 85.1
+      },
+      {
+       "season": "win",
+       "slon": 17,
+       "diviner_k": 59.6,
+       "model_k": 73.4,
+       "model_min_k": 59.6,
+       "model_max_k": 91.8
+      },
+      {
+       "season": "win",
+       "slon": 18,
+       "diviner_k": 137.6,
+       "model_k": 75.5,
+       "model_min_k": 60.5,
+       "model_max_k": 94.9
+      },
+      {
+       "season": "win",
+       "slon": 19,
+       "diviner_k": 138.8,
+       "model_k": 81.3,
+       "model_min_k": 62.0,
+       "model_max_k": 97.3
+      },
+      {
+       "season": "win",
+       "slon": 21,
+       "diviner_k": 125.9,
+       "model_k": 89.4,
+       "model_min_k": 70.4,
+       "model_max_k": 102.5
+      },
+      {
+       "season": "win",
+       "slon": 22,
+       "diviner_k": 128.4,
+       "model_k": 92.4,
+       "model_min_k": 76.2,
+       "model_max_k": 104.8
+      },
+      {
+       "season": "win",
+       "slon": 23,
+       "diviner_k": 129.3,
+       "model_k": 93.8,
+       "model_min_k": 72.1,
+       "model_max_k": 107.5
+      },
+      {
+       "season": "win",
+       "slon": 24,
+       "diviner_k": 130.3,
+       "model_k": 94.1,
+       "model_min_k": 69.9,
+       "model_max_k": 109.7
+      },
+      {
+       "season": "win",
+       "slon": 25,
+       "diviner_k": 132.2,
+       "model_k": 96.6,
+       "model_min_k": 73.7,
+       "model_max_k": 111.8
+      },
+      {
+       "season": "win",
+       "slon": 26,
+       "diviner_k": 131.4,
+       "model_k": 91.3,
+       "model_min_k": 63.4,
+       "model_max_k": 114.1
+      },
+      {
+       "season": "win",
+       "slon": 27,
+       "diviner_k": 171.2,
+       "model_k": 85.2,
+       "model_min_k": 64.0,
+       "model_max_k": 115.8
+      },
+      {
+       "season": "win",
+       "slon": 28,
+       "diviner_k": 180.4,
+       "model_k": 91.3,
+       "model_min_k": 65.9,
+       "model_max_k": 117.4
+      },
+      {
+       "season": "win",
+       "slon": 30,
+       "diviner_k": 185.0,
+       "model_k": 111.4,
+       "model_min_k": 98.2,
+       "model_max_k": 120.5
+      },
+      {
+       "season": "win",
+       "slon": 31,
+       "diviner_k": 166.2,
+       "model_k": 113.1,
+       "model_min_k": 107.4,
+       "model_max_k": 122.0
+      },
+      {
+       "season": "win",
+       "slon": 32,
+       "diviner_k": 144.2,
+       "model_k": 114.3,
+       "model_min_k": 108.7,
+       "model_max_k": 123.3
+      },
+      {
+       "season": "win",
+       "slon": 33,
+       "diviner_k": 157.0,
+       "model_k": 115.3,
+       "model_min_k": 109.7,
+       "model_max_k": 124.4
+      },
+      {
+       "season": "win",
+       "slon": 34,
+       "diviner_k": 155.4,
+       "model_k": 116.2,
+       "model_min_k": 110.7,
+       "model_max_k": 125.5
+      },
+      {
+       "season": "win",
+       "slon": 38,
+       "diviner_k": 158.7,
+       "model_k": 118.4,
+       "model_min_k": 112.5,
+       "model_max_k": 127.3
+      },
+      {
+       "season": "win",
+       "slon": 39,
+       "diviner_k": 159.4,
+       "model_k": 118.8,
+       "model_min_k": 112.8,
+       "model_max_k": 127.5
+      },
+      {
+       "season": "win",
+       "slon": 40,
+       "diviner_k": 192.2,
+       "model_k": 119.0,
+       "model_min_k": 113.1,
+       "model_max_k": 127.5
+      },
+      {
+       "season": "win",
+       "slon": 45,
+       "diviner_k": 147.4,
+       "model_k": 117.1,
+       "model_min_k": 110.8,
+       "model_max_k": 126.4
+      },
+      {
+       "season": "win",
+       "slon": 46,
+       "diviner_k": 153.6,
+       "model_k": 116.4,
+       "model_min_k": 109.9,
+       "model_max_k": 125.7
+      },
+      {
+       "season": "win",
+       "slon": 54,
+       "diviner_k": 114.4,
+       "model_k": 105.8,
+       "model_min_k": 98.0,
+       "model_max_k": 117.5
+      },
+      {
+       "season": "win",
+       "slon": 55,
+       "diviner_k": 127.5,
+       "model_k": 104.2,
+       "model_min_k": 96.0,
+       "model_max_k": 116.4
+      },
+      {
+       "season": "win",
+       "slon": 56,
+       "diviner_k": 185.8,
+       "model_k": 102.7,
+       "model_min_k": 94.1,
+       "model_max_k": 115.3
+      },
+      {
+       "season": "win",
+       "slon": 58,
+       "diviner_k": 176.9,
+       "model_k": 99.1,
+       "model_min_k": 90.7,
+       "model_max_k": 112.4
+      },
+      {
+       "season": "win",
+       "slon": 60,
+       "diviner_k": 120.5,
+       "model_k": 96.8,
+       "model_min_k": 89.2,
+       "model_max_k": 110.2
+      },
+      {
+       "season": "win",
+       "slon": 61,
+       "diviner_k": 124.4,
+       "model_k": 96.2,
+       "model_min_k": 88.4,
+       "model_max_k": 109.5
+      },
+      {
+       "season": "win",
+       "slon": 65,
+       "diviner_k": 132.3,
+       "model_k": 96.3,
+       "model_min_k": 87.4,
+       "model_max_k": 110.2
+      },
+      {
+       "season": "win",
+       "slon": 66,
+       "diviner_k": 133.5,
+       "model_k": 96.3,
+       "model_min_k": 87.3,
+       "model_max_k": 109.4
+      },
+      {
+       "season": "win",
+       "slon": 67,
+       "diviner_k": 134.1,
+       "model_k": 96.8,
+       "model_min_k": 87.4,
+       "model_max_k": 109.7
+      },
+      {
+       "season": "win",
+       "slon": 68,
+       "diviner_k": 130.0,
+       "model_k": 97.2,
+       "model_min_k": 87.9,
+       "model_max_k": 110.0
+      },
+      {
+       "season": "win",
+       "slon": 69,
+       "diviner_k": 165.5,
+       "model_k": 97.8,
+       "model_min_k": 88.8,
+       "model_max_k": 110.2
+      },
+      {
+       "season": "win",
+       "slon": 73,
+       "diviner_k": 81.4,
+       "model_k": 100.7,
+       "model_min_k": 92.5,
+       "model_max_k": 112.5
+      },
+      {
+       "season": "win",
+       "slon": 74,
+       "diviner_k": 166.9,
+       "model_k": 101.6,
+       "model_min_k": 93.3,
+       "model_max_k": 112.9
+      },
+      {
+       "season": "win",
+       "slon": 75,
+       "diviner_k": 155.7,
+       "model_k": 102.5,
+       "model_min_k": 95.0,
+       "model_max_k": 113.4
+      },
+      {
+       "season": "win",
+       "slon": 76,
+       "diviner_k": 195.3,
+       "model_k": 103.0,
+       "model_min_k": 95.9,
+       "model_max_k": 113.7
+      },
+      {
+       "season": "win",
+       "slon": 77,
+       "diviner_k": 190.7,
+       "model_k": 103.6,
+       "model_min_k": 96.6,
+       "model_max_k": 114.0
+      },
+      {
+       "season": "win",
+       "slon": 79,
+       "diviner_k": 143.7,
+       "model_k": 103.6,
+       "model_min_k": 88.3,
+       "model_max_k": 114.5
+      },
+      {
+       "season": "win",
+       "slon": 80,
+       "diviner_k": 182.9,
+       "model_k": 102.7,
+       "model_min_k": 86.5,
+       "model_max_k": 114.6
+      },
+      {
+       "season": "win",
+       "slon": 81,
+       "diviner_k": 194.4,
+       "model_k": 103.4,
+       "model_min_k": 88.6,
+       "model_max_k": 114.6
+      },
+      {
+       "season": "win",
+       "slon": 83,
+       "diviner_k": 62.6,
+       "model_k": 99.9,
+       "model_min_k": 61.5,
+       "model_max_k": 114.5
+      },
+      {
+       "season": "win",
+       "slon": 84,
+       "diviner_k": 63.5,
+       "model_k": 89.1,
+       "model_min_k": 60.2,
+       "model_max_k": 114.4
+      },
+      {
+       "season": "win",
+       "slon": 87,
+       "diviner_k": 150.4,
+       "model_k": 101.8,
+       "model_min_k": 95.4,
+       "model_max_k": 111.6
+      },
+      {
+       "season": "win",
+       "slon": 88,
+       "diviner_k": 162.7,
+       "model_k": 100.8,
+       "model_min_k": 94.1,
+       "model_max_k": 110.9
+      },
+      {
+       "season": "win",
+       "slon": 89,
+       "diviner_k": 163.5,
+       "model_k": 99.4,
+       "model_min_k": 92.7,
+       "model_max_k": 109.8
+      },
+      {
+       "season": "win",
+       "slon": 90,
+       "diviner_k": 168.6,
+       "model_k": 98.0,
+       "model_min_k": 91.1,
+       "model_max_k": 108.0
+      },
+      {
+       "season": "win",
+       "slon": 91,
+       "diviner_k": 159.3,
+       "model_k": 96.4,
+       "model_min_k": 87.5,
+       "model_max_k": 107.1
+      },
+      {
+       "season": "win",
+       "slon": 92,
+       "diviner_k": 158.6,
+       "model_k": 89.6,
+       "model_min_k": 59.2,
+       "model_max_k": 105.6
+      },
+      {
+       "season": "win",
+       "slon": 93,
+       "diviner_k": 136.7,
+       "model_k": 87.9,
+       "model_min_k": 60.6,
+       "model_max_k": 103.9
+      },
+      {
+       "season": "win",
+       "slon": 94,
+       "diviner_k": 135.6,
+       "model_k": 89.8,
+       "model_min_k": 71.4,
+       "model_max_k": 102.1
+      },
+      {
+       "season": "win",
+       "slon": 95,
+       "diviner_k": 110.7,
+       "model_k": 87.4,
+       "model_min_k": 67.1,
+       "model_max_k": 100.5
+      },
+      {
+       "season": "win",
+       "slon": 96,
+       "diviner_k": 125.7,
+       "model_k": 75.9,
+       "model_min_k": 55.8,
+       "model_max_k": 98.5
+      }
+     ]
+    },
+    {
+     "model_area": "Gaussian footprint, sigma 150 m",
+     "stats": {
+      "sum": {
+       "n": 74,
+       "diviner_mean_k": 178.0,
+       "model_mean_k": 105.8,
+       "bias_k": -72.1,
+       "rms_k": 74.0,
+       "corr": 0.805,
+       "inside_model_range": 0
+      },
+      "win": {
+       "n": 66,
+       "diviner_mean_k": 131.5,
+       "model_mean_k": 78.8,
+       "bias_k": -52.7,
+       "rms_k": 61.5,
+       "corr": 0.685,
+       "inside_model_range": 9
+      },
+      "all": {
+       "n": 140,
+       "diviner_mean_k": 156.1,
+       "model_mean_k": 93.1,
+       "bias_k": -63.0,
+       "rms_k": 68.4,
+       "corr": 0.826,
+       "inside_model_range": 9
+      }
+     }
+    }
+   ]
+  }
+ },
+ "seconds": 92.0
+}

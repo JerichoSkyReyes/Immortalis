@@ -1,0 +1,217 @@
+{
+ "task": "T15c",
+ "computed": "live from data/nasa/seis/vpremoon.dat",
+ "measured": {
+  "k2_monthly_at_1738km": 0.024053,
+  "k2_sigma": 0.00022,
+  "k2_source": "S-GOOSSENS-2024",
+  "h2": 0.0387,
+  "h2_sigma": 0.0025,
+  "h2_source": "S-THOR-2021",
+  "k2_elastic_range_of_fitted_models": [
+   0.0195,
+   0.024
+  ],
+  "k2_elastic_range_source": "S-WALTEROVA-2023"
+ },
+ "scenarios": [
+  {
+   "model": "VPREMOON (its own densities)",
+   "note": "Garcia et al. 2011 seismic model with Weber et al. 2011 core, as in SPECFEM3D_GLOBE",
+   "surface_radius_km": 1737.1,
+   "mass_misfit_pct": 0.551,
+   "k2": 0.0224,
+   "k2_at_1738km": 0.022342,
+   "h2": 0.03918,
+   "l2": 0.01048,
+   "k2_vs_monthly_pct": -7.11,
+   "h2_vs_measured_sigma": 0.19
+  },
+  {
+   "model": "weber2011",
+   "note": "WorldSim densities, VPREMOON wave speeds",
+   "surface_radius_km": 1737.4,
+   "mass_misfit_pct": 0.097,
+   "k2": 0.021813,
+   "k2_at_1738km": 0.021775,
+   "h2": 0.0381,
+   "l2": 0.0104,
+   "k2_vs_monthly_pct": -9.47,
+   "h2_vs_measured_sigma": -0.24
+  },
+  {
+   "model": "weber2011 (mantle fitted to mass and inertia)",
+   "note": "one straight-line mantle that matches the mass and GRAIL's moment of inertia",
+   "surface_radius_km": 1737.4,
+   "mass_misfit_pct": 0.0,
+   "k2": 0.021745,
+   "k2_at_1738km": 0.021708,
+   "h2": 0.03799,
+   "l2": 0.01042,
+   "k2_vs_monthly_pct": -9.75,
+   "h2_vs_measured_sigma": -0.29,
+   "mantle_density_kg_m3": [
+    3320.2,
+    3467.7
+   ]
+  },
+  {
+   "model": "garcia2011",
+   "note": "WorldSim densities, VPREMOON wave speeds",
+   "surface_radius_km": 1737.4,
+   "mass_misfit_pct": -0.358,
+   "k2": 0.02222,
+   "k2_at_1738km": 0.022181,
+   "h2": 0.03882,
+   "l2": 0.01041,
+   "k2_vs_monthly_pct": -7.78,
+   "h2_vs_measured_sigma": 0.05
+  },
+  {
+   "model": "garcia2011 (mantle fitted to mass and inertia)",
+   "note": "one straight-line mantle that matches the mass and GRAIL's moment of inertia",
+   "surface_radius_km": 1737.4,
+   "mass_misfit_pct": -0.0,
+   "k2": 0.022274,
+   "k2_at_1738km": 0.022236,
+   "h2": 0.03893,
+   "l2": 0.01044,
+   "k2_vs_monthly_pct": -7.56,
+   "h2_vs_measured_sigma": 0.09,
+   "mantle_density_kg_m3": [
+    3322.0,
+    3461.5
+   ]
+  }
+ ],
+ "sensitivity": {
+  "model": "weber2011",
+  "k2_at_1738km": 0.021775,
+  "basal_layer": [
+   {
+    "r_in_km": 330.0,
+    "r_out_km": 480.0,
+    "shear_modulus_gpa": 25.0,
+    "k2_at_1738km": 0.022797,
+    "h2": 0.03997
+   },
+   {
+    "r_in_km": 330.0,
+    "r_out_km": 480.0,
+    "shear_modulus_gpa": 35.0,
+    "k2_at_1738km": 0.022527,
+    "h2": 0.03948
+   }
+  ],
+  "slower_mantle": [
+   {
+    "vs_change_pct": -2.0,
+    "k2_at_1738km": 0.022648,
+    "h2": 0.03953
+   },
+   {
+    "vs_change_pct": -5.0,
+    "k2_at_1738km": 0.02406,
+    "h2": 0.04187
+   }
+  ],
+  "vs_change_to_match_monthly_pct": -4.99
+ },
+ "garcia_check": {
+  "pairs": [
+   {
+    "what": "mantle top",
+    "worldsim_kg_m3": 3312.0,
+    "vpremoon_kg_m3": 3312.0
+   },
+   {
+    "what": "mantle bottom",
+    "worldsim_kg_m3": 3442.0,
+    "vpremoon_kg_m3": 3442.0
+   },
+   {
+    "what": "crust",
+    "worldsim_kg_m3": 2762.0,
+    "vpremoon_kg_m3": 2762.0
+   },
+   {
+    "what": "core",
+    "worldsim_kg_m3": 5171.0,
+    "vpremoon_kg_m3": 5171.0
+   }
+  ],
+  "max_difference_kg_m3": 0.0,
+  "moho_depth_km_vpremoon": 28.0,
+  "moho_depth_km_worldsim": 40.0
+ },
+ "tidalpy_check": {
+  "tidalpy": "0.8.1",
+  "k2": 0.0224003380221931,
+  "h2": 0.03918185763772407,
+  "l2": 0.01047570562874992,
+  "worldsim_k2": 0.02240033805659003,
+  "worldsim_h2": 0.03918185766032861,
+  "worldsim_l2": 0.010475705511402655,
+  "max_rel_diff": 1.1201848337805131e-08,
+  "note": "static solid and liquid layers in both codes; TidalPy samples the same piecewise-linear profile"
+ },
+ "comparison": {
+  "weber2011_elastic_k2_published": 0.0232,
+  "source": "S-WEBER-2011",
+  "note": "elastic k2 Weber et al. computed for their own seismic model, which has slower partial-melt and mantle layers than VPREMOON"
+ },
+ "checks": [
+  {
+   "check": "VPREMOON Love numbers vs TidalPy 0.8.1 (independent code)",
+   "value": "k2 0.022400 vs 0.022400; largest difference 1e-08 relative",
+   "expected": "below 1e-6",
+   "ok": true,
+   "note": "run once when the evidence was made; TidalPy is not needed to run WorldSim"
+  },
+  {
+   "check": "garcia2011 densities (relayed, not read) vs the SPECFEM copy of Garcia et al. 2011 Table 6",
+   "value": "largest difference 0 kg/m^3",
+   "expected": "equal",
+   "ok": true,
+   "note": "Moho depth differs: 28 km in the table, 40 km in WorldSim"
+  },
+  {
+   "check": "Elastic k2 of every model vs the elastic k2 of published models that fit the measured tides with creep",
+   "value": "0.0217 to 0.0223",
+   "expected": "inside 0.0195-0.024 (Walterova et al. 2023)",
+   "ok": true,
+   "note": "those models fit the monthly k2, h2, k3 and tidal Q; their elastic (1 Hz) k2 spans this range"
+  },
+  {
+   "check": "h2 of every model vs LOLA's measured h2 (Thor et al. 2021)",
+   "value": "-0.3 to +0.2 sigma",
+   "expected": "within 2 sigma",
+   "ok": true,
+   "note": "measured 0.0387 +/- 0.0025"
+  },
+  {
+   "check": "No model is softer than the Moon (elastic k2 below the measured monthly k2 + 2 sigma)",
+   "value": "largest elastic k2 0.02234",
+   "expected": "below 0.02449",
+   "ok": true,
+   "note": "creep over a month can only add to the elastic value"
+  },
+  {
+   "check": "This run reproduces the stored evidence",
+   "value": "k2 0.0e+00",
+   "expected": "same to rounding",
+   "ok": true,
+   "note": ""
+  }
+ ],
+ "evidence": {
+  "file": "evidence/moon_love.json",
+  "made": "2026-12-15"
+ },
+ "limits": [
+  "Elastic Love numbers only. The monthly tide also stretches the Moon by slow creep; how much depends on the mantle's rheology, which is not modelled.",
+  "Wave speeds are VPREMOON's at the same depth for every model; each model keeps its own density. Models with a different crust thickness inherit VPREMOON's 28 km crust-mantle step in wave speed.",
+  "Fluid layers are treated as static liquids, the usual choice for monthly tides.",
+  "The weber2011 partial-melt layer has no wave speeds in a read source, so it gets VPREMOON's mantle speeds; the soft basal layer runs show what lower rigidity there does."
+ ]
+}

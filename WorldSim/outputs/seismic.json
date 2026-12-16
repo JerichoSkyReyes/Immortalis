@@ -1,0 +1,433 @@
+{
+ "task": "T21",
+ "basis": "Apollo shallow-moonquake record and published hazard results; no ground-motion simulation",
+ "catalogue": {
+  "events": 28,
+  "years": 8.0,
+  "mw_range": [
+   2.414731905290478,
+   4.1027466551039495
+  ],
+  "b_value": 1.147192971065195,
+  "b_sigma": 0.24461198951769794,
+  "events_mw_ge_3_1": 14,
+  "largest": {
+   "year": 1975,
+   "day": 3,
+   "lat": 29.0,
+   "lon": -98.0,
+   "nakamura_mag": 3.2,
+   "m0_nm": 1600000000000000.0,
+   "mw": 4.1027466551039495,
+   "comment": ""
+  },
+  "pds_sha256": "151307757fd66017c3e71dda2db27be4f27c58012a869b56763c0305d86759b5"
+ },
+ "rate_per_km2_yr": {
+  "3.5": 1.6038042569578105e-08,
+  "4.0": 4.2810951100302235e-09,
+  "4.5": 1.1427688423704455e-09,
+  "5.0": 3.050435913075212e-10,
+  "5.5": 8.142643476765883e-11
+ },
+ "uniform_moon_chance_cr1": [
+  {
+   "mw_at_least": 4.0,
+   "within_km": 50.0,
+   "years": 100,
+   "probability": 0.003356717820326316,
+   "once_per_years": 29740.977764125728
+  },
+  {
+   "mw_at_least": 4.0,
+   "within_km": 100.0,
+   "years": 100,
+   "probability": 0.013359417115199834,
+   "once_per_years": 7435.244441031432
+  },
+  {
+   "mw_at_least": 5.0,
+   "within_km": 50.0,
+   "years": 100,
+   "probability": 0.00023955197921066151,
+   "once_per_years": 417395.93324272847
+  },
+  {
+   "mw_at_least": 5.0,
+   "within_km": 100.0,
+   "years": 100,
+   "probability": 0.000957863660921765,
+   "once_per_years": 104348.98331068212
+  }
+ ],
+ "cr1": {
+  "lat": -89.4394,
+  "lon_e": 222.8065,
+  "n9_epicentre_nakamura": [
+   -84.0,
+   -134.0
+  ],
+  "n9_distance_km": 164.96993880161222,
+  "n9_mw_from_moment": 3.8463626236945787,
+  "n9_nakamura_mag": 3.2,
+  "next_nearest_km": 1244.0034778450133,
+  "distance_to_pole_km": 16.999270247774664,
+  "watters_2024": {
+   "source_event": "N9 (1973 day 72), plausibly on the de Gerlache lobate scarp",
+   "scarp_mw": 5.3,
+   "n9_mb_range": [
+    5.0,
+    5.6
+   ],
+   "strong_shaking_km": 40.0,
+   "light_shaking_km": 50.0,
+   "landslide_cohesion_pa": 100.0,
+   "press_k_1m_slab_over_30deg": 0.023,
+   "scarp_distance_from_pole_km": 60.0
+  }
+ },
+ "ruiz_2022": {
+  "site": "Apollo 17 landing site, Taurus-Littrow Valley",
+  "fault": "Lee-Lincoln lobate scarp, 14 km long, dip 30 deg, 1 km deep; site 5.8-15.6 km from it",
+  "mmax_wells_coppersmith": 6.4,
+  "fault_length_km": 14.0,
+  "b_value": [
+   1.04,
+   0.83,
+   1.25
+  ],
+  "mc": 3.1,
+  "vs30_m_s": 90.0,
+  "gmpes": "Earth equations: ASK-14 (weight 0.31) and a blend of BO-07, AKK-10, AB-11, ZR-19 (0.69)",
+  "pga_475yr_cm_s2": 151.9,
+  "rate_475yr": 0.0021,
+  "pga_max_near_fault_cm_s2": 280.0,
+  "sa_02s_475yr_cm_s2": 297.9,
+  "deagg_pga_475yr": {
+   "mean_mw": 4.68,
+   "mean_r_km": 7.8,
+   "mean_epsilon": 5.5
+  },
+  "deagg_sa02_475yr": {
+   "mean_mw": 4.63,
+   "mean_r_km": 8.4,
+   "mean_epsilon": 6.9
+  }
+ },
+ "patino_2023": {
+  "return_years": [
+   75,
+   475,
+   970,
+   2475
+  ],
+  "tensile_mpa": [
+   2.55,
+   3.53,
+   4.03,
+   4.97
+  ],
+  "tensile_pct_of_strength": [
+   45.54,
+   63.04,
+   71.96,
+   88.75
+  ],
+  "first_mode_hz": 1.2,
+  "finding": "global stability lost for return periods above 475 years; one 75-year record already ruptured the pressurised shell in the time-history runs"
+ },
+ "apollo_recorded_pga_m_s2": [
+  2.8e-08,
+  3.96e-07
+ ],
+ "apollo_recorded_distance_km": [
+  490.0,
+  2930.0
+ ],
+ "lunar_gravity": {
+  "g_m_s2": 1.6242188374693094,
+  "ruiz_475yr_pga_over_g": 0.935218804854369,
+  "ruiz_near_fault_pga_over_g": 1.723905631067961,
+  "sliding_threshold_m_s2": {
+   "0.3": 0.4872656512407928,
+   "0.5": 0.8121094187346547,
+   "0.7": 1.1369531862285165
+  }
+ },
+ "slopes": [
+  {
+   "profile": "reference",
+   "depth_m": 0.3,
+   "slopes_deg": [
+    10,
+    20,
+    25,
+    30,
+    32,
+    35,
+    40,
+    45
+   ],
+   "yield_k": [
+    4.0984,
+    3.4832,
+    3.2988,
+    3.1805,
+    3.1508,
+    3.1248,
+    3.1335,
+    3.2146
+   ]
+  },
+  {
+   "profile": "reference",
+   "depth_m": 1.0,
+   "slopes_deg": [
+    10,
+    20,
+    25,
+    30,
+    32,
+    35,
+    40,
+    45
+   ],
+   "yield_k": [
+    2.0141,
+    1.609,
+    1.4651,
+    1.351,
+    1.3128,
+    1.2631,
+    1.2005,
+    1.1644
+   ]
+  },
+  {
+   "profile": "reference",
+   "depth_m": 3.0,
+   "slopes_deg": [
+    10,
+    20,
+    25,
+    30,
+    32,
+    35,
+    40,
+    45
+   ],
+   "yield_k": [
+    1.3389,
+    1.0008,
+    0.8698,
+    0.7566,
+    0.7155,
+    0.6579,
+    0.5718,
+    0.4972
+   ]
+  },
+  {
+   "profile": "low",
+   "depth_m": 0.3,
+   "slopes_deg": [
+    10,
+    20,
+    25,
+    30,
+    32,
+    35,
+    40,
+    45
+   ],
+   "yield_k": [
+    0.8886,
+    0.7009,
+    0.6252,
+    0.5606,
+    0.5379,
+    0.5074,
+    0.4672,
+    0.4428
+   ]
+  },
+  {
+   "profile": "low",
+   "depth_m": 1.0,
+   "slopes_deg": [
+    10,
+    20,
+    25,
+    30,
+    32,
+    35,
+    40,
+    45
+   ],
+   "yield_k": [
+    0.5071,
+    0.3195,
+    0.2342,
+    0.153,
+    0.1214,
+    0.0748,
+    -0.0007,
+    -0.074
+   ]
+  },
+  {
+   "profile": "low",
+   "depth_m": 3.0,
+   "slopes_deg": [
+    10,
+    20,
+    25,
+    30,
+    32,
+    35,
+    40,
+    45
+   ],
+   "yield_k": [
+    0.409,
+    0.2213,
+    0.1336,
+    0.0481,
+    0.0142,
+    -0.0364,
+    -0.1211,
+    -0.207
+   ]
+  },
+  {
+   "profile": "watters",
+   "depth_m": 0.3,
+   "slopes_deg": [
+    10,
+    20,
+    25,
+    30,
+    32,
+    35,
+    40,
+    45
+   ],
+   "yield_k": [
+    0.4874,
+    0.2998,
+    0.214,
+    0.1319,
+    0.0999,
+    0.0525,
+    -0.0249,
+    -0.1007
+   ]
+  },
+  {
+   "profile": "watters",
+   "depth_m": 1.0,
+   "slopes_deg": [
+    10,
+    20,
+    25,
+    30,
+    32,
+    35,
+    40,
+    45
+   ],
+   "yield_k": [
+    0.3977,
+    0.21,
+    0.122,
+    0.036,
+    0.0019,
+    -0.0493,
+    -0.135,
+    -0.2223
+   ]
+  },
+  {
+   "profile": "watters",
+   "depth_m": 3.0,
+   "slopes_deg": [
+    10,
+    20,
+    25,
+    30,
+    32,
+    35,
+    40,
+    45
+   ],
+   "yield_k": [
+    0.3746,
+    0.1869,
+    0.0983,
+    0.0113,
+    -0.0234,
+    -0.0755,
+    -0.1633,
+    -0.2536
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "check": "Mw from Oberst's moments vs Ruiz 2022 Table 1",
+   "value": "largest difference 0.0",
+   "expected": "0.0",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "b value of the 28 events, Mw >= 3.1 (Aki maximum likelihood)",
+   "value": "1.15 +/- 0.24 (14 events)",
+   "expected": "1.04 (range 0.83-1.25)",
+   "ok": true,
+   "note": "the paper's estimator is not reproduced exactly; within one standard error"
+  },
+  {
+   "check": "Detected shallow moonquakes per year",
+   "value": "3.5",
+   "expected": "about 4 (Ruiz 2022)",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "Wells-Coppersmith Mmax for a 14 km rupture",
+   "value": "6.41",
+   "expected": 6.4,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "475-year return period vs annual rate in Ruiz Fig. 7",
+   "value": "0.00211",
+   "expected": 0.0021,
+   "ok": true,
+   "note": ""
+  },
+  {
+   "check": "Return periods for 50/10/5/2% in 50 years (Patino 2023)",
+   "value": "72/475/975/2475",
+   "expected": "75/475/970/2475",
+   "ok": true,
+   "note": "the paper rounds 72 and 975 years to 75 and 970"
+  },
+  {
+   "check": "Oberst-Nakamura Eq. (1): one mb > 4.5 within 100 km every ... years",
+   "value": "64",
+   "expected": "about 400 (their text)",
+   "ok": false,
+   "note": "Eq. (1) gives about 1 in 64 years; their Fig. 1 data points give about 1 in 400. The equation follows the largest events and lies above the incomplete small-event data, so the two disagree"
+  },
+  {
+   "check": "1 m regolith slab on a 31 deg slope, c 0.1 kPa, phi 30 deg: yield k",
+   "value": "0.019",
+   "expected": "about 0.023 (Watters 2024, press summary)",
+   "ok": true,
+   "note": "friction angle assumed; the paper was not readable"
+  }
+ ]
+}
