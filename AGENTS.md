@@ -69,7 +69,7 @@ Read order for each part:
 - [.gitattributes](.gitattributes) turns off line-ending conversion (`* -text`), so Git stores the bytes exactly as written. Keep each file's existing line endings. Documents and code use LF, and many WorldSim result files use CRLF. WorldSim code must pass `newline=` on every text write, which `WorldSim/tests/test_output_files.py` checks.
 - Do not commit regenerated outputs that differ only in the last digits of floating-point numbers, which happens between Linux and Windows. [WorldSim/outputs/summary.json](WorldSim/outputs/summary.json) feeds [Exchange/pair.json](Exchange/pair.json). Restore such files with `git checkout -- <file>`.
 - The repository is public. Do not commit secrets, tokens, email addresses or personal file paths.
-- The [website](https://jerichoskyreyes.github.io/Immortalis/) is served from the `gh-pages` branch. It is updated by hand, separately from `main`, and is also public.
+- The [website](https://jerichoskyreyes.github.io/Immortalis/) is served from the `gh-pages` branch. It does not follow `main` by itself and is also public. Refresh it after merging changes to any viewer, the report or its downloads (see [Website](#website)).
 
 **Out of scope**
 
@@ -117,6 +117,20 @@ Every added, changed or deleted tracked file needs a rebuilt [SHA256SUMS](SHA256
     python tools/checksums.py
 
 The last command must print "Checked N staged files and the inventory". `checksums.py` refuses unstaged changes to tracked files, so stage your edits first. It does not stage new files for you.
+
+## Website
+
+The `gh-pages` branch holds only the seven viewers, the report downloads, `index.html` (a copy of START_HERE.html) and `.nojekyll`. `tools/build_site.py` writes exactly that set from the current checkout into a gh-pages worktree and checks the pages and links. From the root of an up-to-date `main`:
+
+    git fetch origin gh-pages
+    git worktree add -B gh-pages ../Immortalis-site origin/gh-pages
+    python tools/build_site.py ../Immortalis-site
+    git -C ../Immortalis-site add -A
+    git -C ../Immortalis-site commit -m "Refresh the website from main <short commit id>"
+    git -C ../Immortalis-site push origin gh-pages
+    git worktree remove ../Immortalis-site
+
+The tool refuses any folder that is not the top of a gh-pages worktree. GitHub publishes the push within about a minute. Then note the refresh in HANDOFF.md.
 
 ## Where each assistant works
 
