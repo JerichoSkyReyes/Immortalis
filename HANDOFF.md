@@ -8,16 +8,19 @@ Where the work stands and a short log of recent sessions, newest first. The rule
 - **WorldSim 0.5** plus the work of 15 December: ground temperatures (T19), radiation under regolith (T20), moonquake loads (T21), local gravity (T22, T22b), the tidal stretch of the interior models (T15c), creep and the tidal lag (T15d), a soft layer above the core for the lag over years (T15g), near side against far side for GRAIL's k3 (T15f), and a faster launcher. 301 tests passed on Linux with Python 3.13 on 16 December, with 17 skipped because the NASA cache was absent. On 15 December the PC passed the same 301 tests and the full launcher at `6969027`.
 - **UniverseSim 8.5 development** last changed on 15 December from the PC: a doubled gravity grid and revised gas transport against RAMSES ([FORCE_STUDY.md](UniverseSim/FORCE_STUDY.md), [TRANSPORT.md](UniverseSim/TRANSPORT.md)). [TESTS_FORCE.txt](UniverseSim/TESTS_FORCE.txt) records 242 passing tests on Windows. Still failing: spatial refinement in the 20–40 Mpc band, pressure perturbations that differ by 14–29% in the shortest band, and cold-gas pressure against an independent code. Runs cut short by a workspace change are listed in [STATUS.md](STATUS.md#interrupted-work).
 - **Exchange** is unchanged since 14 December.
-- **Website.** The `gh-pages` branch was last updated on 15 December, before the WorldSim work of that day was merged. The hosted START_HERE.html and WorldSim report are older than `main`.
+- **Website.** Refreshed on 16 December from `main` at `78bb4d1`, so the hosted report now includes the WorldSim work of 15 December. AGENTS.md describes the refresh.
 
 ## Next steps
 
 - **WorldSim tides.** T15i: find why these interiors move k3 about 1.6 times more per percent of near-far difference than Park et al. (2025). T15h: read Williams and Boggs (2015) directly, since the 3- and 6-year Q bounds that T15g meets come from that one laser-ranging analysis, and its yearly Q of 41 ± 9 is the hardest to fit. T15b: decide which interiors survive the seismic and tidal constraints together. T15e: read Garcia et al. (2011) Table 6 directly.
 - **WorldSim site.** T19b (the model runs colder than Diviner at CR1), T21c (a site hazard calculation for CR1) and T22g (5 m maps and lighter regolith in local gravity). The full list is in [WorldSim/TASKS.md](WorldSim/TASKS.md).
 - **UniverseSim.** The four items of [ROADMAP.md](UniverseSim/ROADMAP.md): extend the sampling test to 128³ → 192³ and repeat the force-study configurations on seeds 43 and 44 with smaller time steps; two-species second-order initial conditions; finer matched RAMSES runs; and the cold-gas discrepancy with shear tests in more than one dimension.
-- **Website.** Refresh `gh-pages` from `main`.
 
 ## Log
+
+### 16 Dec 2026 · Claude (cloud), website
+
+Jericho asked for the website to show the latest Moon work. Rebuilt `gh-pages` from `main` at `78bb4d1` (commit `f2a5a4c`): the report now covers ground temperatures, radiation, moonquakes, local gravity and the interior tide and creep fits, with their nine JSON downloads, and the launcher text matches `main`. Added `tools/build_site.py` and the steps in AGENTS.md. Before publishing, `check_start.py` passed on the built folder and the Playwright navigation tests passed at phone and desktop widths (Linux, Chromium, Python 3.13). GitHub reported the Pages deployment successful at 07:04 UTC. The live site could not be opened from the cloud sandbox.
 
 ### 16 Dec 2026 · Claude (cloud)
 
