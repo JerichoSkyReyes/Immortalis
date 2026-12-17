@@ -1,5 +1,10 @@
 # UniverseSim changes
 
+## 8.5.0-dev · 17 December 2026
+
+- Added [recombination](RECOMBINATION.md): a standard-library RECFAST 1.5.2 solver for hydrogen, helium and the gas temperature, with an implicit Rosenbrock integrator, the optical depth, z\*, z_drag, r\*, r_drag and θ\*. Checked against Planck 2018 (all pulls below 0.1 σ), CAMB 2.0.5 and CLASS with RecfastCLASS and HyRec. It reproduces the stored starting gas temperature at z = 19. Added Planck's 100 θ\* to the reference values, `validation/recombination_check.py`, 16 tests, and an offline replay in `verify_release`. Existing runs are unchanged.
+- Added [primordial nucleosynthesis](BBN.md): a standard-library solver for the expansion, the neutron–proton weak rates (radiative, finite-mass and weak-magnetism corrections, incomplete neutrino decoupling) and a 13-reaction network, giving Y_p, D/H, ³He/H and ⁷Li/H. Checked against measured helium and deuterium (−0.55 to +0.46 σ), PRIMAT's correction ladder (1 × 10⁻⁵ in Y_p), PRIMAT's own rate tables, PRyMordial, PArthENoPE 3.0 and the CAMB and CLASS tables. The computed helium was run through recombination (Δ100 θ\* = −2.8 × 10⁻⁶). Lithium-7 is 3.4 times the measured value, as in other codes. Added `validation/bbn_check.py`, 23 tests and an offline replay in `verify_release`. The default helium fraction and existing runs are unchanged.
+
 ## 8.5.0-dev · 14 December 2026
 
 This is a research snapshot. The [results](RESULTS.md) and [independent checks](CROSSCHECK.md) define its scope.

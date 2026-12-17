@@ -26,9 +26,11 @@ This is a homogeneous, perfect-fluid background. It is NOT valid:
     3.38, and the photon temperature does not scale as 1/a across e+e-
     annihilation. Outside the domain the solver raises unless explicitly
     overridden.
-  * for perturbations of any kind. There is no transfer function, no sound
-    horizon from first principles, no recombination. z_star and z_drag must
-    be supplied externally (from CAMB/CLASS or a published fit).
+  * for perturbations of any kind. There is no transfer function here and
+    no recombination. The sound horizon integral needs an end redshift:
+    z_star and z_drag come from immortalis.recombination (RECFAST-type
+    hydrogen and helium recombination, checked against CAMB, CLASS and
+    Planck 2018 in RECOMBINATION.md) or from a published fit.
   * for anything spatial. This is a(t) and H(a), not a universe.
 
 Pure standard library by design: the v7 README promised "no external
@@ -639,9 +641,10 @@ class Background:
 
             r_s = int_0^{a_end} c_s da / (a^2 H),  c_s = c / sqrt(3 (1 + R)).
 
-        z_end MUST come from outside this module (a Boltzmann code or a
-        published fit): there is no recombination calculation here. This is a
-        validation probe of H(a) at high z, not a prediction of r_drag.
+        z_end comes from outside this module: immortalis.recombination
+        (Recombination.z_star / z_drag), a Boltzmann code or a published fit.
+        On its own this is a probe of H(a) at high z; with the recombination
+        module it gives r_star and r_drag (Recombination.acoustic_scales).
         """
         a_end = 1.0 / (1.0 + z_end)
         floor = math.log(1e-12)

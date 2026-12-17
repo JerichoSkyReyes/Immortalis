@@ -12,7 +12,7 @@ import json
 import numpy as np
 from . import qualification, extended, volume_check, cold_volume, layer_check, refinement_split
 from . import pancake_check, plane_controls, dual_check, class_check
-from . import force_study, transport_isolation
+from . import force_study, transport_isolation, recombination_check, bbn_check
 from .ramses.interface import sha
 
 
@@ -83,6 +83,10 @@ def check(out,archives=False):
                            ("incoming_check",True,True)):
         saved(key,dual_check.summarize(out,expand,incoming=inc))
     saved("cold_volume_64",cold_volume.assess(out,levels=cold_volume.GRIDS))
+    recombination_check.replay(out)
+    print("Recomputed recombination_check",flush=True)
+    bbn_check.replay(out)
+    print("Recomputed bbn_check",flush=True)
     if archives:
         for n in volume_check.GRIDS:
             for tag in ("matched","full"):
