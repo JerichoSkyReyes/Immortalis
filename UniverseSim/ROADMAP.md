@@ -22,12 +22,12 @@ Keep total energy as the baseline. Extend [the controlled shear test](TRANSPORT.
 
 ## 5. Compute the early thermal history
 
-[Recombination](RECOMBINATION.md) is now computed by the engine, with an effective three-level atom checked against Planck 2018, CAMB and CLASS. So are [the primordial abundances](BBN.md), with a nucleosynthesis network checked against PRIMAT, PArthENoPE, PRyMordial and the measured helium and deuterium. The next steps, in order:
+[Recombination](RECOMBINATION.md) is now computed by the engine, with an effective three-level atom checked against Planck 2018, CAMB and CLASS. So are [the primordial abundances](BBN.md), with a nucleosynthesis network checked against PRIMAT, PArthENoPE, PRyMordial and the measured helium and deuterium, and [the reionization history](REIONIZATION.md) with its optical depth, checked against Planck 2018, CAMB, CLASS and measured neutral fractions. The next steps, in order:
 
 - Measure the model error of the recombination fit against a multilevel code run directly (HyRec or CosmoRec), not only through CLASS.
 - Propagate all nuclear rate uncertainties in the nucleosynthesis network by Monte Carlo, as PRIMAT and PArthENoPE do, and replace the 2004 rate fits with current evaluations. Find why helium-3 and lithium-7 fall 3–4% below PRIMAT with PRIMAT's own rates.
 - Add the QED corrections to the plasma (N_eff = 3.044) to the nucleosynthesis background.
-- Add a reionization history and its optical depth, as a separate, switchable step, before any comparison of late gas temperatures.
+- Replace the tanh reionization shape with a physical one (an ionizing emissivity from the galaxy population, or a published history fitted to the neutral-fraction measurements), and add photoheating of the gas after reionization. Compare the gas temperature with Lyman-alpha forest measurements before any comparison of late gas temperatures in the volume runs.
 
 ## Eventual link with WorldSim
 

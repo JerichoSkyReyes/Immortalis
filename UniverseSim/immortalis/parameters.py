@@ -160,11 +160,12 @@ _PLANCK18_BAO = CosmologyParameters(
     reference={"Omega_m": 0.3111, "Omega_Lambda": 0.6889, "sigma8": 0.8102,
                "age_Gyr": 13.787, "z_eq": 3387.0, "z_star": 1089.80,
                "r_star_Mpc": 144.57, "z_drag": 1060.01, "r_drag_Mpc": 147.21,
-               "theta_star_100": 1.04119},
+               "theta_star_100": 1.04119, "z_re": 7.82},
     reference_sigma={"Omega_m": 0.0056, "Omega_Lambda": 0.0056,
                      "sigma8": 0.0060, "age_Gyr": 0.020, "z_eq": 21.0,
                      "z_star": 0.21, "r_star_Mpc": 0.22, "z_drag": 0.29,
-                     "r_drag_Mpc": 0.23, "theta_star_100": 0.00029},
+                     "r_drag_Mpc": 0.23, "theta_star_100": 0.00029,
+                     "z_re": 0.71},
     note="Engine default. Flat LCDM. Omega_m here INCLUDES the massive "
          "neutrino contribution today (omega_b + omega_cdm + omega_nu)/h^2.",
 )
@@ -181,10 +182,11 @@ _PLANCK18_NOBAO = CosmologyParameters(
     reference={"Omega_m": 0.3153, "Omega_Lambda": 0.6847, "sigma8": 0.8111,
                "age_Gyr": 13.797, "z_eq": 3402.0, "z_star": 1089.92,
                "r_star_Mpc": 144.43, "z_drag": 1059.94, "r_drag_Mpc": 147.09,
-               "theta_star_100": 1.04110},
+               "theta_star_100": 1.04110, "z_re": 7.67},
     reference_sigma={"Omega_m": 0.0073, "age_Gyr": 0.023, "z_eq": 26.0,
                      "z_star": 0.25, "r_star_Mpc": 0.26, "z_drag": 0.30,
-                     "r_drag_Mpc": 0.26, "theta_star_100": 0.00031},
+                     "r_drag_Mpc": 0.26, "theta_star_100": 0.00031,
+                     "z_re": 0.73},
     note="CMB-only. Use when a BAO-independent result is wanted.",
 )
 
