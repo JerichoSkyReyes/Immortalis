@@ -12,7 +12,7 @@ The solver follows hydrogen, helium and the gas temperature from redshift 10,000
 
 The model is RECFAST 1.5.2: [Seager, Sasselov and Scott (1999)](https://arxiv.org/abs/astro-ph/9909275) and [(2000)](https://arxiv.org/abs/astro-ph/9912182) for the three-level atom, [Wong, Moss and Scott (2008)](https://arxiv.org/abs/0711.1357) for the helium I escape probabilities and the hydrogen continuum opacity, and [Rubiño-Martín et al. (2010)](https://arxiv.org/abs/0910.4383) for the hydrogen fudge factor 1.125 with its two-Gaussian correction. The atomic data, fitted rate coefficients and fudge parameters were read from CAMB 2.0.5's `fortran/recfast.f90` on 17 December 2026; the code here was written from the equations and copies none of it. Two parameter sets are available: `planck`, the RECFAST 1.5.2 values behind the Planck 2018 tables, and `cosmorec`, CAMB 2.0.5's 2026 refit to CosmoRec, which also scales the helium rate between z = 1500 and 3000. "Hydrogen" includes deuterium at the measured D/H = 2.527 × 10⁻⁵ ([Cooke, Pettini and Steidel 2018](https://doi.org/10.3847/1538-4357/aaab53)), with [AME2020](https://doi.org/10.1088/1674-1137/abddaf) atomic masses. The Thomson cross section comes from the CODATA 2022 fine-structure constant and Bohr radius in the constants registry and matches CODATA's tabulated value to 2 × 10⁻⁹.
 
-The helium mass fraction is an input, not a prediction. The comparisons use the value Planck 2018 used, from the PArthENoPE nucleosynthesis table with a neutron lifetime of 880.2 s (Y_He = 0.24541 at ω_b = 0.02242), read through CAMB's copy of that table.
+The helium mass fraction is an input, not a prediction. The comparisons use the value Planck 2018 used, from the PArthENoPE nucleosynthesis table with a neutron lifetime of 880.2 s (Y_He = 0.24541 at ω_b = 0.02242), read through CAMB's copy of that table. Since the same day, [BBN.md](BBN.md) computes the helium fraction too: 0.24552 at ω_b = 0.02242 with τ_n = 878.4 s. Passed in as `helium_fraction`, it moves z\* by +0.004 and 100 θ\* by −2.8 × 10⁻⁶ (0.01 σ), and all five Planck quantities below stay within 0.03 σ ([record](runs/bbn_check.json)). The default stays at the table value so that the stored records do not change.
 
 ## Against Planck 2018
 
@@ -61,13 +61,13 @@ HyRec's freeze-out is 0.6% higher in x_e at z = 20 and 0.08% different in temper
 
 ## Sensitivity and convergence
 
-- Changing Y_He by ±0.003 moves z\* by ±0.12, z_drag by ±0.10 and 100 θ\* by ∓7.8 × 10⁻⁵, about a quarter of Planck's error on θ\*. The helium fraction therefore matters at the level Planck measures, and it is still an input.
+- Changing Y_He by ±0.003 moves z\* by ±0.12, z_drag by ±0.10 and 100 θ\* by ∓7.8 × 10⁻⁵, about a quarter of Planck's error on θ\*. The helium fraction therefore matters at the level Planck measures. The value computed in [BBN.md](BBN.md) is uncertain by ± 0.00012, which moves 100 θ\* by only 3 × 10⁻⁶.
 - At the default relative tolerance of 10⁻⁷ the integrator takes about 26,000 steps (1.5 s in CPython). Against a 10⁻⁹ run, x_e changes by at most 6.8 × 10⁻⁶, the gas temperature by 1.4 × 10⁻⁶, z\* by 4.6 × 10⁻⁴ and 100 θ\* by 3 × 10⁻⁷ relative.
 
 ## Limits
 
 - The model is a fit. Against HyRec it is good to a few tenths of a percent in x_e and 0.03 in z\*. CosmoRec and HyRec themselves were not run directly; CLASS's HyRec is the only multilevel reference here.
-- The helium mass fraction comes from a nucleosynthesis table, not from this engine.
+- The default helium mass fraction is still the nucleosynthesis table's. The engine's own value ([BBN.md](BBN.md)) has to be passed in.
 - No reionization, energy injection, heating by structure or Lyman-alpha coupling. x_e and the gas temperature below z ≈ 15 are those of a universe that never formed stars.
 - Only the default parameter sets were tested. The CLASS comparison ran on Linux; the Windows runs of the other checks are listed in [HANDOFF.md](../HANDOFF.md).
 

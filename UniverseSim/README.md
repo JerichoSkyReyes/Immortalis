@@ -13,6 +13,7 @@ The two components are collisionless cold particles and an adiabatic ideal gas. 
 | [Force resolution](FORCE_STUDY.md) | A doubled Poisson grid, gas self-gravity and comparison against RAMSES |
 | [Gas transport](TRANSPORT.md) | Smooth shear waves with prescribed forcing and with gravity disabled |
 | [Recombination](RECOMBINATION.md) | Hydrogen and helium recombination, last scattering, the acoustic scale and the starting gas temperature, against Planck 2018, CAMB and CLASS |
+| [Nucleosynthesis](BBN.md) | Primordial helium, deuterium, helium-3 and lithium-7 from the baryon density and neutron lifetime, against measured abundances, PRIMAT, PArthENoPE and PRyMordial |
 | [Independent checks](CROSSCHECK.md) | Which code tested which quantity, plus rejected runs |
 | [Reproduction](REPRODUCE.md) | Test environment, offline checks, optional raw archives and solver commands |
 | [Roadmap](ROADMAP.md) | Priorities and open numerical questions |
