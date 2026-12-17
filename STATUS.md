@@ -1,4 +1,4 @@
-# Research status · 15 December 2026
+# Research status · 17 December 2026
 
 The saved results concern named numerical experiments. Passing a code test or reproducing a fitted constraint does not establish a physical model.
 
@@ -7,6 +7,7 @@ The saved results concern named numerical experiments. Passing a code test or re
 | Gravity | Matched 32³, 64³ and 128³ coupled runs. [Sampling controls](UniverseSim/REFINEMENT.md) for seeds 42–44 and a separate full-background 192³ refinement for seed 42. | Density and velocity still change too much in the shortest band. |
 | Force resolution | [Three paired runs](UniverseSim/FORCE_STUDY.md) with finer gravity and MC transport reduced the final 20–40 Mpc gas density difference from RAMSES to 1.68–2.22%. | The grid doubles along each axis for gravity only. The gas force on particles remains sensitive to gas resolution. |
 | Initial conditions | First-order and second-order controls, scalar growth integration and a pressureless pmwd test. | Mixed-species second-order growth uses a shared approximation. |
+| Recombination | [Hydrogen and helium recombination](UniverseSim/RECOMBINATION.md) computed from the engine's own expansion. At Planck 2018's mean parameters z\*, r\*, θ\*, z_drag and r_drag fall within 0.07 σ of Planck's values. CAMB and CLASS running the same model agree to 0.002 in z\*; the stored starting gas temperature is reproduced to 2 × 10⁻⁶. | RECFAST is a fit: HyRec differs by up to 0.6% in x_e and 0.03 in z\*. The helium fraction is an input from a nucleosynthesis table. No reionization. |
 | Independent engines | RAMSES at 64³ and 128³ for three seeds, CLASS against CAMB, pmwd and JaxPM gravity checks. | Matched expansion omits the extra background components present in the full run. |
 | Gas | Smooth tests, impact and shear controls, a cold plane collapse and 32³/64³ cold-volume sensitivity. | [Controlled shear waves](UniverseSim/TRANSPORT.md) expose pressure drift even without gravity. Cold pressure fails independent agreement. All entropy switches remain experimental. |
 | Earth and Moon | Preserved legacy baseline, T15 reproduction, 84 spherical cases, eight mapped fits, dated illumination and regolith diagnostics. | Inertia discrepancy in the baseline, a source-grid pole mismatch, an unresolved Garcia table row and limited local soil data. |

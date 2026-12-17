@@ -34,6 +34,10 @@ At 128³, switching from the adaptive schedule to 384 fixed steps changed final 
 
 [The second-order growth comparison](runs/lpt_check.json) tests a matter-plus-Λ correction to the shared quadratic coefficient. In the pressureless pmwd case at scale factor 0.5, relative differences in the isolated second-order displacement and velocity were 3.42 × 10⁻¹¹ and 5.00 × 10⁻¹¹. The Einstein–de Sitter coefficient in that test differed by about 0.173% and 0.437%. Mixed-species production calculations retain a shared approximation. The optional flat-ratio calculation varies this coefficient only. [The sensitivity series](runs/sensitivity.json) separates displacement order, gas mapping, starting epoch, limiter, initial bandwidth and common transfers. [Sampling controls](runs/sampling.json) vary particle sampling and long modes.
 
+## Recombination and the acoustic scale
+
+[The recombination solver](RECOMBINATION.md) follows hydrogen, helium and the gas temperature from redshift 10,000 with the RECFAST 1.5.2 model, using the background expansion of this engine. At the Planck 2018 mean parameters it gives z\* = 1089.800, 100 θ\* = 1.041188, z_drag = 1060.003 and r_drag = 147.214 Mpc, within 0.02 σ of Planck's TT,TE,EE+lowE+lensing+BAO values and within 0.07 σ of the CMB-only values. CAMB and CLASS running the same model agree to 0.002 in z\* and z_drag. CLASS with HyRec, a different atomic model, puts z\* 0.030 lower and x_e up to 0.6% different at z = 20: that is the model error of the fit. With CAMB's default parameters and helium fraction the solver reproduces the stored starting gas temperature at z = 19 to 1.8 × 10⁻⁶ and x_e to 1.7 × 10⁻⁵ ([record](runs/recombination_check.json)). The helium fraction is still an input, and nothing here validates the gas temperature inside the volume runs.
+
 ## Why cold pressure remains open
 
 The ordinary production closure transports total energy. Two optional entropy transports record their signed and absolute energy changes. They can preserve a cold phase by construction. That makes it important to check their heating, shock width, entropy changes and corrections independently.

@@ -12,6 +12,7 @@ The two components are collisionless cold particles and an adiabatic ideal gas. 
 | [Gravity and gas refinement](REFINEMENT.md) | Separate particle sampling, mesh spacing and density measurements |
 | [Force resolution](FORCE_STUDY.md) | A doubled Poisson grid, gas self-gravity and comparison against RAMSES |
 | [Gas transport](TRANSPORT.md) | Smooth shear waves with prescribed forcing and with gravity disabled |
+| [Recombination](RECOMBINATION.md) | Hydrogen and helium recombination, last scattering, the acoustic scale and the starting gas temperature, against Planck 2018, CAMB and CLASS |
 | [Independent checks](CROSSCHECK.md) | Which code tested which quantity, plus rejected runs |
 | [Reproduction](REPRODUCE.md) | Test environment, offline checks, optional raw archives and solver commands |
 | [Roadmap](ROADMAP.md) | Priorities and open numerical questions |

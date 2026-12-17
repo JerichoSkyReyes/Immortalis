@@ -21,7 +21,10 @@ SH0ES22    Riess et al., ApJL 934, L7 (2022).
 CCHP25     Freedman et al., ApJ 985, 203 (2025).
 
 Provenance of these numbers: transcribed from the project research document,
-not fetched programmatically. See OPEN_QUESTIONS.md Q1.
+not fetched programmatically. See OPEN_QUESTIONS.md Q1. The two Planck 2018
+columns (primary parameters, their sigmas and every derived reference value,
+including 100 theta_star) were compared with Table 2 of the arXiv source of
+1807.06209 on 17 December 2026 and agree digit for digit.
 """
 
 from __future__ import annotations
@@ -156,11 +159,12 @@ _PLANCK18_BAO = CosmologyParameters(
            "n_s": 0.0038, "ln10As": 0.014, "tau_reio": 0.0071},
     reference={"Omega_m": 0.3111, "Omega_Lambda": 0.6889, "sigma8": 0.8102,
                "age_Gyr": 13.787, "z_eq": 3387.0, "z_star": 1089.80,
-               "r_star_Mpc": 144.57, "z_drag": 1060.01, "r_drag_Mpc": 147.21},
+               "r_star_Mpc": 144.57, "z_drag": 1060.01, "r_drag_Mpc": 147.21,
+               "theta_star_100": 1.04119},
     reference_sigma={"Omega_m": 0.0056, "Omega_Lambda": 0.0056,
                      "sigma8": 0.0060, "age_Gyr": 0.020, "z_eq": 21.0,
                      "z_star": 0.21, "r_star_Mpc": 0.22, "z_drag": 0.29,
-                     "r_drag_Mpc": 0.23},
+                     "r_drag_Mpc": 0.23, "theta_star_100": 0.00029},
     note="Engine default. Flat LCDM. Omega_m here INCLUDES the massive "
          "neutrino contribution today (omega_b + omega_cdm + omega_nu)/h^2.",
 )
@@ -176,10 +180,11 @@ _PLANCK18_NOBAO = CosmologyParameters(
            "n_s": 0.0042, "ln10As": 0.014, "tau_reio": 0.0073},
     reference={"Omega_m": 0.3153, "Omega_Lambda": 0.6847, "sigma8": 0.8111,
                "age_Gyr": 13.797, "z_eq": 3402.0, "z_star": 1089.92,
-               "r_star_Mpc": 144.43, "z_drag": 1059.94, "r_drag_Mpc": 147.09},
+               "r_star_Mpc": 144.43, "z_drag": 1059.94, "r_drag_Mpc": 147.09,
+               "theta_star_100": 1.04110},
     reference_sigma={"Omega_m": 0.0073, "age_Gyr": 0.023, "z_eq": 26.0,
                      "z_star": 0.25, "r_star_Mpc": 0.26, "z_drag": 0.30,
-                     "r_drag_Mpc": 0.26},
+                     "r_drag_Mpc": 0.26, "theta_star_100": 0.00031},
     note="CMB-only. Use when a BAO-independent result is wanted.",
 )
 

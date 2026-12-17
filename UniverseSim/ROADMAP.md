@@ -20,6 +20,14 @@ Repeat matched runs at a finer resolution supported by both solvers. The current
 
 Keep total energy as the baseline. Extend [the controlled shear test](TRANSPORT.md) to more than one active spatial dimension. Measure pre-collapse entropy, shock width, pressure integrals, signed and absolute energy corrections, and the sensitivity to time step and pressure correction. Use the independent layer solver for plane symmetry and seek another three-dimensional comparison. Require pressure convergence and agreement on the controlled problems before interpreting temperatures or adding cooling, reionization and feedback.
 
+## 5. Compute the early thermal history
+
+[Recombination](RECOMBINATION.md) is now computed by the engine, with an effective three-level atom checked against Planck 2018, CAMB and CLASS. The next steps, in order:
+
+- Compute the helium fraction and deuterium abundance with a nucleosynthesis network instead of taking Y_He from a table. Compare with the measured primordial helium and D/H, and with PArthENoPE or PRyMordial at the same nuclear rates. Y_He ± 0.003 moves 100 θ\* by a quarter of Planck's error.
+- Measure the model error of the recombination fit against a multilevel code run directly (HyRec or CosmoRec), not only through CLASS.
+- Add a reionization history and its optical depth, as a separate, switchable step, before any comparison of late gas temperatures.
+
 ## Eventual link with WorldSim
 
 Keep each project independently runnable. The [exchange](../Exchange/README.md) compares epochs, units and source identities. A physical link would require intervening evolution to the same epoch, a justified mapping across spatial scales and tests of the transferred quantities. There is no present-day Earth or Moon trajectory in this box.
