@@ -59,3 +59,8 @@ The earlier list and completion notes are in [history/TASKS.md](history/TASKS.md
 - [ ] T22f Add the Moon's own tidal response (Love numbers h2 and k2) to the Earth tide, and give the tilt as a time series for precision instruments.
 - [ ] T22g Use the 5 m LOLA and shape-from-shading maps next to each point (the 5 m columns now share their 20 m cell's height) and give the top metres of regolith their lower density instead of the fitted rock density.
 - [ ] T22h Read Forsberg (1984) and a lunar residual-terrain study directly to confirm the method details; the formulas here were derived and tested in place, and the fit to GRAIL is the check on the result.
+- [x] T23 Build a zoomable Moon map: every named feature, planned landing regions and bases, past landings, terrain to 20 m at CR1, polar sunlight and shadow, and Lunar Prospector composition, each with its source. See [Moon map](README.md#moon-map).
+- [ ] T23b Keep the site list current: NASA's region list for the first crewed landing now that Artemis IV carries it, the Moon Base I landing point and launch, Chang'e 7's landing point and launch, the Chang'e 8 choice, and VIPER's delivery. Read NASA's own pages once www.nasa.gov is reachable from the build machine.
+- [ ] T23c Add finer heights away from the south pole where people look closely (Apollo and Chang'e sites, Mons Mouton, Malapert), for example the LOLA 118 m global grid in tiles, without making the page too large to open on a phone.
+- [ ] T23d Add the north polar maps, and sunlight for a lander or mast height, not only ground level, around the candidate regions.
+- [ ] T23e Test the map in mobile Safari (WebKit). It has been checked only in Chromium.

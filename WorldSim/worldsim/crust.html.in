@@ -84,7 +84,7 @@ footer details{margin-top:10px}summary{cursor:pointer}pre{white-space:pre-wrap;o
 <strong>Jericho WorldSim</strong><div class="tag" id="version">GRAIL · Lunar crust</div></header>
 <main>
 <div class="heading"><div><h1>Two sides of the Moon</h1><p>Compare four estimates of crustal thickness from the GRAIL gravity mission.</p></div>
-<nav class="actions"><a class="action" href="Surface.html">Surface →</a><a class="action" href="Moon.html">Interior →</a></nav></div>
+<nav class="actions"><a class="action" href="Map.html">Moon map →</a><a class="action" href="Surface.html">Surface →</a><a class="action" href="Moon.html">Interior →</a></nav></div>
 <noscript>Enable JavaScript to read the map, or see the project’s Moon report for the numerical results.</noscript>
 <section class="lab" aria-label="Thickness in the principal-axis frame">
 <div class="maps">

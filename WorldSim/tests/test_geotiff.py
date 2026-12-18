@@ -207,6 +207,18 @@ class TestTiffSource(unittest.TestCase):
             with self.assertRaises(ValueError):
                 TiffSource(p)
 
+    def test_integer_predictor_wraps(self):
+        # NASA's illumination maps store int16 with horizontal differencing, whose sums wrap.
+        for code, bits, row in (("h", 16, [-32767, 32000, -5, 0, 17000, -17000]),
+                                ("B", 8, [250, 3, 255, 0, 128, 7])):
+            mask = (1 << bits) - 1
+            diffs = [row[0] & mask] + [(b - a) & mask for a, b in zip(row, row[1:])]
+            raw = array(code.upper() if code == "h" else code, diffs).tobytes()
+            src = TiffSource.__new__(TiffSource)
+            src.tw, src.bps, src.bits, src.code = len(row), bits // 8, bits, code
+            src.compression, src.predictor, src.bo = 8, 2, "<"
+            self.assertEqual(list(src._decode(zlib.compress(raw), 1)), row)
+
 
 if __name__ == "__main__":
     unittest.main()

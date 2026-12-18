@@ -11,6 +11,7 @@ GUIDE = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/GUIDE.md"
 PAGES = {
     "UniverseSim/runs/Immortalis.html": '"replay":[[',
     "UniverseSim/runs/EarlyUniverse.html": '"thermal_history":{"title":',
+    "WorldSim/outputs/Map.html": '"sites":[{"id":"cr1",',
     "WorldSim/outputs/Surface.html": '"grid":{"source":',
     "WorldSim/outputs/Crust.html": '"map":{"source":',
     "WorldSim/outputs/Moon.html": '"cases":[{',

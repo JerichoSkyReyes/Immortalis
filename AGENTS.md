@@ -121,7 +121,7 @@ The last command must print "Checked N staged files and the inventory". `checksu
 
 ## Website
 
-The `gh-pages` branch holds only the eight viewers, the report and early-universe downloads, `index.html` (a copy of START_HERE.html) and `.nojekyll`. `tools/build_site.py` writes exactly that set from the current checkout into a gh-pages worktree and checks the pages and links. From the root of an up-to-date `main`:
+The `gh-pages` branch holds only the nine viewers, the report and early-universe downloads, `index.html` (a copy of START_HERE.html) and `.nojekyll`. `tools/build_site.py` writes exactly that set from the current checkout into a gh-pages worktree and checks the pages and links. From the root of an up-to-date `main`:
 
     git fetch origin gh-pages
     git worktree add -B gh-pages ../Immortalis-site origin/gh-pages

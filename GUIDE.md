@@ -17,7 +17,7 @@ Immortalis has two separate models. **UniverseSim** computes the history of the 
 |---|---|
 | Look at it now, on a phone or computer | Open **[the website](https://jerichoskyreyes.github.io/Immortalis/)**. Nothing to install. |
 | Use it offline on a computer | [Download the ZIP](https://github.com/JerichoSkyReyes/Immortalis/archive/refs/heads/main.zip), extract all of it, then double-click `START_HERE.html`. |
-| Carry everything in one file | From the project folder run `python tools/single_file.py ../Immortalis-Offline.html`. The result is one 58 MB page with every viewer and its data inside. |
+| Carry everything in one file | From the project folder run `python tools/single_file.py ../Immortalis-Offline.html`. The result is one 70 MB page with every viewer and its data inside. |
 | Open it on Jericho's PC | Double-click `START_HERE.html` in `Documents\Codex\Immortalis`. |
 | Check or rerun the calculations | See [Run it yourself](#run-it-yourself). |
 
@@ -31,6 +31,7 @@ If a page opens blank from a phone's file manager, use the website. Previews oft
 |---|---|---|---|
 | **The first three billion years** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) | [EarlyUniverse.html](UniverseSim/runs/EarlyUniverse.html) | Move along any chart to read values. Press "disagree" above the table of comparisons to see only what fails. |
 | **Gas and cold matter** (40 MB) | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) | [Immortalis.html](UniverseSim/runs/Immortalis.html) | Press Replay. Switch to Difference to see where gas and dark matter part. Solver check compares the same slice with RAMSES, an independent simulation code. |
+| **Moon map** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Map.html) | [Map.html](WorldSim/outputs/Map.html) | Press South pole, then zoom in with the wheel or a pinch. Select a coloured square for a landing region, or any spot for its height, slope, sunlight and what the ground is made of. |
 | **Lunar surface** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) | [Surface.html](WorldSim/outputs/Surface.html) | Drag the globe. Type a latitude and longitude for its height. |
 | **Lunar crust** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) | [Crust.html](WorldSim/outputs/Crust.html) | Switch between the four models at one spot to see how uncertain the thickness is. |
 | **Inside the Moon** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Moon.html) | [Moon.html](WorldSim/outputs/Moon.html) | Change the crust or core. The mantle is refitted so that the Moon's mass stays right. |
@@ -120,6 +121,7 @@ The site is **CR1** on Connecting Ridge, 17 km from the south pole. Each heading
 | [How cold is the ground?](WorldSim/README.md#ground-temperatures) | 54–199 K at the surface, about 111 K one metre down. | The model is 16–40 K colder than the Diviner instrument at CR1. The real ground may be warmer. | [thermal.json](WorldSim/outputs/thermal.json) |
 | [How much soil stops radiation?](WorldSim/README.md#radiation-under-regolith-cover) | 2.7 cm of piled soil brings NASA's October 1989 design storm down to the 30-day limit. 1.2 m removes only 35% of the cosmic-ray dose. | Published doses, converted to thickness. Other recent models give cosmic-ray doses 40–50% higher, and NASA's 1988 solar-storm doses are 8–23 times higher. | [radiation.json](WorldSim/outputs/radiation.json) |
 | [How hard do moonquakes shake?](WorldSim/README.md#moonquake-loads) | 0.94 of lunar gravity once in 475 years at the Apollo 17 site. | One published study that uses Earth equations. CR1 has no calculation of its own. | [seismic.json](WorldSim/outputs/seismic.json) |
+| [Where are landings and bases planned?](WorldSim/README.md#moon-map) | Near the south pole: NASA's nine Artemis landing regions, Moon Base I on the Connecting Ridge where CR1 sits, Chang'e 7 on Shackleton's rim and four Chang'e 8 candidate areas. | Plans change. NASA and China publish regions or place names, not landing points, and the Artemis III landing has moved to Artemis IV. | [moon_sites.csv](WorldSim/data/moon_sites.csv) |
 | [How strong is gravity at CR1?](WorldSim/README.md#local-gravity) | 1.6230 m/s², with the plumb line 76 arcseconds off the direction to the Moon's centre. | Based on NASA's GRAIL model plus terrain. Level ground departs from map heights by metres over a few kilometres. | [gravity.json](WorldSim/outputs/gravity.json) |
 | [Does the Moon stretch as measured?](WorldSim/README.md#tidal-stretch-of-the-interior-models) | 7–10% less than GRAIL measures over a month, before the rock is allowed to creep. | Creep and a soft layer above the core can close the gap. The layer is inferred, not seen. | [moon_love.json](WorldSim/outputs/moon_love.json), [moon_creep.json](WorldSim/outputs/moon_creep.json) |
 
