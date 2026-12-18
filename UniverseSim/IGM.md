@@ -125,7 +125,7 @@ The choices the published network leaves open move T₀ by up to 1.6%. That is a
 
 ## Limits
 
-- The ultraviolet background is an input taken from P19, not a prediction of this engine. A different background, such as one with more quasar light or an earlier end of reionization, would give a different thermal history.
+- The ultraviolet background is an input taken from P19, not a prediction of this engine. A different background, such as one with more quasar light or an earlier end of reionization, would give a different thermal history. [IONIZING_SOURCES.md](IONIZING_SOURCES.md) computes the ionizing emissivity from measured sources but not yet its spectrum or heating.
 - There is one homogeneous parcel. In reality reionization was patchy, and during it the temperature varied from place to place. Before z ≈ 6 the model's ionized fraction and temperature are averages at best. P19, Appendix A, find that the mean temperature after hydrogen reionization is close to that of a patchy model.
 - Shock heating, which matters well above the mean density, is not included. γ is the linear-theory slope near the mean density.
 - The measured temperatures depend on simulations used to calibrate each method. Their errors are those quoted by the authors.

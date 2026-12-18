@@ -78,7 +78,7 @@ Astrophysical measurements of the neutral fraction alone give a CMB optical dept
 
 ## Limits
 
-- The tanh is a convenient shape, not a model of how galaxies reionized the universe. Its width is fixed, so a history with the right τ can have the wrong neutral fraction at z ≈ 7, as shown above.
+- The tanh is a convenient shape, not a model of how galaxies reionized the universe. Its width is fixed, so a history with the right τ can have the wrong neutral fraction at z ≈ 7, as shown above. [IONIZING_SOURCES.md](IONIZING_SOURCES.md) computes the history from measured galaxies and quasars instead.
 - The tanh history carries no gas temperature. [IGM.md](IGM.md) computes the temperature, and a different ionization history, from a published ultraviolet background. That history ends reionization near z = 6 and fits the neutral fractions above better.
 - The volume runs (z = 19 to 2) do not use this history and contain no reionization, cooling or feedback.
 - The neutral-fraction measurements rest on models of quasar continua, galaxy emission and reionization topology. Their errors are those quoted by the authors.

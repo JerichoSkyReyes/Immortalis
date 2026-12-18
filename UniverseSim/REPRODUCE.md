@@ -10,7 +10,7 @@ Use a separate Python environment. The recorded Windows run used 64-bit CPython 
     python -m validation.verify_release
     python -m unittest discover -s tests -t .
 
-The [numerical verifier](validation/verify_release.py) checks the HTML digest, the compact RAMSES allocation control, CLASS transfers, the pilot, spectral and volume comparisons, plane collapse, entropy controls and cold-volume sensitivity. It recomputes decisions from reduced measurements. It also recomputes the [recombination solution](RECOMBINATION.md), the [nucleosynthesis solution](BBN.md), the [reionization history](REIONIZATION.md) and the [gas temperature after reionization](IGM.md) with the standard library and checks them against the stored records, Planck 2018 and PRIMAT. It does not integrate the large three-dimensional trajectories again.
+The [numerical verifier](validation/verify_release.py) checks the HTML digest, the compact RAMSES allocation control, CLASS transfers, the pilot, spectral and volume comparisons, plane collapse, entropy controls and cold-volume sensitivity. It recomputes decisions from reduced measurements. It also recomputes the [recombination solution](RECOMBINATION.md), the [nucleosynthesis solution](BBN.md), the [reionization history](REIONIZATION.md), the [gas temperature after reionization](IGM.md) and [reionization by measured galaxies and quasars](IONIZING_SOURCES.md) with the standard library and checks them against the stored records, Planck 2018 and PRIMAT. It does not integrate the large three-dimensional trajectories again.
 
 The [force and transport test log](TESTS_FORCE.txt) records 242 passing tests with native kernels enabled. The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [original Windows run](TESTS_85.txt) passed 219 tests with the native library available. The [follow-up log](TESTS_REFINEMENT.txt) records a full 226-test run and an eight-test rerun with one new cell-average check, covering 227 distinct tests. The optional native test skips without that library.
 
@@ -61,6 +61,7 @@ Run the sections in order and stop on an unexpected error. The reducer records t
     python -m validation.bbn_check --class-root ../scratch/class
     python -m validation.reionization_check --class-root ../scratch/class
     python -m validation.igm_check
+    python -m validation.ionizing_sources_check
     python -m validation.parity $lib --reference
     python -m validation.spectral --native $lib
 
