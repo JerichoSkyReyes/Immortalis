@@ -14,6 +14,7 @@ from . import qualification, extended, volume_check, cold_volume, layer_check, r
 from . import pancake_check, plane_controls, dual_check, class_check
 from . import force_study, transport_isolation, recombination_check, bbn_check
 from . import reionization_check
+from . import igm_check
 from .ramses.interface import sha
 
 
@@ -90,6 +91,8 @@ def check(out,archives=False):
     print("Recomputed bbn_check",flush=True)
     reionization_check.replay(out)
     print("Recomputed reionization_check",flush=True)
+    igm_check.replay(out)
+    print("Recomputed igm_check",flush=True)
     if archives:
         for n in volume_check.GRIDS:
             for tag in ("matched","full"):

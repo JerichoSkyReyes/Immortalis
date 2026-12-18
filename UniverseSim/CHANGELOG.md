@@ -1,5 +1,9 @@
 # UniverseSim changes
 
+## 8.5.0-dev · 18 December 2026
+
+- Added [the gas temperature after reionization](IGM.md): a standard-library solver for one parcel of intergalactic gas from z = 20 to today, with H II, He II, He III and the temperature out of ionization equilibrium, driven by the Puchwein et al. 2019 ultraviolet background, with the slope of the temperature–density relation from linear growth. Checked against the authors' own one-cell curves (T₀ within 1.9% below z = 6, ionized fractions within 0.007), five sets of measured Lyman-alpha forest temperatures (two agree; three are 20–44% cooler), measured neutral fractions, Planck's optical depth (+0.93 σ) and scipy's Radau integrator (8 × 10⁻⁶). Added `validation/igm_check.py`, 22 tests and an offline replay in `verify_release`. Existing runs are unchanged.
+
 ## 8.5.0-dev · 17 December 2026
 
 - Added [reionization](REIONIZATION.md): a standard-library tanh ionization history after recombination (hydrogen with the first electron of helium, then helium's second electron at z = 3.5) and its Thomson optical depth, with z_re solved from τ. Checked against Planck 2018 (z_re within 0.03 σ; best-fit point 7.6795 against 7.68), CAMB 2.0.5 (z_re within 1.2 × 10⁻⁵), CLASS (τ within 1.2 × 10⁻⁶) and eight measured neutral fractions at z = 5.6–7.54, which the tanh at Planck's τ misses at z ≈ 7. Added Planck's z_re to the reference values (parameter hash unchanged), `validation/reionization_check.py`, 18 tests and an offline replay in `verify_release`. Existing runs are unchanged.

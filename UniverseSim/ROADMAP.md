@@ -22,12 +22,14 @@ Keep total energy as the baseline. Extend [the controlled shear test](TRANSPORT.
 
 ## 5. Compute the early thermal history
 
-[Recombination](RECOMBINATION.md) is now computed by the engine, with an effective three-level atom checked against Planck 2018, CAMB and CLASS. So are [the primordial abundances](BBN.md), with a nucleosynthesis network checked against PRIMAT, PArthENoPE, PRyMordial and the measured helium and deuterium, and [the reionization history](REIONIZATION.md) with its optical depth, checked against Planck 2018, CAMB, CLASS and measured neutral fractions. The next steps, in order:
+[Recombination](RECOMBINATION.md) is now computed by the engine, with an effective three-level atom checked against Planck 2018, CAMB and CLASS. So are [the primordial abundances](BBN.md), with a nucleosynthesis network checked against PRIMAT, PArthENoPE, PRyMordial and the measured helium and deuterium, and [the reionization history](REIONIZATION.md) with its optical depth, checked against Planck 2018, CAMB, CLASS and measured neutral fractions. [The gas temperature after reionization](IGM.md) follows from a published ultraviolet background, checked against its authors' calculation and five sets of measured Lyman-alpha forest temperatures. The next steps, in order:
 
 - Measure the model error of the recombination fit against a multilevel code run directly (HyRec or CosmoRec), not only through CLASS.
 - Propagate all nuclear rate uncertainties in the nucleosynthesis network by Monte Carlo, as PRIMAT and PArthENoPE do, and replace the 2004 rate fits with current evaluations. Find why helium-3 and lithium-7 fall 3–4% below PRIMAT with PRIMAT's own rates.
 - Add the QED corrections to the plasma (N_eff = 3.044) to the nucleosynthesis background.
-- Replace the tanh reionization shape with a physical one (an ionizing emissivity from the galaxy population, or a published history fitted to the neutral-fraction measurements), and add photoheating of the gas after reionization. Compare the gas temperature with Lyman-alpha forest measurements before any comparison of late gas temperatures in the volume runs.
+- Replace the tanh reionization shape with a physical one: an ionizing emissivity from the galaxy population and quasars, turned into an ultraviolet background with this engine's own expansion, instead of taking the background from Puchwein et al. Fit it to τ, the neutral fractions and the Lyman-alpha forest temperatures together.
+- Find out whether the measured forest temperatures that are 20–44% cooler than the Puchwein et al. background point to weaker heating or to a systematic in the methods. Add the spread of temperatures that patchy reionization leaves before z ≈ 5.
+- Bring photoheating and cooling into the gas of the volume runs only after the cold-pressure work in item 4 passes, and compare their late gas temperatures with [IGM.md](IGM.md) first.
 
 ## Eventual link with WorldSim
 

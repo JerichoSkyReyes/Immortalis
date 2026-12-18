@@ -26,6 +26,7 @@ The long-term goal is to connect these scales through a tested physical history.
 | When did the universe become transparent, and how warm was the gas? | [Recombination against Planck 2018, CAMB and CLASS](UniverseSim/RECOMBINATION.md) |
 | How much helium and deuterium did the first minutes make? | [Nucleosynthesis against measured abundances and other codes](UniverseSim/BBN.md) |
 | When did the first galaxies reionize the universe? | [Reionization against Planck 2018, CAMB, CLASS and quasar spectra](UniverseSim/REIONIZATION.md) |
+| How hot did reionization make the gas between galaxies? | [Gas temperature against Lyman-alpha forest measurements](UniverseSim/IGM.md) |
 | How much does the gravity grid change the result? | [Force comparison against RAMSES](UniverseSim/FORCE_STUDY.md) |
 | Does gas pressure drift without gravity? | [Controlled transport tests](UniverseSim/TRANSPORT.md) |
 | What did the Moon data constrain? | [Lunar models, fitted values and discrepancies](WorldSim/MOON_REPORT.md) |
