@@ -1,0 +1,655 @@
+{
+  "solver": "immortalis.reionization/1.0.0",
+  "parameter_set": "planck18_TTTEEE_lowE_lensing_BAO",
+  "helium_mass_fraction": 0.24541487035598883,
+  "helium_source": "CAMB 2.0.5 bbn table PArthENoPE_880.2_standard.dat",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39",
+    "camb": "2.0.5",
+    "numpy": "2.5.5"
+  },
+  "ours": {
+    "solver_version": "immortalis.reionization/1.0.0",
+    "parameter_set": "planck18_TTTEEE_lowE_lensing_BAO",
+    "parameter_hash": "846a489b561a73d29fc75f245e1668bcb5624a16795d489eb944e2ac437be598",
+    "helium_mass_fraction": 0.24541487035598883,
+    "f_He": 0.0818928878347858,
+    "delta_z": 0.5,
+    "helium_second": {
+      "redshift": 3.5,
+      "delta_z": 0.4,
+      "z_start": 5.5
+    },
+    "tau_input": 0.0561,
+    "z_re": 7.841263850559699,
+    "z_start": 11.841263850559699,
+    "tau": 0.056099999999624235,
+    "z_10_percent_ionized": 8.382373225835565,
+    "z_90_percent_ionized": 7.28305174351344
+  },
+  "camb": {
+    "z_re_from_tau": [
+      {
+        "tau": 0.02,
+        "ours": 3.6543965886721708,
+        "camb": 3.654393113462957,
+        "difference": 3.4752092137324553e-06
+      },
+      {
+        "tau": 0.03,
+        "ours": 4.961893505469561,
+        "camb": 4.9618894910084075,
+        "difference": 4.014461153722948e-06
+      },
+      {
+        "tau": 0.04,
+        "ours": 6.134509267167232,
+        "camb": 6.134503935372834,
+        "difference": 5.3317943979891425e-06
+      },
+      {
+        "tau": 0.05,
+        "ours": 7.21593089133421,
+        "camb": 7.215926803586019,
+        "difference": 4.087748191494711e-06
+      },
+      {
+        "tau": 0.0544,
+        "ours": 7.669289824616499,
+        "camb": 7.669284141756359,
+        "difference": 5.682860139799573e-06
+      },
+      {
+        "tau": 0.0561,
+        "ours": 7.841263850559699,
+        "camb": 7.841258096449941,
+        "difference": 5.754109757560855e-06
+      },
+      {
+        "tau": 0.06,
+        "ours": 8.229589384382052,
+        "camb": 8.229583185144051,
+        "difference": 6.199238001158847e-06
+      },
+      {
+        "tau": 0.07,
+        "ours": 9.189978866879756,
+        "camb": 9.189972101583809,
+        "difference": 6.76529594656472e-06
+      },
+      {
+        "tau": 0.08,
+        "ours": 10.10687780576518,
+        "camb": 10.106870308790326,
+        "difference": 7.496974854248606e-06
+      },
+      {
+        "tau": 0.1,
+        "ours": 11.836433015605508,
+        "camb": 11.836424327794477,
+        "difference": 8.687811030583248e-06
+      },
+      {
+        "tau": 0.15,
+        "ours": 15.729739761673045,
+        "camb": 15.729727973624236,
+        "difference": 1.1788048809080465e-05
+      }
+    ],
+    "x_e": [
+      {
+        "z": 0.0,
+        "camb": 1.1637857673133083,
+        "ours": 1.1637857734603583,
+        "relative": 5.281942883073043e-09
+      },
+      {
+        "z": 1.0,
+        "camb": 1.1637854635492915,
+        "ours": 1.1637854696963403,
+        "relative": 5.281943327162253e-09
+      },
+      {
+        "z": 2.0,
+        "camb": 1.1637404942978327,
+        "ours": 1.1637405004431902,
+        "relative": 5.280694104214945e-09
+      },
+      {
+        "z": 3.0,
+        "camb": 1.1575734429099913,
+        "ours": 1.15757344881105,
+        "relative": 5.0977835286403206e-09
+      },
+      {
+        "z": 3.5,
+        "camb": 1.122839001392339,
+        "ours": 1.12283900597836,
+        "relative": 4.084308447005469e-09
+      },
+      {
+        "z": 4.0,
+        "camb": 1.0881037190373868,
+        "ours": 1.088103722360443,
+        "relative": 3.053988617551795e-09
+      },
+      {
+        "z": 5.0,
+        "camb": 1.0819051034086928,
+        "ours": 1.08190510713483,
+        "relative": 3.4440517104883384e-09
+      },
+      {
+        "z": 6.0,
+        "camb": 1.0808744817723082,
+        "ours": 1.0808745060040224,
+        "relative": 2.2418619849418064e-08
+      },
+      {
+        "z": 6.5,
+        "camb": 1.0756935727562171,
+        "ours": 1.075693707549943,
+        "relative": 1.2530866544402386e-07
+      },
+      {
+        "z": 7.0,
+        "camb": 1.0428051586201645,
+        "ours": 1.0428059900701465,
+        "relative": 7.973205493616575e-07
+      },
+      {
+        "z": 7.5,
+        "camb": 0.8595181663794206,
+        "ours": 0.8595221704221134,
+        "relative": 4.658473607088709e-06
+      },
+      {
+        "z": 7.8,
+        "camb": 0.5855226479213023,
+        "ours": 0.5855288447086291,
+        "relative": 1.0583343528880462e-05
+      },
+      {
+        "z": 8.0,
+        "camb": 0.3741871256961242,
+        "ours": 0.37419284389543794,
+        "relative": 1.5281657013366257e-05
+      },
+      {
+        "z": 8.5,
+        "camb": 0.06938226539931268,
+        "ours": 0.06938386657601872,
+        "relative": 2.3077607754995455e-05
+      },
+      {
+        "z": 9.0,
+        "camb": 0.009174399327307405,
+        "ours": 0.00917467560528267,
+        "relative": 3.011401241748146e-05
+      },
+      {
+        "z": 10.0,
+        "camb": 0.0003166063180825891,
+        "ours": 0.0003166671834884891,
+        "relative": 0.0001922431815908343
+      },
+      {
+        "z": 11.0,
+        "camb": 0.00020205030252819375,
+        "ours": 0.00020210819572733242,
+        "relative": 0.0002865286436806169
+      },
+      {
+        "z": 12.0,
+        "camb": 0.00020105183279916258,
+        "ours": 0.0002011274985313071,
+        "relative": 0.0003763493776260951
+      },
+      {
+        "z": 15.0,
+        "camb": 0.00020518501270512613,
+        "ours": 0.0002051943391805397,
+        "relative": 4.5453979755194496e-05
+      },
+      {
+        "z": 20.0,
+        "camb": 0.00021114478295616396,
+        "ours": 0.00021116302467373387,
+        "relative": 8.63943561120184e-05
+      }
+    ],
+    "max_z_re_difference": 1.1788048809080465e-05
+  },
+  "class": {
+    "build": {
+      "revision": "9c8c7f6fa9db61d82859cd381b62ecfd360eb554",
+      "sha256": "13c9bc28a75a368543797ec4e3668e32fdb7ae7c5d9fdcfb8b817b12d758b1c7"
+    },
+    "z_re_from_tau": {
+      "tau": 0.0561,
+      "ours": 7.841263850559699,
+      "class_": 7.840569,
+      "difference": 0.0006948505596984234
+    },
+    "tau_from_z_re": {
+      "z_re": 7.841264,
+      "class_": 0.056107,
+      "ours_without_residual": 0.05610000148417211,
+      "ours_with_residual": 0.056108164108396204,
+      "difference_same_definition": 1.16410839620662e-06
+    },
+    "x_e_relative": {
+      "z_0_7": 2.6317043340107205e-06,
+      "z_7_9": 0.0004758443934900214,
+      "z_9_11_5": 0.010099036450890608,
+      "z_11_5_30": 0.0024811695401589784
+    },
+    "note": "CLASS's tau_reio integrates the full x_e, including the electrons left from recombination; CAMB's and Planck's leave them out. The printed CLASS values carry six decimals."
+  },
+  "planck2018": {
+    "planck18_TTTEEE_lowE_lensing_BAO": {
+      "helium_mass_fraction": 0.24541487035598883,
+      "tau": 0.0561,
+      "tau_sigma": 0.0071,
+      "z_re": {
+        "ours": 7.841263850559699,
+        "planck": 7.82,
+        "sigma": 0.71,
+        "pull": 0.029949085295349977,
+        "ours_at_tau_minus_sigma": 7.111134402975949,
+        "ours_at_tau_plus_sigma": 8.542170381542746
+      }
+    },
+    "planck18_TTTEEE_lowE_lensing": {
+      "helium_mass_fraction": 0.24539541400188705,
+      "tau": 0.0544,
+      "tau_sigma": 0.0073,
+      "z_re": {
+        "ours": 7.690930146645769,
+        "planck": 7.67,
+        "sigma": 0.73,
+        "pull": 0.02867143376132767,
+        "ours_at_tau_minus_sigma": 6.929390816958403,
+        "ours_at_tau_plus_sigma": 8.420186986359113
+      }
+    },
+    "best_fit_table1": {
+      "inputs": {
+        "H0": 67.32,
+        "omega_b": 0.022383,
+        "omega_cdm": 0.12011,
+        "tau_reio": 0.0543,
+        "n_s": 0.96605,
+        "ln10As": 3.0448,
+        "z_re": 7.68
+      },
+      "helium_mass_fraction": 0.24540053575933432,
+      "ours": 7.679501303164216,
+      "camb": 7.679495622322272,
+      "planck": 7.68,
+      "difference": -0.0004986968357840738,
+      "planck_rounding": 0.005
+    }
+  },
+  "neutral_fraction": {
+    "rows": [
+      {
+        "z": 5.6,
+        "value": 0.04,
+        "plus": 0.05,
+        "minus": null,
+        "upper_limit": true,
+        "method": "dark pixels in quasar Lyman-alpha and beta forests",
+        "source": "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+        "fit": "A B",
+        "model": 0.0002316000772412119,
+        "model_tau_minus_sigma": 0.0031613450449681224,
+        "model_tau_plus_sigma": 2.0226735703898768e-05,
+        "within_limit": true
+      },
+      {
+        "z": 5.9,
+        "value": 0.06,
+        "plus": 0.05,
+        "minus": null,
+        "upper_limit": true,
+        "method": "dark pixels in quasar Lyman-alpha and beta forests",
+        "source": "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+        "fit": "A B",
+        "model": 0.0006605544228786009,
+        "model_tau_minus_sigma": 0.009387718854608318,
+        "model_tau_plus_sigma": 5.549119288894566e-05,
+        "within_limit": true
+      },
+      {
+        "z": 7.0,
+        "value": 0.59,
+        "plus": 0.11,
+        "minus": 0.15,
+        "method": "Lyman-alpha emission of Lyman-break galaxies",
+        "source": "Mason, Treu, Dijkstra et al. 2018, doi:10.3847/1538-4357/aab0a7, arXiv:1709.05356",
+        "fit": "A B",
+        "model": 0.03613496093347035,
+        "model_tau_minus_sigma": 0.3910236442497411,
+        "model_tau_plus_sigma": 0.002698694293766679,
+        "pull": -3.6924335937768644
+      },
+      {
+        "z": 7.0,
+        "value": 0.7,
+        "plus": 0.2,
+        "minus": 0.23,
+        "method": "quasar damping wing, J0252-0503",
+        "source": "Wang, Davies, Yang et al. 2020, doi:10.3847/1538-4357/ab8c45, arXiv:2004.10877",
+        "fit": "A B",
+        "model": 0.03613496093347035,
+        "model_tau_minus_sigma": 0.3910236442497411,
+        "model_tau_plus_sigma": 0.002698694293766679,
+        "pull": -2.8863697350718676
+      },
+      {
+        "z": 7.09,
+        "value": 0.48,
+        "plus": 0.26,
+        "minus": 0.26,
+        "method": "quasar damping wing, ULAS J1120+0641",
+        "source": "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+        "fit": "A",
+        "model": 0.050197706330044056,
+        "model_tau_minus_sigma": 0.47889192303547123,
+        "model_tau_plus_sigma": 0.0037519085087036608,
+        "pull": -1.6530857448844458
+      },
+      {
+        "z": 7.54,
+        "value": 0.6,
+        "plus": 0.2,
+        "minus": 0.23,
+        "method": "quasar damping wing, ULAS J1342+0928",
+        "source": "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+        "fit": "A",
+        "model": 0.23241389404247093,
+        "model_tau_minus_sigma": 0.8504254890576575,
+        "model_tau_plus_sigma": 0.019810978727235362,
+        "pull": -1.598200460684909
+      },
+      {
+        "z": 7.08,
+        "value": 0.4,
+        "plus": 0.21,
+        "minus": 0.19,
+        "method": "quasar damping wing, ULAS J1120+0641",
+        "source": "Greig, Mesinger, Haiman & Simcoe 2017, doi:10.1093/mnras/stw3351, arXiv:1606.00441",
+        "fit": "B",
+        "model": 0.04840504106572907,
+        "model_tau_minus_sigma": 0.4689355557358952,
+        "model_tau_plus_sigma": 0.003616768367545653,
+        "pull": -1.850499783864584
+      },
+      {
+        "z": 7.54,
+        "value": 0.21,
+        "plus": 0.17,
+        "minus": 0.19,
+        "method": "quasar damping wing, ULAS J1342+0928",
+        "source": "Greig, Mesinger & Banados 2019, doi:10.1093/mnras/stz230, arXiv:1807.01593",
+        "fit": "B",
+        "model": 0.23241389404247093,
+        "model_tau_minus_sigma": 0.8504254890576575,
+        "model_tau_plus_sigma": 0.019810978727235362,
+        "pull": 0.13184643554394665
+      }
+    ],
+    "fits": {
+      "A": {
+        "sources": [
+          "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+          "Mason, Treu, Dijkstra et al. 2018, doi:10.3847/1538-4357/aab0a7, arXiv:1709.05356",
+          "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+          "Wang, Davies, Yang et al. 2020, doi:10.3847/1538-4357/ab8c45, arXiv:2004.10877"
+        ],
+        "fixed_width": {
+          "points": 6,
+          "best_fit": {
+            "z_re": 6.949999999999958,
+            "delta_z": 0.5,
+            "chi2": 3.375406669655467,
+            "tau": 0.047475118330824406
+          },
+          "z_re": {
+            "mean": 6.957249307066139,
+            "sd": 0.12426718752656621
+          },
+          "tau": {
+            "mean": 0.047548010234071354,
+            "sd": 0.0011710118760118356
+          },
+          "tau_minus_planck_sigma": -1.188449763448762
+        },
+        "free_width": {
+          "points": 6,
+          "best_fit": {
+            "z_re": 6.959999999999958,
+            "delta_z": 0.8,
+            "chi2": 2.117260332522546,
+            "tau": 0.0475705402547573
+          },
+          "z_re": {
+            "mean": 7.073573679534686,
+            "sd": 0.24928234228390253
+          },
+          "tau": {
+            "mean": 0.048664836621850595,
+            "sd": 0.0024129361349398905
+          },
+          "delta_z": {
+            "mean": 0.8774393427095677,
+            "sd": 0.32393343970329813
+          },
+          "tau_minus_planck_sigma": -0.9915114727831913
+        }
+      },
+      "B": {
+        "sources": [
+          "Greig, Mesinger & Banados 2019, doi:10.1093/mnras/stz230, arXiv:1807.01593",
+          "Greig, Mesinger, Haiman & Simcoe 2017, doi:10.1093/mnras/stw3351, arXiv:1606.00441",
+          "Mason, Treu, Dijkstra et al. 2018, doi:10.3847/1538-4357/aab0a7, arXiv:1709.05356",
+          "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+          "Wang, Davies, Yang et al. 2020, doi:10.3847/1538-4357/ab8c45, arXiv:2004.10877"
+        ],
+        "fixed_width": {
+          "points": 6,
+          "best_fit": {
+            "z_re": 7.0899999999999554,
+            "delta_z": 0.5,
+            "chi2": 17.851924112436876,
+            "tau": 0.048799116194409374
+          },
+          "z_re": {
+            "mean": 7.219268120465797,
+            "sd": 0.45383678982114667
+          },
+          "tau": {
+            "mean": 0.050089411864294865,
+            "sd": 0.004700766163984951
+          },
+          "tau_minus_planck_sigma": -0.7058727152228588
+        },
+        "free_width": {
+          "points": 6,
+          "best_fit": {
+            "z_re": 7.399999999999949,
+            "delta_z": 1.2,
+            "chi2": 9.74564385077231,
+            "tau": 0.05177644275992602
+          },
+          "z_re": {
+            "mean": 7.841968889837475,
+            "sd": 0.6029563050092672
+          },
+          "tau": {
+            "mean": 0.05624027912209588,
+            "sd": 0.006157632832534805
+          },
+          "delta_z": {
+            "mean": 1.60583839309229,
+            "sd": 0.5355146624514638
+          },
+          "tau_minus_planck_sigma": 0.014926145501713934
+        }
+      }
+    },
+    "note": "A and B use the same two quasars analysed by different groups, so they are alternatives, never combined. Each fit has a flat prior on z_re in [5, 12] and, when free, on delta_z in [0.1, 3] (CAMB's allowed range).",
+    "model_tau": 0.0561,
+    "model_z_re": 7.841263850559699
+  },
+  "numerics": {
+    "tau_quadrature": 0.056099999999624235,
+    "tau_simpson_400001": 0.05609999999897725,
+    "relative": 1.1532774735201201e-11,
+    "helium_second_contribution": 0.0013338911321659486
+  },
+  "default_solution": {
+    "summary": {
+      "solver_version": "immortalis.reionization/1.0.0",
+      "parameter_set": "planck18_TTTEEE_lowE_lensing_BAO",
+      "parameter_hash": "846a489b561a73d29fc75f245e1668bcb5624a16795d489eb944e2ac437be598",
+      "helium_mass_fraction": 0.2454,
+      "f_He": 0.08188631201539592,
+      "delta_z": 0.5,
+      "helium_second": {
+        "redshift": 3.5,
+        "delta_z": 0.4,
+        "z_start": 5.5
+      },
+      "tau_input": 0.0561,
+      "z_re": 7.841196854087684,
+      "z_start": 11.841196854087684,
+      "tau": 0.05609999999982012,
+      "z_10_percent_ionized": 8.382306169662108,
+      "z_90_percent_ionized": 7.282984676555213
+    },
+    "table": [
+      {
+        "z": 0.0,
+        "x_HII": 0.9999999998586369,
+        "x_HeII": 0.08188630995923137,
+        "x_e_reion": 1.1637726218216884,
+        "x_e": 1.1637726218217168
+      },
+      {
+        "z": 2.0,
+        "x_HII": 0.9999999939088356,
+        "x_HeII": 0.08184104701145735,
+        "x_e_reion": 1.163727352436906,
+        "x_e": 1.1637273524381297
+      },
+      {
+        "z": 3.0,
+        "x_HII": 0.9999999247036538,
+        "x_HeII": 0.0756745654172563,
+        "x_e_reion": 1.157560795970566,
+        "x_e": 1.1575607959856926
+      },
+      {
+        "z": 3.5,
+        "x_HII": 0.999999698765824,
+        "x_HeII": 0.04094315600769796,
+        "x_e_reion": 1.122829142121962,
+        "x_e": 1.1228291421824785
+      },
+      {
+        "z": 4.0,
+        "x_HII": 0.9999986953699487,
+        "x_HeII": 0.0062117465981396235,
+        "x_e_reion": 1.0880966471521407,
+        "x_e": 1.088096647414234
+      },
+      {
+        "z": 5.0,
+        "x_HII": 0.9999694396419466,
+        "x_HeII": 4.5265003938571245e-05,
+        "x_e_reion": 1.0818985141862663,
+        "x_e": 1.0818985203256775
+      },
+      {
+        "z": 6.0,
+        "x_HII": 0.9990583015601329,
+        "x_HeII": 0.0,
+        "x_e_reion": 1.0808675013632574,
+        "x_e": 1.0808676905453964
+      },
+      {
+        "z": 6.5,
+        "x_HII": 0.9942675808837418,
+        "x_HeII": 0.0,
+        "x_e_reion": 1.0756844862387807,
+        "x_e": 1.0756856378508726
+      },
+      {
+        "z": 7.0,
+        "x_HII": 0.9638561375801239,
+        "x_HeII": 0.0,
+        "x_e_reion": 1.0427827619999643,
+        "x_e": 1.0427900231070397
+      },
+      {
+        "z": 7.5,
+        "x_HII": 0.7943803226781493,
+        "x_HeII": 0.0,
+        "x_e_reion": 0.859429197639863,
+        "x_e": 0.8594705055243534
+      },
+      {
+        "z": 8.0,
+        "x_HII": 0.34568600675281425,
+        "x_HeII": 0.0,
+        "x_e_reion": 0.37399295896113144,
+        "x_e": 0.37412440711436984
+      },
+      {
+        "z": 8.5,
+        "x_HII": 0.06394145275934526,
+        "x_HeII": 0.0,
+        "x_e_reion": 0.0691773825107147,
+        "x_e": 0.0693654316257079
+      },
+      {
+        "z": 9.0,
+        "x_HII": 0.008293701927800878,
+        "x_HeII": 0.0,
+        "x_e_reion": 0.00897284259162347,
+        "x_e": 0.009172071039710806
+      },
+      {
+        "z": 10.0,
+        "x_HII": 0.0001069928654195973,
+        "x_HeII": 0.0,
+        "x_e_reion": 0.0001157541165807677,
+        "x_e": 0.00031662723037670056
+      },
+      {
+        "z": 11.0,
+        "x_HII": 1.1176714307947755e-06,
+        "x_HeII": 0.0,
+        "x_e_reion": 1.2091934223075304e-06,
+        "x_e": 0.00020210357697384275
+      },
+      {
+        "z": 12.0,
+        "x_HII": 9.613112195161477e-09,
+        "x_HeII": 0.0,
+        "x_e_reion": 0.0,
+        "x_e": 0.0002011233665939465
+      },
+      {
+        "z": 15.0,
+        "x_HII": 2.0539125955565396e-15,
+        "x_HeII": 0.0,
+        "x_e_reion": 0.0,
+        "x_e": 0.00020519013309660132
+      }
+    ]
+  }
+}

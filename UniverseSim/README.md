@@ -14,6 +14,9 @@ The two components are collisionless cold particles and an adiabatic ideal gas. 
 | [Gas transport](TRANSPORT.md) | Smooth shear waves with prescribed forcing and with gravity disabled |
 | [Recombination](RECOMBINATION.md) | Hydrogen and helium recombination, last scattering, the acoustic scale and the starting gas temperature, against Planck 2018, CAMB and CLASS |
 | [Nucleosynthesis](BBN.md) | Primordial helium, deuterium, helium-3 and lithium-7 from the baryon density and neutron lifetime, against measured abundances, PRIMAT, PArthENoPE and PRyMordial |
+| [Reionization](REIONIZATION.md) | The ionization history after recombination and the CMB optical depth, against Planck 2018, CAMB, CLASS and measured neutral fractions at z ≈ 6–7.5 |
+| [Reionization by galaxies and quasars](IONIZING_SOURCES.md) | Ionized fractions of hydrogen and helium and the optical depth from measured galaxy and quasar light, against Madau & Haardt's own calculation, Planck 2018, measured neutral fractions and three sets of measured ionizing emissivity |
+| [Gas temperature after reionization](IGM.md) | Hydrogen and helium reionization and the temperature of the gas between galaxies under a published ultraviolet background, against the authors' own calculation, five sets of Lyman-alpha forest temperatures, measured neutral fractions and Planck's optical depth |
 | [Independent checks](CROSSCHECK.md) | Which code tested which quantity, plus rejected runs |
 | [Reproduction](REPRODUCE.md) | Test environment, offline checks, optional raw archives and solver commands |
 | [Roadmap](ROADMAP.md) | Priorities and open numerical questions |

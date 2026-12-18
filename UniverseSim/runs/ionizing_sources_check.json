@@ -1,0 +1,2816 @@
+{
+  "solver": "immortalis.ionizing_sources/1.0.0",
+  "parameter_set": "planck18_TTTEEE_lowE_lensing_BAO",
+  "helium_mass_fraction": 0.24541487035598883,
+  "helium_source": "CAMB 2.0.5 bbn table PArthENoPE_880.2_standard.dat",
+  "planck_tau": {
+    "value": 0.0561,
+    "sigma": 0.0071
+  },
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39",
+    "camb": "2.0.5",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "same_model": {
+    "quoted": {
+      "z_HII_full": 5.7,
+      "z_HeIII_full": 4.2,
+      "tau": 0.056,
+      "tau_helium_share": 0.13,
+      "Q_HeIII_at_HII_full": 0.5
+    },
+    "ours": {
+      "z_HII_full": 5.688176204172955,
+      "z_HeIII_full": 4.284416521838207,
+      "tau": 0.055237170173094666,
+      "tau_helium_share": 0.12991661979244074,
+      "Q_HeIII_at_HII_full": 0.5245639901848557
+    },
+    "helium_fraction": 0.24791013176040236,
+    "chi": 0.083,
+    "variants": {
+      "finlator2012_clumping": {
+        "z_HII_full": 5.555693921853711,
+        "z_HeIII_full": 3.9929149796125234,
+        "tau": 0.05420843276053404,
+        "tau_helium_share": 0.12706860056483082,
+        "Q_HeIII_at_HII_full": 0.4616182376604308
+      },
+      "T_15000K": {
+        "z_HII_full": 5.553736917464783,
+        "z_HeIII_full": 3.958836510953055,
+        "tau": 0.05409215970027665,
+        "tau_helium_share": 0.12720950888190918,
+        "Q_HeIII_at_HII_full": 0.47232979342133474
+      },
+      "alpha_euv_1.57": {
+        "z_HII_full": 5.8161262267320195,
+        "z_HeIII_full": 4.826385690508134,
+        "tau": 0.05671595504334976,
+        "tau_helium_share": 0.13488943838007872,
+        "Q_HeIII_at_HII_full": 0.643989187446889
+      }
+    },
+    "note": "Madau & Haardt do not say which fit of the case B coefficient they used; this solver uses Pequignot et al. 1991. Their variants are shown only as shading in their Fig. 2, so ours are listed without a comparison."
+  },
+  "luminosity": {
+    "rows": [
+      {
+        "z": 2.1,
+        "table": {
+          "M_star": -20.28,
+          "phi_star": 0.004,
+          "alpha": -1.52
+        },
+        "fit": {
+          "M_star": -20.497600000000002,
+          "phi_star": 0.003342104239572908,
+          "alpha": -1.511
+        },
+        "rho_uv_17": {
+          "table": 3.0682990777315597e+26,
+          "fit": 3.2007320501128696e+26,
+          "fit_over_table": 1.0431616895961848
+        },
+        "rho_uv_13": {
+          "table": 3.962744283599431e+26,
+          "fit": 3.99957674169715e+26,
+          "fit_over_table": 1.0092946845574056
+        }
+      },
+      {
+        "z": 2.9,
+        "table": {
+          "M_star": -20.87,
+          "phi_star": 0.0021,
+          "alpha": -1.61
+        },
+        "fit": {
+          "M_star": -20.906000000000002,
+          "phi_star": 0.0024798190465415816,
+          "alpha": -1.599
+        },
+        "rho_uv_17": {
+          "table": 3.3403678009804566e+26,
+          "fit": 4.039737577953142e+26,
+          "fit_over_table": 1.2093690930583776
+        },
+        "rho_uv_13": {
+          "table": 4.319907462978696e+26,
+          "fit": 5.1571072350501736e+26,
+          "fit_over_table": 1.193800394857117
+        }
+      },
+      {
+        "z": 3.8,
+        "table": {
+          "M_star": -20.93,
+          "phi_star": 0.00169,
+          "alpha": -1.69
+        },
+        "fit": {
+          "M_star": -20.942,
+          "phi_star": 0.0016289208840260696,
+          "alpha": -1.698
+        },
+        "rho_uv_17": {
+          "table": 3.1930407396608384e+26,
+          "fit": 3.1535684427671824e+26,
+          "fit_over_table": 0.987638022777671
+        },
+        "rho_uv_13": {
+          "table": 4.418197589390424e+26,
+          "fit": 4.3935684537451726e+26,
+          "fit_over_table": 0.9944255241765568
+        }
+      },
+      {
+        "z": 4.9,
+        "table": {
+          "M_star": -21.1,
+          "phi_star": 0.00079,
+          "alpha": -1.74
+        },
+        "fit": {
+          "M_star": -20.986,
+          "phi_star": 0.0008630182730800231,
+          "alpha": -1.819
+        },
+        "rho_uv_17": {
+          "table": 1.9324929385481317e+26,
+          "fit": 2.1106280588754964e+26,
+          "fit_over_table": 1.0921789243179312
+        },
+        "rho_uv_13": {
+          "table": 2.7655747324458492e+26,
+          "fit": 3.386768489718548e+26,
+          "fit_over_table": 1.2246165146017662
+        }
+      },
+      {
+        "z": 5.9,
+        "table": {
+          "M_star": -20.93,
+          "phi_star": 0.00051,
+          "alpha": -1.93
+        },
+        "fit": {
+          "M_star": -21.026,
+          "phi_star": 0.0004313402555822383,
+          "alpha": -1.929
+        },
+        "rho_uv_17": {
+          "table": 1.411311852573936e+26,
+          "fit": 1.333728446937584e+26,
+          "fit_over_table": 0.9450274540705825
+        },
+        "rho_uv_13": {
+          "table": 2.7166799854438955e+26,
+          "fit": 2.52659658864086e+26,
+          "fit_over_table": 0.930030994514808
+        }
+      },
+      {
+        "z": 6.8,
+        "table": {
+          "M_star": -21.15,
+          "phi_star": 0.00019,
+          "alpha": -2.06
+        },
+        "fit": {
+          "M_star": -21.062,
+          "phi_star": 0.00021023256609400045,
+          "alpha": -2.028
+        },
+        "rho_uv_17": {
+          "table": 8.773014973049242e+25,
+          "fit": 8.175042880692335e+25,
+          "fit_over_table": 0.9318396133833258
+        },
+        "rho_uv_13": {
+          "table": 2.1051423222495373e+26,
+          "fit": 1.8579328506220816e+26,
+          "fit_over_table": 0.8825687607841689
+        }
+      },
+      {
+        "z": 7.9,
+        "table": {
+          "M_star": -20.93,
+          "phi_star": 9e-05,
+          "alpha": -2.23
+        },
+        "fit": {
+          "M_star": -21.106,
+          "phi_star": 7.734281794696293e-05,
+          "alpha": -2.149
+        },
+        "rho_uv_17": {
+          "table": 4.4748819141200165e+25,
+          "fit": 4.073463745365657e+25,
+          "fit_over_table": 0.9102952488002584
+        },
+        "rho_uv_13": {
+          "table": 1.6680107540523347e+26,
+          "fit": 1.2056912554560691e+26,
+          "fit_over_table": 0.7228318237918506
+        }
+      },
+      {
+        "z": 8.9,
+        "table": {
+          "M_star": -21.15,
+          "phi_star": 2.1e-05,
+          "alpha": -2.33
+        },
+        "fit": {
+          "M_star": -21.146,
+          "phi_star": 2.7747252823561888e-05,
+          "alpha": -2.259
+        },
+        "rho_uv_17": {
+          "table": 1.769991536668876e+25,
+          "fit": 1.968041597908487e+25,
+          "fit_over_table": 1.1118932249881495
+        },
+        "rho_uv_13": {
+          "table": 8.4214493178023e+25,
+          "fit": 7.683152994190313e+25,
+          "fit_over_table": 0.9123314413290732
+        }
+      },
+      {
+        "z": 10.2,
+        "table": {
+          "M_star": -21.19,
+          "phi_star": 4.2e-06,
+          "alpha": -2.38
+        },
+        "fit": {
+          "M_star": -21.198,
+          "phi_star": 6.20440288802365e-06,
+          "alpha": -2.4019999999999997
+        },
+        "rho_uv_17": {
+          "table": 4.2309497443643483e+24,
+          "fit": 6.678994001879061e+24,
+          "fit_over_table": 1.5786039554772597
+        },
+        "rho_uv_13": {
+          "table": 2.3183185149351026e+25,
+          "fit": 3.905367449748668e+25,
+          "fit_over_table": 1.6845689772951637
+        }
+      }
+    ],
+    "conversion": [
+      {
+        "z": 2.0,
+        "engine_over_reference": 0.9834929237379896
+      },
+      {
+        "z": 4.0,
+        "engine_over_reference": 0.986404230946986
+      },
+      {
+        "z": 6.0,
+        "engine_over_reference": 0.9898689427094951
+      },
+      {
+        "z": 8.0,
+        "engine_over_reference": 0.9952699471404445
+      },
+      {
+        "z": 10.0,
+        "engine_over_reference": 1.0024674355840892
+      }
+    ],
+    "note": "The table rows at z = 8.9 and 10.2 have M* fixed by the authors; the z = 10.2 row is Oesch et al. 2018 as listed by Bouwens et al. 2021. Below z = 2 and above 10 the fit is extrapolated."
+  },
+  "fiducial": {
+    "label": "fiducial",
+    "summary": {
+      "solver": "immortalis.ionizing_sources/1.0.0",
+      "sources": {
+        "escape_fraction": 0.2,
+        "escape_slope": 0.0,
+        "escape_pivot": 6.0,
+        "log_xi_ion": 25.2,
+        "m_lim": -13.0,
+        "galaxy_z_max": null,
+        "galaxies": true,
+        "quasars": "kulkarni2019_m18",
+        "quasar_alpha": 1.7
+      },
+      "helium_fraction": 0.24541487035598883,
+      "chi": 0.0818928878347858,
+      "clumping": 3.0,
+      "temperature": 20000.0,
+      "z_start": 20.0,
+      "step": 0.01,
+      "z_HII_half": 6.92900825333343,
+      "z_HII_0p9": 6.111192101616591,
+      "z_HII_full": 5.964560090398763,
+      "z_HeIII_half": 4.030302832353425,
+      "z_HeIII_full": 3.634039382772776,
+      "Q_HeIII_at_HII_full": 0.008095494390701516,
+      "tau": 0.05182138848683392,
+      "tau_helium_share": 0.10615323803834242,
+      "events": {
+        "HII_full": [
+          5.964560090398763
+        ],
+        "HeIII_full": [
+          3.634039382772776
+        ],
+        "HII_released": [],
+        "HeIII_released": []
+      },
+      "planck_pull": -0.6026213398825455
+    },
+    "table": [
+      {
+        "z": 0.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.637262473165266e+50,
+        "n_dot_quasars": 8.578968826313632e+48,
+        "rho_uv": 5.165213911427157e+25
+      },
+      {
+        "z": 1.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 4.504345584933234e+50,
+        "n_dot_quasars": 3.4703399157484112e+50,
+        "rho_uv": 1.4210249644452804e+26
+      },
+      {
+        "z": 2.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.1407564128732232e+51,
+        "n_dot_quasars": 1.1358140670009196e+51,
+        "rho_uv": 3.598843184826205e+26
+      },
+      {
+        "z": 2.4,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.623436293914902e+51,
+        "n_dot_quasars": 1.2773271616439897e+51,
+        "rho_uv": 5.1215952647065725e+26
+      },
+      {
+        "z": 3.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.585789720375488e+51,
+        "n_dot_quasars": 1.147118525473795e+51,
+        "rho_uv": 5.002828354360538e+26
+      },
+      {
+        "z": 3.2,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.535465959437225e+51,
+        "n_dot_quasars": 1.0345800804305496e+51,
+        "rho_uv": 4.844067621531226e+26
+      },
+      {
+        "z": 3.5,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.4561179611311931e+51,
+        "n_dot_quasars": 8.366545253635749e+50,
+        "rho_uv": 4.593741610026262e+26
+      },
+      {
+        "z": 4.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.52847066499182,
+        "x_e": 1.1251708767269355,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.3169177928942645e+51,
+        "n_dot_quasars": 5.1093181718026084e+50,
+        "rho_uv": 4.154594767516418e+26
+      },
+      {
+        "z": 4.75,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.12146274384282288,
+        "x_e": 1.0918398226924113,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.102766233364505e+51,
+        "n_dot_quasars": 1.8577749511476927e+50,
+        "rho_uv": 3.478992270930471e+26
+      },
+      {
+        "z": 5.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.07150210922413337,
+        "x_e": 1.0877484020454282,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.0323763319538286e+51,
+        "n_dot_quasars": 1.2508917905722653e+50,
+        "rho_uv": 3.256927144568956e+26
+      },
+      {
+        "z": 5.5,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.02365906367517739,
+        "x_e": 1.083830396882613,
+        "clumping": 3.0,
+        "n_dot_galaxies": 8.959596052709862e+50,
+        "n_dot_quasars": 5.296756151805062e+49,
+        "rho_uv": 2.8265614665165225e+26
+      },
+      {
+        "z": 6.0,
+        "Q_HII": 0.9748364777774141,
+        "Q_HeIII": 0.007448419130049207,
+        "x_e": 1.0552786246616612,
+        "clumping": 3.0,
+        "n_dot_galaxies": 7.676991088392176e+50,
+        "n_dot_quasars": 2.0827921316675697e+49,
+        "rho_uv": 2.4219269553650214e+26
+      },
+      {
+        "z": 6.5,
+        "Q_HII": 0.6809073830047091,
+        "Q_HeIII": 0.0022556981696027294,
+        "x_e": 0.7368535805841837,
+        "clumping": 3.0,
+        "n_dot_galaxies": 6.4957724583397416e+50,
+        "n_dot_quasars": 7.72706054648525e+48,
+        "rho_uv": 2.049277670330813e+26
+      },
+      {
+        "z": 7.0,
+        "Q_HII": 0.47498000642200616,
+        "Q_HeIII": 0.0006623165299896558,
+        "x_e": 0.5139317298249909,
+        "clumping": 3.0,
+        "n_dot_galaxies": 5.427586087805187e+50,
+        "n_dot_quasars": 2.7359113879308693e+48,
+        "rho_uv": 1.7122876524496037e+26
+      },
+      {
+        "z": 7.5,
+        "Q_HII": 0.32996787375751474,
+        "Q_HeIII": 0.00018960579294119418,
+        "x_e": 0.35700542319815576,
+        "clumping": 3.0,
+        "n_dot_galaxies": 4.4774675438314145e+50,
+        "n_dot_quasars": 9.321714488384847e+47,
+        "rho_uv": 1.4125455157260635e+26
+      },
+      {
+        "z": 8.0,
+        "Q_HII": 0.2278301092746673,
+        "Q_HeIII": 5.3136669231712535e-05,
+        "x_e": 0.2464921263741779,
+        "clumping": 3.0,
+        "n_dot_galaxies": 3.645380198175593e+50,
+        "n_dot_quasars": 3.074750774506293e+47,
+        "rho_uv": 1.1500397047307781e+26
+      },
+      {
+        "z": 9.0,
+        "Q_HII": 0.10599160871506194,
+        "Q_HeIII": 3.959436223021121e-06,
+        "x_e": 0.11467189188865952,
+        "clumping": 3.0,
+        "n_dot_galaxies": 2.317578425592942e+50,
+        "n_dot_quasars": 3.087179078443248e+46,
+        "rho_uv": 7.311465645183561e+25
+      },
+      {
+        "z": 10.0,
+        "Q_HII": 0.04732273338000226,
+        "Q_HeIII": 2.7862050411826207e-07,
+        "x_e": 0.051198151493763944,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.387024313638398e+50,
+        "n_dot_quasars": 2.840277899169089e+45,
+        "rho_uv": 4.375765888313739e+25
+      },
+      {
+        "z": 12.0,
+        "Q_HII": 0.008054088275134055,
+        "Q_HeIII": 1.2093211163093517e-09,
+        "x_e": 0.00871366092189587,
+        "clumping": 3.0,
+        "n_dot_galaxies": 4.0415417318533805e+49,
+        "n_dot_quasars": 1.9671289028817863e+43,
+        "rho_uv": 1.275020219368047e+25
+      },
+      {
+        "z": 15.0,
+        "Q_HII": 0.0003447104695725896,
+        "Q_HeIII": 2.7218430278582416e-13,
+        "x_e": 0.000372939805415064,
+        "clumping": 3.0,
+        "n_dot_galaxies": 3.498649324672932e+48,
+        "n_dot_quasars": 7.890965201982421e+39,
+        "rho_uv": 1.103749243581529e+24
+      }
+    ],
+    "emissivity": {
+      "BeckerBolton2013": {
+        "source": "Becker & Bolton 2013, MNRAS 436, 1023, doi:10.1093/mnras/stt1610, arXiv:1307.2259, table 'Results and error budget for log epsilon_912 and log N_ion': nominal values (gamma = 1.4, source spectrum alpha = 2) with the total error",
+        "method": "hydrogen photoionization rate from the Lyman-alpha forest opacity, with the measured opacity of Lyman-limit systems",
+        "rows": [
+          {
+            "z": 2.4,
+            "log": -0.046,
+            "plus": 0.444,
+            "minus": 0.372,
+            "model_log": 0.4625123154507266,
+            "galaxies": 1.6234362939149019,
+            "quasars": 1.2773271616439896,
+            "pull": 1.1452980077719068
+          },
+          {
+            "z": 3.2,
+            "log": -0.211,
+            "plus": 0.445,
+            "minus": 0.352,
+            "model_log": 0.4099409033629781,
+            "galaxies": 1.535465959437225,
+            "quasars": 1.0345800804305496,
+            "pull": 1.3953728165460182
+          },
+          {
+            "z": 4.0,
+            "log": -0.139,
+            "plus": 0.451,
+            "minus": 0.346,
+            "model_log": 0.2619404604341403,
+            "galaxies": 1.3169177928942646,
+            "quasars": 0.5109318171802608,
+            "pull": 0.8890032382131714
+          },
+          {
+            "z": 4.75,
+            "log": -0.014,
+            "plus": 0.454,
+            "minus": 0.355,
+            "model_log": 0.11009916150935573,
+            "galaxies": 1.102766233364505,
+            "quasars": 0.18577749511476926,
+            "pull": 0.27334617072545314
+          }
+        ],
+        "n": 4,
+        "chi2": 4.12381771036564,
+        "mean_log_ratio": 0.4136232101893002
+      },
+      "Becker2021": {
+        "source": "Becker, D'Aloisio, Christenson et al. 2021, MNRAS 508, 1853, doi:10.1093/mnras/stab2696, arXiv:2103.16610, Sect. 'Ionizing emissivity', 68% intervals",
+        "method": "measured mean free path and photoionization rate, local-source approximation, alpha_s = 2",
+        "rows": [
+          {
+            "z": 5.1,
+            "log": 0.0,
+            "plus": 0.16,
+            "minus": 0.17,
+            "model_log": 0.0455686331806121,
+            "galaxies": 1.0045669467850742,
+            "quasars": 0.10606109138153945,
+            "pull": 0.28480395737882563
+          },
+          {
+            "z": 6.0,
+            "log": 0.54,
+            "plus": 0.43,
+            "minus": 0.31,
+            "model_log": -0.10318341476837703,
+            "galaxies": 0.7676991088392175,
+            "quasars": 0.0208279213166757,
+            "pull": -2.0747852089302485
+          }
+        ],
+        "n": 2,
+        "chi2": 4.385846957334375,
+        "mean_log_ratio": -0.29880739079388247
+      },
+      "Gaikwad2023": {
+        "source": "Gaikwad, Haehnelt, Davies et al. 2023, arXiv:2304.02038, table of measurements (n_dot with total 1 sigma uncertainty, which includes alpha_s = 2.0 +/- 0.6)",
+        "method": "Lyman-alpha opacity fluctuations of 67 quasar spectra against simulations",
+        "rows": [
+          {
+            "z": 4.9,
+            "log": -0.22184874961635637,
+            "plus": 0.17801718009171963,
+            "minus": 0.23160858690551267,
+            "model_log": 0.08184087316272935,
+            "galaxies": 1.0603982793100277,
+            "quasars": 0.1469730901487416,
+            "pull": 1.705956821822568
+          },
+          {
+            "z": 5.0,
+            "log": -0.24949160514865382,
+            "plus": 0.21091269921510206,
+            "minus": 0.199058396878471,
+            "model_log": 0.06350805921419099,
+            "galaxies": 1.0323763319538286,
+            "quasars": 0.12508917905722652,
+            "pull": 1.484024743543906
+          },
+          {
+            "z": 5.1,
+            "log": -0.2118316288588323,
+            "plus": 0.24885950861460726,
+            "minus": 0.21067657130394238,
+            "model_log": 0.0455686331806121,
+            "galaxies": 1.0045669467850742,
+            "quasars": 0.10606109138153945,
+            "pull": 1.0343195784335637
+          },
+          {
+            "z": 5.2,
+            "log": -0.1752235375244543,
+            "plus": 0.22791747944942214,
+            "minus": 0.19130800689595912,
+            "model_log": 0.028001722470715282,
+            "galaxies": 0.9769962353498078,
+            "quasars": 0.08960411615346446,
+            "pull": 0.8916615807006057
+          },
+          {
+            "z": 5.3,
+            "log": -0.204815410317576,
+            "plus": 0.22393170076464877,
+            "minus": 0.16577499057970507,
+            "model_log": 0.010779529235621746,
+            "galaxies": 0.9496894832360389,
+            "quasars": 0.07544190018902781,
+            "pull": 0.9627709646156222
+          },
+          {
+            "z": 5.4,
+            "log": -0.18842499412940664,
+            "plus": 0.2337479729160641,
+            "minus": 0.18523463849555097,
+            "model_log": -0.006131136321174429,
+            "galaxies": 0.9226700964215799,
+            "quasars": 0.06331162457314085,
+            "pull": 0.7798735344485387
+          },
+          {
+            "z": 5.5,
+            "log": -0.23136189875238555,
+            "plus": 0.23309561156138608,
+            "minus": 0.12716399074351498,
+            "model_log": -0.022767119791340003,
+            "galaxies": 0.8959596052709863,
+            "quasars": 0.05296756151805062,
+            "pull": 0.8948893441784588
+          },
+          {
+            "z": 5.6,
+            "log": -0.1765257708296989,
+            "plus": 0.20509702352223652,
+            "minus": 0.17511421818936945,
+            "model_log": -0.039166903419737865,
+            "galaxies": 0.8695787375033167,
+            "quasars": 0.04418326921869803,
+            "pull": 0.6697262839363861
+          },
+          {
+            "z": 5.7,
+            "log": -0.20273245916928356,
+            "plus": 0.18815893325228528,
+            "minus": 0.11422050259186689,
+            "model_log": -0.05537010896894632,
+            "galaxies": 0.8435456838533982,
+            "quasars": 0.036752672633251646,
+            "pull": 0.7831801958759642
+          },
+          {
+            "z": 5.8,
+            "log": -0.21538270736712464,
+            "plus": 0.22779808212955754,
+            "minus": 0.11437143955875137,
+            "model_log": -0.07141565829938672,
+            "galaxies": 0.8178778424184184,
+            "quasars": 0.030490280471045773,
+            "pull": 0.6319941226979178
+          },
+          {
+            "z": 5.9,
+            "log": -0.19791074211826729,
+            "plus": 0.1878053058370404,
+            "minus": 0.17166138285670882,
+            "model_log": -0.0873413750645626,
+            "galaxies": 0.7925909503214416,
+            "quasars": 0.025230740333579787,
+            "pull": 0.5887446393535137
+          },
+          {
+            "z": 6.0,
+            "log": -0.15428198203334137,
+            "plus": 0.17876764973250825,
+            "minus": 0.13814784186872225,
+            "model_log": -0.10318341476837703,
+            "galaxies": 0.7676991088392175,
+            "quasars": 0.0208279213166757,
+            "pull": 0.28583788700821217
+          }
+        ],
+        "n": 12,
+        "chi2": 11.203097714315389,
+        "mean_log_ratio": 0.1895128822079771
+      }
+    },
+    "neutral_fraction": {
+      "rows": [
+        {
+          "z": 5.6,
+          "value": 0.04,
+          "plus": 0.05,
+          "minus": null,
+          "source": "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+          "model": 0.0,
+          "tanh_at_planck_tau": 0.0002316000772412119,
+          "within_limit": true
+        },
+        {
+          "z": 5.9,
+          "value": 0.06,
+          "plus": 0.05,
+          "minus": null,
+          "source": "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+          "model": 0.0,
+          "tanh_at_planck_tau": 0.0006605544228786009,
+          "within_limit": true
+        },
+        {
+          "z": 7.0,
+          "value": 0.59,
+          "plus": 0.11,
+          "minus": 0.15,
+          "source": "Mason, Treu, Dijkstra et al. 2018, doi:10.3847/1538-4357/aab0a7, arXiv:1709.05356",
+          "model": 0.5250199935779938,
+          "tanh_at_planck_tau": 0.03613496093347035,
+          "pull": -0.4332000428133746
+        },
+        {
+          "z": 7.0,
+          "value": 0.7,
+          "plus": 0.2,
+          "minus": 0.23,
+          "source": "Wang, Davies, Yang et al. 2020, doi:10.3847/1538-4357/ab8c45, arXiv:2004.10877",
+          "model": 0.5250199935779938,
+          "tanh_at_planck_tau": 0.03613496093347035,
+          "pull": -0.7607826366174181
+        },
+        {
+          "z": 7.09,
+          "value": 0.48,
+          "plus": 0.26,
+          "minus": 0.26,
+          "source": "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+          "model": 0.5550006503426885,
+          "tanh_at_planck_tau": 0.050197706330044056,
+          "pull": 0.2884640397795713
+        },
+        {
+          "z": 7.54,
+          "value": 0.6,
+          "plus": 0.2,
+          "minus": 0.23,
+          "source": "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+          "model": 0.6795867317082851,
+          "tanh_at_planck_tau": 0.23241389404247093,
+          "pull": 0.3979336585414256
+        },
+        {
+          "z": 7.08,
+          "value": 0.4,
+          "plus": 0.21,
+          "minus": 0.19,
+          "source": "Greig, Mesinger, Haiman & Simcoe 2017, doi:10.1093/mnras/stw3351, arXiv:1606.00441",
+          "model": 0.5517619920598485,
+          "tanh_at_planck_tau": 0.04840504106572907,
+          "pull": 0.7226761526659454
+        },
+        {
+          "z": 7.54,
+          "value": 0.21,
+          "plus": 0.17,
+          "minus": 0.19,
+          "source": "Greig, Mesinger & Banados 2019, doi:10.1093/mnras/stz230, arXiv:1807.01593",
+          "model": 0.6795867317082851,
+          "tanh_at_planck_tau": 0.23241389404247093,
+          "pull": 2.762274892401677
+        }
+      ],
+      "chi2": {
+        "A": {
+          "model": 1.008015196118174,
+          "tanh_at_planck_tau": 27.252133284464392,
+          "n": 6
+        },
+        "B": {
+          "model": 8.91887590009681,
+          "tanh_at_planck_tau": 25.40692902463929,
+          "n": 6
+        }
+      }
+    },
+    "escape_fraction_at": {
+      "3": 0.2,
+      "5": 0.2,
+      "6": 0.2,
+      "7": 0.2,
+      "8": 0.2,
+      "10": 0.2
+    },
+    "source": "Robertson, Ellis, Furlanetto & Dunlop 2015: f_esc = 0.2, log10 xi_ion = 53.14 per M_sun/yr (25.20 in Hz/erg with kappa_UV = 1.15e-28), L_min = 0.001 L* (M ~ -13), C = 3, T = 20,000 K"
+  },
+  "fit_constant": {
+    "label": "constant f_esc fitted to tau",
+    "summary": {
+      "solver": "immortalis.ionizing_sources/1.0.0",
+      "sources": {
+        "escape_fraction": 0.2776450029703893,
+        "escape_slope": 0.0,
+        "escape_pivot": 6.0,
+        "log_xi_ion": 25.2,
+        "m_lim": -13.0,
+        "galaxy_z_max": null,
+        "galaxies": true,
+        "quasars": "kulkarni2019_m18",
+        "quasar_alpha": 1.7
+      },
+      "helium_fraction": 0.24541487035598883,
+      "chi": 0.0818928878347858,
+      "clumping": 3.0,
+      "temperature": 20000.0,
+      "z_start": 20.0,
+      "step": 0.01,
+      "z_HII_half": 7.380145776113691,
+      "z_HII_0p9": 6.5670294100927595,
+      "z_HII_full": 6.41988206587208,
+      "z_HeIII_half": 4.030302832353445,
+      "z_HeIII_full": 3.6340393827727833,
+      "Q_HeIII_at_HII_full": 0.0027377117562210093,
+      "tau": 0.05609999999998459,
+      "tau_helium_share": 0.10383019171824026,
+      "events": {
+        "HII_full": [
+          6.41988206587208
+        ],
+        "HeIII_full": [
+          3.6340393827727833
+        ],
+        "HII_released": [],
+        "HeIII_released": []
+      },
+      "planck_pull": -2.1696259812216967e-12
+    },
+    "table": [
+      {
+        "z": 0.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 2.272888721126386e+50,
+        "n_dot_quasars": 8.578968826313632e+48,
+        "rho_uv": 5.165213911427157e+25
+      },
+      {
+        "z": 1.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 6.253045216542239e+50,
+        "n_dot_quasars": 3.4703399157484112e+50,
+        "rho_uv": 1.4210249644452804e+26
+      },
+      {
+        "z": 2.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.5836265882033836e+51,
+        "n_dot_quasars": 1.1358140670009196e+51,
+        "rho_uv": 3.598843184826205e+26
+      },
+      {
+        "z": 2.4,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 2.2536948732312036e+51,
+        "n_dot_quasars": 1.2773271616439897e+51,
+        "rho_uv": 5.1215952647065725e+26
+      },
+      {
+        "z": 3.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 2.201432958120326e+51,
+        "n_dot_quasars": 1.147118525473795e+51,
+        "rho_uv": 5.002828354360538e+26
+      },
+      {
+        "z": 3.2,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 2.1315722543444e+51,
+        "n_dot_quasars": 1.0345800804305496e+51,
+        "rho_uv": 4.844067621531226e+26
+      },
+      {
+        "z": 3.5,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 2.021419378217537e+51,
+        "n_dot_quasars": 8.366545253635749e+50,
+        "rho_uv": 4.593741610026262e+26
+      },
+      {
+        "z": 4.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.5284706649918376,
+        "x_e": 1.125170876726937,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.828178222599433e+51,
+        "n_dot_quasars": 5.1093181718026084e+50,
+        "rho_uv": 4.154594767516418e+26
+      },
+      {
+        "z": 4.75,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.12146274384286423,
+        "x_e": 1.0918398226924149,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.530887670690665e+51,
+        "n_dot_quasars": 1.8577749511476927e+50,
+        "rho_uv": 3.478992270930471e+26
+      },
+      {
+        "z": 5.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.07150210922418894,
+        "x_e": 1.0877484020454329,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.433170648759402e+51,
+        "n_dot_quasars": 1.2508917905722653e+50,
+        "rho_uv": 3.256927144568956e+26
+      },
+      {
+        "z": 5.5,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.02365906367527945,
+        "x_e": 1.0838303968826215,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.243793536334059e+51,
+        "n_dot_quasars": 5.296756151805062e+49,
+        "rho_uv": 2.8265614665165225e+26
+      },
+      {
+        "z": 6.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.00744841913004648,
+        "x_e": 1.0825028603871492,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.0657391067701488e+51,
+        "n_dot_quasars": 2.0827921316675697e+49,
+        "rho_uv": 2.4219269553650214e+26
+      },
+      {
+        "z": 6.5,
+        "Q_HII": 0.9442672169450913,
+        "Q_HeIII": 0.0022556981696027294,
+        "x_e": 1.0217807118656335,
+        "clumping": 3.0,
+        "n_dot_galaxies": 9.017593817453552e+50,
+        "n_dot_quasars": 7.72706054648525e+48,
+        "rho_uv": 2.049277670330813e+26
+      },
+      {
+        "z": 7.0,
+        "Q_HII": 0.6590888583991681,
+        "Q_HeIII": 0.0006623165299896558,
+        "x_e": 0.7131177873665098,
+        "clumping": 3.0,
+        "n_dot_galaxies": 7.534710777353575e+50,
+        "n_dot_quasars": 2.7359113879308693e+48,
+        "rho_uv": 1.7122876524496037e+26
+      },
+      {
+        "z": 7.5,
+        "Q_HII": 0.45798625680757166,
+        "Q_HeIII": 0.00018960579294119418,
+        "x_e": 0.4955076013321216,
+        "clumping": 3.0,
+        "n_dot_galaxies": 6.2157324475344746e+50,
+        "n_dot_quasars": 9.321714488384847e+47,
+        "rho_uv": 1.4125455157260635e+26
+      },
+      {
+        "z": 8.0,
+        "Q_HII": 0.3162559929381546,
+        "Q_HeIII": 5.3136669231712535e-05,
+        "x_e": 0.342159461010211,
+        "clumping": 3.0,
+        "n_dot_galaxies": 5.060607979753304e+50,
+        "n_dot_quasars": 3.074750774506293e+47,
+        "rho_uv": 1.1500397047307781e+26
+      },
+      {
+        "z": 9.0,
+        "Q_HII": 0.1471384398639967,
+        "Q_HeIII": 3.959436223021121e-06,
+        "x_e": 0.15918835586563085,
+        "clumping": 3.0,
+        "n_dot_galaxies": 3.2173203442893126e+50,
+        "n_dot_quasars": 3.087179078443248e+46,
+        "rho_uv": 7.311465645183561e+25
+      },
+      {
+        "z": 10.0,
+        "Q_HII": 0.06569447717750218,
+        "Q_HeIII": 2.7862050411826207e-07,
+        "x_e": 0.07107441044540196,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.9255018484006763e+50,
+        "n_dot_quasars": 2.840277899169089e+45,
+        "rho_uv": 4.375765888313739e+25
+      },
+      {
+        "z": 12.0,
+        "Q_HII": 0.011180886263617797,
+        "Q_HeIII": 1.2093211163093517e-09,
+        "x_e": 0.012096521427332543,
+        "clumping": 3.0,
+        "n_dot_galaxies": 5.610569330726921e+49,
+        "n_dot_quasars": 1.9671289028817863e+43,
+        "rho_uv": 1.275020219368047e+25
+      },
+      {
+        "z": 15.0,
+        "Q_HII": 0.00047853569661497007,
+        "Q_HeIII": 2.7218430278582416e-13,
+        "x_e": 0.0005177243667650909,
+        "clumping": 3.0,
+        "n_dot_galaxies": 4.8569125107058336e+48,
+        "n_dot_quasars": 7.890965201982421e+39,
+        "rho_uv": 1.103749243581529e+24
+      }
+    ],
+    "emissivity": {
+      "BeckerBolton2013": {
+        "source": "Becker & Bolton 2013, MNRAS 436, 1023, doi:10.1093/mnras/stt1610, arXiv:1307.2259, table 'Results and error budget for log epsilon_912 and log N_ion': nominal values (gamma = 1.4, source spectrum alpha = 2) with the total error",
+        "method": "hydrogen photoionization rate from the Lyman-alpha forest opacity, with the measured opacity of Lyman-limit systems",
+        "rows": [
+          {
+            "z": 2.4,
+            "log": -0.046,
+            "plus": 0.444,
+            "minus": 0.372,
+            "model_log": 0.5479004277287292,
+            "galaxies": 2.2536948732312037,
+            "quasars": 1.2773271616439896,
+            "pull": 1.3376135759656063
+          },
+          {
+            "z": 3.2,
+            "log": -0.211,
+            "plus": 0.445,
+            "minus": 0.352,
+            "model_log": 0.5005318064709314,
+            "galaxies": 2.1315722543444,
+            "quasars": 1.0345800804305496,
+            "pull": 1.598947879709958
+          },
+          {
+            "z": 4.0,
+            "log": -0.139,
+            "plus": 0.451,
+            "minus": 0.346,
+            "model_log": 0.3690506529955567,
+            "galaxies": 1.8281782225994332,
+            "quasars": 0.5109318171802608,
+            "pull": 1.1264981219413674
+          },
+          {
+            "z": 4.75,
+            "log": -0.014,
+            "plus": 0.454,
+            "minus": 0.355,
+            "model_log": 0.23468559462286673,
+            "galaxies": 1.5308876706906651,
+            "quasars": 0.18577749511476926,
+            "pull": 0.547765626922614
+          }
+        ],
+        "n": 4,
+        "chi2": 5.9148896014118195,
+        "mean_log_ratio": 0.515542120454521
+      },
+      "Becker2021": {
+        "source": "Becker, D'Aloisio, Christenson et al. 2021, MNRAS 508, 1853, doi:10.1093/mnras/stab2696, arXiv:2103.16610, Sect. 'Ionizing emissivity', 68% intervals",
+        "method": "measured mean free path and photoionization rate, local-source approximation, alpha_s = 2",
+        "rows": [
+          {
+            "z": 5.1,
+            "log": 0.0,
+            "plus": 0.16,
+            "minus": 0.17,
+            "model_log": 0.17627248301755596,
+            "galaxies": 1.3945649646204843,
+            "quasars": 0.10606109138153945,
+            "pull": 1.1017030188597248
+          },
+          {
+            "z": 6.0,
+            "log": 0.54,
+            "plus": 0.43,
+            "minus": 0.31,
+            "model_log": 0.03605652221692634,
+            "galaxies": 1.0657391067701487,
+            "quasars": 0.0208279213166757,
+            "pull": -1.625624121880883
+          }
+        ],
+        "n": 2,
+        "chi2": 3.856403327405623,
+        "mean_log_ratio": -0.16383549738275888
+      },
+      "Gaikwad2023": {
+        "source": "Gaikwad, Haehnelt, Davies et al. 2023, arXiv:2304.02038, table of measurements (n_dot with total 1 sigma uncertainty, which includes alpha_s = 2.0 +/- 0.6)",
+        "method": "Lyman-alpha opacity fluctuations of 67 quasar spectra against simulations",
+        "rows": [
+          {
+            "z": 4.9,
+            "log": -0.22184874961635637,
+            "plus": 0.17801718009171963,
+            "minus": 0.23160858690551267,
+            "model_log": 0.20925878758141186,
+            "galaxies": 1.472071417044142,
+            "quasars": 0.1469730901487416,
+            "pull": 2.421718718247582
+          },
+          {
+            "z": 5.0,
+            "log": -0.24949160514865382,
+            "plus": 0.21091269921510206,
+            "minus": 0.199058396878471,
+            "model_log": 0.19263987463226748,
+            "galaxies": 1.433170648759402,
+            "quasars": 0.12508917905722652,
+            "pull": 2.0962771868469035
+          },
+          {
+            "z": 5.1,
+            "log": -0.2118316288588323,
+            "plus": 0.24885950861460726,
+            "minus": 0.21067657130394238,
+            "model_log": 0.17627248301755596,
+            "galaxies": 1.3945649646204843,
+            "quasars": 0.10606109138153945,
+            "pull": 1.5595309740702743
+          },
+          {
+            "z": 5.2,
+            "log": -0.1752235375244543,
+            "plus": 0.22791747944942214,
+            "minus": 0.19130800689595912,
+            "model_log": 0.1601366746533772,
+            "galaxies": 1.3562906133287829,
+            "quasars": 0.08960411615346446,
+            "pull": 1.4714106745474618
+          },
+          {
+            "z": 5.3,
+            "log": -0.204815410317576,
+            "plus": 0.22393170076464877,
+            "minus": 0.16577499057970507,
+            "model_log": 0.14420812435105956,
+            "galaxies": 1.3183826969700874,
+            "quasars": 0.07544190018902781,
+            "pull": 1.5586160131720599
+          },
+          {
+            "z": 5.4,
+            "log": -0.18842499412940664,
+            "plus": 0.2337479729160641,
+            "minus": 0.18523463849555097,
+            "model_log": 0.12845915227335275,
+            "galaxies": 1.2808737083082946,
+            "quasars": 0.06331162457314085,
+            "pull": 1.355665858614947
+          },
+          {
+            "z": 5.5,
+            "log": -0.23136189875238555,
+            "plus": 0.23309561156138608,
+            "minus": 0.12716399074351498,
+            "model_log": 0.11285997343084962,
+            "galaxies": 1.2437935363340589,
+            "quasars": 0.05296756151805062,
+            "pull": 1.4767411101284669
+          },
+          {
+            "z": 5.6,
+            "log": -0.1765257708296989,
+            "plus": 0.20509702352223652,
+            "minus": 0.17511421818936945,
+            "model_log": 0.0973802642808693,
+            "galaxies": 1.2071709557854788,
+            "quasars": 0.04418326921869803,
+            "pull": 1.3354949301878651
+          },
+          {
+            "z": 5.7,
+            "log": -0.20273245916928356,
+            "plus": 0.18815893325228528,
+            "minus": 0.11422050259186689,
+            "model_log": 0.08198923324864417,
+            "galaxies": 1.1710312194956791,
+            "quasars": 0.036752672633251646,
+            "pull": 1.513197845547786
+          },
+          {
+            "z": 5.8,
+            "log": -0.21538270736712464,
+            "plus": 0.22779808212955754,
+            "minus": 0.11437143955875137,
+            "model_log": 0.06665711556451535,
+            "galaxies": 1.135398479938387,
+            "quasars": 0.030490280471045773,
+            "pull": 1.2381132461476698
+          },
+          {
+            "z": 5.9,
+            "log": -0.19791074211826729,
+            "plus": 0.1878053058370404,
+            "minus": 0.17166138285670882,
+            "model_log": 0.051355270993322516,
+            "galaxies": 1.1002945837815017,
+            "quasars": 0.025230740333579787,
+            "pull": 1.3272575660236094
+          },
+          {
+            "z": 6.0,
+            "log": -0.15428198203334137,
+            "plus": 0.17876764973250825,
+            "minus": 0.13814784186872225,
+            "model_log": 0.03605652221692634,
+            "galaxies": 1.0657391067701487,
+            "quasars": 0.0208279213166757,
+            "pull": 1.0647256622497026
+          }
+        ],
+        "n": 12,
+        "chi2": 29.805656150770556,
+        "mean_log_ratio": 0.32392541350912774
+      }
+    },
+    "neutral_fraction": {
+      "rows": [
+        {
+          "z": 5.6,
+          "value": 0.04,
+          "plus": 0.05,
+          "minus": null,
+          "source": "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+          "model": 0.0,
+          "tanh_at_planck_tau": 0.0002316000772412119,
+          "within_limit": true
+        },
+        {
+          "z": 5.9,
+          "value": 0.06,
+          "plus": 0.05,
+          "minus": null,
+          "source": "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+          "model": 0.0,
+          "tanh_at_planck_tau": 0.0006605544228786009,
+          "within_limit": true
+        },
+        {
+          "z": 7.0,
+          "value": 0.59,
+          "plus": 0.11,
+          "minus": 0.15,
+          "source": "Mason, Treu, Dijkstra et al. 2018, doi:10.3847/1538-4357/aab0a7, arXiv:1709.05356",
+          "model": 0.3409111416008319,
+          "tanh_at_planck_tau": 0.03613496093347035,
+          "pull": -1.6605923893277872
+        },
+        {
+          "z": 7.0,
+          "value": 0.7,
+          "plus": 0.2,
+          "minus": 0.23,
+          "source": "Wang, Davies, Yang et al. 2020, doi:10.3847/1538-4357/ab8c45, arXiv:2004.10877",
+          "model": 0.3409111416008319,
+          "tanh_at_planck_tau": 0.03613496093347035,
+          "pull": -1.5612559060833393
+        },
+        {
+          "z": 7.09,
+          "value": 0.48,
+          "plus": 0.26,
+          "minus": 0.26,
+          "source": "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+          "model": 0.3824730698380532,
+          "tanh_at_planck_tau": 0.050197706330044056,
+          "pull": -0.3751035775459492
+        },
+        {
+          "z": 7.54,
+          "value": 0.6,
+          "plus": 0.2,
+          "minus": 0.23,
+          "source": "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+          "model": 0.5552696943500597,
+          "tanh_at_planck_tau": 0.23241389404247093,
+          "pull": -0.19447958978234908
+        },
+        {
+          "z": 7.08,
+          "value": 0.4,
+          "plus": 0.21,
+          "minus": 0.19,
+          "source": "Greig, Mesinger, Haiman & Simcoe 2017, doi:10.1093/mnras/stw3351, arXiv:1606.00441",
+          "model": 0.3779829145933393,
+          "tanh_at_planck_tau": 0.04840504106572907,
+          "pull": -0.11587939687716156
+        },
+        {
+          "z": 7.54,
+          "value": 0.21,
+          "plus": 0.17,
+          "minus": 0.19,
+          "source": "Greig, Mesinger & Banados 2019, doi:10.1093/mnras/stz230, arXiv:1807.01593",
+          "model": 0.5552696943500597,
+          "tanh_at_planck_tau": 0.23241389404247093,
+          "pull": 2.0309982020591746
+        }
+      ],
+      "chi2": {
+        "A": {
+          "model": 5.3736120925031585,
+          "tanh_at_planck_tau": 27.252133284464392,
+          "n": 6
+        },
+        "B": {
+          "model": 9.333468819161693,
+          "tanh_at_planck_tau": 25.40692902463929,
+          "n": 6
+        }
+      }
+    },
+    "escape_fraction_at": {
+      "3": 0.2776450029703893,
+      "5": 0.2776450029703893,
+      "6": 0.2776450029703893,
+      "7": 0.2776450029703893,
+      "8": 0.2776450029703893,
+      "10": 0.2776450029703893
+    },
+    "escape_fraction": 0.2776450029703893,
+    "escape_fraction_tau_1sigma": [
+      0.16045428815763446,
+      0.47447228659410023
+    ]
+  },
+  "evolving_grid": {
+    "log10_f6": [
+      -1.5,
+      -1.425,
+      -1.35,
+      -1.275,
+      -1.2,
+      -1.125,
+      -1.05,
+      -0.975,
+      -0.9,
+      -0.825,
+      -0.75,
+      -0.675,
+      -0.6,
+      -0.525,
+      -0.45,
+      -0.375,
+      -0.3,
+      -0.225,
+      -0.15,
+      -0.075,
+      0.0
+    ],
+    "kappa": [
+      -2.0,
+      -1.5,
+      -1.0,
+      -0.5,
+      0.0,
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5,
+      5.0,
+      5.5,
+      6.0,
+      6.5,
+      7.0,
+      7.5,
+      8.0,
+      8.5,
+      9.0,
+      9.5,
+      10.0,
+      10.5,
+      11.0,
+      11.5,
+      12.0
+    ],
+    "step": 0.02,
+    "note": "f_esc is capped at 1; the grid solutions use a step of 0.02 in redshift (halving the step changes tau by 1e-6)"
+  },
+  "fit_evolving_emissivity": {
+    "label": "f_esc(z) fitted to Planck tau, BeckerBolton2013, Becker2021",
+    "summary": {
+      "solver": "immortalis.ionizing_sources/1.0.0",
+      "sources": {
+        "escape_fraction": 0.22184897338396325,
+        "escape_slope": 1.5339458043793908,
+        "escape_pivot": 6.0,
+        "log_xi_ion": 25.2,
+        "m_lim": -13.0,
+        "galaxy_z_max": null,
+        "galaxies": true,
+        "quasars": "kulkarni2019_m18",
+        "quasar_alpha": 1.7
+      },
+      "helium_fraction": 0.24541487035598883,
+      "chi": 0.0818928878347858,
+      "clumping": 3.0,
+      "temperature": 20000.0,
+      "z_start": 20.0,
+      "step": 0.01,
+      "z_HII_half": 7.776577838679674,
+      "z_HII_0p9": 6.7491110314896225,
+      "z_HII_full": 6.557676235997514,
+      "z_HeIII_half": 4.030302832353443,
+      "z_HeIII_full": 3.634039382772783,
+      "Q_HeIII_at_HII_full": 0.001961192985795287,
+      "tau": 0.06058686459623996,
+      "tau_helium_share": 0.10174652357655689,
+      "events": {
+        "HII_full": [
+          6.557676235997514
+        ],
+        "HeIII_full": [
+          3.634039382772783
+        ],
+        "HII_released": [],
+        "HeIII_released": []
+      },
+      "planck_pull": 0.6319527600337972
+    },
+    "table": [
+      {
+        "z": 0.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 9.179333369908692e+48,
+        "n_dot_quasars": 8.578968826313632e+48,
+        "rho_uv": 5.165213911427157e+25
+      },
+      {
+        "z": 1.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 7.312876465353398e+49,
+        "n_dot_quasars": 3.4703399157484112e+50,
+        "rho_uv": 1.4210249644452804e+26
+      },
+      {
+        "z": 2.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 3.449561567814829e+50,
+        "n_dot_quasars": 1.1358140670009196e+51,
+        "rho_uv": 3.598843184826205e+26
+      },
+      {
+        "z": 2.4,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 5.948232571110997e+50,
+        "n_dot_quasars": 1.2773271616439897e+51,
+        "rho_uv": 5.1215952647065725e+26
+      },
+      {
+        "z": 3.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 7.455312133157789e+50,
+        "n_dot_quasars": 1.147118525473795e+51,
+        "rho_uv": 5.002828354360538e+26
+      },
+      {
+        "z": 3.2,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 7.779714540023196e+50,
+        "n_dot_quasars": 1.0345800804305496e+51,
+        "rho_uv": 4.844067621531226e+26
+      },
+      {
+        "z": 3.5,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 8.201286595841944e+50,
+        "n_dot_quasars": 8.366545253635749e+50,
+        "rho_uv": 4.593741610026262e+26
+      },
+      {
+        "z": 4.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.528470664991836,
+        "x_e": 1.1251708767269368,
+        "clumping": 3.0,
+        "n_dot_galaxies": 8.718336068851938e+50,
+        "n_dot_quasars": 5.1093181718026084e+50,
+        "rho_uv": 4.154594767516418e+26
+      },
+      {
+        "z": 4.75,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.12146274384286015,
+        "x_e": 1.0918398226924144,
+        "clumping": 3.0,
+        "n_dot_galaxies": 9.046187759286086e+50,
+        "n_dot_quasars": 1.8577749511476927e+50,
+        "rho_uv": 3.478992270930471e+26
+      },
+      {
+        "z": 5.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.07150210922418349,
+        "x_e": 1.0877484020454324,
+        "clumping": 3.0,
+        "n_dot_galaxies": 9.040089289439825e+50,
+        "n_dot_quasars": 1.2508917905722653e+50,
+        "rho_uv": 3.256927144568956e+26
+      },
+      {
+        "z": 5.5,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.02365906367526943,
+        "x_e": 1.0838303968826206,
+        "clumping": 3.0,
+        "n_dot_galaxies": 8.870463177173597e+50,
+        "n_dot_quasars": 5.296756151805062e+49,
+        "rho_uv": 2.8265614665165225e+26
+      },
+      {
+        "z": 6.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.007448419130027644,
+        "x_e": 1.0825028603871476,
+        "clumping": 3.0,
+        "n_dot_galaxies": 8.515662958188194e+50,
+        "n_dot_quasars": 2.0827921316675697e+49,
+        "rho_uv": 2.4219269553650214e+26
+      },
+      {
+        "z": 6.5,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.002255698169561179,
+        "x_e": 1.0820776134719747,
+        "clumping": 3.0,
+        "n_dot_galaxies": 8.009772700996636e+50,
+        "n_dot_quasars": 7.72706054648525e+48,
+        "rho_uv": 2.049277670330813e+26
+      },
+      {
+        "z": 7.0,
+        "Q_HII": 0.7825192966195711,
+        "Q_HeIII": 0.0006623165299896558,
+        "x_e": 0.8466563006194947,
+        "clumping": 3.0,
+        "n_dot_galaxies": 7.3890848222218524e+50,
+        "n_dot_quasars": 2.7359113879308693e+48,
+        "rho_uv": 1.7122876524496037e+26
+      },
+      {
+        "z": 7.5,
+        "Q_HII": 0.5881064167086748,
+        "Q_HeIII": 0.00018960579294119418,
+        "x_e": 0.6362836768930502,
+        "clumping": 3.0,
+        "n_dot_galaxies": 6.68965225983026e+50,
+        "n_dot_quasars": 9.321714488384847e+47,
+        "rho_uv": 1.4125455157260635e+26
+      },
+      {
+        "z": 8.0,
+        "Q_HII": 0.43750103447816774,
+        "Q_HeIII": 5.3136669231712535e-05,
+        "x_e": 0.4733336091375844,
+        "clumping": 3.0,
+        "n_dot_galaxies": 5.94554894640936e+50,
+        "n_dot_quasars": 3.074750774506293e+47,
+        "rho_uv": 1.1500397047307781e+26
+      },
+      {
+        "z": 9.0,
+        "Q_HII": 0.2338174000868236,
+        "Q_HeIII": 3.959436223021121e-06,
+        "x_e": 0.2529657064556216,
+        "clumping": 3.0,
+        "n_dot_galaxies": 4.442966908914953e+50,
+        "n_dot_quasars": 3.087179078443248e+46,
+        "rho_uv": 7.311465645183561e+25
+      },
+      {
+        "z": 10.0,
+        "Q_HII": 0.11854005455810594,
+        "Q_HeIII": 2.7862050411826207e-07,
+        "x_e": 0.128247664767,
+        "clumping": 3.0,
+        "n_dot_galaxies": 3.0776331346465274e+50,
+        "n_dot_quasars": 2.840277899169089e+45,
+        "rho_uv": 4.375765888313739e+25
+      },
+      {
+        "z": 12.0,
+        "Q_HII": 0.025311671082704643,
+        "Q_HeIII": 1.2093211163093517e-09,
+        "x_e": 0.027384517022626363,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.1586936690894426e+50,
+        "n_dot_quasars": 1.9671289028817863e+43,
+        "rho_uv": 1.275020219368047e+25
+      },
+      {
+        "z": 15.0,
+        "Q_HII": 0.00144597488875644,
+        "Q_HeIII": 2.7218430278582416e-13,
+        "x_e": 0.001564389948155578,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.3792660452710705e+49,
+        "n_dot_quasars": 7.890965201982421e+39,
+        "rho_uv": 1.103749243581529e+24
+      }
+    ],
+    "emissivity": {
+      "BeckerBolton2013": {
+        "source": "Becker & Bolton 2013, MNRAS 436, 1023, doi:10.1093/mnras/stt1610, arXiv:1307.2259, table 'Results and error budget for log epsilon_912 and log N_ion': nominal values (gamma = 1.4, source spectrum alpha = 2) with the total error",
+        "method": "hydrogen photoionization rate from the Lyman-alpha forest opacity, with the measured opacity of Lyman-limit systems",
+        "rows": [
+          {
+            "z": 2.4,
+            "log": -0.046,
+            "plus": 0.444,
+            "minus": 0.372,
+            "model_log": 0.2723407393865497,
+            "galaxies": 0.5948232571110997,
+            "quasars": 1.2773271616439896,
+            "pull": 0.7169836472670037
+          },
+          {
+            "z": 3.2,
+            "log": -0.211,
+            "plus": 0.445,
+            "minus": 0.352,
+            "model_log": 0.258290363271528,
+            "galaxies": 0.7779714540023196,
+            "quasars": 1.0345800804305496,
+            "pull": 1.0545850860034336
+          },
+          {
+            "z": 4.0,
+            "log": -0.139,
+            "plus": 0.451,
+            "minus": 0.346,
+            "model_log": 0.14074851150869955,
+            "galaxies": 0.8718336068851937,
+            "quasars": 0.5109318171802608,
+            "pull": 0.6202849479128593
+          },
+          {
+            "z": 4.75,
+            "log": -0.014,
+            "plus": 0.454,
+            "minus": 0.355,
+            "model_log": 0.037584357621138986,
+            "galaxies": 0.9046187759286086,
+            "quasars": 0.18577749511476926,
+            "pull": 0.11362193308620921
+          }
+        ],
+        "n": 4,
+        "chi2": 2.02387861435467,
+        "mean_log_ratio": 0.279740992946979
+      },
+      "Becker2021": {
+        "source": "Becker, D'Aloisio, Christenson et al. 2021, MNRAS 508, 1853, doi:10.1093/mnras/stab2696, arXiv:2103.16610, Sect. 'Ionizing emissivity', 68% intervals",
+        "method": "measured mean free path and photoionization rate, local-source approximation, alpha_s = 2",
+        "rows": [
+          {
+            "z": 5.1,
+            "log": 0.0,
+            "plus": 0.16,
+            "minus": 0.17,
+            "model_log": 0.003592964317233081,
+            "galaxies": 0.902246331407044,
+            "quasars": 0.10606109138153945,
+            "pull": 0.022456026982706757
+          },
+          {
+            "z": 6.0,
+            "log": 0.54,
+            "plus": 0.43,
+            "minus": 0.31,
+            "model_log": -0.05928722190405254,
+            "galaxies": 0.8515662958188195,
+            "quasars": 0.0208279213166757,
+            "pull": -1.9331845867872663
+          }
+        ],
+        "n": 2,
+        "chi2": 3.737706919739702,
+        "mean_log_ratio": -0.29784712879340974
+      },
+      "Gaikwad2023": {
+        "source": "Gaikwad, Haehnelt, Davies et al. 2023, arXiv:2304.02038, table of measurements (n_dot with total 1 sigma uncertainty, which includes alpha_s = 2.0 +/- 0.6)",
+        "method": "Lyman-alpha opacity fluctuations of 67 quasar spectra against simulations",
+        "rows": [
+          {
+            "z": 4.9,
+            "log": -0.22184874961635637,
+            "plus": 0.17801718009171963,
+            "minus": 0.23160858690551267,
+            "model_log": 0.021968910847467275,
+            "galaxies": 0.9049134812380972,
+            "quasars": 0.1469730901487416,
+            "pull": 1.3696299443581887
+          },
+          {
+            "z": 5.0,
+            "log": -0.24949160514865382,
+            "plus": 0.21091269921510206,
+            "minus": 0.199058396878471,
+            "model_log": 0.012456779750292664,
+            "galaxies": 0.9040089289439825,
+            "quasars": 0.12508917905722652,
+            "pull": 1.2419754043913451
+          },
+          {
+            "z": 5.1,
+            "log": -0.2118316288588323,
+            "plus": 0.24885950861460726,
+            "minus": 0.21067657130394238,
+            "model_log": 0.003592964317233081,
+            "galaxies": 0.902246331407044,
+            "quasars": 0.10606109138153945,
+            "pull": 0.8656474264348067
+          },
+          {
+            "z": 5.2,
+            "log": -0.1752235375244543,
+            "plus": 0.22791747944942214,
+            "minus": 0.19130800689595912,
+            "model_log": -0.0046939088412532234,
+            "galaxies": 0.8996459572398474,
+            "quasars": 0.08960411615346446,
+            "pull": 0.7482077684219205
+          },
+          {
+            "z": 5.3,
+            "log": -0.204815410317576,
+            "plus": 0.22393170076464877,
+            "minus": 0.16577499057970507,
+            "model_log": -0.012480293272924263,
+            "galaxies": 0.8962301413825182,
+            "quasars": 0.07544190018902781,
+            "pull": 0.8589008005025385
+          },
+          {
+            "z": 5.4,
+            "log": -0.18842499412940664,
+            "plus": 0.2337479729160641,
+            "minus": 0.18523463849555097,
+            "model_log": -0.019844839655812768,
+            "galaxies": 0.8920222125054883,
+            "quasars": 0.06331162457314085,
+            "pull": 0.7212047761121284
+          },
+          {
+            "z": 5.5,
+            "log": -0.23136189875238555,
+            "plus": 0.23309561156138608,
+            "minus": 0.12716399074351498,
+            "model_log": -0.026865734027054108,
+            "galaxies": 0.8870463177173598,
+            "quasars": 0.05296756151805062,
+            "pull": 0.8773059404916213
+          },
+          {
+            "z": 5.6,
+            "log": -0.1765257708296989,
+            "plus": 0.20509702352223652,
+            "minus": 0.17511421818936945,
+            "model_log": -0.03361813606036428,
+            "galaxies": 0.881328325538056,
+            "quasars": 0.04418326921869803,
+            "pull": 0.6967806373544988
+          },
+          {
+            "z": 5.7,
+            "log": -0.20273245916928356,
+            "plus": 0.18815893325228528,
+            "minus": 0.11422050259186689,
+            "model_log": -0.040173465998731735,
+            "galaxies": 0.8748939638898177,
+            "quasars": 0.036752672633251646,
+            "pull": 0.863945125329719
+          },
+          {
+            "z": 5.8,
+            "log": -0.21538270736712464,
+            "plus": 0.22779808212955754,
+            "minus": 0.11437143955875137,
+            "model_log": -0.0465976110172488,
+            "galaxies": 0.8677703984295239,
+            "quasars": 0.030490280471045773,
+            "pull": 0.7409416917473487
+          },
+          {
+            "z": 5.9,
+            "log": -0.19791074211826729,
+            "plus": 0.1878053058370404,
+            "minus": 0.17166138285670882,
+            "model_log": -0.05295076430435534,
+            "galaxies": 0.8599852201923796,
+            "quasars": 0.025230740333579787,
+            "pull": 0.7718630587556161
+          },
+          {
+            "z": 6.0,
+            "log": -0.15428198203334137,
+            "plus": 0.17876764973250825,
+            "minus": 0.13814784186872225,
+            "model_log": -0.05928722190405254,
+            "galaxies": 0.8515662958188195,
+            "quasars": 0.0208279213166757,
+            "pull": 0.5313867485052827
+          }
+        ],
+        "n": 12,
+        "chi2": 9.41410553332965,
+        "mean_log_ratio": 0.18094484714154804
+      }
+    },
+    "neutral_fraction": {
+      "rows": [
+        {
+          "z": 5.6,
+          "value": 0.04,
+          "plus": 0.05,
+          "minus": null,
+          "source": "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+          "model": 0.0,
+          "tanh_at_planck_tau": 0.0002316000772412119,
+          "within_limit": true
+        },
+        {
+          "z": 5.9,
+          "value": 0.06,
+          "plus": 0.05,
+          "minus": null,
+          "source": "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+          "model": 0.0,
+          "tanh_at_planck_tau": 0.0006605544228786009,
+          "within_limit": true
+        },
+        {
+          "z": 7.0,
+          "value": 0.59,
+          "plus": 0.11,
+          "minus": 0.15,
+          "source": "Mason, Treu, Dijkstra et al. 2018, doi:10.3847/1538-4357/aab0a7, arXiv:1709.05356",
+          "model": 0.2174807033804289,
+          "tanh_at_planck_tau": 0.03613496093347035,
+          "pull": -2.4834619774638074
+        },
+        {
+          "z": 7.0,
+          "value": 0.7,
+          "plus": 0.2,
+          "minus": 0.23,
+          "source": "Wang, Davies, Yang et al. 2020, doi:10.3847/1538-4357/ab8c45, arXiv:2004.10877",
+          "model": 0.2174807033804289,
+          "tanh_at_planck_tau": 0.03613496093347035,
+          "pull": -2.0979099853024827
+        },
+        {
+          "z": 7.09,
+          "value": 0.48,
+          "plus": 0.26,
+          "minus": 0.26,
+          "source": "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+          "model": 0.25617394352775713,
+          "tanh_at_planck_tau": 0.050197706330044056,
+          "pull": -0.8608694479701647
+        },
+        {
+          "z": 7.54,
+          "value": 0.6,
+          "plus": 0.2,
+          "minus": 0.23,
+          "source": "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+          "model": 0.425423543048284,
+          "tanh_at_planck_tau": 0.23241389404247093,
+          "pull": -0.7590280737031129
+        },
+        {
+          "z": 7.08,
+          "value": 0.4,
+          "plus": 0.21,
+          "minus": 0.19,
+          "source": "Greig, Mesinger, Haiman & Simcoe 2017, doi:10.1093/mnras/stw3351, arXiv:1606.00441",
+          "model": 0.25196009597639235,
+          "tanh_at_planck_tau": 0.04840504106572907,
+          "pull": -0.7791573895979351
+        },
+        {
+          "z": 7.54,
+          "value": 0.21,
+          "plus": 0.17,
+          "minus": 0.19,
+          "source": "Greig, Mesinger & Banados 2019, doi:10.1093/mnras/stz230, arXiv:1807.01593",
+          "model": 0.425423543048284,
+          "tanh_at_planck_tau": 0.23241389404247093,
+          "pull": 1.2671973120487294
+        }
+      ],
+      "chi2": {
+        "A": {
+          "model": 11.88602952305822,
+          "tanh_at_planck_tau": 27.252133284464392,
+          "n": 6
+        },
+        "B": {
+          "model": 12.7816849653689,
+          "tanh_at_planck_tau": 25.40692902463929,
+          "n": 6
+        }
+      }
+    },
+    "escape_fraction_at": {
+      "3": 0.0940264908690731,
+      "5": 0.17513166487129672,
+      "6": 0.22184897338396325,
+      "7": 0.27227886219340863,
+      "8": 0.32619637037502625,
+      "10": 0.44377493665895124
+    },
+    "fit": {
+      "f6": 0.22184897338396325,
+      "kappa": 1.5339458043793908,
+      "chi2": 6.160978866444106,
+      "terms": {
+        "tau": 0.06058702773378436,
+        "tau2": 0.3993933323497332,
+        "emissivity": 5.7615855340943725,
+        "gaikwad": 9.414105533329646,
+        "neutral_A": 11.886099128153393,
+        "neutral_B": 12.78168495992039,
+        "f_esc": {
+          "3": 0.0940264908690731,
+          "5": 0.17513166487129672,
+          "6": 0.22184897338396325,
+          "8": 0.32619637037502625
+        }
+      },
+      "grid_points_within_2p30": 92,
+      "ranges": {
+        "tau": [
+          0.05212710691932641,
+          0.073156930740794
+        ],
+        "f_esc_3": [
+          0.0007220103376142065,
+          0.18988076626890935
+        ],
+        "f_esc_5": [
+          0.09367819722461707,
+          0.2697443073402834
+        ],
+        "f_esc_6": [
+          0.14962356560944334,
+          1.0
+        ],
+        "f_esc_8": [
+          0.20163793202355632,
+          1.0
+        ],
+        "kappa": [
+          0.5,
+          12.0
+        ]
+      },
+      "fitted_to": [
+        "Planck tau",
+        "BeckerBolton2013",
+        "Becker2021"
+      ]
+    }
+  },
+  "fit_evolving_joint": {
+    "label": "f_esc(z) fitted to Planck tau, BeckerBolton2013, Becker2021, neutral fractions, set A",
+    "summary": {
+      "solver": "immortalis.ionizing_sources/1.0.0",
+      "sources": {
+        "escape_fraction": 0.17551801255278865,
+        "escape_slope": 0.7425623940986568,
+        "escape_pivot": 6.0,
+        "log_xi_ion": 25.2,
+        "m_lim": -13.0,
+        "galaxy_z_max": null,
+        "galaxies": true,
+        "quasars": "kulkarni2019_m18",
+        "quasar_alpha": 1.7
+      },
+      "helium_fraction": 0.24541487035598883,
+      "chi": 0.0818928878347858,
+      "clumping": 3.0,
+      "temperature": 20000.0,
+      "z_start": 20.0,
+      "step": 0.01,
+      "z_HII_half": 7.009952680108555,
+      "z_HII_0p9": 6.085964992669966,
+      "z_HII_full": 5.919031075946153,
+      "z_HeIII_half": 4.030302832353435,
+      "z_HeIII_full": 3.63403938277278,
+      "Q_HeIII_at_HII_full": 0.00900733903198533,
+      "tau": 0.05293084978501739,
+      "tau_helium_share": 0.10551479646618123,
+      "events": {
+        "HII_full": [
+          5.919031075946153
+        ],
+        "HeIII_full": [
+          3.63403938277278
+        ],
+        "HII_released": [],
+        "HeIII_released": []
+      },
+      "planck_pull": -0.4463591852088174
+    },
+    "table": [
+      {
+        "z": 0.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 3.387442880371043e+49,
+        "n_dot_quasars": 8.578968826313632e+48,
+        "rho_uv": 5.165213911427157e+25
+      },
+      {
+        "z": 1.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.5592614098756913e+50,
+        "n_dot_quasars": 3.4703399157484112e+50,
+        "rho_uv": 1.4210249644452804e+26
+      },
+      {
+        "z": 2.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 5.336283486879474e+50,
+        "n_dot_quasars": 1.1358140670009196e+51,
+        "rho_uv": 3.598843184826205e+26
+      },
+      {
+        "z": 2.4,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 8.333840437922916e+50,
+        "n_dot_quasars": 1.2773271616439897e+51,
+        "rho_uv": 5.1215952647065725e+26
+      },
+      {
+        "z": 3.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 9.184729701563546e+50,
+        "n_dot_quasars": 1.147118525473795e+51,
+        "rho_uv": 5.002828354360538e+26
+      },
+      {
+        "z": 3.2,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 9.221367940158907e+50,
+        "n_dot_quasars": 1.0345800804305496e+51,
+        "rho_uv": 4.844067621531226e+26
+      },
+      {
+        "z": 3.5,
+        "Q_HII": 1.0,
+        "Q_HeIII": 1.0,
+        "x_e": 1.1637857756695715,
+        "clumping": 3.0,
+        "n_dot_galaxies": 9.204522847796179e+50,
+        "n_dot_quasars": 8.366545253635749e+50,
+        "rho_uv": 4.593741610026262e+26
+      },
+      {
+        "z": 4.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.5284706649918289,
+        "x_e": 1.1251708767269362,
+        "clumping": 3.0,
+        "n_dot_galaxies": 9.002044975082993e+50,
+        "n_dot_quasars": 5.1093181718026084e+50,
+        "rho_uv": 4.154594767516418e+26
+      },
+      {
+        "z": 4.75,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.12146274384284378,
+        "x_e": 1.091839822692413,
+        "clumping": 3.0,
+        "n_dot_galaxies": 8.362534185273973e+50,
+        "n_dot_quasars": 1.8577749511476927e+50,
+        "rho_uv": 3.478992270930471e+26
+      },
+      {
+        "z": 5.0,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.07150210922416152,
+        "x_e": 1.0877484020454307,
+        "clumping": 3.0,
+        "n_dot_galaxies": 8.080115485423075e+50,
+        "n_dot_quasars": 1.2508917905722653e+50,
+        "rho_uv": 3.256927144568956e+26
+      },
+      {
+        "z": 5.5,
+        "Q_HII": 1.0,
+        "Q_HeIII": 0.02365906367522906,
+        "x_e": 1.0838303968826173,
+        "clumping": 3.0,
+        "n_dot_galaxies": 7.441851356007763e+50,
+        "n_dot_quasars": 5.296756151805062e+49,
+        "rho_uv": 2.8265614665165225e+26
+      },
+      {
+        "z": 6.0,
+        "Q_HII": 0.9501680076632477,
+        "Q_HeIII": 0.007448419130049207,
+        "x_e": 1.0285899822913795,
+        "clumping": 3.0,
+        "n_dot_galaxies": 6.737251091100322e+50,
+        "n_dot_quasars": 2.0827921316675697e+49,
+        "rho_uv": 2.4219269553650214e+26
+      },
+      {
+        "z": 6.5,
+        "Q_HII": 0.692707725685193,
+        "Q_HeIII": 0.0022556981696027294,
+        "x_e": 0.7496202874042125,
+        "clumping": 3.0,
+        "n_dot_galaxies": 6.000287548487796e+50,
+        "n_dot_quasars": 7.72706054648525e+48,
+        "rho_uv": 2.049277670330813e+26
+      },
+      {
+        "z": 7.0,
+        "Q_HII": 0.5032193417605803,
+        "Q_HeIII": 0.0006623165299896558,
+        "x_e": 0.5444836658849758,
+        "clumping": 3.0,
+        "n_dot_galaxies": 5.25970100179736e+50,
+        "n_dot_quasars": 2.7359113879308693e+48,
+        "rho_uv": 1.7122876524496037e+26
+      },
+      {
+        "z": 7.5,
+        "Q_HII": 0.36327454316741664,
+        "Q_HeIII": 0.00018960579294119418,
+        "x_e": 0.39303967195019307,
+        "clumping": 3.0,
+        "n_dot_galaxies": 4.538764633344276e+50,
+        "n_dot_quasars": 9.321714488384847e+47,
+        "rho_uv": 1.4125455157260635e+26
+      },
+      {
+        "z": 8.0,
+        "Q_HII": 0.2601351525396599,
+        "Q_HeIII": 5.3136669231712535e-05,
+        "x_e": 0.2814427229237685,
+        "clumping": 3.0,
+        "n_dot_galaxies": 3.855503534551751e+50,
+        "n_dot_quasars": 3.074750774506293e+47,
+        "rho_uv": 1.1500397047307781e+26
+      },
+      {
+        "z": 9.0,
+        "Q_HII": 0.12950205418112176,
+        "Q_HeIII": 3.959436223021121e-06,
+        "x_e": 0.14010767562821722,
+        "clumping": 3.0,
+        "n_dot_galaxies": 2.6506385294750223e+50,
+        "n_dot_quasars": 3.087179078443248e+46,
+        "rho_uv": 7.311465645183561e+25
+      },
+      {
+        "z": 10.0,
+        "Q_HII": 0.06151584496759056,
+        "Q_HeIII": 2.7862050411826207e-07,
+        "x_e": 0.06655357797662122,
+        "clumping": 3.0,
+        "n_dot_galaxies": 1.7026947330425425e+50,
+        "n_dot_quasars": 2.840277899169089e+45,
+        "rho_uv": 4.375765888313739e+25
+      },
+      {
+        "z": 12.0,
+        "Q_HII": 0.011691699515578281,
+        "Q_HeIII": 1.2093211163093517e-09,
+        "x_e": 0.012649166651640351,
+        "clumping": 3.0,
+        "n_dot_galaxies": 5.616595959994325e+49,
+        "n_dot_quasars": 1.9671289028817863e+43,
+        "rho_uv": 1.275020219368047e+25
+      },
+      {
+        "z": 15.0,
+        "Q_HII": 0.0005759352663063324,
+        "Q_HeIII": 2.7218430278582416e-13,
+        "x_e": 0.0006231002684923444,
+        "clumping": 3.0,
+        "n_dot_galaxies": 5.672680253808758e+48,
+        "n_dot_quasars": 7.890965201982421e+39,
+        "rho_uv": 1.103749243581529e+24
+      }
+    ],
+    "emissivity": {
+      "BeckerBolton2013": {
+        "source": "Becker & Bolton 2013, MNRAS 436, 1023, doi:10.1093/mnras/stt1610, arXiv:1307.2259, table 'Results and error budget for log epsilon_912 and log N_ion': nominal values (gamma = 1.4, source spectrum alpha = 2) with the total error",
+        "method": "hydrogen photoionization rate from the Lyman-alpha forest opacity, with the measured opacity of Lyman-limit systems",
+        "rows": [
+          {
+            "z": 2.4,
+            "log": -0.046,
+            "plus": 0.444,
+            "minus": 0.372,
+            "model_log": 0.3244288157494582,
+            "galaxies": 0.8333840437922916,
+            "quasars": 1.2773271616439896,
+            "pull": 0.8342991345708518
+          },
+          {
+            "z": 3.2,
+            "log": -0.211,
+            "plus": 0.445,
+            "minus": 0.352,
+            "model_log": 0.2915279903177065,
+            "galaxies": 0.9221367940158907,
+            "quasars": 1.0345800804305496,
+            "pull": 1.129276382736419
+          },
+          {
+            "z": 4.0,
+            "log": -0.139,
+            "plus": 0.451,
+            "minus": 0.346,
+            "model_log": 0.14956896829551014,
+            "galaxies": 0.9002044975082993,
+            "quasars": 0.5109318171802608,
+            "pull": 0.6398425017638806
+          },
+          {
+            "z": 4.75,
+            "log": -0.014,
+            "plus": 0.454,
+            "minus": 0.355,
+            "model_log": 0.009464032218617812,
+            "galaxies": 0.8362534185273973,
+            "quasars": 0.18577749511476926,
+            "pull": 0.051682890349378445
+          }
+        ],
+        "n": 4,
+        "chi2": 2.3833897427702504,
+        "mean_log_ratio": 0.2962474516453232
+      },
+      "Becker2021": {
+        "source": "Becker, D'Aloisio, Christenson et al. 2021, MNRAS 508, 1853, doi:10.1093/mnras/stab2696, arXiv:2103.16610, Sect. 'Ionizing emissivity', 68% intervals",
+        "method": "measured mean free path and photoionization rate, local-source approximation, alpha_s = 2",
+        "rows": [
+          {
+            "z": 5.1,
+            "log": 0.0,
+            "plus": 0.16,
+            "minus": 0.17,
+            "model_log": -0.04478532235010483,
+            "galaxies": 0.7959558152255913,
+            "quasars": 0.10606109138153945,
+            "pull": -0.26344307264767547
+          },
+          {
+            "z": 6.0,
+            "log": 0.54,
+            "plus": 0.43,
+            "minus": 0.31,
+            "model_log": -0.15829458946207964,
+            "galaxies": 0.6737251091100322,
+            "quasars": 0.0208279213166757,
+            "pull": -2.2525631918131603
+          }
+        ],
+        "n": 2,
+        "chi2": 5.14344318563754,
+        "mean_log_ratio": -0.37153995590609223
+      },
+      "Gaikwad2023": {
+        "source": "Gaikwad, Haehnelt, Davies et al. 2023, arXiv:2304.02038, table of measurements (n_dot with total 1 sigma uncertainty, which includes alpha_s = 2.0 +/- 0.6)",
+        "method": "Lyman-alpha opacity fluctuations of 67 quasar spectra against simulations",
+        "rows": [
+          {
+            "z": 4.9,
+            "log": -0.22184874961635637,
+            "plus": 0.17801718009171963,
+            "minus": 0.23160858690551267,
+            "model_log": -0.014742869249175795,
+            "galaxies": 0.8196499235276845,
+            "quasars": 0.1469730901487416,
+            "pull": 1.1634038931549955
+          },
+          {
+            "z": 5.0,
+            "log": -0.24949160514865382,
+            "plus": 0.21091269921510206,
+            "minus": 0.199058396878471,
+            "model_log": -0.030071471924001152,
+            "galaxies": 0.8080115485423075,
+            "quasars": 0.12508917905722652,
+            "pull": 1.0403362815098876
+          },
+          {
+            "z": 5.1,
+            "log": -0.2118316288588323,
+            "plus": 0.24885950861460726,
+            "minus": 0.21067657130394238,
+            "model_log": -0.04478532235010483,
+            "galaxies": 0.7959558152255913,
+            "quasars": 0.10606109138153945,
+            "pull": 0.671247433697305
+          },
+          {
+            "z": 5.2,
+            "log": -0.1752235375244543,
+            "plus": 0.22791747944942214,
+            "minus": 0.19130800689595912,
+            "model_log": -0.05892693559979923,
+            "galaxies": 0.7835141306724901,
+            "quasars": 0.08960411615346446,
+            "pull": 0.5102574940965106
+          },
+          {
+            "z": 5.3,
+            "log": -0.204815410317576,
+            "plus": 0.22393170076464877,
+            "minus": 0.16577499057970507,
+            "model_log": -0.07254753081649026,
+            "galaxies": 0.7707180566320742,
+            "quasars": 0.07544190018902781,
+            "pull": 0.5906617019807244
+          },
+          {
+            "z": 5.4,
+            "log": -0.18842499412940664,
+            "plus": 0.2337479729160641,
+            "minus": 0.18523463849555097,
+            "model_log": -0.08570443970899404,
+            "galaxies": 0.7575984022484857,
+            "quasars": 0.06331162457314085,
+            "pull": 0.43945003303749813
+          },
+          {
+            "z": 5.5,
+            "log": -0.23136189875238555,
+            "plus": 0.23309561156138608,
+            "minus": 0.12716399074351498,
+            "model_log": -0.09845848015441447,
+            "galaxies": 0.7441851356007764,
+            "quasars": 0.05296756151805062,
+            "pull": 0.5701669701446557
+          },
+          {
+            "z": 5.6,
+            "log": -0.1765257708296989,
+            "plus": 0.20509702352223652,
+            "minus": 0.17511421818936945,
+            "model_log": -0.11087122948112507,
+            "galaxies": 0.7305081944858204,
+            "quasars": 0.04418326921869803,
+            "pull": 0.32011454979236004
+          },
+          {
+            "z": 5.7,
+            "log": -0.20273245916928356,
+            "plus": 0.18815893325228528,
+            "minus": 0.11422050259186689,
+            "model_log": -0.12300398754535434,
+            "galaxies": 0.7165959740756991,
+            "quasars": 0.036752672633251646,
+            "pull": 0.4237293985772577
+          },
+          {
+            "z": 5.8,
+            "log": -0.21538270736712464,
+            "plus": 0.22779808212955754,
+            "minus": 0.11437143955875137,
+            "model_log": -0.13491558655567587,
+            "galaxies": 0.7024767049847906,
+            "quasars": 0.030490280471045773,
+            "pull": 0.353238798409567
+          },
+          {
+            "z": 5.9,
+            "log": -0.19791074211826729,
+            "plus": 0.1878053058370404,
+            "minus": 0.17166138285670882,
+            "model_log": -0.14666177991317783,
+            "galaxies": 0.6881776620820956,
+            "quasars": 0.025230740333579787,
+            "pull": 0.2728834628855398
+          },
+          {
+            "z": 6.0,
+            "log": -0.15428198203334137,
+            "plus": 0.17876764973250825,
+            "minus": 0.13814784186872225,
+            "model_log": -0.15829458946207964,
+            "galaxies": 0.6737251091100322,
+            "quasars": 0.0208279213166757,
+            "pull": -0.0290457481959894
+          }
+        ],
+        "n": 12,
+        "chi2": 4.495938593042163,
+        "mean_log_ratio": 0.11257060525874901
+      }
+    },
+    "neutral_fraction": {
+      "rows": [
+        {
+          "z": 5.6,
+          "value": 0.04,
+          "plus": 0.05,
+          "minus": null,
+          "source": "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+          "model": 0.0,
+          "tanh_at_planck_tau": 0.0002316000772412119,
+          "within_limit": true
+        },
+        {
+          "z": 5.9,
+          "value": 0.06,
+          "plus": 0.05,
+          "minus": null,
+          "source": "McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375",
+          "model": 0.0,
+          "tanh_at_planck_tau": 0.0006605544228786009,
+          "within_limit": true
+        },
+        {
+          "z": 7.0,
+          "value": 0.59,
+          "plus": 0.11,
+          "minus": 0.15,
+          "source": "Mason, Treu, Dijkstra et al. 2018, doi:10.3847/1538-4357/aab0a7, arXiv:1709.05356",
+          "model": 0.49678065823941975,
+          "tanh_at_planck_tau": 0.03613496093347035,
+          "pull": -0.6214622784038681
+        },
+        {
+          "z": 7.0,
+          "value": 0.7,
+          "plus": 0.2,
+          "minus": 0.23,
+          "source": "Wang, Davies, Yang et al. 2020, doi:10.3847/1538-4357/ab8c45, arXiv:2004.10877",
+          "model": 0.49678065823941975,
+          "tanh_at_planck_tau": 0.03613496093347035,
+          "pull": -0.8835623554807834
+        },
+        {
+          "z": 7.09,
+          "value": 0.48,
+          "plus": 0.26,
+          "minus": 0.26,
+          "source": "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+          "model": 0.5251995104708009,
+          "tanh_at_planck_tau": 0.050197706330044056,
+          "pull": 0.17384427104154213
+        },
+        {
+          "z": 7.54,
+          "value": 0.6,
+          "plus": 0.2,
+          "minus": 0.23,
+          "source": "Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066",
+          "model": 0.6461899869665386,
+          "tanh_at_planck_tau": 0.23241389404247093,
+          "pull": 0.23094993483269322
+        },
+        {
+          "z": 7.08,
+          "value": 0.4,
+          "plus": 0.21,
+          "minus": 0.19,
+          "source": "Greig, Mesinger, Haiman & Simcoe 2017, doi:10.1093/mnras/stw3351, arXiv:1606.00441",
+          "model": 0.5221177861158133,
+          "tanh_at_planck_tau": 0.04840504106572907,
+          "pull": 0.5815132672181583
+        },
+        {
+          "z": 7.54,
+          "value": 0.21,
+          "plus": 0.17,
+          "minus": 0.19,
+          "source": "Greig, Mesinger & Banados 2019, doi:10.1093/mnras/stz230, arXiv:1807.01593",
+          "model": 0.6461899869665386,
+          "tanh_at_planck_tau": 0.23241389404247093,
+          "pull": 2.5658234527443446
+        }
+      ],
+      "chi2": {
+        "A": {
+          "model": 1.2504575024748679,
+          "tanh_at_planck_tau": 27.252133284464392,
+          "n": 6
+        },
+        "B": {
+          "model": 8.088505470105325,
+          "tanh_at_planck_tau": 25.40692902463929,
+          "n": 6
+        }
+      }
+    },
+    "escape_fraction_at": {
+      "3": 0.11583792710408992,
+      "5": 0.15653430314759376,
+      "6": 0.17551801255278865,
+      "7": 0.19381363710158242,
+      "8": 0.2115281987037357,
+      "10": 0.24551764757116443
+    },
+    "fit": {
+      "f6": 0.17551801255278865,
+      "kappa": 0.7425623940986568,
+      "chi2": 8.97649228533078,
+      "terms": {
+        "tau": 0.05293102657890443,
+        "tau2": 0.1992142936641567,
+        "emissivity": 7.526832928407791,
+        "gaikwad": 4.495938593042162,
+        "neutral_A": 1.2504450632588315,
+        "neutral_B": 8.088505470861582,
+        "f_esc": {
+          "3": 0.11583792710408992,
+          "5": 0.15653430314759376,
+          "6": 0.17551801255278865,
+          "8": 0.2115281987037357
+        }
+      },
+      "grid_points_within_2p30": 8,
+      "ranges": {
+        "tau": [
+          0.050310157382720155,
+          0.05677394875229392
+        ],
+        "f_esc_3": [
+          0.0646313052860969,
+          0.21134890398366465
+        ],
+        "f_esc_5": [
+          0.1187352895207369,
+          0.21134890398366465
+        ],
+        "f_esc_6": [
+          0.14962356560944334,
+          0.21134890398366465
+        ],
+        "f_esc_8": [
+          0.1778279410038923,
+          0.25924876974457245
+        ],
+        "kappa": [
+          0.0,
+          1.5
+        ]
+      },
+      "fitted_to": [
+        "Planck tau",
+        "BeckerBolton2013",
+        "Becker2021",
+        "neutral fractions, set A"
+      ]
+    }
+  },
+  "sensitivity": {
+    "m_lim_-17": {
+      "tau": 0.04349640826356483,
+      "d_tau": -0.012603591736419763,
+      "z_HII_half": 6.145263023579272,
+      "z_HII_full": 5.406338996616151,
+      "z_HeIII_full": 3.6340393827727446,
+      "n_dot_6": 0.5767249815294087,
+      "n_dot_3": 2.865981207001869
+    },
+    "m_lim_-15": {
+      "tau": 0.04944387228833168,
+      "d_tau": -0.006656127711652915,
+      "z_HII_half": 6.749476455634297,
+      "z_HII_full": 5.916923608047212,
+      "z_HeIII_full": 3.6340393827727757,
+      "n_dot_6": 0.8445587300080273,
+      "n_dot_3": 3.1892139937345982
+    },
+    "m_lim_-10": {
+      "tau": 0.0722813158662921,
+      "d_tau": 0.016181315866307514,
+      "z_HII_half": 8.827023241987243,
+      "z_HII_full": 7.485145016343523,
+      "z_HeIII_full": 3.6340393827727833,
+      "n_dot_6": 1.4034186970710856,
+      "n_dot_3": 3.4487153493236233
+    },
+    "clumping_shull2012": {
+      "tau": 0.05742211540668382,
+      "d_tau": 0.0013221154066992286,
+      "z_HII_half": 7.514057849045297,
+      "z_HII_full": 6.531082957857658,
+      "z_HeIII_full": 3.588151186233199,
+      "n_dot_6": 1.0865670280868245,
+      "n_dot_3": 3.348551483594121
+    },
+    "clumping_finlator2012": {
+      "tau": 0.05696886718418193,
+      "d_tau": 0.0008688671841973403,
+      "z_HII_half": 7.464012937628942,
+      "z_HII_full": 6.4682765901988475,
+      "z_HeIII_full": 3.5403812718791405,
+      "n_dot_6": 1.0865670280868245,
+      "n_dot_3": 3.348551483594121
+    },
+    "clumping_5": {
+      "tau": 0.054224407379719994,
+      "d_tau": -0.001875592620264599,
+      "z_HII_half": 7.190183724914242,
+      "z_HII_full": 6.2296380271670655,
+      "z_HeIII_full": 3.4950253558284996,
+      "n_dot_6": 1.0865670280868245,
+      "n_dot_3": 3.348551483594121
+    },
+    "temperature_1e4": {
+      "tau": 0.053873965184519625,
+      "d_tau": -0.002226034815464968,
+      "z_HII_half": 7.153476005607934,
+      "z_HII_full": 6.193126395854584,
+      "z_HeIII_full": 3.4888195727905362,
+      "n_dot_6": 1.0865670280868245,
+      "n_dot_3": 3.348551483594121
+    },
+    "quasars_brighter_than_-21": {
+      "tau": 0.05589740126203446,
+      "d_tau": -0.00020259873795012984,
+      "z_HII_half": 7.380064109786637,
+      "z_HII_full": 6.418668856412656,
+      "z_HeIII_full": 3.250924108446661,
+      "n_dot_6": 1.0783333755032516,
+      "n_dot_3": 2.9150169325415893
+    },
+    "no_quasars": {
+      "tau": 0.05438050628762475,
+      "d_tau": -0.0017194937123598403,
+      "z_HII_half": 7.379351684385763,
+      "z_HII_full": 6.41553957998646,
+      "z_HeIII_full": null,
+      "n_dot_6": 1.0657391067701487,
+      "n_dot_3": 2.201432958120326
+    },
+    "no_galaxies_above_z10": {
+      "tau": 0.053587586933462106,
+      "d_tau": -0.002512413066522487,
+      "z_HII_half": 7.285335021005657,
+      "z_HII_full": 6.378747865365026,
+      "z_HeIII_full": 3.6340393827727824,
+      "n_dot_6": 1.0865670280868245,
+      "n_dot_3": 3.348551483594121
+    },
+    "z_start_30": {
+      "tau": 0.05610002791486526,
+      "d_tau": 2.7914880663948427e-08,
+      "z_HII_half": 7.380145820741904,
+      "z_HII_full": 6.419882084590438,
+      "z_HeIII_full": 3.6340393827727837,
+      "n_dot_6": 1.0865670280868245,
+      "n_dot_3": 3.348551483594121
+    },
+    "note": "Each case changes one setting of the tau-fitted constant escape fraction model. xi_ion and f_esc enter only as their product."
+  },
+  "numerics": {
+    "step_halved": {
+      "tau": -9.465319809054407e-07,
+      "z_HII_full": -4.516387264175137e-12,
+      "z_HeIII_full": -9.863221350769891e-11,
+      "max_dQ": 3.1512570330960443e-12
+    },
+    "scipy_lsoda": {
+      "HII": {
+        "z_full_scipy": 5.9645600881211545,
+        "z_full_ours": 5.964560090398763,
+        "max_abs_Q": 7.404663548982171e-10,
+        "points": 33
+      },
+      "HeIII": {
+        "z_full_scipy": 3.6340393826837247,
+        "z_full_ours": 3.634039382772776,
+        "max_abs_Q": 1.423509088382957e-10,
+        "points": 42
+      }
+    },
+    "tau_quad": {
+      "relative": 4.0735445239192813e-08
+    },
+    "upper_gamma_max_relative": 7.816192137966027e-12
+  }
+}
