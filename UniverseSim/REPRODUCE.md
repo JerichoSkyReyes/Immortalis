@@ -10,9 +10,9 @@ Use a separate Python environment. The recorded Windows run used 64-bit CPython 
     python -m validation.verify_release
     python -m unittest discover -s tests -t .
 
-The [numerical verifier](validation/verify_release.py) checks the HTML digest, the compact RAMSES allocation control, CLASS transfers, the pilot, spectral and volume comparisons, plane collapse, entropy controls and cold-volume sensitivity. It recomputes decisions from reduced measurements. It also recomputes the [recombination solution](RECOMBINATION.md), the [nucleosynthesis solution](BBN.md), the [reionization history](REIONIZATION.md), the [gas temperature after reionization](IGM.md) , [reionization by measured galaxies and quasars](IONIZING_SOURCES.md) and [the ultraviolet background](UV_BACKGROUND.md) with the standard library and checks them against the stored records, Planck 2018 and PRIMAT. It does not integrate the large three-dimensional trajectories again.
+The [numerical verifier](validation/verify_release.py) checks the HTML digest, the compact RAMSES allocation control, CLASS transfers, the pilot, spectral and volume comparisons, plane collapse, entropy controls and cold-volume sensitivity. It recomputes decisions from reduced measurements. It also recomputes the [recombination solution](RECOMBINATION.md), the [nucleosynthesis solution](BBN.md), the [reionization history](REIONIZATION.md), the [gas temperature after reionization](IGM.md), [reionization by measured galaxies and quasars](IONIZING_SOURCES.md) and [the ultraviolet background](UV_BACKGROUND.md) with the standard library and checks them against the stored records, Planck 2018 and PRIMAT. It does not integrate the large three-dimensional trajectories again.
 
-The [force and transport test log](TESTS_FORCE.txt) records 242 passing tests with native kernels enabled. The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [original Windows run](TESTS_85.txt) passed 219 tests with the native library available. The [follow-up log](TESTS_REFINEMENT.txt) records a full 226-test run and an eight-test rerun with one new cell-average check, covering 227 distinct tests. The optional native test skips without that library.
+The [test log of 18 December](TESTS_EARLY.txt) records 375 passing tests on Windows with native kernels enabled. The [force and transport test log](TESTS_FORCE.txt) records the 242 tests before the early-universe solvers. The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [original Windows run](TESTS_85.txt) passed 219 tests with the native library available. The [follow-up log](TESTS_REFINEMENT.txt) records a full 226-test run and an eight-test rerun with one new cell-average check, covering 227 distinct tests. The two optional native tests skip without that library.
 
 To repeat the comparison with the stored pmwd fields, use the following command in a working copy. It rewrites the summary in [runs/lpt_check.json](runs/lpt_check.json).
 
@@ -63,8 +63,11 @@ Run the sections in order and stop on an unexpected error. The reducer records t
     python -m validation.igm_check
     python -m validation.ionizing_sources_check
     python -m validation.uv_background_check
+    python -m validation.early_view
     python -m validation.parity $lib --reference
     python -m validation.spectral --native $lib
+
+The last of the early-universe commands, `validation.early_view`, rebuilds [the viewer](runs/EarlyUniverse.html) and [its data files](runs/early_universe/README.md) from the records above and the solvers. It takes about a minute. `--check` recomputes and compares without writing.
 
 ## Run the 160 comoving Mpc volumes
 

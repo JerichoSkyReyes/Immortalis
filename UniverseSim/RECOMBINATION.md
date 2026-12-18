@@ -1,5 +1,7 @@
 # Recombination and the starting gas temperature
 
+[See it drawn](runs/EarlyUniverse.html) · [Plain-language guide](../GUIDE.md#what-the-early-universe-results-mean) · [Data files](runs/early_universe/README.md)
+
 Until 17 December 2026 the engine took two numbers about the early universe from outside: the redshift of last scattering, z\*, and the end of baryon drag, z_drag, came from Planck, and the gas temperature and electron fraction that start the volume runs at redshift 19 came from CAMB. [immortalis/recombination.py](immortalis/recombination.py) now computes them. It uses only the Python standard library, like the background solver, and takes the expansion rate from that solver.
 
 ## What is computed

@@ -10,6 +10,8 @@ from check_start import PAGES, SITE
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = "WorldSim/outputs/"
+EARLY = "UniverseSim/runs/early_universe/"
+DOWNLOADS = {"report": (WORLD, 35), "earlyuniverse": (EARLY, 16)}
 
 
 def routes():
@@ -76,14 +78,15 @@ def check(browser, mobile, standalone):
                 tab.go_back()
                 tab.wait_for_url("**#surface")
                 screen.locator('a[href="#crust"]').wait_for()
-            if slug == "report":
+            if slug in DOWNLOADS:
+                folder, count = DOWNLOADS[slug]
                 downloads = screen.locator("a[download]")
-                assert downloads.count() == 35
-                for link in downloads.all():
-                    name = link.get_attribute("download")
+                names = {link.get_attribute("download") for link in downloads.all()}
+                assert len(names) == count, (slug, names)
+                for name in sorted(names):
                     with tab.expect_download() as download:
-                        link.click()
-                    assert download.value.path().read_bytes() == (ROOT / WORLD / name).read_bytes()
+                        downloads.and_(screen.locator(f'[download="{name}"]')).first.click()
+                    assert download.value.path().read_bytes() == (ROOT / folder / name).read_bytes()
             tab.locator("#home").click()
             tab.locator("#launcher").wait_for()
         assert not requests, requests

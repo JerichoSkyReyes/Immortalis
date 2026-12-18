@@ -34,6 +34,7 @@ If the last session ended without a HANDOFF.md entry, rebuild it from `git log`,
 | Path | What it is | Plans and open tasks |
 |---|---|---|
 | [README.md](README.md), [STATUS.md](STATUS.md) | Public overview and the research status table | The "Remaining limit" column of STATUS.md |
+| [GUIDE.md](GUIDE.md) | Plain-language guide to every result, viewer and data file | Update it when a headline number, viewer or command changes |
 | [UniverseSim](UniverseSim/README.md) | Cosmological gravity, particles and gas (8.5 development), checked against RAMSES, CLASS, CAMB, pmwd and JaxPM | [ROADMAP.md](UniverseSim/ROADMAP.md), [OPEN_QUESTIONS.md](UniverseSim/OPEN_QUESTIONS.md) |
 | [WorldSim](WorldSim/README.md) | Earth, the Moon and the lunar south-pole site CR1 (Connecting Ridge). Standard library only. | [TASKS.md](WorldSim/TASKS.md), [project_state.json](WorldSim/project_state.json) |
 | [Exchange](Exchange/README.md) | Compares the two models' units, epochs and source digests. Shares no dynamics. | Its README |
@@ -82,7 +83,7 @@ Read order for each part:
     python tools/verify.py
     python tools/check_start.py
 
-`verify.py` checks the file inventory, the stored evidence and the Exchange pair. `check_start.py` checks START_HERE.html and its links offline.
+`verify.py` checks the file inventory, the stored evidence, the Exchange pair and that the early-universe viewer still matches its records. `check_start.py` checks START_HERE.html and its links offline.
 
 **WorldSim.** Python 3.10 or newer, standard library only. From `WorldSim/`:
 
@@ -90,7 +91,7 @@ Read order for each part:
     python start.py --quick --no-download --no-open
     python start.py
 
-The tests finish in seconds. Without the NASA cache 17 of them skip. The second command rebuilds the summary page offline. The third is the full launcher. It downloads NASA maps and JPL kernels into `WorldSim/data/nasa` (ignored by Git) and takes about 6 minutes on Linux and 12 on the PC. The launcher rewrites outputs, so afterwards run `python tools/update_state.py` and read `git diff` for changes that are only floating-point noise before committing.
+The tests finish in under a minute. Without the NASA cache 17 of them skip. The second command rebuilds the summary page offline. The third is the full launcher. It downloads NASA maps and JPL kernels into `WorldSim/data/nasa` (ignored by Git) and takes about 6 minutes on Linux and 12 on the PC. The launcher rewrites outputs, so afterwards run `python tools/update_state.py` and read `git diff` for changes that are only floating-point noise before committing.
 
 **UniverseSim.** The recorded runs used CPython 3.15 on Windows. The offline checks also work on Linux. From `UniverseSim/`:
 
@@ -98,7 +99,7 @@ The tests finish in seconds. Without the NASA cache 17 of them skip. The second 
     python -m validation.verify_release
     python -m unittest discover -s tests -t .
 
-The native-kernel test skips without that library. Building RAMSES, CLASS and the native kernels and running the large volumes are described in [UniverseSim/REPRODUCE.md](UniverseSim/REPRODUCE.md). Those runs use PowerShell and MSYS2 GCC and need much more CPU time, memory and disk than the offline checks. So far they have run on Jericho's PC.
+The two native-kernel tests skip without that library. After any change to the early-universe solvers or their `runs/*_check.json`, run `python -m validation.early_view` (one minute). It rewrites [runs/early_universe](UniverseSim/runs/early_universe) and [runs/EarlyUniverse.html](UniverseSim/runs/EarlyUniverse.html), and `verify.py` fails until it has run whenever a check record changed. `--check` runs the solvers again and compares without writing, which also catches a solver change that no record shows. Building RAMSES, CLASS and the native kernels and running the large volumes are described in [UniverseSim/REPRODUCE.md](UniverseSim/REPRODUCE.md). Those runs use PowerShell and MSYS2 GCC and need much more CPU time, memory and disk than the offline checks. So far they have run on Jericho's PC.
 
 **Windows.** In a PowerShell window on Jericho's PC, type `py` wherever this file says `python`. There `python` opens the Microsoft Store shortcut instead of Python 3.15. Git is not on PATH either, and `tools/checksums.py` calls `git`, so run this line first in each new window. It adds GitHub Desktop's bundled Git for that window only and changes nothing permanently.
 
@@ -120,7 +121,7 @@ The last command must print "Checked N staged files and the inventory". `checksu
 
 ## Website
 
-The `gh-pages` branch holds only the seven viewers, the report downloads, `index.html` (a copy of START_HERE.html) and `.nojekyll`. `tools/build_site.py` writes exactly that set from the current checkout into a gh-pages worktree and checks the pages and links. From the root of an up-to-date `main`:
+The `gh-pages` branch holds only the eight viewers, the report and early-universe downloads, `index.html` (a copy of START_HERE.html) and `.nojekyll`. `tools/build_site.py` writes exactly that set from the current checkout into a gh-pages worktree and checks the pages and links. From the root of an up-to-date `main`:
 
     git fetch origin gh-pages
     git worktree add -B gh-pages ../Immortalis-site origin/gh-pages

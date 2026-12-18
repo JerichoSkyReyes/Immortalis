@@ -1,5 +1,7 @@
 # The ultraviolet background from measured galaxies and quasars
 
+[See it drawn](runs/EarlyUniverse.html) · [Plain-language guide](../GUIDE.md#what-the-early-universe-results-mean) · [Data files](runs/early_universe/README.md)
+
 [IONIZING_SOURCES.md](IONIZING_SOURCES.md) counts the ionizing photons of the measured galaxies and quasars and follows the volume they ionize. [IGM.md](IGM.md) heats the gas with photoionization rates taken from a published model, Puchwein et al. 2019 (P19). Since 18 December 2026 [immortalis/uv_background.py](immortalis/uv_background.py) computes those rates from the sources instead. It follows their light through a universe that holds intergalactic absorbers and, before reionization ends, neutral gas, and gives the spectrum of the ultraviolet background, the photoionization and photoheating rates of H I, He I and He II, and the mean free paths of ionizing photons. Those rates can drive igm.py in place of P19's table. Like the other early-universe solvers it uses only the Python standard library. The comparisons below are recorded in [runs/uv_background_check.json](runs/uv_background_check.json).
 
 ## What is computed

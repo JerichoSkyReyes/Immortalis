@@ -1,0 +1,895 @@
+"""Build the early-universe data files and the EarlyUniverse.html viewer.
+
+The six early-universe checks store their evidence at 17 to 58 redshifts each.
+This script runs the same solvers on fine grids and writes
+
+  runs/early_universe/data.json   every curve, measurement and comparison
+  runs/early_universe/*.csv       the same tables, one per file
+  runs/early_universe/README.md   what each file and column holds
+  runs/EarlyUniverse.html         the viewer, with data.json embedded
+
+Curves come from the solvers. Measurements, pulls and chi-squared values are
+copied from the stored *_check.json records, so the viewer, the files and the
+reports quote the same numbers. Values are rounded to six significant digits.
+
+    python -m validation.early_view            # rebuild everything, about a minute
+    python -m validation.early_view --check    # recompute and compare, write nothing
+    python -m validation.early_view --page     # rebuild files and page from data.json
+
+Rerun it after any of the six solvers or check records changes. Needs numpy
+(imported by the check modules); the solvers use the standard library only.
+"""
+import argparse
+import csv
+from functools import lru_cache
+from html import escape
+import io
+import json
+import math
+from pathlib import Path
+import re
+import time
+
+from immortalis import igm
+from immortalis.bbn import BBN
+from immortalis.cosmology import Background
+from immortalis.igm import thermal_state
+from immortalis.ionizing_sources import IonizingSources, SourceReionization
+from immortalis.parameters import get_parameters
+from immortalis.recombination import Recombination
+from immortalis.reionization import Reionization
+from immortalis.uv_background import from_sources
+
+FORMAT = "immortalis.early_universe/1"
+TEMPLATE = Path(__file__).with_name("early_view.html.in")
+PAGE = "EarlyUniverse.html"
+FOLDER = "early_universe"
+REPORTS = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/"
+RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background")
+
+KELVIN_PER_MEV = 1.602176634e-13 / 1.380649e-23       # exact, SI 2019
+YEAR_S = 365.25 * 86400.0
+# Two-sided Gaussian probabilities of 2 and 3 sigma.
+P2, P3 = math.erfc(2 / math.sqrt(2)), math.erfc(3 / math.sqrt(2))
+
+
+# ---------------------------------------------------------------------------
+# small helpers
+# ---------------------------------------------------------------------------
+def rnd(v, digits=6):
+    if v is None or isinstance(v, (bool, str, int)):
+        return v
+    v = float(v)
+    if not math.isfinite(v):
+        return None
+    return float(f"{v:.{digits}g}")
+
+
+def steps(*parts):
+    """Grid from (start, stop, step) pieces without float drift, ends included."""
+    out = []
+    for a, b, h in parts:
+        n = round((b - a) / h)
+        out += [round(a + h * i, 6) for i in range(n + 1)]
+    return sorted(set(out))
+
+
+def chi2_tail(chi2, n):
+    """Probability that n independent Gaussian errors give at least chi2."""
+    x = 0.5 * chi2
+    if n % 2 == 0:
+        term, total = 1.0, 1.0
+        for i in range(1, n // 2):
+            term *= x / i
+            total += term
+        return math.exp(-x) * total
+    total = math.erfc(math.sqrt(x))
+    term = math.exp(-x) * math.sqrt(x) / math.gamma(1.5)
+    for i in range(n // 2):
+        total += term
+        term *= x / (i + 1.5)
+    return total
+
+
+def sigma_of(p):
+    """Two-sided Gaussian sigma with tail probability p."""
+    lo, hi = 0.0, 40.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if math.erfc(mid / math.sqrt(2)) > p:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def verdict(p):
+    return "agrees" if p >= P2 else "strained" if p >= P3 else "disagrees"
+
+
+def table(title, about, columns, rows, report):
+    """columns: (key, unit, description); rows: sequences in column order."""
+    keys = [c[0] for c in columns]
+    cols = {k: [] for k in keys}
+    for row in rows:
+        if len(row) != len(keys):
+            raise ValueError(f"Row length in {title}")
+        for k, v in zip(keys, row):
+            cols[k].append(rnd(v))
+    return dict(title=title, about=about, report=report,
+                columns=[dict(key=k, unit=u, about=d) for k, u, d in columns], values=cols)
+
+
+def read_records(out):
+    return {n: json.loads((out / f"{n}_check.json").read_text(encoding="utf8")) for n in RECORDS}
+
+
+# ---------------------------------------------------------------------------
+# curves
+# ---------------------------------------------------------------------------
+class Models:
+    """The solutions behind the stored checks, rebuilt from their settings."""
+
+    def __init__(self, rec):
+        from .ionizing_sources_check import FIDUCIAL
+        r = rec["igm"]
+        p = get_parameters(r["parameter_set"])
+        if any(rec[n]["parameter_set"] != p.name for n in RECORDS):
+            raise ValueError("The check records use different parameter sets")
+        self.p, self.Y = p, r["helium_mass_fraction"]
+        self.bg = Background(p)
+        kw = dict(helium_fraction=self.Y)
+        self.rec = Recombination(self.bg, **kw)
+        self.bbn = BBN(omega_b=p.omega_b, tau_n=rec["bbn"]["tau_n_s"])
+        s = p.sigma["tau_reio"]
+        self.tanh, self.tanh_lo, self.tanh_hi = (
+            Reionization(self.bg, tau=p.tau_reio + d, recombination=self.rec, **kw) for d in (0.0, -s, s))
+        base = IonizingSources(self.bg, **FIDUCIAL)
+        fit = rec["ionizing_sources"]["fit_evolving_joint"]["fit"]
+        joint = base.replace(escape_fraction=fit["f6"], escape_slope=fit["kappa"])
+        self.sources, self.joint = (SourceReionization(x, **kw) for x in (base, joint))
+        self.uv, self.uv_joint = (from_sources(r.src, reionization=r, **kw)
+                                  for r in (self.sources, self.joint))
+
+    @lru_cache(maxsize=None)
+    def age(self, z):
+        # the default 1e-12 is fifty times slower and changes nothing here
+        return self.bg.age(1.0 / (1.0 + z), rtol=1e-9)
+
+    def gas(self, zs, uvb=None):
+        kw = dict(uvb=uvb) if uvb is not None else {}
+        return thermal_state(self.bg, redshifts=zs, helium_fraction=self.Y,
+                             recombination=self.rec, **kw)
+
+
+def nucleosynthesis(m):
+    b = m.bbn
+    n, fine = 180, 8
+    grid = [b.T_START * (b.T_END / b.T_START) ** (i / (n * fine)) for i in range(n * fine + 1)]
+    # every step of n, and all of the finer ones while helium forms
+    grid = [T for i, T in enumerate(grid) if i % fine == 0 or 0.03 < T < 0.12]
+    rows = []
+    for T in grid:
+        T = min(max(T, b.T_END), b.T_START)
+        Y = b.abundances(T)
+        rows.append([b.time(T), T, T * KELVIN_PER_MEV, b.T_nu(T)]
+                    + [Y[s] for s in ("n", "p", "d", "t", "He3", "He4", "Li7", "Be7")])
+    nuclei = (("n", "neutrons"), ("p", "protons"), ("d", "deuterium"), ("t", "tritium"),
+              ("he3", "helium-3"), ("he4", "helium-4"), ("li7", "lithium-7"), ("be7", "beryllium-7"))
+    return table(
+        "Nuclei in the first two weeks",
+        "Number of each nucleus per baryon (proton or neutron, free or bound) as the universe cools from "
+        "10 MeV to 1 keV. Multiply by the mass number for the share of the mass. Tritium decays to helium-3 "
+        "and beryllium-7 turns into lithium-7 later, so the quoted abundances add each pair.",
+        [("time_s", "s", "Time since the start of the expansion"),
+         ("photon_temperature_MeV", "MeV", "Temperature of the light and the plasma"),
+         ("photon_temperature_K", "K", "The same temperature in kelvin"),
+         ("neutrino_temperature_MeV", "MeV", "Effective neutrino temperature")]
+        + [(k, "per baryon", f"Number of {name}") for k, name in nuclei], rows, "BBN.md")
+
+
+def recombination(m):
+    r = m.rec
+    zs = steps((0, 20, 2), (20, 100, 5), (100, 600, 20), (600, 1800, 5), (1800, 3000, 20), (3000, 10000, 200))
+    rows = []
+    for z in zs:
+        s = r.state(z)
+        tau = r.optical_depth(z) if z <= 3000 else None
+        vis = r.dtau_dz(z) * math.exp(-tau) if z <= 3000 else None
+        rows.append([z, m.age(z) / YEAR_S, s["x_H"], s["x_He"], s["x_e"], s["T_m"], s["T_cmb"], tau, vis])
+    return table(
+        "Recombination",
+        "Hydrogen and helium capturing their electrons, for a universe that never forms stars. Below "
+        "redshift 20 use gas_temperature.csv and reionization.csv instead.",
+        [("z", "", "Redshift"), ("age_yr", "yr", "Age of the universe"),
+         ("ionized_hydrogen", "fraction", "Share of hydrogen that is ionized"),
+         ("ionized_helium", "fraction", "Share of helium that has lost at least one electron"),
+         ("electrons_per_hydrogen", "", "Free electrons per hydrogen nucleus, helium's included"),
+         ("gas_temperature_K", "K", "Temperature of the gas"),
+         ("light_temperature_K", "K", "Temperature of the cosmic microwave background"),
+         ("optical_depth", "", "Thomson optical depth from today to z, without reionization; blank above z = 3000"),
+         ("last_scattering_per_z", "per unit redshift",
+          "Chance that a photon seen today last scattered at z; blank above z = 3000")], rows, "RECOMBINATION.md")
+
+
+def reionization(m, zs, gas, gas_src):
+    rows = []
+    for z in zs:
+        g, gs = gas.state(z), gas_src.state(z)
+        rows.append([z, m.age(z) / (1e9 * YEAR_S), m.tanh.x_HI(z), m.tanh_lo.x_HI(z), m.tanh_hi.x_HI(z),
+                     g["x_HI"], m.sources.x_HI(z), m.joint.x_HI(z), gs["x_HI"],
+                     g["x_HeIII"], m.sources.Q_HeIII(z), gs["x_HeIII"]])
+    return table(
+        "Neutral hydrogen and ionized helium",
+        "Share of hydrogen still neutral, and share of helium that has lost both electrons, in each model. "
+        "The tanh and gas-parcel columns are fractions of the gas; the sources columns are fractions of the "
+        "volume.",
+        [("z", "", "Redshift"), ("age_gyr", "Gyr", "Age of the universe in billions of years"),
+         ("neutral_tanh", "fraction", "Planck's tanh shape at Planck's optical depth 0.0561"),
+         ("neutral_tanh_tau_low", "fraction", "The same at 0.0561 - 0.0071"),
+         ("neutral_tanh_tau_high", "fraction", "The same at 0.0561 + 0.0071"),
+         ("neutral_published_uv", "fraction", "Gas parcel in the published Puchwein et al. 2019 ultraviolet background"),
+         ("neutral_sources", "fraction", "Volume not yet ionized by the measured galaxies and quasars, escape fraction 0.2"),
+         ("neutral_sources_fit", "fraction", "The same with an escape fraction fitted to Planck, two emissivity sets and neutral fractions"),
+         ("neutral_sources_uv", "fraction", "Gas parcel in the ultraviolet background computed from those sources (0.2)"),
+         ("helium_published_uv", "fraction", "Doubly ionized helium, gas parcel, published background"),
+         ("helium_sources", "fraction", "Doubly ionized helium by volume, measured sources (0.2)"),
+         ("helium_sources_uv", "fraction", "Doubly ionized helium, gas parcel, computed background (0.2)")],
+        rows, "REIONIZATION.md")
+
+
+def photons(m, zs):
+    rows = []
+    for z in zs:
+        a, b = m.sources.src, m.joint.src
+        rows.append([z, m.age(z) / (1e9 * YEAR_S), a.n_dot_galaxies(z) / 1e51, a.n_dot_quasars(z) / 1e51,
+                     a.n_dot(z) / 1e51, b.n_dot(z) / 1e51, b.escape(z)])
+    unit = "1e51 photons/s/Mpc^3"
+    return table(
+        "Ionizing photons from galaxies and quasars",
+        "Photons above 13.6 eV that reach intergalactic space each second, per comoving cubic megaparsec.",
+        [("z", "", "Redshift"), ("age_gyr", "Gyr", "Age of the universe in billions of years"),
+         ("galaxies", unit, "Galaxies, escape fraction 0.2"), ("quasars", unit, "Quasars"),
+         ("total", unit, "Both"), ("total_fit", unit, "Both, with the fitted escape fraction"),
+         ("escape_fraction_fit", "fraction", "The fitted escape fraction")], rows, "IONIZING_SOURCES.md")
+
+
+def ultraviolet(m, zs):
+    published = {r[0]: r for r in igm.UVB_PUCHWEIN2019}
+    top = max(published)
+    pz = sorted(published)
+
+    def p19(z, k):
+        if z > top:
+            return None
+        i = max(1, next((j for j, v in enumerate(pz) if v >= z), len(pz) - 1))
+        a, b = published[pz[i - 1]], published[pz[i]]
+        w = math.log((1 + z) / (1 + a[0])) / math.log((1 + b[0]) / (1 + a[0]))
+        return math.exp((1 - w) * math.log(a[k]) + w * math.log(b[k]))
+    rows = []
+    for z in zs:
+        a, b = m.uv.rates(z), m.uv_joint.rates(z)
+        la, lb = m.uv.mean_free_path(z), m.uv_joint.mean_free_path(z)
+        rows.append([z, m.age(z) / (1e9 * YEAR_S)]
+                    + [a[k] for k in ("Gamma_HI", "heat_HI", "Gamma_HeI", "heat_HeI", "Gamma_HeII", "heat_HeII")]
+                    + [la["912"], la["228"], b["Gamma_HI"], b["Gamma_HeII"], lb["912"], p19(z, 1), p19(z, 5)])
+    return table(
+        "Ultraviolet background",
+        "How fast the light between galaxies ionizes and heats an atom, and how far that light travels. "
+        "Computed from the measured galaxies and quasars (escape fraction 0.2) unless the name says otherwise.",
+        [("z", "", "Redshift"), ("age_gyr", "Gyr", "Age of the universe in billions of years"),
+         ("gamma_hi", "1/s", "Photoionizations per second per neutral hydrogen atom"),
+         ("heat_hi", "eV/s", "Heating per neutral hydrogen atom"),
+         ("gamma_hei", "1/s", "Photoionizations per second per neutral helium atom"),
+         ("heat_hei", "eV/s", "Heating per neutral helium atom"),
+         ("gamma_heii", "1/s", "Photoionizations per second per singly ionized helium ion"),
+         ("heat_heii", "eV/s", "Heating per singly ionized helium ion"),
+         ("free_path_912_mpc", "proper Mpc", "Mean free path of photons that just ionize hydrogen (912 A)"),
+         ("free_path_228_mpc", "proper Mpc", "Mean free path of photons that just ionize He II (228 A)"),
+         ("gamma_hi_fit", "1/s", "gamma_hi with the fitted escape fraction"),
+         ("gamma_heii_fit", "1/s", "gamma_heii with the fitted escape fraction"),
+         ("free_path_912_fit_mpc", "proper Mpc", "free_path_912_mpc with the fitted escape fraction"),
+         ("gamma_hi_published", "1/s", "Puchwein et al. 2019, Table D1; blank above z = 15.1"),
+         ("gamma_heii_published", "1/s", "Puchwein et al. 2019, Table D1; blank above z = 15.1")],
+        rows, "UV_BACKGROUND.md")
+
+
+def temperature(m, zs, a, b):
+    rows = []
+    for z, ra, rb in zip(zs, a["rows"], b["rows"]):
+        rows.append([z, m.age(z) / (1e9 * YEAR_S), ra["T0"], ra["gamma"], rb["T0"], rb["gamma"],
+                     m.p.T_cmb_K * (1.0 + z)])
+    return table(
+        "Gas temperature after reionization",
+        "Temperature of gas at the average density, and the slope gamma of temperature against density "
+        "(T = T0 times density to the power gamma - 1).",
+        [("z", "", "Redshift"), ("age_gyr", "Gyr", "Age of the universe in billions of years"),
+         ("t0_published_uv_K", "K", "Temperature with the published Puchwein et al. 2019 background"),
+         ("gamma_published_uv", "", "Slope with that background"),
+         ("t0_sources_uv_K", "K", "Temperature with the background computed from measured sources"),
+         ("gamma_sources_uv", "", "Slope with that background"),
+         ("light_temperature_K", "K", "Temperature of the cosmic microwave background")], rows, "IGM.md")
+
+
+def thermal_history(m, gas):
+    """Light and gas temperature from one second to today, joined from three solvers."""
+    b, r = m.bbn, m.rec
+    full = 1.0 + 2.0 * r.fHe
+    rows = []
+    T0 = m.p.T_cmb_K
+    z_end = b.T_END * KELVIN_PER_MEV / T0 - 1.0
+    T1 = 1.0                                             # MeV, just before one second
+    n = 60
+    for i in range(n + 1):
+        T = min(max(T1 * (b.T_END / T1) ** (i / n), b.T_END), T1)
+        K = T * KELVIN_PER_MEV
+        rows.append([b.time(T), None, K, K, None, "nucleosynthesis"])
+    n = 40
+    for i in range(1, n):
+        z = math.exp(math.log1p(z_end) + (math.log1p(1e4) - math.log1p(z_end)) * i / n) - 1.0
+        rows.append([m.age(z), z, T0 * (1 + z), T0 * (1 + z), full, "expansion"])
+    grid = steps((20, 100, 4), (100, 600, 20), (600, 1600, 20), (1600, 3000, 100), (3000, 10000, 500))
+    for z in reversed(grid):
+        s = r.state(z)
+        rows.append([m.age(z), z, s["T_cmb"], s["T_m"], s["x_e"], "recombination"])
+    for z in reversed(steps((0, 16, 0.1), (16, 19.5, 0.5))):
+        s = gas.state(z)
+        rows.append([m.age(z), z, T0 * (1 + z), s["T"], s["x_e"], "gas parcel"])
+    return table(
+        "Temperature of the light and the gas, one second to today",
+        "Joined from the nucleosynthesis solver (to 1 keV), the expansion alone (to z = 10,000), the "
+        "recombination solver (to z = 20) and the gas parcel in the published ultraviolet background.",
+        [("time_s", "s", "Age of the universe"),
+         ("z", "", "Redshift; blank while electrons and positrons still annihilate"),
+         ("light_temperature_K", "K", "Temperature of the light"),
+         ("gas_temperature_K", "K", "Temperature of the ordinary matter, at average density"),
+         ("electrons_per_hydrogen", "", "Free electrons per hydrogen nucleus; blank during nucleosynthesis"),
+         ("from", "", "Solver that gave the row")], rows, "README.md")
+
+
+# ---------------------------------------------------------------------------
+# measurements and comparisons, copied from the stored records
+# ---------------------------------------------------------------------------
+def short(source):
+    """'Hiss, Walther, Hennawi et al. 2018, doi:...' -> 'Hiss et al. 2018'."""
+    m = re.match(r"\s*([^,&]+?)(,| &| et al\.).*?(\d{4})", source)
+    if not m:
+        raise ValueError(f"Unreadable source {source}")
+    names = source[:source.index(m[3])]
+    two = re.match(r"\s*([^,&]+?) & ([^,&]+?) $", names)
+    return f"{two[1]} & {two[2]} {m[3]}" if two else f"{m[1]} et al. {m[3]}"
+
+
+def measurements(rec):
+    light = []
+    d = rec["bbn"]["data"]
+    ten = {"Y_p_bbn": ("helium-4", "share of mass"), "D_H": ("deuterium", "per hydrogen"),
+           "He3_H": ("helium-3", "per hydrogen"), "Li7_H": ("lithium-7", "per hydrogen")}
+    for k, (name, unit) in ten.items():
+        r, o = d[k], d[k]["observed"]
+        s = math.sqrt(sum(r[e] ** 2 for e in ("sigma_tau_n", "sigma_d_rates", "sigma_omega_b")))
+        light.append([name, unit, r["ours"], s, o["value"], o.get("sigma", o.get("sigma_high")),
+                      o.get("sigma", o.get("sigma_low")), bool(o.get("upper_bound")), o["source"]])
+    light = table("Light elements: computed and measured", "Primordial abundances at Planck's baryon density.",
+                  [("element", "", "Nucleus"), ("unit", "", "What the numbers count"),
+                   ("computed", "", "This project's value"), ("computed_error", "", "One sigma from the inputs varied"),
+                   ("measured", "", "Measured value"), ("error_up", "", "One sigma upward"),
+                   ("error_down", "", "One sigma downward"), ("upper_limit", "", "True where only an upper limit is measured"),
+                   ("source", "", "Paper")], light, "BBN.md")
+    scales = []
+    for k, v in rec["recombination"]["planck2018"][rec["recombination"]["parameter_set"]]["values"].items():
+        unit = "Mpc" if k.endswith("Mpc") else "100 x radians" if k == "theta_star_100" else ""
+        scales.append([SCALES[k], unit, v["ours"], v["planck"], v["sigma"], v["pull"], PLANCK])
+    scales = table("Scales of the released light: computed and measured",
+                   "At Planck 2018's mean parameters (TT,TE,EE+lowE+lensing+BAO).",
+                   [("quantity", "", "Scale"), ("unit", "", "Unit of the numbers"), ("computed", "", "This project's value"),
+                    ("measured", "", "Planck 2018's value"), ("error", "", "One sigma"),
+                    ("pull", "sigma", "Computed minus measured, in errors"), ("source", "", "Reference")],
+                   scales, "RECOMBINATION.md")
+    neutral = []
+    for r in rec["reionization"]["neutral_fraction"]["rows"]:
+        neutral.append([r["z"], r["value"], r["plus"], r["minus"], bool(r.get("upper_limit")),
+                        r["fit"].replace(" ", "+"), short(r["source"]), r["method"], r["source"]])
+    neutral = table("Measured neutral hydrogen",
+                    "Sets A and B analyse the same two quasars differently. They are alternatives and are never combined.",
+                    [("z", "", "Redshift"), ("neutral", "fraction", "Neutral share of hydrogen"),
+                     ("error_up", "fraction", "One sigma upward"), ("error_down", "fraction", "One sigma downward; blank for limits"),
+                     ("upper_limit", "", "True for an upper limit"), ("set", "", "Set A, B or both"),
+                     ("paper", "", "Short name"), ("method", "", "How it was measured"), ("source", "", "Reference")],
+                    neutral, "REIONIZATION.md")
+    ph = []
+    for s in rec["ionizing_sources"]["fiducial"]["emissivity"].values():
+        for r in s["rows"]:
+            v = 10 ** r["log"]
+            ph.append([r["z"], v, 10 ** (r["log"] + r["plus"]) - v, v - 10 ** (r["log"] - r["minus"]),
+                       short(s["source"]), s["source"]])
+    err = [("error_up", "same", "One sigma upward"), ("error_down", "same", "One sigma downward"),
+           ("paper", "", "Short name"), ("source", "", "Reference")]
+    ph = table("Measured ionizing photons", "Inferred from the Lyman-alpha forest and the mean free path.",
+               [("z", "", "Redshift"), ("photons", "1e51 photons/s/Mpc^3", "Ionizing photons per comoving volume")] + err,
+               ph, "IONIZING_SOURCES.md")
+    uv = rec["uv_background"]["fiducial"]["data"]
+    ga, fp = [], []
+    for s in uv["Gamma_HI"].values():
+        for r in s["rows"]:
+            if "log_gamma12" in r:
+                v = 10 ** r["log_gamma12"]
+                up, down = 10 ** (r["log_gamma12"] + r["plus"]) - v, v - 10 ** (r["log_gamma12"] - r["minus"])
+            else:
+                v, up, down = r["gamma12"], r["plus"], r["minus"]
+            ga.append([r["z"], v * 1e-12, up * 1e-12, down * 1e-12, short(s["source"]), s["source"]])
+    for s in uv["mean_free_path"].values():
+        for r in s["rows"]:
+            fp.append([r["z"], r["mfp_pmpc"], r.get("plus", r.get("sigma")), r.get("minus", r.get("sigma")),
+                       short(s["source"]), s["source"]])
+    ga = table("Measured photoionization rates", "From the Lyman-alpha forest.",
+               [("z", "", "Redshift"), ("gamma_hi", "1/s", "Photoionizations per second per hydrogen atom")] + err,
+               ga, "UV_BACKGROUND.md")
+    fp = table("Measured mean free paths", "Scaled to this project's expansion rate.",
+               [("z", "", "Redshift"), ("free_path_912_mpc", "proper Mpc", "Mean free path at 912 A")] + err,
+               fp, "UV_BACKGROUND.md")
+    te = []
+    for s in rec["igm"]["temperature_data"].values():
+        for r in s["rows"]:
+            te.append([r["z"], r["T0"], r["T0_plus"], r["T0_minus"], r["gamma"], r["gamma_plus"],
+                       r["gamma_minus"], short(s["source"]), s["method"], s["source"]])
+    te = table("Measured gas temperatures", "From the Lyman-alpha forest, at average density.",
+               [("z", "", "Redshift"), ("t0_K", "K", "Temperature"), ("t0_error_up_K", "K", "One sigma upward"),
+                ("t0_error_down_K", "K", "One sigma downward"), ("gamma", "", "Slope of temperature against density"),
+                ("gamma_error_up", "", "One sigma upward"), ("gamma_error_down", "", "One sigma downward"),
+                ("paper", "", "Short name"), ("method", "", "How it was measured"), ("source", "", "Reference")],
+               te, "IGM.md")
+    return dict(light_elements=light, planck_scales=scales, neutral_fraction_measured=neutral, ionizing_photons_measured=ph,
+                uv_background_measured=ga, free_path_measured=fp, gas_temperature_measured=te)
+
+
+PLANCK = "Planck 2018 VI, Table 2"
+SCALES = dict(z_star="Redshift of last scattering", r_star_Mpc="Sound horizon at last scattering",
+              theta_star_100="Acoustic angle", z_drag="Redshift of baryon drag", r_drag_Mpc="Sound horizon at drag")
+TOPICS = ("First minutes", "Reionization", "Ionizing photons",
+          "Ultraviolet background", "Gas temperature")
+
+
+def times(ratio):
+    return f"{ratio:.2f} times the measured value on average"
+
+
+def comparisons(rec):
+    """The calculations the page draws against every measurement they were not fitted to.
+
+    Left out because they would agree by construction or count one measurement
+    twice: the five scales of the microwave background, which are computed at
+    Planck's own fitted parameters (planck_scales holds them), the baryon
+    density from deuterium, and the optical depths fitted to the neutral
+    fractions."""
+    rows = []
+
+    def add(topic, what, model, against, report, *, pull=None, chi2=None, n=1, limit=None, detail=""):
+        if limit is not None:
+            if not limit:
+                raise ValueError(f"{what} breaks its limit; give it a pull")
+            rows.append([topic, what, model, against, None, None, n, None, "agrees", detail, report])
+            return
+        p = math.erfc(abs(pull) / math.sqrt(2)) if chi2 is None else chi2_tail(chi2, n)
+        rows.append([topic, what, model, against, pull, chi2, n, sigma_of(p), verdict(p), detail, report])
+
+    first, reio, phot, uvb, gast = TOPICS
+    d = rec["bbn"]["data"]
+    names = {"Y_p_bbn": "Helium-4", "D_H": "Deuterium"}
+    for k, name in names.items():
+        add(first, name, "Nucleosynthesis", short(d[k]["observed"]["source"]), "BBN.md", pull=d[k]["pull"])
+    add(first, "Helium-3", "Nucleosynthesis", short(d["He3_H"]["observed"]["source"]), "BBN.md",
+        limit=d["He3_H"]["below_upper_bound"], detail="below the measured upper limit")
+    li = d["Li7_H"]
+    add(first, "Lithium-7", "Nucleosynthesis", short(li["observed"]["source"]), "BBN.md",
+        pull=li["pull_observational_only"], detail=f"{li['ratio_to_observed']:.1f} times the measured value")
+    ig = rec["igm"]
+    so, so_fit = (rec["ionizing_sources"][k] for k in ("fiducial", "fit_evolving_joint"))
+    uv, uv_fit = (rec["uv_background"][k] for k in ("fiducial", "fit_evolving_joint"))
+    pub, src, smooth = "Published background", "Galaxies and quasars", "Planck's smooth curve"
+    fit = "Galaxies and quasars, escape fitted"
+    for s in ("A", "B"):
+        what = f"Neutral hydrogen, set {s}"
+        v = ig["neutral_fraction"]["chi2"][s]
+        add(reio, what, smooth, "Quasar and galaxy spectra", "REIONIZATION.md",
+            chi2=v["tanh_at_planck_tau"], n=v["n"], detail="at Planck's central optical depth, without its error")
+        add(reio, what, pub, "Quasar and galaxy spectra", "IGM.md", chi2=v["model"], n=v["n"])
+        v = so["neutral_fraction"]["chi2"][s]
+        add(reio, what, src, "Quasar and galaxy spectra", "IONIZING_SOURCES.md", chi2=v["model"], n=v["n"])
+    v = so_fit["neutral_fraction"]["chi2"]["B"]          # set A was fitted
+    add(reio, "Neutral hydrogen, set B", fit, "Quasar and galaxy spectra", "IONIZING_SOURCES.md", chi2=v["model"], n=v["n"])
+    add(reio, "Optical depth", pub, PLANCK, "IGM.md", pull=ig["planck2018"]["pull"])
+    add(reio, "Optical depth", src, PLANCK, "IONIZING_SOURCES.md", pull=so["summary"]["planck_pull"])
+    for s in so["emissivity"].values():
+        add(phot, "Ionizing photons", src, short(s["source"]), "IONIZING_SOURCES.md", chi2=s["chi2"], n=s["n"],
+            detail=times(10 ** s["mean_log_ratio"]))
+    for name, s in so_fit["emissivity"].items():
+        if name not in so_fit["fit"]["fitted_to"]:
+            add(phot, "Ionizing photons", fit, short(s["source"]), "IONIZING_SOURCES.md", chi2=s["chi2"], n=s["n"],
+                detail=times(10 ** s["mean_log_ratio"]))
+    for key, what in (("Gamma_HI", "Hydrogen ionization rate"), ("mean_free_path", "Mean free path")):
+        for model, run in ((src, uv), (fit, uv_fit)):
+            for s in run["data"][key].values():
+                add(uvb, what, model, short(s["source"]), "UV_BACKGROUND.md", chi2=s["chi2"], n=s["n"],
+                    detail=times(10 ** s["mean_log10_ratio"]))
+    for model, data, rep in ((pub, ig["temperature_data"], "IGM.md"),
+                             (src, uv["gas"]["temperature_data"], "UV_BACKGROUND.md"),
+                             (fit, uv_fit["gas"]["temperature_data"], "UV_BACKGROUND.md")):
+        for s in data.values():
+            add(gast, "Temperature", model, short(s["source"]), rep, chi2=s["chi2_T0"], n=s["n"],
+                detail=times(s["mean_ratio_T0"]))
+        for s in data.values():
+            add(gast, "Slope with density", model, short(s["source"]), rep, chi2=s["chi2_gamma"], n=s["n"])
+    return table(
+        "Comparisons with measurements",
+        "The calculations drawn on the page against every measurement they were not fitted to, on one scale. A "
+        "chi-squared over n points becomes the number of sigma with the same probability, treating the points as "
+        "independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The "
+        "scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters.",
+        [("topic", "", "Part of the history"), ("quantity", "", "What is compared"), ("model", "", "Which calculation"),
+         ("against", "", "Measurement"), ("pull", "sigma", "Difference in measured errors, where there is one number"),
+         ("chi2", "", "Chi-squared, where there are several points"), ("points", "", "Number of points"),
+         ("sigma", "sigma", "Size of the disagreement on one scale"), ("verdict", "", "agrees, strained or disagrees"),
+         ("detail", "", "Extra number"), ("report", "", "Report with the full comparison")], rows, "README.md")
+
+
+def record_numbers(rec, compared):
+    """Numbers in the page's text that come from the records alone; replay() recomputes them."""
+    r = rec["recombination"]["planck2018"][rec["recombination"]["parameter_set"]]["values"]
+    hyrec = rec["recombination"]["class"]["HyRec"]["ours_minus_class"]["z_star"]
+    ig, so = rec["igm"]["default_solution"]["summary"], rec["ionizing_sources"]["fiducial"]["summary"]
+    ug = rec["uv_background"]["fiducial"]["gas"]["summary"]
+    joint = rec["uv_background"]["fit_evolving_joint"]
+    d = rec["bbn"]["data"]
+    v = compared["values"]["verdict"]
+    uv = rec["uv_background"]["fiducial"]["data"]
+    nf = rec["reionization"]["neutral_fraction"]
+    fits = {k: nf["fits"][k]["fixed_width"] for k in ("A", "B")}
+    planck = rec["reionization"]["planck2018"][rec["reionization"]["parameter_set"]]
+    # same escape fraction, galaxies to M = -17 (counted) against all to -13
+    bright, every = (rec["ionizing_sources"]["sensitivity"][k] for k in ("m_lim_-17", "z_start_30"))
+    late = {r["z"]: r["model"] / r["gamma12"] for r in uv["Gamma_HI"]["Gaikwad2023"]["rows"]}
+    path = {k: {r["z"]: r["model"] / r["mfp_pmpc"] for r in uv["mean_free_path"][k]["rows"]} for k in uv["mean_free_path"]}
+    photon = [10 ** (r["model_log"] - r["log"])
+              for r in rec["ionizing_sources"]["fiducial"]["emissivity"]["BeckerBolton2013"]["rows"]]
+    before = [math.log(q) for z, q in late.items() if z < 6]
+    num = dict(
+        tau_planck=planck["tau"], tau_planck_error=planck["tau_sigma"],
+        helium_percent=100 * d["Y_p_bbn"]["ours"], helium_sigma=abs(d["Y_p_bbn"]["pull"]),
+        deuterium_sigma=abs(d["D_H"]["pull"]), lithium_ratio=d["Li7_H"]["ratio_to_observed"],
+        z_star=r["z_star"]["ours"], hyrec_shift=hyrec, hyrec_sigma=hyrec / r["z_star"]["sigma"],
+        z_re_tanh=planck["z_re"]["ours"], half_ionized_published_z=ig["z_HII_half"],
+        half_ionized_sources_z=so["z_HII_half"], ionized_sources_z=so["z_HII_full"],
+        helium_done_z=ig["z_HeIII_0p99"],
+        peak_hydrogen_K=ig["T_peak_hydrogen"]["T"], peak_hydrogen_z=ig["T_peak_hydrogen"]["z"],
+        peak_helium_K=ig["T_peak_helium"]["T"], peak_helium_z=ig["T_peak_helium"]["z"], gas_today_K=ig["T0"]["0"],
+        peak_helium_sources_K=ug["T_peak_helium"]["T"], peak_helium_sources_z=ug["T_peak_helium"]["z"],
+        tau_published=rec["igm"]["planck2018"]["tau"], tau_sources=so["tau"], tau_sources_sigma=abs(so["planck_pull"]),
+        tau_sources_uv=rec["uv_background"]["fiducial"]["gas"]["planck2018"]["tau"],
+        tau_fit=rec["ionizing_sources"]["fit_evolving_joint"]["summary"]["tau"],
+        tau_fit_uv=joint["gas"]["planck2018"]["tau"],
+        tau_neutral_a=fits["A"]["tau"]["mean"], tau_neutral_a_error=fits["A"]["tau"]["sd"],
+        tau_neutral_b=fits["B"]["tau"]["mean"], tau_neutral_b_error=fits["B"]["tau"]["sd"],
+        neutral_b_fit_chi2=fits["B"]["best_fit"]["chi2"],
+        faint_share_percent=100 * (1 - bright["n_dot_6"] / every["n_dot_6"]),
+        gamma_excess_early=10 ** uv["Gamma_HI"]["BeckerBolton2013"]["mean_log10_ratio"],
+        gamma_excess_late=math.exp(sum(before) / len(before)), gamma_short_z6=1 / late[6.0],
+        photon_excess_low=min(photon), photon_excess_high=max(photon),
+        path_long_5p9=path["Gaikwad2023"][5.9], path_short_z6_low=1 / path["Becker2021"][6.0],
+        path_short_z6_high=1 / path["Gaikwad2023"][6.0],
+        agree=v.count("agrees"), strained=v.count("strained"), disagree=v.count("disagrees"), compared=len(v))
+    return {k: rnd(x) for k, x in num.items()}
+
+
+def key_numbers(rec, m, gas, compared):
+    """Every number the page quotes: those of the records, and those only the solvers give."""
+    tau_cdf = lambda q: _solve(lambda z: 1.0 - math.exp(-m.rec.optical_depth(z)) - q, 800.0, 1500.0)
+    z10, z90 = tau_cdf(0.1), tau_cdf(0.9)
+    held = record_numbers(rec, compared)
+    b = m.bbn
+    z_star = held["z_star"]
+    half = _solve(lambda x: b.abundances(math.exp(x))["He4"] * 4.0 - 0.5 * b.Y_p_bbn,
+                  math.log(0.2), math.log(0.03))
+    z_cold = _solve(lambda z: m.rec.T_m(z) / m.rec.state(z)["T_cmb"] - 0.9, 20.0, 600.0)
+    gyr = lambda z: m.age(z) / (1e9 * YEAR_S)
+    coldest = min(((gas.T(z), z) for z in steps((10, 20, 0.05))))
+    first = b.abundances(_solve(lambda T: b.time(T) - 1.0, 3.0, 0.3))
+    num = dict(
+        age_today_gyr=gyr(0.0), helium_half_s=b.time(math.exp(half)),
+        neutrons_kept_percent=100 * 0.5 * b.Y_p_bbn / (first["n"] + 2 * first["He4"] + first["d"]),
+        z_star_age_yr=m.age(z_star) / YEAR_S, z_star_temperature_K=m.p.T_cmb_K * (1 + z_star),
+        release_start_yr=m.age(z90) / YEAR_S, release_end_yr=m.age(z10) / YEAR_S, release_start_z=z90, release_end_z=z10,
+        gas_cools_z=z_cold, gas_cools_myr=1e3 * gyr(z_cold), gas_coldest_K=coldest[0], gas_coldest_z=coldest[1],
+        gas_coldest_light_K=m.p.T_cmb_K * (1 + coldest[1]),
+        half_ionized_sources_gyr=gyr(held["half_ionized_sources_z"]), peak_helium_gyr=gyr(held["peak_helium_z"]),
+        neutral_z7_tanh_percent=100 * m.tanh.x_HI(7.0), neutral_z7_tanh_high_percent=100 * m.tanh_lo.x_HI(7.0),
+        neutral_z7_sources_percent=100 * m.sources.x_HI(7.0),
+        neutral_z7_published_percent=100 * gas.state(7.0)["x_HI"],
+        free_path_z6_mpc=m.uv.mean_free_path(6.0)["912"])
+    return {**held, **{k: rnd(x) for k, x in num.items()}}
+
+
+def _solve(f, lo, hi):
+    flo = f(lo)
+    if flo * f(hi) > 0:
+        raise ValueError("No crossing in the bracket")
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        fm = f(mid)
+        if flo * fm <= 0:
+            hi = mid
+        else:
+            lo, flo = mid, fm
+    return 0.5 * (lo + hi)
+
+
+# ---------------------------------------------------------------------------
+# build
+# ---------------------------------------------------------------------------
+def compute(out):
+    rec = read_records(out)
+    m = Models(rec)
+    fine = steps((0, 16, 0.05))
+    zt = steps((0, 14, 0.05))
+    a, b = m.gas(zt), m.gas(zt, m.uv.uvb_table())
+    gas, gas_src = a["mean"], b["mean"]
+    tables = dict(
+        thermal_history=thermal_history(m, gas), nucleosynthesis=nucleosynthesis(m),
+        recombination=recombination(m), reionization=reionization(m, fine, gas, gas_src),
+        ionizing_photons=photons(m, steps((0, 15, 0.05))), uv_background=ultraviolet(m, steps((0, 15, 0.05))),
+        gas_temperature=temperature(m, zt, a, b), comparisons=comparisons(rec), **measurements(rec))
+    return dict(format=FORMAT, parameter_set=m.p.name, helium_mass_fraction=m.Y,
+                note="Six significant digits. Built by validation/early_view.py.",
+                numbers=key_numbers(rec, m, gas, tables["comparisons"]), tables=tables)
+
+
+def dump(data):
+    return json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
+def as_csv(t):
+    text = io.StringIO()
+    w = csv.writer(text, lineterminator="\n")
+    keys = [c["key"] for c in t["columns"]]
+    w.writerow(keys)
+    for row in zip(*(t["values"][k] for k in keys)):
+        w.writerow(["" if v is None else str(v).lower() if isinstance(v, bool) else v for v in row])
+    return text.getvalue()
+
+
+def dictionary(data):
+    lines = ["# Early-universe data files", "",
+             "Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by hand. "
+             "Each CSV has one header row and plain numbers with six significant digits. A blank cell means the "
+             "quantity does not exist there. [data.json](data.json) holds the same tables with these descriptions, "
+             "and [EarlyUniverse.html](../EarlyUniverse.html) draws them. [GUIDE.md](../../../GUIDE.md) explains "
+             "the results.", ""]
+    for name, t in data["tables"].items():
+        n = len(next(iter(t["values"].values())))
+        link = f"../../{t['report']}"
+        lines += [f"## [{name}.csv]({name}.csv)", "", f"**{t['title']}**, {n} rows. {t['about']} "
+                  f"Report: [{t['report']}]({link}).", "", "| Column | Unit | Meaning |", "|---|---|---|"]
+        lines += [f"| `{c['key']}` | {c['unit']} | {c['about']} |" for c in t["columns"]]
+        lines.append("")
+    return "\n".join(lines[:-1]) + "\n"
+
+
+def rows_of(t):
+    keys = [c["key"] for c in t["columns"]]
+    return [dict(zip(keys, r)) for r in zip(*(t["values"][k] for k in keys))]
+
+
+def signed(v, spec):
+    return format(v, "+" + spec).replace("-", "\u2212")
+
+
+ICONS = {
+    "agrees": '<circle cx="7" cy="7" r="6.5" fill="var(--good)"/><path d="M4 7.2l2.1 2.1L10 5" fill="none" stroke="#fff" stroke-width="1.6"/>',
+    "strained": '<path d="M7 .6l6.6 12H.4z" fill="var(--warn)"/><path d="M7 4.8v3.8m0 1.2v1.4" stroke="#0b0b0b" stroke-width="1.5"/>',
+    "disagrees": '<path d="M4.3.5h5.4l3.8 3.8v5.4l-3.8 3.8H4.3L.5 9.7V4.3z" fill="var(--bad)"/><path d="M4.7 4.7l4.6 4.6m0-4.6L4.7 9.3" stroke="#fff" stroke-width="1.6"/>',
+}
+
+
+def comparison_table(data):
+    out = ['<div class="scroll"><table class="compare words"><thead><tr><th>Quantity and calculation</th>'
+           "<th>Measured by</th><th>Difference</th><th>Verdict</th></tr></thead><tbody>"]
+    topic = None
+    for r in rows_of(data["tables"]["comparisons"]):
+        if r["topic"] != topic:
+            topic = r["topic"]
+            out.append(f'<tr class="group" data-topic="{escape(topic)}"><th colspan="4">{escape(topic)}</th></tr>')
+        if r["pull"] is not None:
+            diff = f"{signed(r['pull'], '.2f')} σ"
+        elif r["chi2"] is not None:
+            diff = f"χ² {r['chi2']:.1f} for {r['points']} points"
+        else:
+            diff = "Within the limit"
+        detail = f"<small>{escape(r['detail'])}</small>" if r["detail"] and r["sigma"] is not None else ""
+        size = f" · {r['sigma']:.2f} σ" if r["chi2"] is not None else ""
+        out.append(
+            f'<tr data-verdict="{r["verdict"]}" data-topic="{escape(topic)}"><td><a href="{REPORTS}{r["report"]}">'
+            f'{escape(r["quantity"])}</a><small>{escape(r["model"])}</small></td><td>{escape(r["against"])}</td>'
+            f'<td>{diff}{detail}</td><td><span class="mark"><svg width="14" height="14" viewBox="0 0 14 14" '
+            f'aria-hidden="true">{ICONS[r["verdict"]]}</svg>{r["verdict"].capitalize()}{size}</span></td></tr>')
+    return "\n".join(out) + "\n</tbody></table></div>"
+
+
+def planck_table(data):
+    form = {"Redshift of last scattering": (".2f", ""), "Sound horizon at last scattering": (".2f", " Mpc"),
+            "Acoustic angle": (".5f", ""), "Redshift of baryon drag": (".2f", ""), "Sound horizon at drag": (".2f", " Mpc")}
+    out = ["<div class=\"scroll\"><table><thead><tr><th>Quantity</th><th>Computed</th><th>Planck 2018</th>"
+           "<th>Difference</th></tr></thead><tbody>"]
+    for r in rows_of(data["tables"]["planck_scales"]):
+        f, unit = form[r["quantity"]]
+        out.append(f"<tr><td>{r['quantity']}</td><td>{r['computed']:{f}}{unit}</td><td>{r['measured']:{f}} ± "
+                   f"{r['error']:{f}}</td><td>{signed(r['pull'], '.2f')} σ</td></tr>")
+    return "\n".join(out) + "\n</tbody></table></div>"
+
+
+def file_table(data):
+    out = ['<div class="scroll"><table class="words"><thead><tr><th>File</th><th>What it holds</th><th>Rows</th></tr></thead><tbody>']
+    for name, t in data["tables"].items():
+        n = len(next(iter(t["values"].values())))
+        out.append(f'<tr><td><a href="{FOLDER}/{name}.csv">{name}.csv</a></td><td>{escape(t["title"])}</td><td>{n}</td></tr>')
+    out.append(f'<tr><td><a href="{FOLDER}/data.json">data.json</a></td><td>All of the above, with units and descriptions</td><td></td></tr>')
+    return "\n".join(out) + "\n</tbody></table></div>"
+
+
+def render(data):
+    """Fill {{name}} and {{name:format}} with stored numbers. The format 3s means
+    three significant digits with thousands separators."""
+    num = data["numbers"]
+
+    def fill(match):
+        key, _, spec = match[1].partition(":")
+        v = num[key]
+        if spec == "3s":
+            v, spec = float(f"{v:.3g}"), ",.0f"
+        return escape(format(v, spec)) if spec else escape(str(v))
+    html = TEMPLATE.read_text(encoding="utf8")
+    html = re.sub(r"\{\{(\w+(?::[^{}]+)?)\}\}", fill, html)
+    if "{{" in html:
+        raise ValueError("Unfilled number in the template")
+    for slot, text in (("__PLANCK__", planck_table(data)), ("__COMPARISONS__", comparison_table(data)),
+                       ("__FILES__", file_table(data))):
+        if html.count(slot) != 1:
+            raise ValueError(f"Expected one {slot} in the template")
+        html = html.replace(slot, text)
+    if html.count("__DATA__") != 1:
+        raise ValueError("Expected one data slot in the template")
+    # "</" cannot appear inside an inline script
+    return html.replace("__DATA__", dump(data).replace("</", "<\\/"))
+
+
+def outputs(data):
+    files = {f"{FOLDER}/{name}.csv": as_csv(t) for name, t in data["tables"].items()}
+    files[f"{FOLDER}/data.json"] = dump(data) + "\n"
+    files[f"{FOLDER}/README.md"] = dictionary(data)
+    files[PAGE] = render(data)
+    return files
+
+
+def stored(out):
+    return json.loads((out / FOLDER / "data.json").read_text(encoding="utf8"))
+
+
+def replay(out):
+    """Check the written files against data.json, and data.json against the check records.
+
+    Covers every file, the measurements, the comparisons, the page's numbers that
+    come from the records, and the curves at the records' own redshifts. Only
+    --check, which runs the solvers again, covers the curves in between."""
+    out = Path(out)
+    data = stored(out)
+    for rel, text in outputs(data).items():
+        if (out / rel).read_bytes() != text.encode("utf8"):
+            raise ValueError(f"{rel} is stale; run python -m validation.early_view --page")
+    extra = {p.name for p in (out / FOLDER).iterdir()} - {Path(r).name for r in outputs(data)}
+    if extra:
+        raise ValueError(f"Unexpected files {sorted(extra)}")
+    rec = read_records(out)
+    compared = comparisons(rec)
+    for name, t in {"comparisons": compared, **measurements(rec)}.items():
+        close_table(data["tables"][name], json.loads(dump(t)), name)
+    for k, v in record_numbers(rec, compared).items():
+        close(data["numbers"][k], v, f"numbers/{k}")
+    through_records(data["tables"], rec)
+    return data
+
+
+def through_records(tables, rec):
+    """The curves at the redshifts where the check records store the same quantity."""
+    def at(name, key, z):
+        v = tables[name]["values"]
+        return v[key][v["z"].index(z)] if z in v["z"] else None
+
+    def same(name, key, z, value):
+        mine = at(name, key, z)
+        if mine is not None:
+            # a share near zero is stored as one minus a number near one
+            close(mine, value, f"{name}/{key}/z={z}", floor=1e-9 if key.startswith("neutral") else 0.0)
+    for row in rec["igm"]["default_solution"]["table"]:
+        same("gas_temperature", "t0_published_uv_K", row["z"], row["T"])
+        same("reionization", "neutral_published_uv", row["z"], row["x_HI"])
+    for run, end in (("fiducial", ""), ("fit_evolving_joint", "_fit")):
+        for row in rec["uv_background"][run]["table"]:
+            same("uv_background", "gamma_hi" + end, row["z"], row["Gamma_HI"])
+            same("uv_background", "gamma_heii" + end, row["z"], row["Gamma_HeII"])
+            same("uv_background", f"free_path_912{end}_mpc", row["z"], row["mfp912_pmpc"])
+        for row in rec["ionizing_sources"][run]["table"]:
+            same("reionization", "neutral_sources" + end, row["z"], 1.0 - row["Q_HII"])
+    for row in rec["ionizing_sources"]["fiducial"]["table"]:
+        same("ionizing_photons", "galaxies", row["z"], row["n_dot_galaxies"] / 1e51)
+        same("ionizing_photons", "quasars", row["z"], row["n_dot_quasars"] / 1e51)
+    for row in rec["reionization"]["neutral_fraction"]["rows"]:
+        same("reionization", "neutral_tanh", row["z"], row["model"])
+    for row in rec["uv_background"]["fiducial"]["gas"]["thermal_state"]:
+        same("gas_temperature", "t0_sources_uv_K", row["z"], row["T0"])
+    last = {k: v[-1] for k, v in tables["nucleosynthesis"]["values"].items()}
+    ten = rec["bbn"]["default_solution"]["summary"]
+    h = last["p"] + last["n"]
+    for mine, value, name in ((4 * last["he4"], ten["Y_p_bbn"], "helium-4"), (last["d"] / h, ten["D_H"], "deuterium"),
+                              ((last["li7"] + last["be7"]) / h, ten["Li7_H"], "lithium-7")):
+        close(mine, value, f"nucleosynthesis/{name}")
+
+
+# The slope gamma divides two small differences. On the fine grid its last digits
+# follow the platform's exp and log by up to a few parts in 1e4.
+LOOSE = {"gamma_published_uv": 2e-3, "gamma_sources_uv": 2e-3}
+
+
+def close(a, b, where, rtol=1e-4, floor=0.0):
+    if (isinstance(a, (int, float)) and isinstance(b, (int, float))
+            and not isinstance(a, bool) and not isinstance(b, bool)):
+        if math.isclose(a, b, rel_tol=rtol, abs_tol=floor):
+            return
+    elif a == b:
+        return
+    raise ValueError(f"Early-universe data differ at {where} ({a} vs {b}); run python -m validation.early_view")
+
+
+def close_table(a, b, name):
+    """Compare two tables. A value may differ by 1e-4 of itself or 1e-9 of its column's largest."""
+    if {k: v for k, v in a.items() if k != "values"} != {k: v for k, v in b.items() if k != "values"}:
+        raise ValueError(f"The columns or descriptions of {name} changed; run python -m validation.early_view")
+    for key, x in a["values"].items():
+        y = b["values"][key]
+        if len(x) != len(y):
+            raise ValueError(f"{name}/{key} has a different length; run python -m validation.early_view")
+        size = max((abs(v) for v in y if isinstance(v, (int, float)) and not isinstance(v, bool)), default=0.0)
+        for i, (p, q) in enumerate(zip(x, y)):
+            close(p, q, f"{name}/{key}/{i}", LOOSE.get(key, 1e-4), 1e-9 * size)
+
+
+def close_data(a, b):
+    if a["tables"].keys() != b["tables"].keys() or a["numbers"].keys() != b["numbers"].keys():
+        raise ValueError("Different tables or numbers; run python -m validation.early_view")
+    for name in a["tables"]:
+        close_table(a["tables"][name], b["tables"][name], name)
+    for k in a["numbers"]:
+        close(a["numbers"][k], b["numbers"][k], f"numbers/{k}")
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    cli.add_argument("--out", type=Path, default=Path("runs"))
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="recompute and compare; write nothing")
+    mode.add_argument("--page", action="store_true", help="rewrite the files and page from data.json")
+    args = cli.parse_args()
+    t0 = time.time()
+    if args.check:
+        replay(args.out)
+        close_data(stored(args.out), json.loads(dump(compute(args.out))))
+        print(f"Recomputed the early-universe data in {time.time() - t0:.0f} s. Stored files match.")
+        return
+    data = stored(args.out) if args.page else json.loads(dump(compute(args.out)))
+    (args.out / FOLDER).mkdir(exist_ok=True)
+    for rel, text in outputs(data).items():
+        (args.out / rel).write_bytes(text.encode("utf8"))
+        print(f"{len(text.encode('utf8')):>9,}  {rel}")
+    print(f"{time.time() - t0:.0f} s")
+
+
+if __name__ == "__main__":
+    main()

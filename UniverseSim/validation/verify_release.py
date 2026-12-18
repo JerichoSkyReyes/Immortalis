@@ -17,6 +17,7 @@ from . import reionization_check
 from . import igm_check
 from . import ionizing_sources_check
 from . import uv_background_check
+from . import early_view
 from .ramses.interface import sha
 
 
@@ -99,6 +100,8 @@ def check(out,archives=False):
     print("Recomputed ionizing_sources_check",flush=True)
     uv_background_check.replay(out)
     print("Recomputed uv_background_check",flush=True)
+    early_view.replay(out)
+    print("Rebuilt the early-universe files and viewer",flush=True)
     if archives:
         for n in volume_check.GRIDS:
             for tag in ("matched","full"):

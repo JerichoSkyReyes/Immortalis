@@ -1,0 +1,9 @@
+z,neutral,error_up,error_down,upper_limit,set,paper,method,source
+5.6,0.04,0.05,,true,A+B,McGreer et al. 2015,dark pixels in quasar Lyman-alpha and beta forests,"McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375"
+5.9,0.06,0.05,,true,A+B,McGreer et al. 2015,dark pixels in quasar Lyman-alpha and beta forests,"McGreer, Mesinger & D'Odorico 2015, doi:10.1093/mnras/stu2449, arXiv:1411.5375"
+7.0,0.59,0.11,0.15,false,A+B,Mason et al. 2018,Lyman-alpha emission of Lyman-break galaxies,"Mason, Treu, Dijkstra et al. 2018, doi:10.3847/1538-4357/aab0a7, arXiv:1709.05356"
+7.0,0.7,0.2,0.23,false,A+B,Wang et al. 2020,"quasar damping wing, J0252-0503","Wang, Davies, Yang et al. 2020, doi:10.3847/1538-4357/ab8c45, arXiv:2004.10877"
+7.09,0.48,0.26,0.26,false,A,Davies et al. 2018,"quasar damping wing, ULAS J1120+0641","Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066"
+7.54,0.6,0.2,0.23,false,A,Davies et al. 2018,"quasar damping wing, ULAS J1342+0928","Davies, Hennawi, Banados et al. 2018, doi:10.3847/1538-4357/aad6dc, arXiv:1802.06066"
+7.08,0.4,0.21,0.19,false,B,Greig et al. 2017,"quasar damping wing, ULAS J1120+0641","Greig, Mesinger, Haiman & Simcoe 2017, doi:10.1093/mnras/stw3351, arXiv:1606.00441"
+7.54,0.21,0.17,0.19,false,B,Greig et al. 2019,"quasar damping wing, ULAS J1342+0928","Greig, Mesinger & Banados 2019, doi:10.1093/mnras/stz230, arXiv:1807.01593"

@@ -43,6 +43,11 @@ from .recombination_check import BBN_TABLE, bbn_helium
 from .reionization_check import NEUTRAL_FRACTION, neutral_chi2
 
 PARAMETER_SET = "planck18_TTTEEE_lowE_lensing_BAO"
+# gamma divides two small differences between parcels whose adaptive steps are
+# chosen independently. At the default tolerance it is good to 2.5e-5 (against
+# rtol 1e-9), and Windows and Linux differ by up to 4.0e-5 (both at z = 3,
+# measured 18 December 2026). The errors of the measured slopes are near 0.1.
+GAMMA_RTOL = 1e-4
 Z_TABLE = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 2.75, 3.0, 3.25, 3.5, 4.0, 4.5, 5.0, 5.5,
            6.0, 6.2, 6.5, 7.0, 7.5, 8.0, 9.0, 10.0, 12.0, 14.0, 15.0, 15.1, 17.0, 20.0)
 
@@ -343,7 +348,7 @@ def replay(out, rtol=1e-6):
     """Recompute the standard-library parts of the stored record."""
     rec_json = read(Path(out) / "igm_check.json")
 
-    def close(a, b, where):
+    def close(a, b, where, rtol=rtol):
         if a is None or b is None:
             if a is not b:
                 raise ValueError(f"IGM mismatch at {where} ({a} vs {b})")
@@ -374,7 +379,7 @@ def replay(out, rtol=1e-6):
                        helium_fraction=Y, recombination=rec)["rows"]
     for a, b in zip(ts, rec_json["thermal_state"]):
         close(a["T0"], b["T0"], f"thermal_state/{b['z']}/T0")
-        close(a["gamma"], b["gamma"], f"thermal_state/{b['z']}/gamma")
+        close(a["gamma"], b["gamma"], f"thermal_state/{b['z']}/gamma", GAMMA_RTOL)
     td = temperature_data(ts)
     for name, sect in td.items():
         close(sect["chi2_T0"], rec_json["temperature_data"][name]["chi2_T0"], name + "/chi2")

@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>The first three billion years · UniverseSim</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f3ee; --surface: #ffffff; --ink: #14262c; --sub: #51646a; --line: #d3dad7; --grid: #e7ebe9;
+  --axis: #b4c0bf; --accent: #056b67; --band: #14262c1f;
+  --blue: #257de0; --orange: #f47230; --aqua: #00b894; --yellow: #f2a600; --magenta: #ee7fac; --green: #008a17; --violet: #6a4ce2;
+  --good: #0aac23; --warn: #fbb315; --bad: #dc3c3d;
+  --title: Georgia, "Times New Roman", serif; --mono: Consolas, "SFMono-Regular", "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #090e16; --surface: #101823; --ink: #ebeff4; --sub: #9eafc1; --line: #29333f; --grid: #1e2936;
+    --axis: #46566a; --accent: #7edcc4; --band: #ebeff422;
+    --blue: #338ced; --orange: #e76624; --aqua: #00a888; --yellow: #d28e05; --magenta: #e24d8b; --green: #0aac23; --violet: #9887ef;
+  }
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 "Segoe UI", system-ui, sans-serif }
+h1, h2, h3, p, figure, dl, dd { margin: 0 }
+a { color: var(--accent); text-underline-offset: .18em }
+a:focus-visible, button:focus-visible, summary:focus-visible, svg:focus-visible { outline: 3px solid #ffbb63; outline-offset: 3px; border-radius: 4px }
+header, main, footer { width: min(1120px, 91%); margin: 0 auto }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: .875rem; color: var(--sub) }
+header a { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font-size: .93rem; font-weight: 650; letter-spacing: .21em }
+header a svg { color: var(--accent) }
+h1 { font: 400 clamp(2.1rem, 5vw, 3.5rem)/1.1 var(--title); letter-spacing: -.03em; text-wrap: balance }
+.intro { padding: clamp(28px, 5vh, 52px) 0 26px; max-width: 46rem }
+.intro p { margin-top: 14px; color: var(--sub); font-size: 1.06rem }
+.intro p b { color: var(--ink); font-weight: 600 }
+.eras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none }
+.eras a { display: block; height: 100%; padding: 13px 15px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; background: var(--surface) }
+.eras a:hover { border-color: var(--accent) }
+.eras strong { display: block; font-weight: 600; line-height: 1.3 }
+.eras span { display: block; color: var(--sub); font-size: .875rem; line-height: 1.4; margin-top: 2px }
+section { padding: clamp(40px, 7vh, 72px) 0 0 }
+.part { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 0 30px }
+.when { color: var(--sub); font-size: .94rem; line-height: 1.4; padding-top: .62rem }
+.when b { display: block; color: var(--ink); font-weight: 600 }
+h2 { font: 400 clamp(1.55rem, 3vw, 2.1rem)/1.2 var(--title); letter-spacing: -.02em; text-wrap: balance }
+.lead { margin-top: 10px; max-width: 43rem }
+.chart { margin-top: 24px; padding: 18px 20px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0 }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px }
+h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.35 }
+figcaption p { color: var(--sub); font-size: .9rem; line-height: 1.5; margin-top: 3px; max-width: 44rem }
+.legend { display: flex; flex-wrap: wrap; gap: 5px 18px; margin: 12px 0 2px; padding: 0; list-style: none; font-size: .84rem; line-height: 1.4; color: var(--sub) }
+.legend li { display: inline-flex; align-items: center; gap: 7px }
+.legend svg { flex: none }
+.plot { position: relative; margin-top: 8px; touch-action: pan-y }
+.plot svg { display: block; width: 100%; overflow: visible }
+.plot text { fill: var(--sub); font: 12px "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums }
+.plot text.name { fill: var(--ink) }
+.plot text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round }
+.tip { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 6px 22px #0000002e; font-size: .82rem; line-height: 1.45; max-width: min(320px, 92%); width: max-content }
+.tip[hidden] { display: none }
+.plot > svg:focus:not(:focus-visible) { outline: none }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.tip .at { color: var(--sub); margin-bottom: 3px }
+.tip div.row { display: grid; grid-template-columns: 16px auto; gap: 0 8px; align-items: center }
+.tip b { font-weight: 600; font-variant-numeric: tabular-nums }
+.tip i { font-style: normal; color: var(--sub) }
+details { margin-top: 8px; font-size: .88rem }
+summary { cursor: pointer; color: var(--accent); width: fit-content; padding: 4px 0 }
+.scroll { overflow-x: auto; margin-top: 6px }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums }
+th, td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; line-height: 1.4 }
+th { font-weight: 500; color: var(--sub) }
+th:first-child, td:first-child, .words td, .words th { text-align: left }
+td small { display: block; color: var(--sub); font-size: .93em }
+.verdicts { margin: 22px 0 0; max-width: 43rem }
+.verdicts li { margin: 9px 0; padding-left: 3px }
+.verdicts { padding-left: 1.2rem }
+.more { margin-top: 14px; font-size: .92rem; display: flex; flex-wrap: wrap; gap: 4px 22px }
+.filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px }
+.filter button { font: inherit; font-size: .88rem; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 15px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center }
+.filter button[aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent) }
+.mark { display: inline-flex; gap: 7px; align-items: center; white-space: nowrap }
+.mark svg, .filter svg { flex: none }
+.group th { color: var(--ink); font-weight: 600; text-align: left; padding-top: 20px }
+dl { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 12px 30px; margin-top: 16px }
+dt { font-weight: 600 }
+dd { color: var(--sub); max-width: 43rem }
+footer { margin-top: 64px; padding: 20px 0 38px; border-top: 1px solid var(--line); color: var(--sub); font-size: .875rem; display: grid; gap: 5px }
+code { font: .9em var(--mono); overflow-wrap: anywhere }
+@media (max-width: 860px) {
+  .part { grid-template-columns: minmax(0, 1fr) }
+  .when { padding: 0 0 6px }
+  .when b { display: inline }
+  .pair { grid-template-columns: minmax(0, 1fr) }
+  .eras { grid-template-columns: repeat(2, 1fr) }
+  dl { grid-template-columns: minmax(0, 1fr); gap: 2px }
+  dd { margin-bottom: 12px }
+}
+@media (max-width: 510px) {
+  .chart { padding: 14px 13px 10px }
+  .eras { gap: 9px }
+  .eras a { padding: 10px 12px }
+  header { font-size: .8rem }
+  header a { font-size: .78rem; letter-spacing: .16em; gap: 7px }
+  .compare thead { display: none }
+  .compare tbody tr:not(.group) { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; padding: 10px 0; border-bottom: 1px solid var(--line) }
+  .compare tbody tr[hidden] { display: none }
+  .compare td { border: 0; padding: 0 }
+  .compare td:nth-child(2) { grid-column: 1; text-align: left; color: var(--sub) }
+  .compare td:nth-child(3) { grid-column: 1; text-align: left; color: var(--sub) }
+  .compare td:nth-child(4) { grid-column: 2; grid-row: 1 }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+@media print { .filter, details { display: none } }
+</style>
+</head>
+<body>
+<header>
+  <a href="https://jerichoskyreyes.github.io/Immortalis/" aria-label="Immortalis, all simulations">
+    <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="20" cy="20" r="15.6"/><ellipse rx="19" ry="7.6" cx="20" cy="20" transform="rotate(-35 20 20)"/><ellipse rx="19" ry="7.6" cx="20" cy="20" transform="rotate(35 20 20)"/></g><circle cx="20" cy="20" r="3.2" fill="currentColor"/></svg>
+    IMMORTALIS
+  </a>
+  <span>UniverseSim 8.5 dev</span>
+</header>
+<main>
+  <div class="intro">
+    <h1>The first three billion years</h1>
+    <p>UniverseSim works out how the universe went from a hot plasma to thin, warm gas between the galaxies. Every curve here comes from a stored run. Where telescopes have measured the same thing, the measurement is drawn beside it.</p>
+    <p>Of {{compared}} comparisons with measurements, <b>{{agree}} agree</b>, <b>{{strained}} are strained</b> and <b>{{disagree}} disagree</b>. <a href="#comparisons">See them all</a>.</p>
+  </div>
+
+  <figure class="chart" id="c-history" style="margin-top:0">
+    <figcaption>
+      <h3>Temperature of the light and of the gas</h3>
+      <p>From one second to today. Each grid line is ten times the one below. The gas follows the light until after atoms form, then cools faster on its own until the first galaxies heat it. The upturn is abrupt because the published ultraviolet background used here starts at redshift 15.</p>
+    </figcaption>
+  </figure>
+  <ol class="eras">
+    <li><a href="#nuclei"><strong>1. Helium forms</strong><span>4 minutes</span></a></li>
+    <li><a href="#light"><strong>2. The light is released</strong><span>{{z_star_age_yr:3s}} years</span></a></li>
+    <li><a href="#reionization"><strong>3. Hydrogen is ionized again</strong><span>under 1 billion years</span></a></li>
+    <li><a href="#temperature"><strong>4. The reheated gas peaks</strong><span>{{peak_helium_gyr:.1f}} billion years</span></a></li>
+  </ol>
+
+  <section id="nuclei" class="part">
+    <p class="when"><b>The first minutes</b> redshift near 300 million</p>
+    <div>
+      <h2>Neutrons that last a few minutes end up in helium</h2>
+      <p class="lead">For a few minutes the whole universe was hot enough to fuse nuclei. Of the neutrons present at one second, {{neutrons_kept_percent:.0f}}% survived long enough to be locked into helium. The rest turned into protons first. Half of the helium had formed after about {{helium_half_s:.0f}} seconds. The finished mix is {{helium_percent:.1f}}% helium by mass, with traces of deuterium, helium-3 and lithium. Nearly all the rest is hydrogen.</p>
+      <figure class="chart" id="c-nuclei">
+        <figcaption><h3>Share of the mass in each nucleus</h3><p>Tritium is counted with helium-3 and beryllium-7 with lithium-7, because that is what they turn into.</p></figcaption>
+      </figure>
+      <figure class="chart" id="c-elements">
+        <figcaption><h3>Computed amount divided by the measured amount</h3><p>A perfect match sits on the dashed line at 1. Bars and brackets give one sigma, from the measurement and the calculation together.</p></figcaption>
+      </figure>
+      <ul class="verdicts">
+        <li><b>Helium and deuterium match.</b> They are {{helium_sigma:.1f}} and {{deuterium_sigma:.1f}} sigma from the measured values, and nothing was tuned to match them.</li>
+        <li><b>Lithium fails.</b> The calculation gives {{lithium_ratio:.1f}} times what old stars contain. Other codes find the same excess. It is known as the lithium problem and has no accepted explanation.</li>
+      </ul>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/BBN.md">Full report</a><a href="early_universe/nucleosynthesis.csv">nucleosynthesis.csv</a><a href="early_universe/light_elements.csv">light_elements.csv</a></p>
+    </div>
+  </section>
+
+  <section id="light" class="part">
+    <p class="when"><b>{{z_star_age_yr:3s}} years</b> redshift {{z_star:,.0f}}</p>
+    <div>
+      <h2>Atoms form and the light goes free</h2>
+      <p class="lead">Free electrons had kept light scattering like headlights in fog. Once they settled into atoms the fog cleared. The light left at about {{z_star_temperature_K:3s}} K and reaches us now as the cosmic microwave background. In this run 80% of it left between {{release_start_yr:3s}} and {{release_end_yr:3s}} years.</p>
+      <div class="pair">
+        <figure class="chart" id="c-electrons">
+          <figcaption><h3>Free electrons per hydrogen atom</h3><p>Values above 1 include helium's electrons.</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-release">
+          <figcaption><h3>When the light we see last scattered</h3><p>Chance per unit of redshift.</p></figcaption>
+        </figure>
+      </div>
+      <figure class="chart">
+        <figcaption><h3>Against the Planck satellite</h3></figcaption>
+        __PLANCK__
+      </figure>
+      <ul class="verdicts">
+        <li><b>All five scales match Planck</b> to a small fraction of its error. The acoustic angle is the apparent size of the ripples in that light.</li>
+        <li><b>This checks the calculation, not the physics.</b> The amounts of matter and the expansion rate are Planck's own best values, fitted to this same light, and Planck used the same model of the atoms. That is why these five rows are not counted in the list at the end. A more detailed atomic model, HyRec, puts the release {{hyrec_shift:.2f}} lower in redshift, which is {{hyrec_sigma:.1f}} sigma.</li>
+      </ul>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RECOMBINATION.md">Full report</a><a href="early_universe/recombination.csv">recombination.csv</a></p>
+    </div>
+  </section>
+
+  <section id="reionization" class="part">
+    <p class="when"><b>0.3 to 1 billion years</b> redshift 13 to 6</p>
+    <div>
+      <h2>The first galaxies ionize the gas again</h2>
+      <p class="lead">Ultraviolet light from young galaxies and quasars stripped the electrons off hydrogen a second time. Spectra of distant quasars and galaxies show how much was still neutral at a given time. Planck measures the total haze of free electrons since then, called the optical depth.</p>
+      <figure class="chart" id="c-neutral">
+        <figcaption><h3>Hydrogen still neutral</h3><p>Time runs left to right. The two open markers analyse the same quasars as the filled ones at redshift 7.09 and 7.54, so use one pair or the other (set A or set B). All other points belong to both sets. Arrows are upper limits. The two points at redshift 7 are drawn slightly apart.</p></figcaption>
+      </figure>
+      <figure class="chart" id="c-tau">
+        <figcaption><h3>Optical depth</h3><p>The shaded band is Planck's measurement, {{tau_planck}} ± {{tau_planck_error}}. The last two rows are the values at which Planck's smooth curve fits the neutral hydrogen above best. Even then it fits set B poorly (χ² {{neutral_b_fit_chi2:.1f}} for 6 points).</p></figcaption>
+      </figure>
+      <ul class="verdicts">
+        <li><b>Galaxies and quasars can do the job.</b> They leave {{neutral_z7_sources_percent:.0f}}% of hydrogen neutral at redshift 7, where measurements find 40 to 70%, and their optical depth is {{tau_sources_sigma:.1f}} sigma below Planck's.</li>
+        <li><b>The smooth curve Planck uses ionizes too early.</b> At Planck's central value it leaves {{neutral_z7_tanh_percent:.0f}}% neutral at redshift 7. Planck's own error allows up to {{neutral_z7_tanh_high_percent:.0f}}%, at the low edge of the measurements. The curve is a convenient shape, not a model of galaxies.</li>
+        <li><b>The catch:</b> the share of light that escapes (20%) and the ionizing photons each faint galaxy makes are assumed, not measured. And {{faint_share_percent:.0f}}% of the ionizing light at redshift 6 comes from galaxies fainter than the counts reach.</li>
+      </ul>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/REIONIZATION.md">Report: Planck's curve</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/IONIZING_SOURCES.md">Report: galaxies and quasars</a><a href="early_universe/reionization.csv">reionization.csv</a><a href="early_universe/neutral_fraction_measured.csv">neutral_fraction_measured.csv</a></p>
+    </div>
+  </section>
+
+  <section id="sources" class="part">
+    <p class="when"><b>0.3 to 3 billion years</b> redshift 13 to 2</p>
+    <div>
+      <h2>The same galaxies and quasars look too bright later on</h2>
+      <p class="lead">The photons that escape galaxies and quasars fill space with faint ultraviolet light, the ultraviolet background. How often it ionizes an atom depends on how many photons there are and how far each one travels before something absorbs it.</p>
+      <figure class="chart" id="c-photons">
+        <figcaption><h3>Ionizing photons sent into space</h3><p>In units of 10⁵¹ photons per second from each cubic megaparsec, with the expansion of space divided out.</p></figcaption>
+      </figure>
+      <div class="pair">
+        <figure class="chart" id="c-gamma">
+          <figcaption><h3>How often an atom is ionized</h3><p>Times per second for one neutral hydrogen atom.</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-path">
+          <figcaption><h3>How far an ionizing photon travels</h3><p>Average computed and measured distance in megaparsecs, at the edge of hydrogen's absorption (912 Å).</p></figcaption>
+        </figure>
+      </div>
+      <ul class="verdicts">
+        <li><b>The travel distance is about right from redshift 2.4 to 5.2,</b> within about 20% of all measurements but one. After that it fails. At redshift 5.9 it is {{path_long_5p9:.1f}} times too long. At redshift 6 it is {{path_short_z6_low:.0f}} to {{path_short_z6_high:.0f}} times too short, because the model spreads the last neutral gas evenly instead of in clumps.</li>
+        <li><b>The ionization rate is too high:</b> {{gamma_excess_early:.1f}} times the measured rate on average at redshift 2.4 to 4.75, and {{gamma_excess_late:.1f}} times at 4.9 to 5.9. At redshift 6 it is {{gamma_short_z6:.0f}} times too low, for the same reason as the distance.</li>
+        <li><b>Where the distance is right, the light must be too bright.</b> Up to redshift 4.75 these sources give off {{photon_excess_low:.1f}} to {{photon_excess_high:.0f}} times the photons that the measured rate implies. The run does not say whether galaxies or quasars are at fault.</li>
+      </ul>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/UV_BACKGROUND.md">Full report</a><a href="early_universe/ionizing_photons.csv">ionizing_photons.csv</a><a href="early_universe/uv_background.csv">uv_background.csv</a></p>
+    </div>
+  </section>
+
+  <section id="temperature" class="part">
+    <p class="when"><b>0.9 billion years to today</b> redshift 6 to 0</p>
+    <div>
+      <h2>The gas between galaxies is heated twice</h2>
+      <p class="lead">Ionizing an atom also warms the gas. With the published ultraviolet background, the gas reaches {{peak_hydrogen_K:3s}} K as hydrogen finishes ionizing. It reaches {{peak_helium_K:3s}} K at {{peak_helium_gyr:.1f}} billion years, when quasars strip helium's second electron. Expansion has since cooled it to {{gas_today_K:3s}} K.</p>
+      <figure class="chart" id="c-temperature">
+        <figcaption><h3>Temperature of gas at average density</h3><p>Two calculations that differ only in the ultraviolet background that heats the gas, and five sets of measurements.</p></figcaption>
+      </figure>
+      <figure class="chart" id="c-slope">
+        <figcaption><h3>How much hotter denser gas is</h3><p>The slope γ. At 1 all gas has the same temperature. At 1.6 gas twice as dense is about 1.5 times as hot.</p></figcaption>
+      </figure>
+      <ul class="verdicts">
+        <li><b>The measurements disagree with one another,</b> by up to a factor of two at the same redshift.</li>
+        <li><b>The published background matches two of the five temperature sets</b> and runs 20 to 44% hotter than the other three. The one computed from galaxies and quasars matches one.</li>
+        <li><b>This is one parcel of gas at average density.</b> The volume replay contains no heating by light, so its gas temperatures should not be used.</li>
+      </ul>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/IGM.md">Full report</a><a href="early_universe/gas_temperature.csv">gas_temperature.csv</a><a href="early_universe/gas_temperature_measured.csv">gas_temperature_measured.csv</a></p>
+    </div>
+  </section>
+
+  <section id="comparisons">
+    <h2>Every comparison with a measurement</h2>
+    <p class="lead">These are the calculations drawn above against every measurement they were not fitted to. Sigma counts how many measurement errors separate the two. Up to 2 is agreement, 2 to 3 is strained and more than 3 is disagreement. Where several points were compared, their combined misfit (χ²) is put on the same scale as if the points were independent.</p>
+    <p class="lead">Agreement can also mean that the measurement is loose. The mean free path of Becker et al. 2021 counts as agreement at 2.00 sigma although one of its two points is missed tenfold.</p>
+    <div class="filter" id="filter" hidden></div>
+    __COMPARISONS__
+  </section>
+
+  <section id="files">
+    <h2>The numbers behind the charts</h2>
+    <p class="lead">Plain CSV files that open in Excel, Google Sheets or Python. The <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/runs/early_universe/README.md">data dictionary</a> explains every column.</p>
+    __FILES__
+  </section>
+
+  <section id="words">
+    <h2>Words used here</h2>
+    <dl>
+      <dt>Redshift (z)</dt><dd>How much space has stretched since the light left, minus one. Larger is earlier. Redshift 6 is about 0.9 billion years after the start, and redshift 0 is today.</dd>
+      <dt>Ionized, neutral</dt><dd>An ionized atom has lost at least one electron. A neutral atom has all of them.</dd>
+      <dt>Optical depth</dt><dd>How much of the background light was scattered by free electrons on its way here. 0.056 means about 5%.</dd>
+      <dt>Published background</dt><dd>The ultraviolet background of Puchwein and others (2019), a widely used model built from its own census of galaxies and quasars.</dd>
+      <dt>Megaparsec</dt><dd>3.26 million light-years. Our galaxy and Andromeda are about 0.8 apart.</dd>
+      <dt>Sigma</dt><dd>One measurement error. Chance alone puts about a third of good results more than 1 sigma off, and 1 in 20 more than 2.</dd>
+    </dl>
+  </section>
+</main>
+<footer>
+  <span>Drawn from <a href="early_universe/data.json">data.json</a>, built by <code>validation/early_view.py</code>. Cosmology: Planck 2018.</span>
+  <span><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/GUIDE.md">Guide to all results and viewers</a></span>
+</footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(() => {
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const T = name => D.tables[name].values, N = D.numbers;
+const NS = "http://www.w3.org/2000/svg";
+const MINUS = "\u2212", SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+
+// ---- numbers ----
+const sup = n => String(n).replace(/./g, c => SUP[c]);
+const group = (v, d = 0) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", MINUS);
+const sig = (v, n = 3) => {
+  if (v === 0) return "0";
+  const e = Math.floor(Math.log10(Math.abs(v)) + 1e-12);
+  if (e < -3 || e > 6) {
+    const m = v / 10 ** e;
+    return `${m.toFixed(n - 1).replace("-", MINUS)} × 10${sup(e)}`;
+  }
+  return group(Number(v.toPrecision(n)), Math.max(0, n - 1 - e));
+};
+const power = e => e === 0 ? "1" : `10${sup(e)}`;
+const kelvin = v => `${v >= 1e6 ? sig(v) : group(Number(v.toPrecision(3)), v < 10 ? 2 : v < 100 ? 1 : 0)} K`;
+const percent = v => `${group(100 * v, v < .1 && v > 0 ? 1 : 0)}%`;
+const span = s => {
+  const y = s / 31557600;
+  return s < 120 ? `${sig(s, 2)} seconds` : s < 7200 ? `${sig(s / 60, 2)} minutes` : s < 172800 ? `${sig(s / 3600, 2)} hours`
+    : y < 2 ? `${sig(s / 86400, 3)} days` : y < 1e6 ? `${group(Number(y.toPrecision(3)))} years`
+    : y < 1e9 ? `${sig(y / 1e6, 3)} million years` : `${sig(y / 1e9, 3)} billion years`;
+};
+
+// ---- drawing helpers ----
+const make = (tag, attrs = {}, parent, text) => {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] != null) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  if (parent) parent.append(el);
+  return el;
+};
+const html = (tag, cls, parent, text) => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text != null) el.textContent = text;
+  if (parent) parent.append(el);
+  return el;
+};
+const C = name => `var(--${name})`;
+const SHAPES = {
+  circle: r => `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`,
+  square: r => `M${-r * .9} ${-r * .9}h${r * 1.8}v${r * 1.8}h${-r * 1.8}z`,
+  triangle: r => `M0 ${-r * 1.15}L${r * 1.1} ${r * .85}H${-r * 1.1}z`,
+  diamond: r => `M0 ${-r * 1.25}L${r * 1.25} 0L0 ${r * 1.25}L${-r * 1.25} 0z`,
+  flip: r => `M0 ${r * 1.15}L${r * 1.1} ${-r * .85}H${-r * 1.1}z`
+};
+const marker = (parent, x, y, shape, open, r = 4.5) => {
+  const g = make("g", { transform: `translate(${x} ${y})` }, parent);
+  make("path", { d: SHAPES[shape](r), fill: C("surface"), stroke: C("surface"), "stroke-width": open ? 6 : 4 }, g);
+  make("path", { d: SHAPES[shape](open ? r - .4 : r), fill: open ? C("surface") : C("ink"), stroke: C("ink"), "stroke-width": open ? 1.7 : 0 }, g);
+  return g;
+};
+const scale = (domain, range, log) => {
+  const f = log ? Math.log10 : v => v, a = f(domain[0]), b = f(domain[1]);
+  const s = v => range[0] + (f(v) - a) / (b - a) * (range[1] - range[0]);
+  s.invert = p => { const v = a + (p - range[0]) / (range[1] - range[0]) * (b - a); return log ? 10 ** v : v; };
+  return s;
+};
+const at = (xs, ys, x, log, logX) => {
+  // xs is monotonic, in either direction
+  const up = xs[xs.length - 1] > xs[0];
+  if (up ? x < xs[0] || x > xs[xs.length - 1] : x > xs[0] || x < xs[xs.length - 1]) return null;
+  let lo = 0, hi = xs.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; (up ? xs[m] <= x : xs[m] >= x) ? lo = m : hi = m; }
+  const a = ys[lo], b = ys[hi];
+  if (a == null || b == null) return null;
+  const f = logX ? Math.log : v => v, w = xs[hi] === xs[lo] ? 0 : (f(x) - f(xs[lo])) / (f(xs[hi]) - f(xs[lo]));
+  return log && a > 0 && b > 0 ? a * (b / a) ** w : a + w * (b - a);
+};
+const key = (o) => {
+  const s = make("svg", { width: o.band ? 22 : 18, height: 14, viewBox: `0 0 ${o.band ? 22 : 18} 14`, "aria-hidden": "true" });
+  if (o.band) make("rect", { x: 0, y: 1, width: 22, height: 12, fill: C("band") }, s);
+  if (o.shape) marker(s, 9, 7, o.shape, o.open, 4.2);
+  else make("path", { d: `M0 7H${o.band ? 22 : 18}`, stroke: o.color, "stroke-width": 2.4, "stroke-dasharray": o.dash }, s);
+  return s;
+};
+
+// ---- line chart with measured points ----
+function chart(id, o) {
+  const fig = document.getElementById(id), title = fig.querySelector("h3").textContent;
+  const items = [...(o.lines || []), ...(o.points || [])].filter(s => s.legend !== false);
+  if (items.length > 1) {
+    const ul = html("ul", "legend", fig);
+    for (const s of items) { const li = html("li", "", ul); li.append(key(s)); li.append(s.label); }
+  }
+  const box = html("div", "plot", fig), svg = make("svg", { tabindex: 0, role: "img" }, box), tip = html("div", "tip", box);
+  svg.setAttribute("aria-label", `${title}. Use the left and right arrow keys to read values, or open the table below.`);
+  const live = html("div", "sr", box);
+  live.setAttribute("role", "status");
+  tip.hidden = true;
+  const value = (s, x) => at(s.x, s.y, x, o.y.log, o.x.log);
+  let X, Y, W, H, M, hair, dots = [], probe = null;
+
+  const clip = (lines) => lines.map(s => s.x.map((x, i) => [x, s.y[i]]).filter(p => p[1] != null));
+  function draw() {
+    W = Math.round(box.clientWidth);
+    if (!W) return;
+    const narrow = W < 520;
+    H = o.height ? (narrow ? Math.min(o.height, 300) : o.height) : narrow ? 290 : 360;
+    M = { l: o.left || 46, r: o.ends ? (narrow ? 70 : 92) : 12, t: o.marks ? 34 : o.y.title ? 22 : 10, b: o.x.sub ? 48 : 34 };
+    svg.replaceChildren();
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.style.height = H + "px";
+    X = scale(o.x.domain, [M.l, W - M.r], o.x.log);
+    Y = scale(o.y.domain, [H - M.b, M.t], o.y.log);
+    const cp = `${id}-clip`;
+    make("rect", { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b }, make("clipPath", { id: cp }, svg));
+    for (const [v, label] of o.y.ticks) {
+      const y = Y(v);
+      make("path", { d: `M${M.l} ${y}H${W - M.r}`, stroke: C("grid") }, svg);
+      if (label) make("text", { x: M.l - 8, y: y + 4, "text-anchor": "end" }, svg, label);
+    }
+    make("path", { d: `M${M.l} ${H - M.b}H${W - M.r}`, stroke: C("axis") }, svg);
+    make("text", { x: o.marks ? M.l : 0, y: o.marks ? H - M.b - 8 : 11, ...(o.marks ? { dx: 6 } : {}) }, svg, o.y.title);
+    const ticks = narrow && o.x.narrow ? o.x.ticks.filter(t => o.x.narrow.includes(t[0])) : o.x.ticks;
+    let used = -Infinity;
+    for (const [v, label, sub] of ticks) {
+      const x = X(v), texts = [make("text", { x, y: H - M.b + 19, "text-anchor": "middle" }, svg, label)];
+      if (sub) texts.push(make("text", { x, y: H - M.b + 34, "text-anchor": "middle", opacity: .8 }, svg, sub));
+      const half = Math.max(...texts.map(t => t.getComputedTextLength())) / 2;
+      make("path", { d: `M${x} ${H - M.b}v5`, stroke: C("axis") }, svg);
+      // leave out a label that would touch the one before it
+      if (x - half < used + 7) texts.forEach(t => t.remove());
+      else used = x + half;
+    }
+    const pins = (o.marks || []).map(([v, label]) => ({ x: X(v), pin: X(v), label }));
+    for (let i = 1; i < pins.length; i++) {
+      // keep neighbouring numbers apart on narrow screens
+      const push = Math.max(0, 23 - (pins[i].pin - pins[i - 1].pin)) / 2;
+      pins[i - 1].pin -= push;
+      pins[i].pin += push;
+    }
+    for (const p of pins) {
+      make("path", { d: `M${p.pin} ${M.t - 8}L${p.x} ${M.t}V${H - M.b}`, stroke: C("axis"), fill: "none", "stroke-dasharray": "2 3" }, svg);
+      make("circle", { cx: p.pin, cy: M.t - 18, r: 10, fill: C("surface"), stroke: C("axis") }, svg);
+      make("text", { x: p.pin, y: M.t - 14, "text-anchor": "middle", class: "name" }, svg, p.label);
+    }
+    const g = make("g", { "clip-path": `url(#${cp})` }, svg);
+    for (const b of o.bands || []) {
+      const top = b.x.map((x, i) => `${X(x)} ${Y(b.hi[i])}`), low = b.x.map((x, i) => `${X(x)} ${Y(b.lo[i])}`).reverse();
+      make("path", { d: `M${top.join("L")}L${low.join("L")}z`, fill: C("band") }, g);
+    }
+    for (const h of o.refs || []) {
+      make("path", { d: `M${M.l} ${Y(h.y)}H${W - M.r}`, stroke: C("sub"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }, g);
+    }
+    for (const [i, pts] of clip(o.lines || []).entries()) {
+      const s = o.lines[i], floor = o.y.log ? o.y.domain[0] * 1e-3 : -Infinity;
+      make("path", {
+        d: "M" + pts.map(p => `${X(p[0]).toFixed(1)} ${Y(Math.max(p[1], floor)).toFixed(1)}`).join("L"), fill: "none",
+        stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-dasharray": s.dash
+      }, g);
+    }
+    dots = [];
+    for (const s of o.points || []) for (const p of s.rows) {
+      if (p.x < Math.min(...o.x.domain) || p.x > Math.max(...o.x.domain)) continue;
+      const x = X(p.x) + (p.shift || 0) * (narrow ? .5 : 1), y = Y(p.y), e = make("g", { opacity: .8, "clip-path": `url(#${cp})` }, svg);
+      const ink = { stroke: C("ink"), "stroke-width": 1.3, fill: "none" };
+      if (p.limit) make("path", { d: `M${x - 5} ${Y(p.y + p.up)}h10M${x} ${Y(p.y + p.up)}V${y + 2}`, ...ink }, e);
+      else make("path", { d: `M${x} ${Y(Math.max(p.y - p.down, o.y.log ? o.y.domain[0] * .5 : -1e9))}V${Y(p.y + p.up)}`, ...ink }, e);
+      dots.push({ x, y, s, p, el: marker(svg, x, p.limit ? y : y, p.limit ? "flip" : s.shape, s.open) });
+    }
+    if (o.ends) {
+      const ends = o.lines.map(s => {
+        const pts = s.x.map((x, i) => [x, s.y[i]]).filter(p => p[1] != null && X(p[0]) <= W - M.r + 1);
+        const last = pts[pts.length - 1];
+        return { s, y0: Y(last[1]), y: Y(last[1]) };
+      }).filter(e => e.y0 < H - M.b + 4).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 15);
+      for (const e of ends) {
+        const x = W - M.r;
+        make("path", { d: `M${x + 1} ${e.y0}L${x + 10} ${e.y}`, stroke: e.s.color, fill: "none", "stroke-width": 1.5 }, svg);
+        make("text", { x: x + 14, y: e.y + 4, class: "name" }, svg, narrow ? e.s.short || e.s.label : e.s.label);
+      }
+    }
+    hair = make("g", { visibility: "hidden" }, svg);
+    if (probe != null) show(probe);
+  }
+
+  const read = (s, x, v) => {
+    const u = o.y.format, edge = k => u(at(s.x, s.range[k], x));
+    return s.range ? `${u(v)} (${edge(0)} to ${edge(1)})` : u(v);
+  };
+  function rows(x) {
+    return o.lines.map(s => ({ s, v: value(s, x) })).filter(r => r.v != null && (!o.y.log || r.v > 0));
+  }
+  function show(x, px, py) {
+    probe = x;
+    const cx = X(x), near = px == null ? [] : dots.filter(d => Math.hypot(d.x - px, d.y - py) < 24)
+      .sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py)).slice(0, 2);
+    hair.replaceChildren();
+    hair.setAttribute("visibility", "visible");
+    make("path", { d: `M${cx} ${M.t}V${H - M.b}`, stroke: C("sub"), "stroke-width": 1 }, hair);
+    tip.replaceChildren();
+    html("div", "at", tip, o.heading(x));
+    for (const r of rows(x)) {
+      const y = Y(r.v);
+      if (y >= M.t - 1 && y <= H - M.b + 1) make("circle", { cx, cy: y, r: 4, fill: r.s.color, stroke: C("surface"), "stroke-width": 2 }, hair);
+      const div = html("div", "row", tip);
+      div.append(key(r.s));
+      const t = html("span", "", div);
+      html("b", "", t, read(r.s, x, r.v));
+      html("i", "", t, "  " + (r.s.name || r.s.label));
+    }
+    for (const d of near) {
+      make("circle", { cx: d.x, cy: d.y, r: 10, fill: "none", stroke: C("ink"), "stroke-width": 1.2 }, hair);
+      const div = html("div", "row", tip);
+      div.style.marginTop = "4px";
+      div.append(key(d.s));
+      const t = html("span", "", div), u = o.y.format;
+      html("b", "", t, d.p.limit ? `≤ ${u(d.p.y)}, error ${u(d.p.up)}` : `${u(d.p.y)} (+${u(d.p.up)}, ${MINUS}${u(d.p.down)})`);
+      html("i", "", t, `  ${d.p.name || d.s.label}, z = ${d.p.x}`);
+    }
+    tip.hidden = false;
+    if (px == null) live.textContent = [...tip.children].map(e => e.textContent.trim().replace(/\s+/g, " ")).join("; ");
+    const w = tip.offsetWidth, h = tip.offsetHeight, left = cx + 14 + w <= W ? cx + 14 : Math.max(0, cx - 14 - w);
+    const top = py == null ? M.t : Math.min(Math.max(0, py - h / 2), Math.max(0, H - h));
+    tip.style.transform = `translate(${Math.round(Math.min(left, Math.max(0, W - w)))}px,${Math.round(top)}px)`;
+  }
+  const hide = () => { probe = null; tip.hidden = true; if (hair) hair.setAttribute("visibility", "hidden"); };
+  svg.addEventListener("pointermove", e => {
+    const r = svg.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (px < M.l - 4 || px > W - M.r + 4) return hide();
+    show(X.invert(Math.min(Math.max(px, M.l), W - M.r)), px, py);
+  });
+  svg.addEventListener("pointerdown", e => svg.dispatchEvent(new PointerEvent("pointermove", e)));
+  // after a tap the values stay until the next tap elsewhere
+  svg.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") hide(); });
+  document.addEventListener("pointerdown", e => { if (!box.contains(e.target)) hide(); });
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", e => {
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (e.key === "Escape") hide();
+    if (!move) return;
+    e.preventDefault();
+    const px = probe == null ? (M.l + W - M.r) / 2 : X(probe) + move * (W - M.l - M.r) / 50;
+    show(X.invert(Math.min(Math.max(px, M.l), W - M.r)));
+  });
+  details(fig, o, value, read);
+  new ResizeObserver(draw).observe(box);
+  draw();
+}
+
+// ---- table twin of each chart ----
+function details(fig, o, value, read) {
+  const d = html("details", "", fig);
+  html("summary", "", d, "Show as a table");
+  d.addEventListener("toggle", () => {
+    if (!d.open || d.childElementCount > 1) return;
+    const wrap = html("div", "scroll", d), t = html("table", "", wrap);
+    if (o.lines && o.lines.length) {
+      const head = html("tr", "", html("thead", "", t));
+      html("th", "", head, o.x.name);
+      for (const s of o.lines) html("th", "", head, s.name || s.label);
+      const body = html("tbody", "", t);
+      for (const x of o.x.rows) {
+        const tr = html("tr", "", body);
+        html("td", "", tr, o.heading(x));
+        for (const s of o.lines) { const v = value(s, x); html("td", "", tr, v == null ? "" : read(s, x, v)); }
+      }
+    }
+    if (o.points) {
+      const t2 = html("table", "", html("div", "scroll", d)), head = html("tr", "", html("thead", "", t2));
+      for (const h of ["Measurement", "z", "Value", "One sigma"]) html("th", "", head, h);
+      const body = html("tbody", "", t2);
+      for (const s of o.points) for (const p of s.rows) {
+        const tr = html("tr", "", body), u = o.y.format;
+        for (const v of [p.name || s.label, p.x, (p.limit ? "≤ " : "") + u(p.y), p.limit ? `+${u(p.up)}` : `+${u(p.up)}, ${MINUS}${u(p.down)}`]) html("td", "", tr, v);
+      }
+    }
+  });
+}
+
+// ---- one row per item, with an error bar ----
+function rowsChart(id, o) {
+  const fig = document.getElementById(id), box = html("div", "plot", fig), svg = make("svg", { role: "img" }, box);
+  svg.setAttribute("aria-label", fig.querySelector("h3").textContent + ": " + o.rows.map(r => `${r.label} ${r.text}`).join("; "));
+  const draw = () => {
+    const W = Math.round(box.clientWidth);
+    if (!W) return;
+    const narrow = W < 560, step = narrow ? 48 : 36, left = narrow ? 8 : 280, right = 8, top = 10, H = top + step * o.rows.length + 32;
+    svg.replaceChildren();
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.style.height = H + "px";
+    const X = scale(o.domain, [left, W - right], o.log), base = H - 30;
+    if (o.band) make("rect", { x: X(o.band[0]), y: top - 4, width: X(o.band[1]) - X(o.band[0]), height: base - top + 4, fill: C("band") }, svg);
+    for (const [v, label] of o.ticks) {
+      make("path", { d: `M${X(v)} ${top - 4}V${base}`, stroke: C("grid") }, svg);
+      make("text", { x: X(v), y: base + 18, "text-anchor": "middle" }, svg, label);
+    }
+    make("path", { d: `M${X(o.ref)} ${top - 4}V${base}`, stroke: C("sub"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg);
+    o.rows.forEach((r, i) => {
+      const y = top + step * i + (narrow ? 32 : 18);
+      const t = make("text", { x: 0, y: narrow ? y - 15 : y + 4, class: "name halo" }, svg, r.label);
+      make("tspan", { fill: C("sub"), dx: 8 }, t, r.text);
+      const color = r.color || C("ink");
+      if (r.lo != null) make("path", { d: `M${X(Math.max(r.lo, o.domain[0]))} ${y}H${X(Math.min(r.hi, o.domain[1]))}`, stroke: color, "stroke-width": 2, "stroke-linecap": "round" }, svg);
+      make("circle", { cx: X(r.v), cy: y, r: 4.5, fill: color }, svg);
+      if (r.arrow) make("path", { d: `M${X(r.v) + 9} ${y}h16m-5 -4l5 4l-5 4`, stroke: color, fill: "none", "stroke-width": 1.5 }, svg);
+    });
+  };
+  new ResizeObserver(draw).observe(box);
+  draw();
+}
+
+// ---- the charts ----
+const tens = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i).map(e => [10 ** e, group(10 ** e, Math.max(0, -e))]);
+const decades = (a, b, every = 1) => Array.from({ length: b - a + 1 }, (_, i) => a + i).map(e => [10 ** e, (e - a) % every ? "" : power(e)]);
+const Z = T("gas_temperature"), R = T("reionization"), U = T("uv_background"), P = T("ionizing_photons");
+const gyr = z => at(R.z, R.age_gyr, z);
+const ageText = z => { const g = gyr(z); return g < 1 ? `${group(g * 1000)} million years` : `${g.toFixed(g < 10 ? 2 : 1)} billion years`; };
+const when = z => `z = ${z.toFixed(2)}, ${ageText(z)}`;
+const zAxis = (domain, ticks, rows, narrow) => ({
+  domain, narrow, rows, sub: true, name: "Redshift and age",
+  ticks: ticks.map((z, i) => [z, i ? String(z) : `z = ${z}`, gyr(z) < 1 ? `${group(Number((gyr(z) * 1000).toPrecision(2)))} Myr` : `${gyr(z).toFixed(1)} Gyr`])
+});
+const measured = (name, col, up, down, shapes, extra = {}) => {
+  const t = T(name);
+  return Object.entries(shapes).map(([paper, shape]) => ({
+    label: paper, shape, rows: t.paper.map((p, i) => ({ p, i })).filter(r => r.p === paper)
+      .map(({ i }) => ({ x: t.z[i], y: t[col][i], up: t[up][i], down: t[down][i], ...extra }))
+  }));
+};
+const PUB = { label: "Published background", color: C("blue") }, SRC = { label: "Computed from galaxies and quasars", color: C("orange") };
+const FIT = { label: "Same, with the escaping share fitted", color: C("aqua") };
+
+{
+  const h = T("thermal_history"), YR = 31557600, now = h.time_s[h.time_s.length - 1];
+  chart("c-history", {
+    height: 400, left: 50, marks: [[N.helium_half_s, "1"], [N.z_star_age_yr * YR, "2"], [N.half_ionized_sources_gyr * 1e9 * YR, "3"], [N.peak_helium_gyr * 1e9 * YR, "4"]],
+    x: {
+      log: true, domain: [1, now], name: "Age",
+      ticks: [[1, "1 second"], [3600, "1 hour"], [YR, "1 year"], [1e3 * YR, "1,000 years"], [1e6 * YR, "1 million"], [1e9 * YR, "1 billion"]],
+      narrow: [1, 3600, YR, 1e9 * YR], rows: [1, 60, 600, 3600, 86400, YR, 1e3 * YR, 1e5 * YR, 372300 * YR, 1e6 * YR, 1e7 * YR, 1e8 * YR, 3e8 * YR, 1e9 * YR, 2.19e9 * YR, 5e9 * YR, now]
+    },
+    y: { log: true, domain: [1, 3e10], ticks: decades(0, 10, 2), title: "Temperature, K", format: kelvin },
+    heading: s => { const z = at(h.time_s, h.z, s, true, true); return `${span(s)}${z == null ? "" : `, z = ${z < .001 ? 0 : sig(z, 3)}`}`; },
+    lines: [{ label: "Light", color: C("yellow"), x: h.time_s, y: h.light_temperature_K }, { label: "Gas", color: C("blue"), x: h.time_s, y: h.gas_temperature_K }]
+  });
+}
+{
+  const b = T("nucleosynthesis"), mix = (...k) => b.time_s.map((_, i) => k.reduce((s, [c, a]) => s + a * b[c][i], 0));
+  const line = (label, color, y, short) => ({ label, short, color: C(color), x: b.time_s, y });
+  chart("c-nuclei", {
+    height: 400, left: 46, ends: true,
+    x: {
+      log: true, domain: [1, 1e6], name: "Time", ticks: [[1, "1 s"], [10, "10 s"], [60, "1 min"], [600, "10 min"], [3600, "1 hour"], [86400, "1 day"], [864000, "10 days"]],
+      narrow: [1, 60, 3600, 86400], rows: [1, 10, 60, 120, 180, 240, 300, 600, 1800, 3600, 10800, 86400, 864000]
+    },
+    y: { log: true, domain: [1e-12, 2], ticks: decades(-12, 0, 2), title: "Share of mass", format: v => v >= .001 ? `${sig(100 * v, 3)}%` : sig(v, 2) },
+    heading: span,
+    lines: [line("Protons", "blue", mix(["p", 1])), line("Neutrons", "orange", mix(["n", 1])), line("Helium-4", "aqua", mix(["he4", 4])),
+      line("Deuterium", "yellow", mix(["d", 2])), line("Helium-3", "magenta", mix(["he3", 3], ["t", 3])), line("Lithium-7", "green", mix(["li7", 7], ["be7", 7]))]
+  });
+  const e = T("light_elements"), name = { "helium-4": "Helium", deuterium: "Deuterium", "helium-3": "Helium-3", "lithium-7": "Lithium" };
+  rowsChart("c-elements", {
+    log: true, domain: [.6, 5], ref: 1, ticks: [[.7, "0.7"], [1, "1"], [1.5, "1.5"], [2, "2"], [3, "3"], [4, "4"]],
+    rows: e.element.map((k, i) => {
+      const v = e.computed[i] / e.measured[i], c = e.computed_error[i] / e.computed[i], lim = e.upper_limit[i];
+      // a higher measurement lowers the ratio
+      const lo = v / (1 + Math.hypot(c, e.error_up[i] / e.measured[i])), hi = v / (1 - Math.hypot(c, e.error_down[i] / e.measured[i]));
+      return { label: name[k], text: lim ? "only an upper limit is measured" : `${v.toFixed(2)} times (${lo.toFixed(2)} to ${hi.toFixed(2)})`, v, lo: lim ? null : lo, hi: lim ? null : hi, arrow: lim };
+    })
+  });
+}
+{
+  const r = T("recombination"), age = z => `z = ${group(z)}, ${group(Number(at(r.z, r.age_yr, z, true).toPrecision(3)))} years`;
+  const tick = z => [z, String(group(z)), `${group(Number((at(r.z, r.age_yr, z, true) / 1000).toPrecision(2)))},000 yr`];
+  const x = { domain: [1800, 500], sub: true, name: "Redshift and age", ticks: [1700, 1400, 1100, 800, 500].map(tick), narrow: [1700, 1100, 500], rows: [1800, 1600, 1400, 1300, 1200, 1100, 1000, 900, 800, 700, 600, 500] };
+  x.ticks[0][1] = "z = 1,700";
+  x.ticks = x.ticks.map(t => t[0] === 1700 ? [1650, "z = 1,650", tick(1650)[2]] : t[0] === 500 ? [550, "550", tick(550)[2]] : t);
+  x.narrow = [1650, 1100, 550];
+  chart("c-electrons", {
+    height: 280, left: 34, x, heading: age, y: { domain: [0, 1.2], ticks: [[0, "0"], [.5, "0.5"], [1, "1"]], title: "", format: v => sig(v, 3) },
+    lines: [{ label: "Free electrons", color: C("blue"), x: r.z, y: r.electrons_per_hydrogen }]
+  });
+  chart("c-release", {
+    height: 280, left: 46, x, heading: age, y: { domain: [0, .005], ticks: [[0, "0"], [.002, "0.2%"], [.004, "0.4%"]], title: "", format: v => `${(100 * v).toFixed(3)}%` },
+    lines: [{ label: "of the light, per unit of z", color: C("blue"), x: r.z, y: r.last_scattering_per_z }]
+  });
+}
+{
+  const m = T("neutral_fraction_measured"), pick = (f, shift) => m.z.map((z, i) => i).filter(i => f(m.set[i], m.paper[i])).map(i => ({
+    x: m.z[i], y: m.neutral[i], up: m.error_up[i], down: m.error_down[i], limit: m.upper_limit[i], name: `${m.paper[i]} (${m.set[i] === "A+B" ? "both sets" : `set ${m.set[i]}`})`,
+    shift: m.paper[i].startsWith("Wang") ? 6 : m.paper[i].startsWith("Mason") ? -6 : shift
+  }));
+  chart("c-neutral", {
+    height: 400, left: 44, x: zAxis([13, 5], [12, 10, 9, 8, 7, 6, 5], [13, 12, 11, 10, 9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5, 5], [12, 10, 8, 7, 6]), heading: when,
+    y: { domain: [0, 1.02], ticks: [[0, "0%"], [.25, "25%"], [.5, "50%"], [.75, "75%"], [1, "100%"]], title: "", format: percent },
+    bands: [{ x: R.z, lo: R.neutral_tanh_tau_high, hi: R.neutral_tanh_tau_low }],
+    lines: [{ label: "Planck's smooth curve and error", name: "Planck's smooth curve and range", color: C("sub"), band: true, x: R.z, y: R.neutral_tanh, range: [R.neutral_tanh_tau_high, R.neutral_tanh_tau_low] }, { ...PUB, x: R.z, y: R.neutral_published_uv },
+      { ...SRC, x: R.z, y: R.neutral_sources }, { ...FIT, x: R.z, y: R.neutral_sources_fit }],
+    points: [{ label: "Measured, in both sets or set A", shape: "circle", rows: pick(s => s !== "B", 0) }, { label: "Measured, set B", shape: "circle", open: true, rows: pick(s => s === "B", 0) }]
+  });
+  const row = (label, v, color, e) => ({ label, v, color, text: e ? `${v.toFixed(3)} ± ${e.toFixed(3)}` : v.toFixed(3), lo: e ? v - e : null, hi: e ? v + e : null });
+  rowsChart("c-tau", {
+    domain: [.04, .07], ref: N.tau_planck, band: [N.tau_planck - N.tau_planck_error, N.tau_planck + N.tau_planck_error],
+    ticks: [[.04, "0.04"], [.05, "0.05"], [.06, "0.06"], [.07, "0.07"]],
+    rows: [row("Published background", N.tau_published, C("blue")), row("Galaxies and quasars", N.tau_sources, C("orange")), row("Same, escaping share fitted", N.tau_fit, C("aqua")),
+      row("Best fit to set A", N.tau_neutral_a, null, N.tau_neutral_a_error), row("Best fit to set B", N.tau_neutral_b, null, N.tau_neutral_b_error)]
+  });
+}
+{
+  const zx = (d, t, n) => zAxis(d, t, Array.from({ length: Math.round((d[0] - d[1]) * 2) + 1 }, (_, i) => d[0] - i / 2), n);
+  const L = (o, table, y) => ({ ...o, x: table.z, y: table[y] });
+  chart("c-photons", {
+    left: 44, x: zx([12, 2], [12, 10, 8, 6, 5, 4, 3, 2], [12, 8, 6, 4, 2]), heading: when,
+    y: { log: true, domain: [.01, 10], ticks: tens(-2, 1), title: "10⁵¹ per second per Mpc³", format: v => sig(v, 2) },
+    lines: [L({ label: "Galaxies, 20% escaping", color: C("aqua") }, P, "galaxies"), L({ label: "Quasars", color: C("violet") }, P, "quasars"), L({ label: "Both", color: C("orange") }, P, "total")],
+    points: measured("ionizing_photons_measured", "photons", "error_up", "error_down", { "Becker & Bolton 2013": "square", "Becker et al. 2021": "diamond", "Gaikwad et al. 2023": "circle" })
+  });
+  chart("c-gamma", {
+    left: 44, x: zx([7, 2], [7, 6, 5, 4, 3, 2], [7, 5, 3, 2]), heading: when,
+    y: { log: true, domain: [1e-15, 1e-11], ticks: decades(-15, -11), title: "Per second", format: v => sig(v, 2) },
+    lines: [L(PUB, U, "gamma_hi_published"), L(SRC, U, "gamma_hi"), L(FIT, U, "gamma_hi_fit")],
+    points: measured("uv_background_measured", "gamma_hi", "error_up", "error_down", { "Becker & Bolton 2013": "square", "Gaikwad et al. 2023": "circle" })
+  });
+  chart("c-path", {
+    left: 44, x: zx([7, 2], [7, 6, 5, 4, 3, 2], [7, 5, 3, 2]), heading: when,
+    y: { log: true, domain: [.01, 1000], ticks: tens(-2, 3), title: "Megaparsecs", format: v => `${sig(v, 2)} Mpc` },
+    lines: [L(SRC, U, "free_path_912_mpc")],
+    points: measured("free_path_measured", "free_path_912_mpc", "error_up", "error_down", { "Worseck et al. 2014": "square", "Becker et al. 2021": "diamond", "Gaikwad et al. 2023": "circle" })
+  });
+  const sets = { "Hiss et al. 2018": "circle", "Walther et al. 2019": "square", "Gaikwad et al. 2021": "triangle", "Boera et al. 2019": "diamond", "Gaikwad et al. 2020": "flip" };
+  chart("c-temperature", {
+    height: 420, left: 50, x: zx([8, 0], [8, 7, 6, 5, 4, 3, 2, 1, 0], [8, 6, 4, 3, 2, 0]), heading: when,
+    y: { domain: [0, 24000], ticks: [[0, "0"], [5000, "5,000"], [10000, "10,000"], [15000, "15,000"], [20000, "20,000"]], title: "Temperature, K", format: kelvin },
+    lines: [L(PUB, Z, "t0_published_uv_K"), L(SRC, Z, "t0_sources_uv_K")],
+    points: measured("gas_temperature_measured", "t0_K", "t0_error_up_K", "t0_error_down_K", sets)
+  });
+  chart("c-slope", {
+    height: 320, left: 36, x: zx([8, 0], [8, 7, 6, 5, 4, 3, 2, 1, 0], [8, 6, 4, 3, 2, 0]), heading: when,
+    y: { domain: [.8, 2.4], ticks: [[1, "1"], [1.5, "1.5"], [2, "2"]], title: "", format: v => v.toFixed(2) },
+    lines: [L(PUB, Z, "gamma_published_uv"), L(SRC, Z, "gamma_sources_uv")],
+    points: measured("gas_temperature_measured", "gamma", "gamma_error_up", "gamma_error_down", sets)
+  });
+}
+
+// ---- filter for the comparison table ----
+{
+  const bar = document.getElementById("filter"), rows = [...document.querySelectorAll(".compare tr[data-verdict]")];
+  const groups = [...document.querySelectorAll(".compare tr.group")];
+  const icon = v => document.querySelector(`.compare tr[data-verdict=${v}] .mark svg`).cloneNode(true);
+  const buttons = [["", `All ${rows.length}`], ["agrees", `${N.agree} agree`], ["strained", `${N.strained} strained`], ["disagrees", `${N.disagree} disagree`]].map(([v, label]) => {
+    const b = html("button", "", bar);
+    b.type = "button";
+    if (v) b.append(icon(v));
+    b.append(label);
+    b.setAttribute("aria-pressed", String(!v));
+    b.addEventListener("click", () => {
+      for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
+      for (const r of rows) r.hidden = Boolean(v) && r.dataset.verdict !== v;
+      for (const g of groups) g.hidden = !rows.some(r => !r.hidden && r.dataset.topic === g.dataset.topic);
+    });
+    return b;
+  });
+  bar.hidden = false;
+}
+})();
+</script>
+</body>
+</html>

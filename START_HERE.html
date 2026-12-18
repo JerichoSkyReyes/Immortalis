@@ -55,6 +55,18 @@ h3 { font: normal clamp(1.91rem, 3vw, 2.48rem)/1.13 var(--title); letter-spacing
 .universe p { color: #c5d3de; max-width: 40ch; margin: 12px 0 22px; font-size: .96rem }
 .open { display: inline-flex; gap: 25px; padding: 12px 18px; color: #0c2831; background: var(--mint); font-size: .965rem; font-weight: 650; align-items: center; border-radius: 7px }
 .universe code { display: block; color: #b0c5d6; margin-top: 14px }
+.column { display: flex; flex-direction: column; gap: 20px; min-width: 0 }
+.column .universe { flex: 1 }
+.early {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, 34%); gap: 6px 22px; align-items: center;
+  background: #0e1926; border: 1px solid #33505c; padding: 22px clamp(20px, 3vw, 34px) 23px;
+}
+.early h3 { font-size: clamp(1.5rem, 2.3vw, 1.85rem) }
+.early p { color: #c5d3de; font-size: .96rem; margin: 9px 0 0 }
+.early code { display: block; color: #b0c5d6; margin-top: 12px }
+.early .go { display: inline-flex; align-items: center; gap: 12px; margin-top: 14px; color: var(--mint); font-weight: 650; font-size: .965rem }
+.early:hover .go { color: #b8fae6 }
+.history { width: 100%; height: auto; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
 .world { color-scheme: light; display: flex; flex-direction: column; color: var(--deep); background: var(--paper); padding: 24px clamp(18px, 2.7vw, 30px) 10px }
 .world .section-head { margin: 0 0 13px }
 .world .version { color: #506164 }
@@ -69,7 +81,7 @@ h3 { font: normal clamp(1.91rem, 3vw, 2.48rem)/1.13 var(--title); letter-spacing
 .world code { display: block; font-size: .76rem; color: #496569 }
 .icon { width: 33px; height: 33px; color: #0a736c; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linejoin: round; stroke-linecap: round }
 .arrow { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
-.universe:hover { border-color: var(--mint) }
+.universe:hover, .early:hover { border-color: var(--mint) }
 .universe:hover .open { background: #aff8e3 }
 .world a:hover strong, .archive a:hover { color: #006461; text-decoration: underline; text-underline-offset: 4px }
 .info { align-items: flex-start; gap: 11px; margin: 20px 0 27px; color: var(--quiet); font-size: .89rem }
@@ -85,6 +97,7 @@ footer { color: var(--quiet); font-size: .82rem; justify-content: space-between;
   .universe-copy { padding-top: 96px }
   .orbits { height: 210px; right: -7%; top: 15px }
   .universe p { max-width: 48ch }
+  .grid, .column { gap: 16px }
   .archive h2 { flex-basis: 100% }
 }
 @media (max-width: 510px) {
@@ -143,9 +156,10 @@ footer { color: var(--quiet); font-size: .82rem; justify-content: space-between;
 <main>
   <div class="intro">
     <h1>Open the simulations</h1>
-    <!-- folder:start --><p id="intro-line">Choose a viewer below. The universe replay is 40 MB and may take a moment to load.</p><!-- folder:end -->
+    <!-- folder:start --><p id="intro-line">Choose a viewer below. The universe replay is 40 MB and may take a moment to load. <a class="site" href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/GUIDE.md">Read the guide</a> for what each result means.</p><!-- folder:end -->
   </div>
   <div class="grid">
+    <div class="column">
     <a class="universe panel" data-page="UniverseSim/runs/Immortalis.html" href="UniverseSim/runs/Immortalis.html" aria-label="Open UniverseSim, gas and cold matter replay">
       <svg class="orbits" viewBox="0 0 540 240" aria-hidden="true">
         <defs>
@@ -187,6 +201,16 @@ footer { color: var(--quiet); font-size: .82rem; justify-content: space-between;
         <code>UniverseSim/runs/Immortalis.html</code>
       </div>
     </a>
+    <a class="early panel" data-page="UniverseSim/runs/EarlyUniverse.html" href="UniverseSim/runs/EarlyUniverse.html">
+      <div>
+        <h3>The first three billion years</h3>
+        <p>How the gas cooled, formed atoms and was heated again, and where that agrees with telescopes.</p>
+        <span class="go">Open the charts <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></span>
+        <code>UniverseSim/runs/EarlyUniverse.html</code>
+      </div>
+      <svg class="history" viewBox="0 0 160 112" aria-hidden="true"><path stroke="#d28e05" d="M6 32.5L11.4 34.6L16.8 36.6L22.2 38.7L26.1 40.2L29.7 41.6L32.6 42.8L36 44.1L40.2 45.8L43.4 47.1L46.5 48.4L49.4 49.6L53 51.1L56 52.4L58.9 53.7L62 55L65 56.4L68.1 57.8L71.4 59.3L74.9 60.9L78.3 62.5L81.5 64L85.7 65.9L89.2 67.6L93.9 69.9L97.1 71.4L100.1 72.9L103 74.3L106.6 76L109.6 77.5L113.5 79.4L116.2 80.7L118.9 82L121.7 83.4L124.4 84.7L127.2 86.1L130 87.4L132.8 88.8L135.8 90.3L138.8 91.8L141.9 93.3L144.7 94.7L147.5 96.2L150.9 98L154.1 100L156 101.2"/><path stroke="#88e4cb" d="M6 32.5L11.4 34.6L16.8 36.6L22.2 38.7L26.1 40.2L29.7 41.6L32.6 42.8L36 44.1L40.2 45.8L43.4 47.1L46.5 48.4L49.4 49.6L53 51.1L56 52.4L58.9 53.7L62 55L65 56.4L68.1 57.8L70.8 59.1L74.1 60.7L77.4 62.4L80.4 64L84.2 66.3L87.3 68.4L91.4 71.3L93.9 73.2L96.4 75.2L99.3 77.7L102 80L104.1 81.9L106.6 84.1L109.6 86.9L113.5 90.6L115.9 92.9L118.1 94.9L119.7 78.5L119.8 74L120 69.3L120.2 65.4L120.7 61.4L121.3 57.9L122.3 54.7L123.4 51.8L124.9 49.1L126.6 46.7L129 45.1L132.8 45.4L136.1 44.4L138.5 42.2L141.5 43.5L144.2 45.1L146.9 46.6L150.1 48.3L153.3 50.2L156 52.1"/></svg>
+    </a>
+    </div>
     <section class="world panel" aria-labelledby="world-title">
       <div class="section-head">
         <div class="name">

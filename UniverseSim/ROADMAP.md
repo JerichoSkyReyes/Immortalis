@@ -29,7 +29,7 @@ Keep total energy as the baseline. Extend [the controlled shear test](TRANSPORT.
 - Add the QED corrections to the plasma (N_eff = 3.044) to the nucleosynthesis background.
 - Fit the escape fraction (and the quasar emissivity) to τ, the neutral fractions, the emissivities, the measured H I photoionization rates and the Lyman-alpha forest temperatures together, with [the ultraviolet background](UV_BACKGROUND.md) in the loop. The measured sources now give 0.5 dex more H I photoionization than the forest at z = 2.4–4.75.
 - Replace the uniform neutral fog before overlap with a model of clumped neutral islands, so the mean free path at z = 6 can be compared with Becker et al. 2021.
-- Find out whether the measured forest temperatures that are 20–44% cooler than the Puchwein et al. background point to weaker heating or to a systematic in the methods. Add the spread of temperatures that patchy reionization leaves before z ≈ 5.
+- Find out whether the measured forest temperatures that lie below the Puchwein et al. background's (the model is 20–44% hotter) point to weaker heating or to a systematic in the methods. Add the spread of temperatures that patchy reionization leaves before z ≈ 5.
 - Bring photoheating and cooling into the gas of the volume runs only after the cold-pressure work in item 4 passes, and compare their late gas temperatures with [IGM.md](IGM.md) first.
 
 ## Eventual link with WorldSim

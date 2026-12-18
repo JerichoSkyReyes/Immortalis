@@ -1,0 +1,240 @@
+# Early-universe data files
+
+Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by hand. Each CSV has one header row and plain numbers with six significant digits. A blank cell means the quantity does not exist there. [data.json](data.json) holds the same tables with these descriptions, and [EarlyUniverse.html](../EarlyUniverse.html) draws them. [GUIDE.md](../../../GUIDE.md) explains the results.
+
+## [thermal_history.csv](thermal_history.csv)
+
+**Temperature of the light and the gas, one second to today**, 392 rows. Joined from the nucleosynthesis solver (to 1 keV), the expansion alone (to z = 10,000), the recombination solver (to z = 20) and the gas parcel in the published ultraviolet background. Report: [README.md](../../README.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `time_s` | s | Age of the universe |
+| `z` |  | Redshift; blank while electrons and positrons still annihilate |
+| `light_temperature_K` | K | Temperature of the light |
+| `gas_temperature_K` | K | Temperature of the ordinary matter, at average density |
+| `electrons_per_hydrogen` |  | Free electrons per hydrogen nucleus; blank during nucleosynthesis |
+| `from` |  | Solver that gave the row |
+
+## [nucleosynthesis.csv](nucleosynthesis.csv)
+
+**Nuclei in the first two weeks**, 371 rows. Number of each nucleus per baryon (proton or neutron, free or bound) as the universe cools from 10 MeV to 1 keV. Multiply by the mass number for the share of the mass. Tritium decays to helium-3 and beryllium-7 turns into lithium-7 later, so the quoted abundances add each pair. Report: [BBN.md](../../BBN.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `time_s` | s | Time since the start of the expansion |
+| `photon_temperature_MeV` | MeV | Temperature of the light and the plasma |
+| `photon_temperature_K` | K | The same temperature in kelvin |
+| `neutrino_temperature_MeV` | MeV | Effective neutrino temperature |
+| `n` | per baryon | Number of neutrons |
+| `p` | per baryon | Number of protons |
+| `d` | per baryon | Number of deuterium |
+| `t` | per baryon | Number of tritium |
+| `he3` | per baryon | Number of helium-3 |
+| `he4` | per baryon | Number of helium-4 |
+| `li7` | per baryon | Number of lithium-7 |
+| `be7` | per baryon | Number of beryllium-7 |
+
+## [recombination.csv](recombination.csv)
+
+**Recombination**, 387 rows. Hydrogen and helium capturing their electrons, for a universe that never forms stars. Below redshift 20 use gas_temperature.csv and reionization.csv instead. Report: [RECOMBINATION.md](../../RECOMBINATION.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `age_yr` | yr | Age of the universe |
+| `ionized_hydrogen` | fraction | Share of hydrogen that is ionized |
+| `ionized_helium` | fraction | Share of helium that has lost at least one electron |
+| `electrons_per_hydrogen` |  | Free electrons per hydrogen nucleus, helium's included |
+| `gas_temperature_K` | K | Temperature of the gas |
+| `light_temperature_K` | K | Temperature of the cosmic microwave background |
+| `optical_depth` |  | Thomson optical depth from today to z, without reionization; blank above z = 3000 |
+| `last_scattering_per_z` | per unit redshift | Chance that a photon seen today last scattered at z; blank above z = 3000 |
+
+## [reionization.csv](reionization.csv)
+
+**Neutral hydrogen and ionized helium**, 321 rows. Share of hydrogen still neutral, and share of helium that has lost both electrons, in each model. The tanh and gas-parcel columns are fractions of the gas; the sources columns are fractions of the volume. Report: [REIONIZATION.md](../../REIONIZATION.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `age_gyr` | Gyr | Age of the universe in billions of years |
+| `neutral_tanh` | fraction | Planck's tanh shape at Planck's optical depth 0.0561 |
+| `neutral_tanh_tau_low` | fraction | The same at 0.0561 - 0.0071 |
+| `neutral_tanh_tau_high` | fraction | The same at 0.0561 + 0.0071 |
+| `neutral_published_uv` | fraction | Gas parcel in the published Puchwein et al. 2019 ultraviolet background |
+| `neutral_sources` | fraction | Volume not yet ionized by the measured galaxies and quasars, escape fraction 0.2 |
+| `neutral_sources_fit` | fraction | The same with an escape fraction fitted to Planck, two emissivity sets and neutral fractions |
+| `neutral_sources_uv` | fraction | Gas parcel in the ultraviolet background computed from those sources (0.2) |
+| `helium_published_uv` | fraction | Doubly ionized helium, gas parcel, published background |
+| `helium_sources` | fraction | Doubly ionized helium by volume, measured sources (0.2) |
+| `helium_sources_uv` | fraction | Doubly ionized helium, gas parcel, computed background (0.2) |
+
+## [ionizing_photons.csv](ionizing_photons.csv)
+
+**Ionizing photons from galaxies and quasars**, 301 rows. Photons above 13.6 eV that reach intergalactic space each second, per comoving cubic megaparsec. Report: [IONIZING_SOURCES.md](../../IONIZING_SOURCES.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `age_gyr` | Gyr | Age of the universe in billions of years |
+| `galaxies` | 1e51 photons/s/Mpc^3 | Galaxies, escape fraction 0.2 |
+| `quasars` | 1e51 photons/s/Mpc^3 | Quasars |
+| `total` | 1e51 photons/s/Mpc^3 | Both |
+| `total_fit` | 1e51 photons/s/Mpc^3 | Both, with the fitted escape fraction |
+| `escape_fraction_fit` | fraction | The fitted escape fraction |
+
+## [uv_background.csv](uv_background.csv)
+
+**Ultraviolet background**, 301 rows. How fast the light between galaxies ionizes and heats an atom, and how far that light travels. Computed from the measured galaxies and quasars (escape fraction 0.2) unless the name says otherwise. Report: [UV_BACKGROUND.md](../../UV_BACKGROUND.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `age_gyr` | Gyr | Age of the universe in billions of years |
+| `gamma_hi` | 1/s | Photoionizations per second per neutral hydrogen atom |
+| `heat_hi` | eV/s | Heating per neutral hydrogen atom |
+| `gamma_hei` | 1/s | Photoionizations per second per neutral helium atom |
+| `heat_hei` | eV/s | Heating per neutral helium atom |
+| `gamma_heii` | 1/s | Photoionizations per second per singly ionized helium ion |
+| `heat_heii` | eV/s | Heating per singly ionized helium ion |
+| `free_path_912_mpc` | proper Mpc | Mean free path of photons that just ionize hydrogen (912 A) |
+| `free_path_228_mpc` | proper Mpc | Mean free path of photons that just ionize He II (228 A) |
+| `gamma_hi_fit` | 1/s | gamma_hi with the fitted escape fraction |
+| `gamma_heii_fit` | 1/s | gamma_heii with the fitted escape fraction |
+| `free_path_912_fit_mpc` | proper Mpc | free_path_912_mpc with the fitted escape fraction |
+| `gamma_hi_published` | 1/s | Puchwein et al. 2019, Table D1; blank above z = 15.1 |
+| `gamma_heii_published` | 1/s | Puchwein et al. 2019, Table D1; blank above z = 15.1 |
+
+## [gas_temperature.csv](gas_temperature.csv)
+
+**Gas temperature after reionization**, 281 rows. Temperature of gas at the average density, and the slope gamma of temperature against density (T = T0 times density to the power gamma - 1). Report: [IGM.md](../../IGM.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `age_gyr` | Gyr | Age of the universe in billions of years |
+| `t0_published_uv_K` | K | Temperature with the published Puchwein et al. 2019 background |
+| `gamma_published_uv` |  | Slope with that background |
+| `t0_sources_uv_K` | K | Temperature with the background computed from measured sources |
+| `gamma_sources_uv` |  | Slope with that background |
+| `light_temperature_K` | K | Temperature of the cosmic microwave background |
+
+## [comparisons.csv](comparisons.csv)
+
+**Comparisons with measurements**, 57 rows. The calculations drawn on the page against every measurement they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `topic` |  | Part of the history |
+| `quantity` |  | What is compared |
+| `model` |  | Which calculation |
+| `against` |  | Measurement |
+| `pull` | sigma | Difference in measured errors, where there is one number |
+| `chi2` |  | Chi-squared, where there are several points |
+| `points` |  | Number of points |
+| `sigma` | sigma | Size of the disagreement on one scale |
+| `verdict` |  | agrees, strained or disagrees |
+| `detail` |  | Extra number |
+| `report` |  | Report with the full comparison |
+
+## [light_elements.csv](light_elements.csv)
+
+**Light elements: computed and measured**, 4 rows. Primordial abundances at Planck's baryon density. Report: [BBN.md](../../BBN.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `element` |  | Nucleus |
+| `unit` |  | What the numbers count |
+| `computed` |  | This project's value |
+| `computed_error` |  | One sigma from the inputs varied |
+| `measured` |  | Measured value |
+| `error_up` |  | One sigma upward |
+| `error_down` |  | One sigma downward |
+| `upper_limit` |  | True where only an upper limit is measured |
+| `source` |  | Paper |
+
+## [planck_scales.csv](planck_scales.csv)
+
+**Scales of the released light: computed and measured**, 5 rows. At Planck 2018's mean parameters (TT,TE,EE+lowE+lensing+BAO). Report: [RECOMBINATION.md](../../RECOMBINATION.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `quantity` |  | Scale |
+| `unit` |  | Unit of the numbers |
+| `computed` |  | This project's value |
+| `measured` |  | Planck 2018's value |
+| `error` |  | One sigma |
+| `pull` | sigma | Computed minus measured, in errors |
+| `source` |  | Reference |
+
+## [neutral_fraction_measured.csv](neutral_fraction_measured.csv)
+
+**Measured neutral hydrogen**, 8 rows. Sets A and B analyse the same two quasars differently. They are alternatives and are never combined. Report: [REIONIZATION.md](../../REIONIZATION.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `neutral` | fraction | Neutral share of hydrogen |
+| `error_up` | fraction | One sigma upward |
+| `error_down` | fraction | One sigma downward; blank for limits |
+| `upper_limit` |  | True for an upper limit |
+| `set` |  | Set A, B or both |
+| `paper` |  | Short name |
+| `method` |  | How it was measured |
+| `source` |  | Reference |
+
+## [ionizing_photons_measured.csv](ionizing_photons_measured.csv)
+
+**Measured ionizing photons**, 18 rows. Inferred from the Lyman-alpha forest and the mean free path. Report: [IONIZING_SOURCES.md](../../IONIZING_SOURCES.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `photons` | 1e51 photons/s/Mpc^3 | Ionizing photons per comoving volume |
+| `error_up` | same | One sigma upward |
+| `error_down` | same | One sigma downward |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
+## [uv_background_measured.csv](uv_background_measured.csv)
+
+**Measured photoionization rates**, 19 rows. From the Lyman-alpha forest. Report: [UV_BACKGROUND.md](../../UV_BACKGROUND.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `gamma_hi` | 1/s | Photoionizations per second per hydrogen atom |
+| `error_up` | same | One sigma upward |
+| `error_down` | same | One sigma downward |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
+## [free_path_measured.csv](free_path_measured.csv)
+
+**Measured mean free paths**, 26 rows. Scaled to this project's expansion rate. Report: [UV_BACKGROUND.md](../../UV_BACKGROUND.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `free_path_912_mpc` | proper Mpc | Mean free path at 912 A |
+| `error_up` | same | One sigma upward |
+| `error_down` | same | One sigma downward |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
+## [gas_temperature_measured.csv](gas_temperature_measured.csv)
+
+**Measured gas temperatures**, 40 rows. From the Lyman-alpha forest, at average density. Report: [IGM.md](../../IGM.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `t0_K` | K | Temperature |
+| `t0_error_up_K` | K | One sigma upward |
+| `t0_error_down_K` | K | One sigma downward |
+| `gamma` |  | Slope of temperature against density |
+| `gamma_error_up` |  | One sigma upward |
+| `gamma_error_down` |  | One sigma downward |
+| `paper` |  | Short name |
+| `method` |  | How it was measured |
+| `source` |  | Reference |

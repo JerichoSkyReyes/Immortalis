@@ -1,0 +1,6 @@
+quantity,unit,computed,measured,error,pull,source
+Redshift of last scattering,,1089.8,1089.8,0.21,0.00101972,"Planck 2018 VI, Table 2"
+Sound horizon at last scattering,Mpc,144.567,144.57,0.22,-0.0129837,"Planck 2018 VI, Table 2"
+Acoustic angle,100 x radians,1.04119,1.04119,0.00029,-0.00724285,"Planck 2018 VI, Table 2"
+Redshift of baryon drag,,1060.0,1060.01,0.29,-0.0249956,"Planck 2018 VI, Table 2"
+Sound horizon at drag,Mpc,147.214,147.21,0.23,0.01838,"Planck 2018 VI, Table 2"

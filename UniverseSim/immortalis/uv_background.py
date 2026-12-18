@@ -151,7 +151,8 @@ E_HI, E_HEI, E_HEII = (VERNER1996[s][0] for s in ("HI", "HeI", "HeII"))
 def cross_section(species: str, energy_ev: float) -> float:
     """Photoionization cross section in cm^2 (Verner et al. 1996, Eq. 1)."""
     e_th, e0, s0, ya, p, yw, y0, y1 = VERNER1996[species]
-    if energy_ev < e_th:
+    # A grid node meant to sit on the edge can round to just below it.
+    if energy_ev < e_th * (1.0 - 1e-12):
         return 0.0
     x = energy_ev / e0 - y0
     y = math.sqrt(x * x + y1 * y1)
