@@ -1,0 +1,5 @@
+element,unit,computed,computed_error,measured,error_up,error_down,upper_limit,source
+helium-4,share of mass,0.24685,0.00012206,0.2453,0.0034,0.0034,false,"Aver et al. 2021, arXiv:2010.04180"
+deuterium,per hydrogen,2.49675e-05,4.60458e-07,2.527e-05,3e-07,3e-07,false,"Cooke et al. 2018, arXiv:1710.11129"
+helium-3,per hydrogen,1.03389e-05,1.50211e-07,1.1e-05,2e-06,2e-06,true,"Bania et al. 2002 (Nature 415, 54), via PRIMAT Table 8"
+lithium-7,per hydrogen,5.30848e-10,1.44317e-11,1.58e-10,3.5e-11,2.8e-11,false,"Sbordone et al. 2010 (A&A 522, A26), via PRIMAT Table 8"
