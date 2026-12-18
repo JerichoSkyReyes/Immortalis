@@ -223,9 +223,17 @@ class TiffSource:
         if (self.bo == ">") != (sys.byteorder == "big"):
             vals.byteswap()
         if self.predictor == 2:
+            # Horizontal differences of integers wrap modulo 2**bits (TIFF 6.0, section 14).
+            mask, half = (1 << self.bits) - 1, 1 << (self.bits - 1)
+            signed = self.code in "bhi"
             for r in range(rows):
                 s = r * tw
-                vals[s:s + tw] = array(self.code, accumulate(vals[s:s + tw]))
+                run = accumulate(vals[s:s + tw], lambda a, b: (a + b) & mask)
+                if signed:
+                    run = (((v & mask) ^ half) - half for v in run)
+                else:
+                    run = (v & mask for v in run)
+                vals[s:s + tw] = array(self.code, run)
         return vals
 
     def tile(self, ty, tx):
