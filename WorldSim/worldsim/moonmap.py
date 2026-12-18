@@ -536,14 +536,44 @@ def region_stats(site, p240, p80):
     return out
 
 
-def site_payload(rasters):
+def site_payload(rasters, names):
+    """Sites with region statistics; places given only by a feature name take its centre."""
     sites = read_sites()
     p240 = Grid(rasters["p240"])
     p80 = Grid(rasters["p80"])
+    lookup = {f[0]: f for f in names["features"]}
     for s in sites:
+        for key in ("ring", "fly"):
+            if key in s and s[key] not in lookup:
+                raise ValueError(f"Site {s['id']} names {s[key]!r}, which is not in the gazetteer")
+        if "ring" in s:
+            f = lookup[s["ring"]]
+            s["ring_km"] = f[3]
+        if "lat" not in s:
+            f = lookup[s.get("ring") or s["fly"]]
+            s["lat"], s["lon"] = f[1], f[2]
         if "box" in s:
             s["stats"] = region_stats(s, p240, p80)
     return sites
+
+
+def ledger(path=ROOT/"DATA_SOURCES.md"):
+    """Rows of the source ledger: source_id -> what it gave, how it was read, link."""
+    out = {}
+    for line in path.read_text(encoding="utf8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+        if line.startswith("| S-") and len(cells) == 4:
+            out[cells[0]] = dict(what=cells[1], read=cells[2], link=cells[3] if cells[3].startswith("https://") else "")
+    return out
+
+
+def site_sources(sites):
+    rows = ledger()
+    used = sorted({k for s in sites for k in s["sources"]})
+    missing = [k for k in used if k not in rows]
+    if missing:
+        raise ValueError("Sources not in DATA_SOURCES.md: " + ", ".join(missing))
+    return {k: rows[k] for k in used}
 
 
 # --- build -------------------------------------------------------------------------------------
@@ -554,16 +584,28 @@ def _context():
     reg = json.loads((ROOT/"outputs"/"regolith.json").read_text(encoding="utf8"))
     out["regolith"] = [dict(depth_m=r["depth_m"], density_kg_m3=r["density_kg_m3"], cohesion_kpa=r["cohesion_kpa"],
                             friction_deg=r["friction_deg"]) for r in reg["column"] if r["depth_m"] in (0.0, 0.1, 0.3, 0.5, 1.0, 2.0, 3.0)]
+    site = json.loads((ROOT/"outputs"/"site_cr1.json").read_text(encoding="utf8"))
+    out["sunlight"] = [dict(observer_m=r["observer_m"], period=r["from_utc"][:4]+"-"+str(int(r["to_utc"][:4])-1),
+                            sun_pct=r["sun_pct"], longest_dark_d=r["longest_dark_d"])
+                       for r in site["dated_sun"]["rows"] if r["point"] == "p1"]
     return out
 
 
+def has_evidence():
+    """The two evidence files are left out of PROJECT_BUNDLE.txt, so a folder rebuilt from it has none."""
+    return RASTERS.exists() and PLACES.exists()
+
+
 def dataset():
+    if not has_evidence():
+        raise FileNotFoundError("The map evidence files are missing. Run python -m worldsim.moonmap --prepare data/nasa --fetch")
     rasters = json.loads(RASTERS.read_text(encoding="ascii"))
     places = json.loads(PLACES.read_text(encoding="ascii"))
     if rasters.get("version") != 1 or places.get("version") != 1:
         raise ValueError("Unexpected evidence version")
+    sites = site_payload(rasters, places["names"])
     return dict(version=__version__, rasters=rasters, names=places["names"], composition=places["composition"],
-                sites=site_payload(rasters), context=_context(), cr1=list(CR1))
+                sites=sites, sources=site_sources(sites), context=_context(), cr1=list(CR1))
 
 
 def build(out=ROOT/"outputs"):

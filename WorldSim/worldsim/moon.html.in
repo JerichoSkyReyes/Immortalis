@@ -28,7 +28,7 @@ details{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}summar
 <noscript>This offline explorer needs JavaScript. The project CSV files contain the same results.</noscript>
 <main>
 <section class="heading"><div><h1>Inside the Moon</h1><p>Change the crust or core and see which mantle densities still fit the Moon’s mass and solid moment of inertia.</p></div>
-<div class="actions"><a class="action" href="Crust.html">Crust maps →</a><a class="action" href="Surface.html">Lunar surface →</a><button class="action" id="export">Save radial profile ↓</button></div></section>
+<div class="actions"><a class="action" href="Map.html">Moon map →</a><a class="action" href="Crust.html">Crust maps →</a><a class="action" href="Surface.html">Lunar surface →</a><button class="action" id="export">Save radial profile ↓</button></div></section>
 <section class="controls" aria-label="Model choices">
 <label>Crust density model<select id="crust"></select></label>
 <label>Core geometry<select id="core"><option value="weber2011">Weber · 330 km</option><option value="garcia2011">Garcia · 380 km</option></select></label>

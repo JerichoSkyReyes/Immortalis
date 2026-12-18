@@ -1,8 +1,8 @@
 # Immortalis
 
-**[Open all eight viewers in your browser](https://jerichoskyreyes.github.io/Immortalis/)** · Works on phones and computers. No installation or ZIP required.
+**[Open all nine viewers in your browser](https://jerichoskyreyes.github.io/Immortalis/)** · Works on phones and computers. No installation or ZIP required.
 
-[Universe replay](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) · [The first three billion years](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) · [Moon surface](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) · [Lunar crust](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) · [Moon interior](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Moon.html) · [Earth and Moon report](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/report.html)
+[Universe replay](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) · [The first three billion years](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) · [Moon map](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Map.html) · [Moon surface](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) · [Lunar crust](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) · [Moon interior](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Moon.html) · [Earth and Moon report](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/report.html)
 
 **New here?** [GUIDE.md](GUIDE.md) explains in plain words what each result means and how to open every viewer and data file.
 
@@ -47,7 +47,7 @@ The long-term goal is to connect these scales through a tested physical history.
 
 The complete pages end in `.html`. Files ending in `.html.in` are builder templates. [START_HERE.html](START_HERE.html) also includes the earlier [gravity](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gravity.html) and [gas](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gas.html) views. The saved UniverseSim replay covers the original runs. The new force and transport experiments have their own numerical reports.
 
-**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the eight complete viewers, the 35 report downloads and the 16 early-universe data files. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. External research references still need internet access.
+**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the nine complete viewers, the 35 report downloads and the 16 early-universe data files. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. External research references still need internet access.
 
 For a smaller ZIP of the original files, run `python tools/package_viewers.py ../Immortalis-Viewers.zip`. Check the pages and their links with `python tools/check_start.py`. The optional [browser tests](tools/check_navigation.py) use Playwright with Chrome or `--webkit`. Pass `--standalone ../Immortalis-Offline.html` to include offline navigation and download checks.
 
@@ -55,7 +55,8 @@ For a smaller ZIP of the original files, run `python tools/package_viewers.py ..
 |---|---|---|
 | [UniverseSim](UniverseSim/README.md) | [Immortalis](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) | Replay 25 stored epochs. Compare gas and cold density fields with RAMSES at three resolutions. |
 | UniverseSim | [The first three billion years](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) | Read nucleosynthesis, recombination, reionization, the ultraviolet background and the gas temperature against measurements. Download each curve as CSV. |
-| [WorldSim](WorldSim/README.md) | [Lunar crust](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) | Compare the near and far sides, switch among four crust maps and export a cross section. |
+| [WorldSim](WorldSim/README.md) | [Moon map](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Map.html) | Zoom to 20 m terrain at the south pole. See every named crater, the planned landing regions and bases, and past landings, with height, slope, sunlight and composition at any spot. |
+| WorldSim | [Lunar crust](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) | Compare the near and far sides, switch among four crust maps and export a cross section. |
 | WorldSim | [Lunar surface](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) | Inspect LOLA topography, radius conventions and profile samples. |
 | WorldSim | [Lunar interior](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Moon.html) | Explore 84 spherical models and compare gravity, density and pressure. |
 | WorldSim | [Run report](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/report.html) | See the Earth and Moon model, sunlight calculations, soil checks, ground temperatures, radiation, moonquake loads, local gravity, and the tidal stretch and lag of the interior models. |

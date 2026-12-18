@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>Jericho WorldSim · Moon map</title>
+<style>
+:root{--ink:#102e34;--bg:#f4f3ee;--paper:#fffefa;--quiet:#4b6367;--border:#d1dad5;--sea:#056b67;--dark:#0b2a31;--rust:#99441c;--line:#c3d0cb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button,a.action{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:6px;min-height:38px;font-weight:550;padding:7px 13px;color:var(--sea);font-size:14px;text-decoration:none}
+a{color:var(--sea)}button:hover,a.action:hover{border-color:var(--sea)}button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+:focus-visible{outline:3px solid #e18942;outline-offset:3px}h1,h2,h3,p{margin:0}main,header{width:min(1440px,94%);margin:auto}
+header,.heading,.hdr,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:17px 0;border-bottom:1px solid var(--line)}
+.mark{width:38px;height:38px}header strong{font-size:16px;margin-right:auto;letter-spacing:-.01em}.tag,.kicker,.topbar,.mono{font:12px/1.5 Consolas,monospace;letter-spacing:.06em}
+.tag,.kicker,.topbar{text-transform:uppercase}.tag{color:var(--quiet)}
+.heading{margin:22px 0;flex-wrap:wrap}h1,h2,.display{font-family:Georgia,serif;font-weight:400;letter-spacing:-.033em;line-height:1.13}h1{font-size:clamp(38px,4.75vw,60px)}h2{font-size:27px}
+.heading p{color:var(--quiet);margin-top:5px;max-width:820px}.actions,.strip{display:flex;gap:6px;flex-wrap:wrap}
+.lab{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(340px,1fr);border-radius:12px;overflow:hidden;background:var(--paper);border:1px solid var(--border)}
+.globe{position:relative;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 42%,#1d434b 0,#0b2a32 55%,#061b21 100%);color:#eef4ee;min-width:0;padding:14px 16px 16px;gap:10px}
+.topbar{display:flex;justify-content:space-between;align-items:center;color:#dae8e6;gap:12px;flex-wrap:wrap;letter-spacing:.03em}
+#stage{position:relative;height:clamp(380px,68vh,780px);border-radius:8px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage.dragging{cursor:grabbing}#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.tools button{min-height:40px;min-width:40px;padding:0;background:rgba(10,36,42,.86);border-color:#5f868d;color:#f4f6f2;font-size:20px;line-height:1}
+.tools button:hover{background:#27535b}#compass svg{width:26px;height:26px;display:block;margin:auto}
+#scale{position:absolute;left:12px;bottom:12px;font:12px Consolas,monospace;color:#f4f6f2;text-shadow:0 0 3px #000,0 0 2px #000;z-index:2}
+#bar{height:6px;border:2px solid #f4f6f2;border-top:0;margin-top:2px;box-shadow:0 1px 2px #000}
+#status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(6,27,33,.88);padding:12px 18px;border-radius:8px;border:1px solid #3d6870;z-index:3;text-align:center;max-width:80%}
+#status[hidden]{display:none}
+.strip button{border:1px solid #598088;background:#163a41;color:#f4f6f2;min-height:36px;padding:5px 12px;font-size:13px}.strip button:hover{background:#27535b}
+.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#d5e5e2}.legend canvas{width:220px;height:12px;border-radius:2px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}.swatches span{display:inline-flex;align-items:center;gap:5px}.swatches i{display:inline-block;width:12px;height:12px;border-radius:2px;border:1px solid rgba(255,255,255,.5)}
+.data{padding:18px 20px;min-width:0;display:flex;flex-direction:column;gap:12px;max-height:calc(68vh + 160px);overflow:auto}
+.controls{display:grid;grid-template-columns:1fr;gap:8px}.controls label{font-size:13px;color:var(--quiet)}
+select,input[type=search]{width:100%;display:block;margin-top:3px;padding:7px 9px;border-radius:6px;border:1px solid #b5c5c1;background:var(--paper);min-height:39px;font-size:15px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}.checks label{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink)}
+input[type=checkbox]{height:17px;width:17px;accent-color:#218882}
+#hits{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}#hits button{width:100%;text-align:left;min-height:34px;padding:5px 9px;font-weight:500;font-size:13.5px;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+#hits small{color:var(--quiet)}
+#card{border-top:1px solid var(--line);padding-top:12px}#card h2{font-size:24px;margin:2px 0 6px}#card p{margin:6px 0;color:var(--ink)}#card .muted{color:var(--quiet);font-size:13px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 12px;margin:10px 0;font-size:14px}dt{color:var(--quiet)}dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0 10px}th,td{text-align:right;padding:5px 5px;border-bottom:1px solid var(--border);font-weight:400}th{color:var(--quiet);font-size:12.5px}th:first-child,td:first-child{text-align:left;padding-left:0}
+#card h3{font-size:14px;font-weight:650;margin:14px 0 2px}.links{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.links button{min-height:34px;padding:4px 10px;font-size:13px}
+.linkish{border:0;background:none;padding:0;min-height:0;font-weight:600;color:var(--sea);font-size:inherit}dd button:not(.linkish){min-height:30px;padding:2px 8px;font-size:13px;margin:2px 0}
+.src{font-size:12.5px;color:var(--quiet);margin:4px 0}.src b{color:var(--ink);font-weight:600}
+.notes{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;padding:30px 0 10px}.notes p{color:var(--quiet);margin:10px 0}
+.sitelist td button{border:0;background:none;padding:0;min-height:0;color:var(--sea);font-weight:550;text-align:left;font-size:13.5px}
+.sitelist td{text-align:left}.sitelist td:last-child{color:var(--quiet)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid #33545a;vertical-align:-1px}
+details{border-top:1px solid var(--line);margin:16px 0 38px;padding:15px 0 0}summary{font:23px Georgia,serif;cursor:pointer}details p,details li{color:var(--quiet);max-width:960px}details p{margin:12px 0}
+@media(max-width:1060px){.lab{grid-template-columns:1fr}.data{max-height:none}.notes{grid-template-columns:1fr;gap:12px}}
+@media(max-width:560px){.kicker,.tag,.topbar{font-size:11px}.mark{width:30px}header{padding:13px 0;gap:7px}header strong{font-size:14px}.globe{padding:10px}.data{padding:14px}.heading h1{font-size:38px}#stage{height:62vh}.strip button{flex-grow:1}}
+@media(pointer:coarse){button,.strip button,a.action,select,input[type=search]{min-height:44px}.tools button{min-width:46px;min-height:46px}}
+</style>
+</head>
+<body>
+<header><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#123840"/><circle cx="20" cy="20" r="11" stroke="#d2e4d8" stroke-width="1.5" fill="none"/><path d="M20 2V20H38A18 18 0 0 0 20 2" fill="#f4f3ee"/><circle cx="20" cy="20" r="5.5" fill="#cb673e"/><path d="M21 3a17 17 0 0 1 16 16" stroke="#123840" fill="none" stroke-width="2"/></svg>
+<strong>Jericho WorldSim</strong><div class="tag" id="version">Moon map</div></header>
+<main>
+<div class="heading"><div><h1>Moon map</h1><p>Zoom from the whole Moon down to 20 m terrain at the south pole. See every named crater, where landings and bases are planned and where missions have landed. Select any spot for its height, slope, sunlight and what the ground is made of.</p></div>
+<div class="actions"><a class="action" href="Surface.html">Lunar surface →</a><a class="action" href="Crust.html">Crust maps →</a></div></div>
+<noscript>Enable JavaScript to use the map. The site list and its sources are in WorldSim/data/moon_sites.csv.</noscript>
+<section class="lab" aria-label="Zoomable Moon map">
+<div class="globe">
+<div class="topbar"><span id="source">Loading</span><span id="where"></span></div>
+<div id="stage" tabindex="0" role="application" aria-label="Moon map. Drag or use the arrow keys to move, the mouse wheel, pinch or the plus and minus keys to zoom, select a spot for its details." aria-describedby="where">
+<canvas id="map"></canvas><canvas id="over"></canvas>
+<div class="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="compass" aria-label="Turn the map north up" title="North up"><svg viewBox="0 0 26 26" aria-hidden="true"><g id="needle"><path d="M13 3 17 13H9Z" fill="#e8704a"/><path d="M13 23 17 13H9Z" fill="#dfe9e6"/></g></svg></button></div>
+<div id="scale"><span id="barlabel"></span><div id="bar"></div></div>
+<div id="status" role="status">Loading map data…</div>
+</div>
+<div class="strip" role="group" aria-label="Views"><button data-view="near">Near side</button><button data-view="far">Far side</button><button data-view="south">South pole</button><button data-view="shackleton">Shackleton</button><button data-view="cr1">CR1 base site</button></div>
+<div class="legend"><span id="legendtitle"></span><canvas id="ramp" width="440" height="24" aria-hidden="true"></canvas><span id="legendrange"></span><div class="swatches" id="swatches"></div></div>
+</div>
+<aside class="data" aria-label="Map controls and details">
+<div class="controls">
+<label>Colour the ground by<select id="layer">
+<option value="height">Height (colours fit the view)</option>
+<option value="slope">Slope</option>
+<option value="sun">Sunlight, average share of time (south pole)</option>
+<option value="psr">Permanent shadow (south pole)</option>
+<option value="earth">Earth in view, share of time (south pole)</option>
+<option value="FeO">Iron oxide, FeO (Lunar Prospector)</option>
+<option value="TiO2">Titanium oxide, TiO2 (Lunar Prospector)</option>
+<option value="Th">Thorium (Lunar Prospector)</option>
+<option value="plain">Shaded relief only</option>
+</select></label>
+<div class="checks"><label><input type="checkbox" id="showNames" checked> Names</label><label><input type="checkbox" id="showPlanned" checked> Planned sites</label><label><input type="checkbox" id="showLanded" checked> Past landings</label><label><input type="checkbox" id="showGrid"> Latitude and longitude</label></div>
+<label>Find a crater, feature or site<input type="search" id="find" placeholder="Shackleton, Apollo 15, Mons Mouton…" autocomplete="off" aria-controls="hits"></label>
+<ul id="hits" aria-label="Search results"></ul>
+</div>
+<div id="card" aria-live="polite"><div class="kicker">Start here</div><h2>Select any spot</h2><p class="muted">Zoom with the wheel, a pinch or the + button. Drag to move. Select the ground for its details, or a coloured outline or dot for a planned or past landing site.</p></div>
+</aside>
+</section>
+<section class="notes">
+<div><h2>Planned and past sites</h2><p>Planned sites come from NASA, China's space agency and published papers. A square is a landing region, not a landing point. Where an agency names only a place, the map shows that place.</p>
+<table class="sitelist"><thead><tr><th>Site</th><th>Status</th></tr></thead><tbody id="sites"></tbody></table></div>
+<div><h2>What the colours mean</h2>
+<p><b>Height</b> is measured from a 1,737.4 km sphere by NASA's laser altimeter (LOLA). The page uses the finest map that covers the spot at the current zoom: 20 m around CR1, 80 m within 50 km of the pole, 240 m within 200 km and 1/8° elsewhere.</p>
+<p><b>Slope</b> is taken across two cells of that map, so it depends on the zoom. Landers usually need gentle ground; the site cards give the share of each region under 8° and 15°.</p>
+<p><b>Sunlight</b> and <b>Earth in view</b> are NASA averages over 18.6 years in hourly steps, for a point on the ground, in 240 m cells. A mast sees more: CR1 gets 87.8% at 2 m and 92.1% at 10 m in WorldSim's own calculation. <b>Permanent shadow</b> marks cells the Sun never reaches.</p>
+<p><b>Iron, titanium and thorium</b> come from Lunar Prospector's gamma-ray spectrometer. Values are given on 2° pixels (about 60 km), but from 100 km up the instrument blurred the ground over about 5° (about 150 km), so the map cannot show a single crater's make-up.</p></div>
+</section>
+<details><summary>How this map is made, and its limits</summary>
+<p>The page carries all of its data and works offline. Heights come from LOLA's 16 pixel-per-degree global grid (averaged to 8) and NASA's 2023 south-pole maps (Barker et al. 2023) at 240 m, 80 m and, around CR1, 20 m. Crater and feature names, centres and sizes are the IAU Gazetteer of Planetary Nomenclature as published by USGS (<span id="gazdate"></span>). Sunlight, Earth visibility and permanent shadow are NASA's LOLA polar illumination maps (Mazarico et al. 2011, updated 2016). Composition is Lunar Prospector's gamma-ray abundances (Prettyman et al. 2006), with one standard deviation as given by the archive.</p>
+<p>Region outlines are squares on the south polar map, as NASA used them. The 2022 regions are the boxes of NASA's 5 m terrain maps of those regions (Bertone et al.). Three of the 2024 regions were traced from a figure, so their edges are uncertain by about half a kilometre. The site statistics count map cells whose centres fall inside a square.</p>
+<p>Nothing on this page is fit for landing-site selection, construction or mission safety. Landing plans change; each site card says what its source said and when. Every source is listed with how it was read in <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/WorldSim/DATA_SOURCES.md" target="_blank" rel="noopener">DATA_SOURCES.md</a>.</p></details>
+</main>
+<script id="payload" type="application/json">__MOON_MAP__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), D=JSON.parse(el("payload").textContent),
+  R=1737400, rad=Math.PI/180, deg=180/Math.PI;
+const fmt=(v,p=0)=>Number(v).toLocaleString("en-US",{minimumFractionDigits:p,maximumFractionDigits:p}),
+  clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), signed=(v,p=0)=>(v<0?"−":v>0?"+":"")+fmt(Math.abs(v),p),
+  wrap=x=>((x%360)+360)%360, latText=v=>fmt(Math.abs(v),Math.abs(v)>80?3:2)+"° "+(v<0?"S":"N"),
+  lonText=v=>fmt(wrap(v),Math.abs(v)>80?3:2)+"° E", dist=m=>m<1000?fmt(m)+" m":fmt(m/1000,m<1e4?1:0)+" km",
+  fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function h(tag,props,...kids){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){if(k==="on")n.addEventListener("click",v);else if(k==="class")n.className=v;else n.setAttribute(k,v)}
+  for(const k of kids)if(k!==null&&k!==undefined&&k!==false)n.append(k);
+  return n;
+}
+const vec=(lat,lon)=>{const a=lat*rad,b=lon*rad,c=Math.cos(a);return [c*Math.cos(b),c*Math.sin(b),Math.sin(a)]},
+  latlon=v=>[Math.asin(clamp(v[2],-1,1))*deg,wrap(Math.atan2(v[1],v[0])*deg)],
+  dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  norm=a=>{const l=Math.hypot(...a);return [a[0]/l,a[1]/l,a[2]/l]}, arc=(a,b)=>Math.atan2(Math.hypot(...cross(a,b)),dot(a,b));
+// South polar stereographic, true at the pole: x = rho sin(lon), y = rho cos(lon).
+function toPolar(v){const f=2*R/(1-v[2]);return [v[1]*f,v[0]*f]}
+function fromPolar(x,y){const t2=(x*x+y*y)/(4*R*R),d=1+t2;return [y/R/d,x/R/d,-(1-t2)/d]}
+
+// ---- data -------------------------------------------------------------------------------------
+function bytes(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function inflate(b64){
+  const stream=new Blob([bytes(b64)]).stream().pipeThrough(new DecompressionStream("deflate"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function heights(rec){
+  const R0=rec.rows,C=rec.cols,n=R0*C,raw=await inflate(rec.heights);
+  if(raw.length!==2*n)throw Error("Unexpected grid size");
+  const q=new Int16Array(n),out=new Float32Array(n),u=rec.unit_m,o=rec.offset_m;
+  for(let r=0;r<R0;r++)for(let c=0,i=r*C;c<C;c++,i++){
+    const d=raw[i]|raw[n+i]<<8,p=r&&c?q[i-1]+q[i-C]-q[i-C-1]:c?q[i-1]:r?q[i-C]:0;
+    q[i]=(p+d)<<16>>16;out[i]=o+u*q[i];
+  }
+  return out;
+}
+async function byteGrid(rec,n){
+  const raw=await inflate(rec.values);
+  if(raw.length!==n*n)throw Error("Unexpected layer size");
+  for(let r=0;r<n;r++)for(let c=1,i=r*n+1;c<n;c++,i++)raw[i]=(raw[i]+raw[i-1])&255;
+  return raw;
+}
+const G={global:null,p240:null,p80:null,cr1:null};
+function polarGrid(key,rec,label){
+  const n=rec.rows;
+  return {key,label,rec,n,cell:rec.cell_m,x0:rec.x_first_m??-(n/2-.5)*rec.cell_m,y0:rec.y_first_m??(n/2-.5)*rec.cell_m,h:null,layers:{}};
+}
+function inside(g,x,y){const fc=(x-g.x0)/g.cell,fr=(g.y0-y)/g.cell;return fc>=1&&fr>=1&&fc<=g.n-2&&fr<=g.n-2}
+function samplePolar(g,x,y){
+  const fc=(x-g.x0)/g.cell,fr=(g.y0-y)/g.cell,n=g.n;
+  if(!(fc>=0&&fr>=0&&fc<=n-1&&fr<=n-1))return NaN;
+  let c=Math.min(fc|0,n-2),r=Math.min(fr|0,n-2);const tx=fc-c,ty=fr-r,i=r*n+c,a=g.h;
+  return (a[i]*(1-tx)+a[i+1]*tx)*(1-ty)+(a[i+n]*(1-tx)+a[i+n+1]*tx)*ty;
+}
+function sampleGlobal(lat,lon){
+  const g=G.global,C=g.cols,fr=clamp((90-lat)*g.ppd-.5,0,g.rows-1),fc=wrap(lon)*g.ppd-.5;
+  const r=Math.min(fr|0,g.rows-2),ty=fr-r,c0=Math.floor(fc),tx=fc-c0,c=(c0+C)%C,c1=(c+1)%C,a=g.h,i=r*C;
+  return (a[i+c]*(1-tx)+a[i+c1]*tx)*(1-ty)+(a[i+C+c]*(1-tx)+a[i+C+c1]*tx)*ty;
+}
+// Slope from central differences at the nearest node, as in the site statistics.
+function slopePolar(g,x,y){
+  const n=g.n,c=Math.round((x-g.x0)/g.cell),r=Math.round((g.y0-y)/g.cell);
+  if(c<1||r<1||c>n-2||r>n-2)return NaN;
+  const a=g.h,i=r*n+c,k=1+(x*x+y*y)/(4*R*R);
+  return Math.atan(k*Math.hypot(a[i+1]-a[i-1],a[i-n]-a[i+n])/(2*g.cell))*deg;
+}
+function slopeGlobal(lat,lon){
+  const g=G.global,C=g.cols,r=clamp(Math.round((90-lat)*g.ppd-.5),1,g.rows-2),c=(Math.round(wrap(lon)*g.ppd-.5)+C)%C,a=g.h;
+  const step=R*rad/g.ppd,cl=Math.max(Math.cos((90-(r+.5)/g.ppd)*rad),.02);
+  return Math.atan(Math.hypot((a[r*C+(c+1)%C]-a[r*C+(c-1+C)%C])/(2*step*cl),(a[(r-1)*C+c]-a[(r+1)*C+c])/(2*step)))*deg;
+}
+function layerAt(name,x,y){
+  const g=G.p240;if(!g||!g.layers[name])return NaN;
+  const c=Math.round((x-g.x0)/g.cell),r=Math.round((g.y0-y)/g.cell);
+  if(c<0||r<0||c>=g.n||r>=g.n)return NaN;
+  return g.layers[name][r*g.n+c]/g.rec.layers[name].steps;
+}
+// Lunar Prospector pixels: latitude bands of n equal longitude cells from -180.
+const COMP=D.composition,FIELDS=COMP.fields,bandStart=[];let compVals=null,compSig=null;const compSorted={};
+{let s=0;for(const b of COMP.bands){bandStart.push(s);s+=b[2]}}
+function compIndex(lat,lon){
+  const B=COMP.bands;let lo=0,hi=B.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(B[m][0]<=lat)lo=m;else hi=m-1}
+  const n=B[lo][2];return bandStart[lo]+Math.min(n-1,Math.floor(wrap(lon+180)/360*n));
+}
+const SCALE={MgO:.01,Al2O3:.01,SiO2:.01,CaO:.01,TiO2:.01,FeO:.01,K:1,Th:.01},UNIT={K:"ppm",Th:"ppm"};
+function comp(idx,f){return compVals[idx*FIELDS.length+FIELDS.indexOf(f)]*SCALE[f]}
+
+// Named features and sites
+const TYPES={crater:"crater",satellite:"satellite crater",astronaut:"small crater with an astronaut's name",mare:"mare (dark plain)",lacus:"lacus (small plain)",mons:"mountain",rima:"rille",dorsum:"wrinkle ridge",catena:"crater chain",vallis:"valley",sinus:"bay",promontorium:"cape",rupes:"scarp",statio:"landing site name",palus:"plain (palus)",albedo:"albedo feature",planitia:"plain",oceanus:"ocean (large plain)"};
+const ROUND=new Set(["crater","satellite","astronaut"]);
+const F=D.names.features.map(f=>({name:f[0],lat:f[1],lon:f[2],d:f[3],type:f[4],origin:f[5],id:f[6],v:vec(f[1],f[2]),a:f[3]*500/R,key:fold(f[0])}));
+const byName=new Map(F.map(f=>[f.name,f]));
+for(const s of D.sites)for(const k of [s.ring,s.fly])if(k&&byName.has(k))byName.get(k).host=true;
+const GROUPS={"This project":"#f39a5b","NASA Moon Base":"#ff6b6b","Artemis landing regions":"#4fd6c8","Artemis 2022 regions (dropped)":"#b3c2bf","China":"#f3c54f","NASA robotic":"#93b9ff","Landed":"#ffffff"};
+const SITES=D.sites.map(s=>{
+  const o=Object.assign({},s,{v:vec(s.lat,s.lon),key:fold(s.name),colour:GROUPS[s.group]||"#fff"});
+  if(s.box){const [x,y,w,hh]=s.box,pts=[],N=24;
+    const corners=[[x-w/2,y+hh/2],[x+w/2,y+hh/2],[x+w/2,y-hh/2],[x-w/2,y-hh/2]];
+    for(let e=0;e<4;e++){const [a,b]=corners[e],[c,d]=corners[(e+1)%4];for(let k=0;k<N;k++)pts.push(fromPolar(a+(c-a)*k/N,b+(d-b)*k/N))}
+    o.shape=pts;}
+  if(s.ring){const f=byName.get(s.ring);o.ringV=f.v;o.ringA=s.ring_km*500/R}
+  return o;
+});
+
+// ---- view -------------------------------------------------------------------------------------
+// m: rows are the screen right, up and toward-viewer directions in Moon-fixed coordinates.
+const view={m:null,s:1};
+function frame(lat,lon,polar){
+  const c=vec(lat,lon);
+  if(polar){const u=norm([1-c[0]*c[0],-c[0]*c[1],-c[0]*c[2]]);return [...cross(u,c),...u,...c]}
+  const a=lat*rad,b=lon*rad,e=[-Math.sin(b),Math.cos(b),0],n=[-Math.sin(a)*Math.cos(b),-Math.sin(a)*Math.sin(b),Math.cos(a)];
+  return [...e,...n,...c];
+}
+const toView=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]],
+  toBody=(m,v)=>[m[0]*v[0]+m[3]*v[1]+m[6]*v[2],m[1]*v[0]+m[4]*v[1]+m[7]*v[2],m[2]*v[0]+m[5]*v[1]+m[8]*v[2]];
+function rotateTo(m,a,b){// rotation in view space taking direction a to b, applied to m
+  const ax=cross(a,b),s=Math.hypot(...ax),c=dot(a,b);if(s<1e-15)return m;
+  const k=[ax[0]/s,ax[1]/s,ax[2]/s],t=1-c,[x,y,z]=k;
+  const q=[t*x*x+c,t*x*y-s*z,t*x*z+s*y, t*x*y+s*z,t*y*y+c,t*y*z-s*x, t*x*z-s*y,t*y*z+s*x,t*z*z+c],o=[];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)o.push(q[3*i]*m[j]+q[3*i+1]*m[3+j]+q[3*i+2]*m[6+j]);
+  const r0=norm(o.slice(0,3)),f=norm(o.slice(6,9)),u=cross(f,r0);
+  return [...cross(u,f),...u,...f];
+}
+const stage=el("stage"),cMap=el("map"),cOver=el("over");
+let W=1,H=1;
+const minScale=()=>.46*Math.min(W,H),maxScale=()=>R/2;
+function unproject(px,py,s=view.s){// css px from the stage's top left -> view direction, or null
+  const x=(px-W/2)/s,y=(H/2-py)/s,q=1-x*x-y*y;return q<0?null:[x,y,Math.sqrt(q)];
+}
+function project(v){const p=toView(view.m,v);return [W/2+view.s*p[0],H/2-view.s*p[1],p[2]]}
+function centreBody(){return [view.m[6],view.m[7],view.m[8]]}
+function zoomAt(px,py,factor){
+  const s1=clamp(view.s*factor,minScale(),maxScale()),a=unproject(px,py),b=unproject(px,py,s1);
+  if(a&&b)view.m=rotateTo(view.m,a,b);
+  view.s=s1;
+}
+
+// ---- drawing ----------------------------------------------------------------------------------
+function lut(stops){
+  const out=new Uint8ClampedArray(256*3);
+  for(let i=0;i<256;i++){const v=i/255;let j=1;while(j<stops.length-1&&v>stops[j][0])j++;
+    const a=stops[j-1],b=stops[j],t=clamp((v-a[0])/(b[0]-a[0]),0,1);for(let k=0;k<3;k++)out[3*i+k]=a[k+1]+t*(b[k+1]-a[k+1])}
+  return out;
+}
+const PAL={
+  height:lut([[0,38,60,115],[.18,39,92,135],[.35,50,144,145],[.47,172,204,174],[.56,231,209,146],[.70,206,134,85],[.85,153,68,47],[1,83,39,68]]),
+  sun:lut([[0,16,22,48],[.25,62,46,120],[.5,176,70,108],[.75,240,150,70],[1,255,236,140]]),
+  earth:lut([[0,22,30,40],[.5,46,110,160],[1,150,215,255]]),
+  comp:lut([[0,28,40,70],[.25,40,96,140],[.5,98,170,150],[.75,232,205,110],[1,200,80,45]]),
+  grey:lut([[0,150,150,146],[1,150,150,146]])
+};
+const SLOPES=[[5,"#2f8f5b"],[10,"#9cc760"],[15,"#ecd57f"],[20,"#e9994f"],[30,"#c9563a"],[91,"#76263d"]].map(([t,c])=>[t,[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),c]);
+const RANGE={FeO:[0,20,"wt%"],TiO2:[0,8,"wt%"],Th:[0,10,"ppm"],sun:[0,100,"%"],earth:[0,100,"%"]};
+const LIGHT=norm([-.55,.55,.63]),SUNLIT=norm([-.3,.35,.89]);
+let layer="height",ready=false,polarReady=false,heightRange=[-9000,10000],used=null;
+let buf={n:0};
+function render(full){
+  if(!ready)return;
+  const dpr=window.devicePixelRatio||1,k=full?Math.min(dpr,1.5,Math.sqrt(2.4e6/(W*H))):Math.min(dpr*.5,.75);
+  const w=Math.max(1,Math.round(W*k)),hgt=Math.max(1,Math.round(H*k)),n=w*hgt;
+  if(cMap.width!==w||cMap.height!==hgt){cMap.width=w;cMap.height=hgt}
+  if(buf.n!==n)buf={n,hb:new Float32Array(n),lb:new Float32Array(n),zb:new Float32Array(n),xb:new Float32Array(n),yb:new Float32Array(n),src:new Uint8Array(n)};
+  const S=view.s*k,cx=w/2,cy=hgt/2,m=view.m,ground=R/S,{hb,lb,zb,xb,yb,src}=buf;
+  const use=[];
+  if(polarReady){if(ground<=40&&G.cr1.h)use.push(G.cr1);if(ground<=160)use.push(G.p80);if(ground<=1200)use.push(G.p240)}
+  const comp=FIELDS.includes(layer)&&compVals,fi=FIELDS.indexOf(layer),polarLayer=layer==="sun"||layer==="earth"||layer==="psr";
+  const counts=[0,0,0,0,0];
+  for(let j=0;j<hgt;j++){
+    const y=(cy-j-.5)/S;
+    for(let i=0;i<w;i++){
+      const p=j*w+i,x=(i+.5-cx)/S,q=1-x*x-y*y;
+      if(q<=0){hb[p]=NaN;continue}
+      const z=Math.sqrt(q),bx=m[0]*x+m[3]*y+m[6]*z,by=m[1]*x+m[4]*y+m[7]*z,bz=m[2]*x+m[5]*y+m[8]*z;
+      let v=NaN,s=0,px=0,py=0;
+      if(bz<-.95){const f=2*R/(1-bz);px=by*f;py=bx*f;
+        for(let u=0;u<use.length;u++){v=samplePolar(use[u],px,py);if(v===v){s=u+1+(3-use.length);break}}}
+      let lat=0,lon=0;
+      if(v!==v||comp){lat=Math.asin(clamp(bz,-1,1))*deg;lon=Math.atan2(by,bx)*deg}
+      if(v!==v){v=sampleGlobal(lat,lon);s=4}
+      hb[p]=v;zb[p]=z;xb[p]=x;yb[p]=y;src[p]=s;counts[s]++;
+      let l=v;
+      if(layer==="slope")l=s<4?slopePolar(use[s-1-(3-use.length)],px,py):slopeGlobal(lat,lon);
+      else if(polarLayer)l=bz<-.95?layerAt(layer,px,py)*(layer==="psr"?1:100):NaN;
+      else if(comp)l=compVals[compIndex(lat,lon)*FIELDS.length+fi]*SCALE[layer];
+      lb[p]=l;
+    }
+  }
+  used=counts;
+  if(layer==="height"){// stretch to the heights in view
+    const sample=[],step=Math.max(1,Math.floor(n/30000));
+    for(let p=0;p<n;p+=step)if(hb[p]===hb[p])sample.push(hb[p]);
+    sample.sort((a,b)=>a-b);
+    if(sample.length>10){let a=sample[Math.floor(.02*sample.length)],b=sample[Math.floor(.98*sample.length)];if(b-a<20){const c=(a+b)/2;a=c-10;b=c+10}heightRange=[a,b]}
+    el("legendrange").textContent=signed(heightRange[0])+" to "+signed(heightRange[1])+" m in view";
+  }
+  const ctx=cMap.getContext("2d"),img=ctx.createImageData(w,hgt),A=img.data;
+  const ve=ground>1000?5:ground>150?2.6:1.7,[Lx,Ly,Lz]=LIGHT,[hr0,hr1]=heightRange;
+  const pal=layer==="height"?PAL.height:layer==="sun"?PAL.sun:layer==="earth"?PAL.earth:comp?PAL.comp:PAL.grey,rg=RANGE[layer];
+  for(let j=0;j<hgt;j++)for(let i=0;i<w;i++){
+    const p=j*w+i,v=hb[p];if(v!==v)continue;
+    const l=i>0&&hb[p-1]===hb[p-1]?hb[p-1]:v,r=i<w-1&&hb[p+1]===hb[p+1]?hb[p+1]:v,
+      u=j>0&&hb[p-w]===hb[p-w]?hb[p-w]:v,d=j<hgt-1&&hb[p+w]===hb[p+w]?hb[p+w]:v,z=zb[p];
+    const gx=(r-l)/(2*ground)*ve*z,gy=(u-d)/(2*ground)*ve*z,lam=Math.max(0,(-gx*Lx-gy*Ly+Lz)/Math.sqrt(gx*gx+gy*gy+1));
+    const sph=.5+.5*Math.max(0,xb[p]*SUNLIT[0]+yb[p]*SUNLIT[1]+z*SUNLIT[2]);
+    let shade=clamp(sph*(.18+1.05*lam),.05,1.45),c0,c1,c2,lv=lb[p];
+    if(layer==="slope"&&lv===lv){let t=0;while(lv>=SLOPES[t][0])t++;[c0,c1,c2]=SLOPES[t][1];shade=.55+.45*shade}
+    else if(layer==="psr"&&lv===lv){if(lv>.5){c0=70;c1=120;c2=235;shade=.75+.25*shade}else{c0=c1=c2=165}}
+    else if(lv===lv&&layer!=="plain"&&layer!=="psr"){
+      const t=layer==="height"?(lv-hr0)/(hr1-hr0):(lv-rg[0])/(rg[1]-rg[0]),o=3*Math.round(clamp(t,0,1)*255);
+      c0=pal[o];c1=pal[o+1];c2=pal[o+2];if(layer!=="height")shade=.55+.45*shade;
+    } else {c0=c1=c2=layer==="plain"?172:120}
+    const o=4*p;A[o]=c0*shade;A[o+1]=c1*shade;A[o+2]=c2*shade;
+    A[o+3]=255*Math.min(1,(1-xb[p]*xb[p]-yb[p]*yb[p])*S*.5);
+  }
+  ctx.putImageData(img,0,0);
+}
+
+// Overlay: grid, craters, sites, labels
+let hits=[],selected=null;
+function circlePath(ctx,c,a,N){// small circle of angular radius a about c
+  const t=Math.abs(c[2])<.9?[0,0,1]:[1,0,0],u=norm(cross(c,t)),w=cross(c,u),ca=Math.cos(a),sa=Math.sin(a);
+  let pen=false,any=false;
+  for(let k=0;k<=N;k++){const th=2*Math.PI*k/N,ct=Math.cos(th),st=Math.sin(th);
+    const p=project([c[0]*ca+(u[0]*ct+w[0]*st)*sa,c[1]*ca+(u[1]*ct+w[1]*st)*sa,c[2]*ca+(u[2]*ct+w[2]*st)*sa]);
+    if(p[2]<0){pen=false;continue}any=true;
+    if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true}}
+  return any;
+}
+function polyPath(ctx,pts){let pen=false;for(const v of pts.concat([pts[0]])){const p=project(v);if(p[2]<0){pen=false;continue}if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true}}}
+function onScreen(p,r){return p[2]>0&&p[0]>-r&&p[1]>-r&&p[0]<W+r&&p[1]<H+r}
+function drawOverlay(){
+  const dpr=Math.min(window.devicePixelRatio||1,2),ctx=cOver.getContext("2d");
+  if(cOver.width!==Math.round(W*dpr)||cOver.height!==Math.round(H*dpr)){cOver.width=Math.round(W*dpr);cOver.height=Math.round(H*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);hits=[];
+  if(!ready)return;
+  const placed=[],free=(x,y,w,hh)=>{for(const r of placed)if(x<r[0]+r[2]&&r[0]<x+w&&y<r[1]+r[3]&&r[1]<y+hh)return false;placed.push([x,y,w,hh]);return true};
+  const label=(text,x,y,size,colour,italic,align,ref)=>{
+    ctx.font=(italic?"italic ":"")+"600 "+size+"px Segoe UI, system-ui, sans-serif";
+    const tw=ctx.measureText(text).width,x0=align==="left"?x:x-tw/2;
+    if(!free(x0-3,y-size/2-2,tw+6,size+4))return false;
+    ctx.textAlign=align;ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=3;ctx.strokeStyle="rgba(4,18,22,.85)";ctx.strokeText(text,x,y);ctx.fillStyle=colour;ctx.fillText(text,x,y);
+    if(ref)hits.push({rect:[x0-3,y-size/2-2,tw+6,size+4],ref});
+    return true;
+  };
+  const S=view.s,mpp=R/S;
+  if(el("showGrid").checked){
+    const step=mpp>2500?15:mpp>600?5:mpp>120?1:mpp>25?.25:.05;
+    ctx.strokeStyle="rgba(230,240,238,.32)";ctx.lineWidth=1;ctx.beginPath();
+    for(let lat=-90+step;lat<90-1e-9;lat+=step){if(Math.abs(lat-Math.round(lat/step)*step)>1e-6)continue;circlePath(ctx,[0,0,lat<0?-1:1],(90-Math.abs(lat))*rad,256)}
+    const ms=Math.max(step,mpp>600?15:5),c=centreBody();
+    for(let lon=0;lon<360;lon+=ms){const n=[-Math.sin(lon*rad),Math.cos(lon*rad),0];
+      if(Math.abs(dot(n,c))>.2&&mpp<600)continue;circlePath(ctx,n,Math.PI/2,512)}
+    ctx.stroke();
+  }
+  // Shapes first, then labels in order of priority so that the important ones win.
+  const showP=el("showPlanned").checked,showL=el("showLanded").checked,showN=el("showNames").checked,labels=[];
+  for(const f of F){
+    const r=f.a*S;if(r<3)break;// features are sorted by size
+    if(r<12&&!ROUND.has(f.type)&&!f.host)continue;
+    const p=project(f.v);if(!onScreen(p,r+40)||p[2]<-Math.sin(f.a))continue;
+    const sel=selected&&selected.feature===f,round=ROUND.has(f.type);
+    if(round){ctx.beginPath();if(circlePath(ctx,f.v,f.a,r>60?96:40)){ctx.strokeStyle=sel?"#ffd27a":"rgba(240,246,244,"+(r>30?.55:.42)+")";ctx.lineWidth=sel?2.4:1;ctx.stroke()}}
+    if(showN&&p[2]>.05&&(r>=10||sel||(f.host&&r>=4))){
+      const size=clamp(10+Math.log2(Math.max(r,10)/10)*2,10.5,sel?17:16);
+      const at=round&&r<26?[p[0]+r*.72,p[1]-r*.72,"left"]:[p[0],p[1],"center"];
+      labels.push([sel?1e9:r+(f.host?400:0),f.name,at[0],at[1],size,sel?"#ffd27a":round?"#f2f6f3":"#cde7ff",!round,at[2],{feature:f}]);
+    }
+  }
+  const RANK={"This project":1000,"NASA Moon Base":900,"Artemis landing regions":600,"Landed":500,"China":450,"NASA robotic":450,"Artemis 2022 regions (dropped)":30};
+  for(const s of SITES){
+    if(s.group==="Landed"?!showL:!showP)continue;
+    const p=project(s.v),sel=selected&&selected.site===s,dash=s.group.includes("dropped")?[5,4]:s.group==="NASA Moon Base"?[9,4]:[];
+    let big=false,top=null;
+    const stroke=()=>{ctx.setLineDash(dash);ctx.lineWidth=sel?5:3.6;ctx.strokeStyle="rgba(4,18,22,.55)";ctx.stroke();ctx.lineWidth=sel?3:1.7;ctx.strokeStyle=s.colour;ctx.stroke();ctx.setLineDash([])};
+    if(s.shape){const q=project(fromPolar(s.box[0]+s.box[2]/2,s.box[1])),size=Math.hypot(q[0]-p[0],q[1]-p[1]);
+      if(size>2.5){ctx.beginPath();polyPath(ctx,s.shape);stroke();big=size>14;if(big)top=project(fromPolar(s.box[0],s.box[1]+s.box[3]/2))}}
+    if(s.ringV&&s.ringA*S>2.5){ctx.beginPath();circlePath(ctx,s.ringV,s.ringA,96);stroke();big=s.ringA*S>14;if(big){const c=project(s.ringV);top=[c[0],c[1]-s.ringA*S,c[2]]}}
+    if(!onScreen(p,20)&&!(top&&onScreen(top,20)))continue;
+    if(!big){ctx.beginPath();ctx.arc(p[0],p[1],sel?6:4.5,0,2*Math.PI);ctx.fillStyle=s.colour;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#0a2026";ctx.stroke();hits.push({pt:[p[0],p[1]],r:10,ref:{site:s}})}
+    const at=big?[top[0],top[1]-9,"center"]:[p[0]+9,p[1],"left"];
+    labels.push([sel?2e9:(RANK[s.group]||100)+(big?50:0),s.name,at[0],at[1],sel?14:12.5,s.colour,false,at[2],{site:s}]);
+  }
+  for(const l of labels.sort((a,b)=>b[0]-a[0]))label(...l.slice(1));
+  if(selected&&selected.v&&!selected.feature&&!selected.site){const p=project(selected.v);if(p[2]>0){ctx.beginPath();ctx.arc(p[0],p[1],7,0,2*Math.PI);ctx.lineWidth=2.5;ctx.strokeStyle="#0a2026";ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle="#fff";ctx.stroke();
+    ctx.beginPath();for(const [a,b] of [[-15,-9],[9,15]]){ctx.moveTo(p[0]+a,p[1]);ctx.lineTo(p[0]+b,p[1]);ctx.moveTo(p[0],p[1]+a);ctx.lineTo(p[0],p[1]+b)}ctx.stroke()}}
+  // Scale bar and compass
+  const target=110*mpp,pow=10**Math.floor(Math.log10(target)),nice=[1,2,5,10].map(v=>v*pow).filter(v=>v<=target).pop();
+  el("bar").style.width=nice/mpp+"px";el("barlabel").textContent=dist(nice)+(mpp>3000?" at the centre":"");
+  const c=centreBody(),north=toView(view.m,[-c[2]*c[0],-c[2]*c[1],1-c[2]*c[2]]);
+  el("needle").setAttribute("transform","rotate("+(Math.atan2(north[0],north[1])*deg)+" 13 13)");
+  const [lat,lon]=latlon(c);
+  el("where").textContent="Centre "+latText(lat)+", "+lonText(lon)+" · "+(mpp<1000?fmt(mpp,mpp<10?1:0)+" m":fmt(mpp/1000,1)+" km")+" per pixel";
+  if(used){const names=["","20 m map","80 m map","240 m map","1/8° map"],k=[1,2,3,4].filter(i=>used[i]>0).map(i=>names[i]);
+    const finest=[20,80,240,3790][[1,2,3,4].find(i=>used[i]>0)-1]||3790;
+    el("source").textContent="LOLA heights · "+(k.length?k.join(" + "):"")+(mpp<finest/4?" · enlarged past the data":"")+(polarReady?"":" · polar maps loading");}
+}
+
+// ---- scheduling -------------------------------------------------------------------------------
+let frameReq=0,idle=0;
+function redraw(fast){
+  cancelAnimationFrame(frameReq);
+  frameReq=requestAnimationFrame(()=>{render(!fast);drawOverlay();
+    clearTimeout(idle);if(fast)idle=setTimeout(()=>{render(true);drawOverlay()},160)});
+}
+function resize(){
+  const r=stage.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
+  view.s=clamp(view.s,minScale(),maxScale());redraw(false);
+}
+// Animated flights: rotate along the shortest path and ease the zoom.
+let flight=0;
+function quat(m){const [a,b,c,d,e,f,g,hh,i]=m,t=a+e+i;let q;
+  if(t>0){const s=Math.sqrt(t+1)*2;q=[(hh-f)/s,(c-g)/s,(d-b)/s,s/4]}
+  else if(a>e&&a>i){const s=Math.sqrt(1+a-e-i)*2;q=[s/4,(b+d)/s,(c+g)/s,(hh-f)/s]}
+  else if(e>i){const s=Math.sqrt(1+e-a-i)*2;q=[(b+d)/s,s/4,(f+hh)/s,(c-g)/s]}
+  else{const s=Math.sqrt(1+i-a-e)*2;q=[(c+g)/s,(f+hh)/s,s/4,(d-b)/s]}
+  return q}
+function mat([x,y,z,w]){return [1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]}
+function slerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(v=>-v);d=-d}
+  if(d>.9995)return norm4(a.map((v,i)=>v+(b[i]-v)*t));const o=Math.acos(d),s=Math.sin(o);
+  return a.map((v,i)=>(Math.sin((1-t)*o)*v+Math.sin(t*o)*b[i])/s)}
+function norm4(q){const l=Math.hypot(...q);return q.map(v=>v/l)}
+function flyTo(lat,lon,scale,polar){
+  cancelAnimationFrame(flight);
+  const m1=frame(lat,lon,polar),q0=quat(view.m),q1=quat(m1),s0=view.s,s1=clamp(scale,minScale(),maxScale());
+  const ang=arc(centreBody(),vec(lat,lon)),sh=Math.max(minScale(),Math.min(W,H)*.4/Math.max(Math.sin(Math.min(ang,Math.PI/2)),1e-9)),
+    hop=Math.max(0,Math.log(Math.min(s0,s1)/sh));
+  const t0=performance.now(),T=matchMedia("(prefers-reduced-motion: reduce)").matches?0:Math.min(1600,650+500*Math.abs(Math.log(s1/s0))/4+ang*400);
+  const step=now=>{const t=T?clamp((now-t0)/T,0,1):1,e=t<.5?2*t*t:1-2*(1-t)*(1-t);
+    view.m=mat(norm4(slerp(q0,q1,e)));view.s=Math.exp(Math.log(s0)+(Math.log(s1)-Math.log(s0))*e-hop*4*e*(1-e));
+    if(t<1){redraw(true);flight=requestAnimationFrame(step)}else{view.m=m1;view.s=s1;redraw(false)}};
+  flight=requestAnimationFrame(step);
+}
+const scaleFor=km=>Math.min(W,H)*R/(km*1000);// show about km across the shorter side
+
+// ---- details panel ----------------------------------------------------------------------------
+function probe(lat,lon){
+  const v=vec(lat,lon),out={lat,lon,v};
+  if(polarReady&&v[2]<-.95){const [x,y]=toPolar(v);out.xy=[x,y];
+    for(const g of [G.cr1,G.p80,G.p240])if(g&&g.h&&inside(g,x,y)){out.height=samplePolar(g,x,y);out.slope=slopePolar(g,x,y);out.grid=g;break}
+    for(const k of ["sun","earth","psr"])out[k]=layerAt(k,x,y);}
+  if(out.height===undefined){out.height=sampleGlobal(lat,lon);out.slope=slopeGlobal(lat,lon);out.grid=G.global}
+  let inC=null,near=null,nd=Infinity;
+  for(const f of F){const a=arc(v,f.v);
+    if(ROUND.has(f.type)&&a<f.a){if(!inC||f.d<inC.d)inC=f;continue}
+    const e=a-(ROUND.has(f.type)?f.a:0);if(e<nd){nd=e;near=f}}
+  out.inCrater=inC;out.near=near;out.nearKm=Math.max(0,nd)*R/1000;
+  out.sites=SITES.filter(s=>(s.box&&out.xy&&Math.abs(out.xy[0]-s.box[0])<=s.box[2]/2&&Math.abs(out.xy[1]-s.box[1])<=s.box[3]/2)||(s.ringV&&arc(v,s.ringV)<s.ringA*1.15));
+  if(compVals)out.comp=compIndex(lat,lon);
+  return out;
+}
+function siteButton(s){return h("button",{on:()=>openSite(s,true)},s.name)}
+function row(dl,k,...v){dl.append(h("dt",{},k),h("dd",{},...v))}
+function compTable(idx){
+  const t=h("table",{},h("thead",{},h("tr",{},h("th",{},"Element"),h("th",{},"Value"),h("th",{},"± 1σ"),h("th",{},"Moon-wide rank")))),b=h("tbody");
+  const names={FeO:"Iron oxide FeO",TiO2:"Titanium oxide TiO2",Th:"Thorium",K:"Potassium",MgO:"Magnesium oxide MgO",Al2O3:"Aluminium oxide Al2O3",SiO2:"Silicon dioxide SiO2",CaO:"Calcium oxide CaO"};
+  for(const f of ["FeO","TiO2","Th","K","Al2O3","CaO","MgO","SiO2"]){
+    const k=FIELDS.indexOf(f),v=compVals[idx*FIELDS.length+k],sg=compSig[idx*FIELDS.length+k],arr=compSorted[f];
+    let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m]<=v)lo=m+1;else hi=m}
+    const p=f==="K"?0:f==="Th"?2:2;
+    b.append(h("tr",{},h("td",{},names[f]),h("td",{},fmt(v*SCALE[f],p)+" "+(UNIT[f]||"wt%")),h("td",{},fmt(sg*SCALE[f],p)),h("td",{},fmt(100*lo/arr.length)+"%")));
+  }
+  t.append(b);return t;
+}
+function band(idx){let b=0;while(b+1<bandStart.length&&bandStart[b+1]<=idx)b++;const B=COMP.bands[b],k=idx-bandStart[b];
+  return latText(B[0])+" to "+latText(B[1])+", "+fmt(-180+360*k/B[2],1)+"° to "+fmt(-180+360*(k+1)/B[2],1)+"° E"}
+function pointCard(info,title,kicker,lead){
+  const c=el("card");c.replaceChildren();
+  c.append(h("div",{class:"kicker"},kicker||"Selected spot"),h("h2",{},title||latText(info.lat)+", "+lonText(info.lon)));
+  if(lead)for(const n of lead)c.append(n);
+  const dl=h("dl");
+  if(title)row(dl,"Centre",latText(info.lat)+", "+lonText(info.lon));
+  const g=info.grid,gname=g===G.global?"LOLA 1/8° global map":"LOLA "+g.cell+" m south-pole map (Barker et al. 2023)";
+  row(dl,"Height",signed(info.height)+" m",h("div",{class:"muted"},"above the 1,737.4 km reference sphere · "+gname));
+  if(info.slope===info.slope)row(dl,"Slope",fmt(info.slope,1)+"°",h("div",{class:"muted"},"across "+(g===G.global?"two 1/8° cells (about 7.6 km north-south)":fmt(2*g.cell)+" m")));
+  if(info.sun===info.sun&&info.sun!==undefined){
+    row(dl,"Sunlight",fmt(100*info.sun)+"% of the time",h("div",{class:"muted"},"ground level, 240 m cell, average over 18.6 years"));
+    row(dl,"Earth in view",fmt(100*info.earth)+"% of the time");
+    row(dl,"Permanent shadow",info.psr>.5?"Yes: the Sun never reaches this cell":"No");
+  }
+  if(info.inCrater)row(dl,"Inside",h("button",{class:"linkish",on:()=>openFeature(info.inCrater,false)},info.inCrater.name),", "+TYPES[info.inCrater.type]+" "+fmt(info.inCrater.d,1)+" km across");
+  if(info.near&&info.near!==info.inCrater)row(dl,"Nearest name",h("button",{class:"linkish",on:()=>openFeature(info.near,false)},info.near.name),info.nearKm<.05?" (here)":", "+fmt(info.nearKm,1)+" km "+(ROUND.has(info.near.type)?"from its rim":"away"));
+  if(info.sites&&info.sites.length){const d=h("dd");info.sites.forEach((s,i)=>{if(i)d.append(" · ");d.append(siteButton(s))});dl.append(h("dt",{},"Sites here"),d)}
+  const cr=vec(...D.cr1),k=arc(info.v,cr)*R;if(k<3e5)row(dl,"From CR1",dist(k));
+  c.append(dl);
+  if(info.comp!==undefined){c.append(h("h3",{},"What the ground is made of"),compTable(info.comp),
+    h("p",{class:"muted"},"Lunar Prospector gamma-ray pixel "+band(info.comp)+". The instrument blurred about 150 km of ground into each value. Rank is the share of the Moon's pixels with lower or equal values."))}
+  c.append(h("div",{class:"links"},h("button",{on:()=>flyTo(info.lat,info.lon,Math.max(view.s*4,scaleFor(20)),info.lat<-80)},"Zoom here")));
+}
+function select(lat,lon){selected={v:vec(lat,lon)};pointCard(probe(lat,lon));drawOverlay()}
+function openFeature(f,fly=true){
+  selected={feature:f,v:f.v};
+  const info=probe(f.lat,f.lon);
+  const lead=[h("p",{},TYPES[f.type][0].toUpperCase()+TYPES[f.type].slice(1)+", "+fmt(f.d,f.d<10?2:1)+" km across."),
+    f.origin?h("p",{class:"muted"},"Named after: "+f.origin):null,
+    h("p",{class:"muted"},h("a",{href:D.names.link+f.id,target:"_blank",rel:"noopener"},"IAU gazetteer entry ↗"))].filter(Boolean);
+  pointCard(info,f.name,"Named feature",lead);
+  if(fly)flyTo(f.lat,f.lon,scaleFor(Math.max(f.d*2.2,4)),f.lat<-80);else drawOverlay();
+}
+function statTable(st){
+  const t=h("table"),hd=h("tr",{},h("th",{},"Inside the outline")),b=h("tbody"),cols=[];
+  for(const [k,label] of [["cell_80","80 m cells"],["cell_240","240 m cells"]])if(st[k]){cols.push(st[k]);hd.append(h("th",{},label))}
+  const line=(name,f)=>{const tr=h("tr",{},h("td",{},name));for(const s of cols)tr.append(h("td",{},f(s)));b.append(tr)};
+  line("Cells",s=>fmt(s.cells));line("Height range",s=>signed(s.height_min_m)+" to "+signed(s.height_max_m)+" m");
+  line("Median slope",s=>fmt(s.slope_median_deg,1)+"°");line("Slope under 8°",s=>fmt(s.slope_under_8_pct)+"%");line("Slope under 15°",s=>fmt(s.slope_under_15_pct)+"%");
+  if(st.cell_240&&st.cell_240.sunlight_mean_pct!==undefined){
+    line("Average sunlight",s=>s.sunlight_mean_pct===undefined?"":fmt(s.sunlight_mean_pct)+"%");line("Best cell sunlight",s=>s.sunlight_max_pct===undefined?"":fmt(s.sunlight_max_pct)+"%");
+    line("Area sunlit over half the time",s=>s.sunlit_over_50_pct===undefined?"":fmt(s.sunlit_over_50_pct,1)+"%");line("Permanent shadow",s=>s.permanent_shadow_pct===undefined?"":fmt(s.permanent_shadow_pct,1)+"%");
+    line("Earth in view (average)",s=>s.earth_mean_pct===undefined?"":fmt(s.earth_mean_pct)+"%");
+  }
+  t.append(h("thead",{},hd),b);return t;
+}
+function openSite(s,fly=true){
+  selected={site:s,v:s.v};
+  const c=el("card");c.replaceChildren();
+  c.append(h("div",{class:"kicker"},s.group+" · "+s.status),h("h2",{},s.name),h("p",{},s.summary));
+  const dl=h("dl");if(s.when)row(dl,"When",s.when);if(s.who)row(dl,"Who",s.who);
+  row(dl,s.box?"Region centre":s.ring?"Crater centre":"Location",latText(s.lat)+", "+lonText(s.lon));
+  if(s.box)row(dl,"Region size",fmt(s.box[2]/1000,1)+" × "+fmt(s.box[3]/1000,1)+" km");
+  if(s.ring)row(dl,"Ring",s.ring+" rim, "+fmt(s.ring_km,1)+" km across");
+  c.append(dl,h("h3",{},"Ground and materials"),h("p",{},s.materials));
+  if(s.spa_fraction){const [a,b,cc,d]=s.spa_fraction;
+    c.append(h("p",{class:"muted"},"Share of material from the South Pole–Aitken basin (Moye et al. 2025, mixing of Lunar Prospector iron and thorium): "+fmt(100*a)+"% and "+fmt(100*b)+"% with their box method, "+fmt(100*cc)+"% and "+fmt(100*d)+"% with their trace method."))}
+  if(s.stats&&(s.stats.cell_240||s.stats.cell_80))c.append(h("h3",{},"Terrain and light in the region"),statTable(s.stats),h("p",{class:"muted"},"From the 240 m and 80 m LOLA maps and NASA's ground-level sunlight averages; a mast or a lander deck sees more sunlight."));
+  if(s.id==="cr1"){
+    const t=h("table",{},h("thead",{},h("tr",{},h("th",{},"Height above the ground"),h("th",{},"Sunlight"),h("th",{},"Longest dark spell")))),b=h("tbody");
+    for(const r of D.context.sunlight)b.append(h("tr",{},h("td",{},fmt(r.observer_m)+" m"),h("td",{},fmt(r.sun_pct,1)+"%"),h("td",{},fmt(r.longest_dark_d,2)+" days")));
+    t.append(b);c.append(h("h3",{},"WorldSim at CR1, "+D.context.sunlight[0].period),t);
+    const t2=h("table",{},h("thead",{},h("tr",{},h("th",{},"Depth"),h("th",{},"Density"),h("th",{},"Cohesion"),h("th",{},"Friction angle")))),b2=h("tbody");
+    for(const r of D.context.regolith)b2.append(h("tr",{},h("td",{},fmt(r.depth_m,1)+" m"),h("td",{},fmt(r.density_kg_m3)+" kg/m³"),h("td",{},fmt(r.cohesion_kpa,2)+" kPa"),h("td",{},fmt(r.friction_deg,1)+"°")));
+    t2.append(b2);c.append(h("h3",{},"WorldSim regolith column (reference profile)"),t2);
+  }
+  const info=probe(s.lat,s.lon);
+  if(info.comp!==undefined)c.append(h("h3",{},"Composition at the centre"),compTable(info.comp),h("p",{class:"muted"},"Lunar Prospector pixel "+band(info.comp)+"; each value blurs about 150 km of ground."));
+  c.append(h("h3",{},"Sources"));
+  for(const id of s.sources){const r=D.sources[id];c.append(h("p",{class:"src"},h("b",{},id+" "),r.what.length>260?r.what.slice(0,257)+"…":r.what," ",r.link?h("a",{href:r.link,target:"_blank",rel:"noopener"},"link ↗"):null))}
+  const km=s.box?Math.max(s.box[2],s.box[3])/1000*1.6:s.ring_km?s.ring_km*2.2:s.lat<-80?40:150;
+  c.append(h("div",{class:"links"},h("button",{on:()=>flyTo(s.lat,s.lon,scaleFor(km),s.lat<-80)},"Zoom to site")));
+  if(fly)flyTo(s.lat,s.lon,scaleFor(km),s.lat<-80);else drawOverlay();
+}
+
+// ---- input ------------------------------------------------------------------------------------
+const pointers=new Map();let gesture=null;
+function pos(e){const r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+stage.addEventListener("pointerdown",e=>{
+  if(e.button!==0&&e.pointerType==="mouse")return;
+  cancelAnimationFrame(flight);stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,pos(e));
+  const [x,y]=pos(e);
+  if(pointers.size===1)gesture={start:[x,y],last:[x,y],moved:false,grab:unproject(x,y)?toBody(view.m,unproject(x,y)):null};
+  else{const p=[...pointers.values()];gesture={pinch:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),mid:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],moved:true}}
+});
+stage.addEventListener("pointermove",e=>{
+  if(!pointers.has(e.pointerId)||!gesture)return;
+  pointers.set(e.pointerId,pos(e));const [x,y]=pos(e);
+  if(gesture.pinch){const p=[...pointers.values()];if(p.length<2)return;
+    const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),mid=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2];
+    const a=unproject(...gesture.mid),b=unproject(...mid);if(a&&b)view.m=rotateTo(view.m,a,b);
+    zoomAt(mid[0],mid[1],d/gesture.pinch);gesture.pinch=d;gesture.mid=mid;redraw(true);return}
+  if(!gesture.moved&&Math.hypot(x-gesture.start[0],y-gesture.start[1])<5)return;
+  gesture.moved=true;stage.classList.add("dragging");
+  const to=unproject(x,y);
+  if(gesture.grab&&to){const from=toView(view.m,gesture.grab);if(from[2]>0)view.m=rotateTo(view.m,from,to)}
+  else{const dx=(x-gesture.last[0])/view.s,dy=(y-gesture.last[1])/view.s;view.m=rotateTo(view.m,[0,0,1],norm([dx,-dy,1]))}
+  gesture.last=[x,y];redraw(true);
+});
+function endPointer(e){
+  if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);stage.classList.remove("dragging");
+  if(gesture&&!gesture.moved&&!gesture.pinch&&e.type==="pointerup")click(...pos(e));
+  if(pointers.size===0)gesture=null;else if(gesture&&gesture.pinch){const [x,y]=[...pointers.values()][0];gesture={start:[x,y],last:[x,y],moved:true,grab:unproject(x,y)?toBody(view.m,unproject(x,y)):null}}
+  redraw(false);
+}
+stage.addEventListener("pointerup",endPointer);stage.addEventListener("pointercancel",endPointer);
+function click(x,y){
+  if(!ready)return;
+  for(const t of hits){if(t.rect){const [a,b,w,hh]=t.rect;if(x>=a&&x<=a+w&&y>=b&&y<=b+hh)return t.ref.site?openSite(t.ref.site,false):openFeature(t.ref.feature,false)}
+    else if(t.r&&Math.hypot(x-t.pt[0],y-t.pt[1])<=t.r)return openSite(t.ref.site,false)}
+  const v=unproject(x,y);if(!v)return;select(...latlon(toBody(view.m,v)));
+}
+stage.addEventListener("wheel",e=>{e.preventDefault();cancelAnimationFrame(flight);
+  const d=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*H:e.deltaY;zoomAt(...pos(e),Math.exp(-clamp(d,-300,300)*.0022));redraw(true)},{passive:false});
+stage.addEventListener("dblclick",e=>{e.preventDefault();zoomAt(...pos(e),2.5);redraw(false)});
+stage.addEventListener("keydown",e=>{
+  const k=e.key,step=60;let done=true;
+  if(k==="+"||k==="=")zoomAt(W/2,H/2,1.6);else if(k==="-"||k==="_")zoomAt(W/2,H/2,1/1.6);
+  else if(k.startsWith("Arrow")){const d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[k];
+    const to=unproject(W/2+d[0],H/2+d[1]);view.m=rotateTo(view.m,to||norm([d[0]/view.s,-d[1]/view.s,1]),[0,0,1])}
+  else if(k==="Enter"){select(...latlon(centreBody()))}else done=false;
+  if(done){e.preventDefault();redraw(false)}
+});
+el("zin").onclick=()=>{zoomAt(W/2,H/2,2);redraw(false)};el("zout").onclick=()=>{zoomAt(W/2,H/2,.5);redraw(false)};
+el("compass").onclick=()=>{const [lat,lon]=latlon(centreBody());flyTo(lat,lon,view.s,false)};
+for(const id of ["showNames","showPlanned","showLanded","showGrid"])el(id).onchange=()=>drawOverlay();
+el("layer").onchange=e=>{layer=e.target.value;legend();redraw(false)};
+const VIEWS={near:()=>flyTo(0,0,minScale(),false),far:()=>flyTo(0,180,minScale(),false),south:()=>flyTo(-90,0,scaleFor(440),true),
+  shackleton:()=>openFeature(byName.get("Shackleton")),cr1:()=>openSite(SITES.find(s=>s.id==="cr1"))};
+for(const b of document.querySelectorAll("[data-view]"))b.onclick=()=>VIEWS[b.dataset.view]();
+// Search
+el("find").addEventListener("input",()=>{
+  const q=fold(el("find").value.trim()),list=el("hits");list.replaceChildren();if(q.length<2)return;
+  const out=[];
+  for(const s of SITES)if(s.key.includes(q))out.push([s.key.startsWith(q)?0:1,s.name,s.group,()=>openSite(s)]);
+  for(const f of F){if(out.length>60)break;if(f.key.includes(q))out.push([f.key.startsWith(q)?0:2,f.name,TYPES[f.type]+", "+fmt(f.d,1)+" km",()=>openFeature(f)])}
+  out.sort((a,b)=>a[0]-b[0]);
+  for(const [,name,note,go] of out.slice(0,12))list.append(h("li",{},h("button",{on:()=>{go();list.replaceChildren();el("find").value=""}},h("span",{},name),h("small",{},note))));
+});
+el("find").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=el("hits").querySelector("button");if(b)b.click()}});
+
+// Legend and site list
+function legend(){
+  const ctx=el("ramp").getContext("2d"),title=el("legendtitle"),range=el("legendrange"),sw=el("swatches");
+  ctx.clearRect(0,0,440,24);sw.replaceChildren();el("ramp").style.display="";
+  const ramp=(pal)=>{for(let i=0;i<440;i++){const o=3*Math.round(i/439*255);ctx.fillStyle="rgb("+pal[o]+","+pal[o+1]+","+pal[o+2]+")";ctx.fillRect(i,0,1,24)}};
+  if(layer==="height"){title.textContent="Height";ramp(PAL.height);range.textContent=signed(heightRange[0])+" to "+signed(heightRange[1])+" m in view"}
+  else if(layer==="slope"){el("ramp").style.display="none";title.textContent="Slope";range.textContent="";let lo=0;
+    for(const [t,,c] of SLOPES){sw.append(h("span",{},h("i",{style:"background:"+c}),t>90?"over "+lo+"°":lo+"–"+t+"°"));lo=t}}
+  else if(layer==="psr"){el("ramp").style.display="none";title.textContent="Permanent shadow";range.textContent="";
+    sw.append(h("span",{},h("i",{style:"background:#4678eb"}),"never sunlit"),h("span",{},h("i",{style:"background:#a5a5a5"}),"sunlit at times"),h("span",{},h("i",{style:"background:#787878"}),"outside the polar maps"))}
+  else if(RANGE[layer]){const [a,b,u]=RANGE[layer];title.textContent=el("layer").selectedOptions[0].textContent.replace(/ \(.*/,"");
+    ramp(layer==="sun"?PAL.sun:layer==="earth"?PAL.earth:PAL.comp);range.textContent=fmt(a)+" to "+fmt(b)+" "+u+(layer==="sun"||layer==="earth"?" · grey: outside the polar maps":"")}
+  else{el("ramp").style.display="none";title.textContent="Shaded relief";range.textContent=""}
+  const g=h("span",{style:"margin-left:6px"},"Sites:");sw.append(g);
+  for(const [name,c] of Object.entries(GROUPS))sw.append(h("span",{},h("i",{style:"background:"+c}),name));
+}
+function siteList(){
+  const tb=el("sites");let last="";
+  for(const s of SITES){
+    if(s.group!==last){tb.append(h("tr",{},h("th",{colspan:"2",style:"text-align:left;padding-top:14px;color:var(--ink);font-weight:650"},h("span",{class:"dot",style:"background:"+s.colour}),s.group)));last=s.group}
+    tb.append(h("tr",{},h("td",{},h("button",{on:()=>{openSite(s);stage.scrollIntoView({behavior:"smooth",block:"center"})}},s.name)),h("td",{},s.group==="Landed"?s.when:s.status)));
+  }
+}
+
+// ---- start ------------------------------------------------------------------------------------
+async function load(){
+  if(typeof DecompressionStream!=="function"){el("status").textContent="This browser cannot unpack the map data. Use a current Chrome, Edge, Firefox or Safari.";return}
+  const t0=performance.now(),gr=D.rasters.global;
+  G.global={h:await heights(gr),rows:gr.rows,cols:gr.cols,ppd:gr.ppd};
+  ready=true;el("status").hidden=true;resize();
+  for(const [key,label] of [["p240","240 m"],["p80","80 m"]]){G[key]=polarGrid(key,D.rasters[key],label);G[key].h=await heights(D.rasters[key])}
+  for(const k of ["sun","earth","psr"])G.p240.layers[k]=await byteGrid(D.rasters.p240.layers[k],G.p240.n);
+  G.cr1=polarGrid("cr1",D.rasters.cr1,"20 m");G.cr1.h=await heights(D.rasters.cr1);
+  polarReady=true;
+  const cv=await inflate(COMP.values),cs=await inflate(COMP.sigma);
+  compVals=new Int16Array(cv.buffer,0,cv.length>>1);compSig=new Int16Array(cs.buffer,0,cs.length>>1);
+  if(compVals.length!==COMP.pixels*FIELDS.length)throw Error("Unexpected composition size");
+  FIELDS.forEach((f,k)=>{const a=new Int16Array(COMP.pixels);for(let i=0;i<COMP.pixels;i++)a[i]=compVals[i*FIELDS.length+k];compSorted[f]=a.sort()});
+  stage.dataset.loadMs=Math.round(performance.now()-t0);stage.dataset.ready="1";
+  redraw(false);
+}
+el("version").textContent="Moon map / v"+D.version;el("gazdate").textContent="file of "+D.names.file_date;
+view.m=frame(-25,20,false);
+new ResizeObserver(()=>resize()).observe(stage);
+legend();siteList();
+load().catch(err=>{el("status").hidden=false;el("status").textContent="The map data could not be read: "+err.message;console.error(err)});
+</script>
+</body>
+</html>

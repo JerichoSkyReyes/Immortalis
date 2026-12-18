@@ -32,6 +32,9 @@ EXTRA = ["outputs/grail.json", "outputs/lola_global.json", "outputs/summary.json
          "outputs/gravity.json", "evidence/gravity_cr1.json", "outputs/moon_love.json", "evidence/moon_love.json",
          "outputs/moon_creep.json", "evidence/moon_creep.json", "outputs/moon_soft_layer.json",
          "evidence/moon_soft_layer.json", "outputs/moon_lateral.json", "evidence/moon_lateral.json"]
+# The Moon map's two evidence files are 12 MB of packed rasters and names, more than a chat can
+# take. `python -m worldsim.moonmap --prepare data/nasa --fetch` rebuilds them from pinned inputs.
+LEFT_OUT = {"evidence/moonmap_rasters.json", "evidence/moonmap_places.json"}
 # outputs/thermal_diviner_cr1.json holds per-patch detail. thermal.json keeps its summary, and
 # tools/thermal_validation.py retains that summary when the detail file is absent.
 
@@ -48,7 +51,7 @@ def collect():
     paths += [ROOT / name for name in EXTRA if (ROOT / name).exists()]
     seen, ordered = set(), []
     for path in paths:
-        if path not in seen and "__pycache__" not in path.parts:
+        if path not in seen and "__pycache__" not in path.parts and path.relative_to(ROOT).as_posix() not in LEFT_OUT:
             seen.add(path)
             ordered.append(path)
     return ordered

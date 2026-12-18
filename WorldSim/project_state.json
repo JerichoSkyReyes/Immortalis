@@ -82,9 +82,9 @@
   ],
   "worldsim_version": "0.5.0",
   "tests": {
-    "ran": 301,
+    "ran": 318,
     "failures": 0,
-    "skipped": 0,
+    "skipped": 17,
     "passing": true
   },
   "open_task_ids": [
@@ -134,7 +134,11 @@
     "T22e",
     "T22f",
     "T22g",
-    "T22h"
+    "T22h",
+    "T23b",
+    "T23c",
+    "T23d",
+    "T23e"
   ],
   "headline_results": {
     "t15_rows": 15,

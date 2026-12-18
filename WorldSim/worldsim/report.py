@@ -165,6 +165,11 @@ def write_outputs(result, out_dir):
         "interpretation": "Gravity-derived models. Mass and solid moment are fit inputs."
     }
     build_crust(out)
+    from .moonmap import build as build_map, has_evidence
+    if has_evidence():
+        build_map(out)
+    else:
+        print("Moon map skipped: its evidence files are not in this folder (see README.md#moon-map).")
     clean = {k: v for k, v in result.items() if k != "_objects"}
     with open(out / "summary.json", "w", encoding="utf-8", newline="\r\n") as handle:
         json.dump(clean, handle, indent=2, allow_nan=False)

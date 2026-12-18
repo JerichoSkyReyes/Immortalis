@@ -8,6 +8,7 @@ WorldSim models a layered Earth, a family of lunar interiors and an Earth–Moon
 
 | Page | What to explore |
 |---|---|
+| [Moon map](outputs/Map.html) | Zoom from the whole Moon to 20 m terrain at the south pole. See every named crater, planned landing regions and bases, and past landings, and select any spot for height, slope, sunlight and composition. |
 | [Crust](outputs/Crust.html) | Compare four GRAIL models across both hemispheres. Select a location and save its latitude profile. |
 | [Surface](outputs/Surface.html) | Inspect NASA LOLA elevations, rotate the globe and compare radius conventions. |
 | [Interior](outputs/Moon.html) | Compare the same radius in 84 spherical models and export a radial profile. |
@@ -210,6 +211,40 @@ Per percent of mu11, these interiors move k3 about 1.6 times more than Park et a
 The perturbation formula agrees with the layered solver for a uniform change of mantle rigidity to 7.6e-5. It obeys reciprocity and the selection rule (a cos φ pattern couples only orders that differ by one) to rounding, and the quadrature reproduces the orthonormality and gradient identities of the harmonics to 1e-12.
 
 Run `python -m worldsim.moon_lateral` to write `outputs/moon_lateral.json` (about 5 seconds, with the JPL kernels and VPREMOON in data/nasa). `--evidence` also stores the result in `evidence/moon_lateral.json`.
+
+## Moon map
+
+[Map.html](outputs/Map.html) (task T23) is a globe you can zoom from the whole Moon down to the 20 m terrain at CR1. It shows:
+
+- **Every named feature.** All 9,087 names of the IAU gazetteer (USGS file of 18 December 2026) with their centres, sizes and namesakes. Craters are drawn as circles from their listed diameters. Names appear as they become large enough to read.
+- **Planned and past sites.** [data/moon_sites.csv](data/moon_sites.csv) lists 41 places with their sources: CR1 and its 4 × 4 km base footprint; NASA's Moon Base I on the Shackleton Connecting Ridge; the nine Artemis landing regions NASA named in October 2024 and the seven 2022 regions it left out; Chang'e 7 (Shackleton rim) and the four Chang'e 8 candidate areas; VIPER's area west of Nobile crater; and 17 past landings from Apollo 11 to Blue Ghost. A square is a landing region, not a landing point. NASA gives no coordinates for Moon Base I, so it is drawn as the 2022 Connecting Ridge region, and China gives none for Chang'e 7, so it is drawn as Shackleton's rim.
+- **Terrain.** Heights from the 16 pixel-per-degree LOLA grid (averaged to 1/8°) everywhere, and from NASA's 2023 south-pole maps at 240 m within 200 km of the pole, 80 m within 50 km and 20 m in a 12 × 12 km square around CR1. Slope is taken across two cells, so it depends on the cell size.
+- **Light.** NASA's ground-level averages of sunlight and Earth visibility over 18.6 years and its map of permanent shadow, in 240 m cells within 200 km of the pole (S-MAZARICO-2011).
+- **Materials.** Lunar Prospector iron, titanium, thorium, potassium, aluminium, calcium, magnesium and silicon with one standard deviation (S-PRETTYMAN-2006). The pixels are 2° (about 60 km) but the instrument blurred about 5°, so the values describe a region, not a crater.
+
+Region statistics count the map cells whose centres fall inside each square. The 240 m numbers below are ground-level averages; a lander deck or a mast sees more sunlight (CR1: 87.8% at 2 m and 92.1% at 10 m over 2026–2045 in WorldSim's own calculation, against 74% for its 240 m cell at ground level).
+
+| Region | Size (km) | Median slope | Slope under 8° | Average sunlight | Best cell | Permanent shadow | Earth in view |
+|---|---|---:|---:|---:|---:|---:|---:|
+| CR1 base footprint | 4 × 4 | 9.7° | 34% | 43% | 94% | 1.6% | 35% |
+| Moon Base I (Connecting Ridge region) | 16 × 16 | 11.2° | 31% | 29% | 94% | 2.9% | 28% |
+| Peak near Cabeus B | 20 × 20 | 18.9° | 5% | 34% | 70% | 0.3% | 42% |
+| Haworth | 29.8 × 29.8 | 9.5° | 38% | 25% | 76% | 1.3% | 38% |
+| Malapert Massif | 21 × 21 | 17.4° | 12% | 36% | 84% | 0.3% | 50% |
+| Mons Mouton Plateau | 77 × 57.5 | 10.4° | 37% | 35% | 76% | 2.0% | 73% |
+| Mons Mouton | 16 × 16 | 10.6° | 32% | 29% | 78% | 2.7% | 48% |
+| Nobile Rim 1 | 20 × 20 | 17.6° | 16% | 30% | 78% | 1.2% | 24% |
+| Nobile Rim 2 | 20 × 20 | 10.7° | 35% | 27% | 54% | 9.8% | 36% |
+| de Gerlache Rim 2 | 20 × 20 | 12.1° | 24% | 34% | 80% | 1.6% | 45% |
+| Slater Plain | 20 × 20 | 7.9° | 51% | 26% | 68% | 1.8% | 27% |
+
+Slopes in this table are over 480 m and come from the 240 m map; the 80 m map gives somewhat steeper medians where it reaches (CR1 10.8°). NASA chooses landing sites inside a region where the ground is gentle and lit, so a region's medians say little about its best site.
+
+Checks (tests/test_moonmap.py): every 240 m cell equals the mean of the nine 80 m cells under it within the two rounding steps (1.17 m at most over 166,464 cells); the separate 20 m map, averaged in 4 × 4 blocks, matches the 80 m map with a median gap of 0.33 m when aligned and 1.8–2.3 m when shifted by one 20 m cell; Shackleton's floor is permanently shadowed and CR1 is not; Lunar Prospector puts more than 4 ppm thorium at Apollo 14 and 15 and less than 2 ppm at CR1; Apollo 11's position from NASA matches the IAU's Statio Tranquillitatis to 0.0001°. In headless Chromium the page decodes its data in about 0.4 s and the browser's heights match the Python decoder to float precision.
+
+Rebuild the page offline with `python -m worldsim.moonmap` (2.5 s). It reads evidence/moonmap_rasters.json (10.5 MB) and evidence/moonmap_places.json (1.3 MB). To rebuild those from the pinned NASA, USGS and PDS files, run `python -m worldsim.moonmap --prepare data/nasa --fetch` (about 370 MB of downloads into data/nasa, which Git ignores, then 45 s). The IAU file changes daily, so a new copy fails its pinned digest until it is reviewed and the pin in worldsim/moonmap.py is updated. PROJECT_BUNDLE.txt leaves the two evidence files out because they are too large to paste, so a folder rebuilt from it skips the map and its 12 data tests until `--prepare` has run.
+
+Limits. Outside the polar maps the heights are 1/8° cells (about 3.8 km at the equator), so zooming in on Apollo sites only enlarges them. Sunlight, Earth visibility and permanent shadow cover only the 400 × 400 km around the south pole. Landing plans change often; each site card says what its source said and when, and DATA_SOURCES.md says how each source was read. Nothing here is fit for site selection, construction or mission safety.
 
 ## Reproduce
 

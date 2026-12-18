@@ -22,6 +22,10 @@ def routes():
         for other in moon:
             if name != other:
                 yield WORLD + name, other, WORLD + other
+    for name in moon:
+        yield WORLD + name, "Map.html", WORLD + "Map.html"
+    for other in ("Surface.html", "Crust.html"):
+        yield WORLD + "Map.html", other, WORLD + other
     yield WORLD + "report.html", "summary.json", WORLD + "summary.json"
 
 
