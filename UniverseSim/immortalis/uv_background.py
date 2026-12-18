@@ -1,0 +1,885 @@
+"""
+The ultraviolet background that galaxies and quasars fill space with, and
+the photoionization and photoheating rates it gives the intergalactic gas.
+
+ionizing_sources.py counts the ionizing photons of the measured galaxies
+and quasars and follows the ionized volume they make. igm.py heats one
+parcel of gas with photoionization rates taken from a published model
+(Puchwein et al. 2019). This module computes those rates from the sources
+instead, by following the radiation through a universe that contains
+intergalactic absorbers and, before reionization ends, neutral gas.
+
+RADIATIVE TRANSFER
+------------------
+The space- and angle-averaged intensity J_nu obeys (Haardt & Madau 1996;
+Puchwein, Haardt, Haehnelt & Madau 2019, MNRAS 485, 47,
+doi:10.1093/mnras/stz222, arXiv:1801.04931, Eqs. 1-2)
+
+    (d/dt - nu H d/dnu) J_nu + 3 H J_nu = -c kappa_nu J_nu + c eps_nu / 4 pi.
+
+With I = J / (1 + z)^3 and x = ln(1 + z) this becomes, along the path of a
+photon whose frequency falls as 1 / (1 + z),
+
+    dI / d(-x) = -a I + S,    a = (1 + z) dtau/dz,    S = c eps_c / (4 pi H),
+
+where eps_c is the emissivity per comoving volume. Frequencies are put on
+a grid uniform in ln(nu) with the same step as the grid in x, so a photon
+moves down exactly one frequency node per redshift step. Over each step
+the incoming intensity is attenuated by the trapezoidal integral of a, and
+the emission is integrated exactly for an emissivity linear across the
+step and an absorption coefficient frozen at the step's end, so the
+solution is right both when a step is transparent (trapezoid rule) and
+when it is opaque (I = S / a). The grid is chosen so that the H I and
+He II thresholds (13.60 and 54.42 eV) fall on nodes; the default step is
+ln(54.42 / 13.60) / 140 = 0.0099.
+
+OPACITY
+-------
+Puchwein et al. 2019 (P19), Sect. 2.2, Eqs. 7-10: the effective optical depth
+per unit redshift is the volume-weighted sum over three kinds of region,
+
+    dtau/dz = Q_HeIII  [absorbers with H I, He I and He II]
+            + (Q_HII - Q_HeIII) [n_He sigma_HeII dl/dz + absorbers with H I only]
+            + (1 - Q_HII) [n_H sigma_HI + n_He sigma_HeI] dl/dz,
+
+with Q_HII and Q_HeIII the ionized volume fractions (ionizing_sources.py
+or any history passed in) and, for Poisson-distributed absorbers,
+
+    dtau/dz|absorbers = int dN_HI f(N_HI, z) (1 - exp(-tau_c)),
+    tau_c = N_HI sigma_HI + N_HeI sigma_HeI + N_HeII sigma_HeII.
+
+f(N_HI, z) = A N_HI^-beta (1 + z)^gamma in pieces: P19 Table 1 (default)
+or Haardt & Madau 2012, ApJ 746, 125, doi:10.1088/0004-637X/746/2/125
+(arXiv:1105.2039), Sect. 3 and Table 1 (HM12). In the Lyman-limit range
+(10^18-10^19.5 cm^-2 in P19, 10^17.5-10^19 in HM12) both use a power law
+that joins its neighbours, so its slope changes with redshift (HM12,
+Sect. 3). The He II and He I columns of each absorber follow HM12, Sect. 4:
+the Fardal, Giroux & Shull (1998) equation
+
+    (n_He / 4 n_H) tau_912 R_HI / (1 + A tau_912)
+        = tau_228 + tau_228 R_HeII / (1 + B tau_228),
+
+with A = 0.02, B = 0.25, R_i = (Gamma_i^thin + Gamma_i^abs) / (2 n_e
+alpha_i), the electron density of a Jeans-length absorber n_e = 3.0e-3
+cm^-3 (N_HI / 10^17.2)^(2/3) (Gamma_HI / 10^-12 s^-1)^(2/3), the gas
+temperature T = 2e4 K (J_912 / 10^-22 cgs)^0.1, and zeta = N_HeI / N_HI =
+eta / R_HeI up to 10^19 cm^-2, then log-linear to n_He / n_H at 10^22.
+Because these depend on J_nu, each redshift step is iterated to a
+self-consistent solution.
+
+SOURCES AND RE-EMISSION
+-----------------------
+The emissivity is a sum of power laws eps_912 (nu / nu_912)^-alpha cut at
+an upper energy. from_sources() builds it from IonizingSources: galaxies
+with N_gal photons per second between 1 and 4 Ry and a spectral index
+alpha_gal (default 2, the nominal value of Becker & Bolton 2013, MNRAS
+436, 1023, arXiv:1307.2259, Sect. 6, who discuss 1 to 3), and quasars with
+their 912 A emissivity and index (1.70), cut at 1 keV as P19 do in their
+Appendix B. On the grid each power law is renormalized so that it emits
+exactly its photon number.
+
+Absorbers re-emit part of what they absorb as recombination radiation.
+HI Lyman-continuum and He II Lyman-continuum recombinations are included
+as in HM12, Sect. 5 (Eqs. 31-35): eps_nu = (dz/dl) h nu phi_nu (alpha_1 /
+alpha_A) int dN f(N) Gamma_i N_T (1 - exp(-N_i / N_T)), with N_T = 6.5e16
+(nu / nu_912)^1.5 and 2.3e17 (nu / nu_228)^1.5 cm^-2, the free-bound
+profile phi_nu of Faucher-Giguere et al. 2009, ApJ 703, 1416,
+doi:10.1088/0004-637X/703/2/1416 (arXiv:0901.4554), Eq. 10, and the case A
+and case B recombination coefficients of Hui & Gnedin 1997, MNRAS 292, 27
+(arXiv:astro-ph/9612232), Appendix. He II Balmer-continuum, He II Lyman
+alpha, two-photon and He I recombination radiation, and the Lyman-series
+sawtooth, are left out (Faucher-Giguere et al. 2009 find each helium
+process below 10^-3 of the external H I photoionization rate near an
+absorber, against about 10% for H I Lyman continuum).
+
+Photoionization cross sections: Verner, Ferland, Korista & Yakovlev 1996,
+ApJ 465, 487 (arXiv:astro-ph/9601009), Eq. 1 and Table 1.
+
+RATES
+-----
+    Gamma_i = int 4 pi J_nu sigma_i / (h nu) dnu
+    H_i     = int 4 pi J_nu sigma_i (h nu - h nu_i) / (h nu) dnu
+
+for H I, He I and He II, per ion. Before reionization ends these are the
+"effective" rates of P19: the number of photoionizations divided among all
+the ions of a species, not the rate inside an ionized bubble. uvb_table()
+returns them in the row format of igm.IntergalacticGas.
+
+VALIDITY
+--------
+The absorber distribution is an input fitted to observations at z < 6 and
+extrapolated above. The opacity before overlap and the uniform background
+are averages over a patchy process. The source spectra are power laws.
+Validation: UV_BACKGROUND.md.
+
+Pure standard library, like cosmology.py.
+"""
+from __future__ import annotations
+
+import bisect
+import math
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
+
+from . import constants as K
+from .cosmology import Background, _gauss_legendre
+from .ionizing_sources import IonizingSources, SourceReionization, upper_gamma
+from .recombination import M_H_MEAN_U, M_HE4_U, _C, _G, _H, _KB, _MPC, _U
+
+__all__ = ["UVBackground", "from_sources", "cross_section", "recombination_coefficient",
+           "absorber_distribution", "ABSORBERS", "VERNER1996", "SOLVER_VERSION"]
+
+SOLVER_VERSION = "immortalis.uv_background/1.0.0"
+
+_EV_J = K.value("eV")
+_EV_ERG = _EV_J * 1e7
+_H_ERG = _H * 1e7                       # erg s
+_H_EV = _H / _EV_J                      # eV s
+_C_CM = _C * 100.0
+_MPC_CM = _MPC * 100.0
+_KB_EV = _KB / _EV_J                    # eV / K
+_FOUR_PI = 4.0 * math.pi
+
+# Verner et al. 1996, Table 1: E_th [eV], E_0 [eV], sigma_0 [Mb], y_a, P, y_w, y_0, y_1.
+VERNER1996 = {
+    "HI": (13.60, 0.4298, 5.475e4, 32.88, 2.963, 0.0, 0.0, 0.0),
+    "HeI": (24.59, 13.61, 9.492e2, 1.469, 3.188, 2.039, 0.4434, 2.136),
+    "HeII": (54.42, 1.720, 1.369e4, 32.88, 2.963, 0.0, 0.0, 0.0),
+}
+E_HI, E_HEI, E_HEII = (VERNER1996[s][0] for s in ("HI", "HeI", "HeII"))
+
+
+def cross_section(species: str, energy_ev: float) -> float:
+    """Photoionization cross section in cm^2 (Verner et al. 1996, Eq. 1)."""
+    e_th, e0, s0, ya, p, yw, y0, y1 = VERNER1996[species]
+    if energy_ev < e_th:
+        return 0.0
+    x = energy_ev / e0 - y0
+    y = math.sqrt(x * x + y1 * y1)
+    f = ((x - 1.0) ** 2 + yw * yw) * y ** (0.5 * p - 5.5) * (1.0 + math.sqrt(y / ya)) ** (-p)
+    return s0 * 1e-18 * f
+
+
+# Hui & Gnedin 1997, Appendix: threshold temperatures and recombination fits.
+_T_TR = {"HI": 157807.0, "HeI": 285335.0, "HeII": 631515.0}
+
+
+def recombination_coefficient(kind: str, T: float) -> float:
+    """Radiative recombination coefficient in cm^3/s (Hui & Gnedin 1997).
+
+    kind: 'HII_A', 'HII_B' (H II -> H I), 'HeIII_A', 'HeIII_B' (He III ->
+    He II), 'HeII_A', 'HeII_B' (He II -> He I, Burgess & Seaton 1960)."""
+    if kind in ("HII_A", "HeIII_A"):
+        z = 1.0 if kind == "HII_A" else 2.0
+        lam = 2.0 * _T_TR["HI" if z == 1.0 else "HeII"] / T
+        return z * 1.269e-13 * lam ** 1.503 / (1.0 + (lam / 0.522) ** 0.470) ** 1.923
+    if kind in ("HII_B", "HeIII_B"):
+        z = 1.0 if kind == "HII_B" else 2.0
+        lam = 2.0 * _T_TR["HI" if z == 1.0 else "HeII"] / T
+        return z * 2.753e-14 * lam ** 1.500 / (1.0 + (lam / 2.740) ** 0.407) ** 2.242
+    lam = 2.0 * _T_TR["HeI"] / T
+    if kind == "HeII_A":
+        return 3.0e-14 * lam ** 0.654
+    if kind == "HeII_B":
+        return 1.26e-14 * lam ** 0.750
+    raise ValueError(f"unknown recombination {kind!r}")
+
+
+# Column density distributions f = A N^-beta (1+z)^gamma [per unit z per cm^-2].
+# Each piece: (log10 N_lo, log10 N_hi, beta, log10 A, gamma). "lls" is the
+# column range filled by a power law joining the pieces on either side.
+ABSORBERS = {
+    # Puchwein et al. 2019, Table 1; the redshift split is HM12's z_low = 1.56.
+    "puchwein2019": dict(
+        z_split=(1.56,),
+        pieces=(
+            ((11.0, 16.0, 1.6, 9.595, 0.16), (16.0, 18.0, 1.95, 15.195, 0.16),
+             (19.5, 20.3, 1.05, -0.003, 0.16), (20.3, 21.55, 2.0, 19.282, 0.16)),
+            ((11.0, 16.0, 1.6, 8.497, 2.85), (16.0, 18.0, 1.95, 14.097, 2.85),
+             (19.5, 20.3, 1.05, -0.456, 1.27), (20.3, 21.6, 2.0, 18.829, 1.27)),
+        ),
+        lls=(18.0, 19.5)),
+    # Haardt & Madau 2012, Sect. 3 and Table 1 (z_low = 1.56, and above z = 5.5
+    # the forest steepens to mimic the end of reionization).
+    "haardt_madau2012": dict(
+        z_split=(1.56, 5.5),
+        pieces=(
+            ((11.0, 15.0, 1.5, math.log10(1.73e8), 0.16),
+             (15.0, 17.5, 2.0, math.log10(5.49e15), 0.16),
+             (19.0, 20.3, 1.05, math.log10(1.28), 0.16),
+             (20.3, 21.55, 2.0, math.log10(2.47e19), 0.16)),
+            ((11.0, 15.0, 1.5, math.log10(1.2e7), 3.0),
+             (15.0, 17.5, 2.0, math.log10(3.8e14), 3.0),
+             (19.0, 20.3, 1.05, math.log10(0.45), 1.27),
+             (20.3, 21.55, 2.0, math.log10(8.7e18), 1.27)),
+            ((11.0, 15.0, 1.5, math.log10(29.5), 9.9),
+             (15.0, 17.5, 2.0, math.log10(9.35e8), 9.9),
+             (19.0, 20.3, 1.05, math.log10(0.45), 1.27),
+             (20.3, 21.55, 2.0, math.log10(8.7e18), 1.27)),
+        ),
+        lls=(17.5, 19.0)),
+}
+
+# HM12 Sect. 4 (Fardal et al. 1998 form) and Sect. 5 (recombination emission).
+_FARDAL_A, _FARDAL_B = 0.02, 0.25
+_NE_17_2, _T_ABS = 3.0e-3, 2e4
+_NT_HI, _NT_HEII = 6.5e16, 2.3e17
+# optical depths above this are treated as opaque (e^-50 = 2e-22)
+_EXP_CUT = 50.0
+
+
+class _Absorbers:
+    """f(N_HI, z) on fixed Gauss-Legendre nodes in ln N_HI."""
+
+    def __init__(self, spec, scale: float = 1.0, per_decade: int = 6):
+        self.spec = spec
+        self.scale = float(scale)
+        bounds = set()
+        for regime in spec["pieces"]:
+            for p in regime:
+                bounds.update((p[0], p[1]))
+        bounds.update(spec["lls"])
+        edges = sorted(bounds)
+        self.log_lo, self.log_hi = edges[0], edges[-1]
+        logs, wts = [], []
+        for lo, hi in zip(edges, edges[1:]):
+            n = max(4, int(math.ceil((hi - lo) * per_decade)))
+            xs, ws = _gauss_legendre(n)
+            for x, w in zip(xs, ws):
+                logs.append(0.5 * (lo + hi) + 0.5 * (hi - lo) * x)
+                wts.append(0.5 * (hi - lo) * w * math.log(10.0))   # weight in ln N
+        self.log_n = logs
+        self.n = [10.0 ** l for l in logs]
+        self.w_ln = wts
+
+    def _regime(self, z: float):
+        i = bisect.bisect_right(self.spec["z_split"], z)
+        return self.spec["pieces"][i]
+
+    def log_f(self, log_n: float, z: float) -> Optional[float]:
+        """log10 f(N, z), or None outside the distribution."""
+        pieces = self._regime(z)
+        l1 = math.log10(1.0 + z)
+        for lo, hi, beta, log_a, gamma in pieces:
+            if lo <= log_n <= hi:
+                return (log_a - beta * log_n + gamma * l1
+                        + (math.log10(self.scale) if self.scale > 0.0 else -math.inf))
+        lo, hi = self.spec["lls"]
+        if lo < log_n < hi:
+            below = self.log_f(lo, z)
+            above = self.log_f(hi, z)
+            return below + (above - below) * (log_n - lo) / (hi - lo)
+        return None
+
+    def nf_nodes(self, z: float) -> List[float]:
+        """w_n N_n f(N_n, z): weights for int dN f(N) g(N) = sum w N f g."""
+        if self.scale == 0.0:
+            return [0.0] * len(self.n)
+        out = []
+        for l, n, w in zip(self.log_n, self.n, self.w_ln):
+            lf = self.log_f(l, z)
+            out.append(0.0 if lf is None else w * n * 10.0 ** lf)
+        return out
+
+    def lls_slope(self, z: float) -> float:
+        lo, hi = self.spec["lls"]
+        return -(self.log_f(hi, z) - self.log_f(lo, z)) / (hi - lo)
+
+
+def absorber_distribution(name: str = "puchwein2019", scale: float = 1.0,
+                          per_decade: int = 6) -> _Absorbers:
+    """The column density distribution ABSORBERS[name] times scale, on
+    Gauss-Legendre nodes with at least per_decade nodes per decade."""
+    if name not in ABSORBERS:
+        raise ValueError(f"unknown absorbers {name!r}")
+    if per_decade < 1:
+        raise ValueError("per_decade must be >= 1")
+    return _Absorbers(ABSORBERS[name], scale, per_decade)
+
+
+Component = Tuple[float, float, float]     # (eps_912 per comoving Mpc^3, alpha, E_cut [eV])
+
+
+class UVBackground:
+    """The ultraviolet background from z_max to today.
+
+    Parameters
+    ----------
+    emissivity : callable z -> sequence of (eps_912, alpha, e_cut_ev)
+        Power-law components of the comoving emissivity: eps_912 in erg/s/Hz
+        per comoving Mpc^3 at 13.6 eV, f_nu proportional to nu^-alpha up to
+        e_cut_ev.
+    filling : callable z -> (Q_HII, Q_HeIII), optional
+        Ionized volume fractions. None means fully ionized at all times
+        (absorbers only, as in HM12 without its reionization).
+    background : Background, optional
+    helium_fraction : float
+    absorbers : str
+        Key of ABSORBERS.
+    absorber_scale : float
+        Multiplies f(N_HI, z), to test the opacity.
+    resolution : int
+        Steps between the H I and He II edges; the step in ln(nu) and
+        ln(1+z) is ln(E_HeII / E_HI) / resolution.
+    z_max : float
+        No radiation above this redshift.
+    e_max_ev : float
+        Top of the frequency grid; components are cut here too.
+    recombination_emission : bool
+        Include H I and He II Lyman-continuum re-emission by absorbers.
+    absorber_helium : bool
+        False leaves helium out of the absorbers (eta = zeta = 0).
+    """
+
+    def __init__(self, emissivity: Callable[[float], Sequence[Component]],
+                 filling: Optional[Callable[[float], Tuple[float, float]]] = None,
+                 background: Optional[Background] = None, *,
+                 helium_fraction: float = 0.2454, absorbers: str = "puchwein2019",
+                 absorber_scale: float = 1.0, resolution: int = 140,
+                 z_max: float = 20.0, e_max_ev: float = 1000.0,
+                 recombination_emission: bool = True, absorber_helium: bool = True,
+                 max_iter: int = 30, tol: float = 1e-6, per_decade: int = 6):
+        self.bg = background if background is not None else Background()
+        if not 0.0 < helium_fraction < 0.5:
+            raise ValueError("helium mass fraction outside (0, 0.5)")
+        if resolution < 20:
+            raise ValueError("resolution below 20 steps per factor of 4 in energy")
+        if not 0.5 <= z_max <= 50.0:
+            raise ValueError("z_max outside [0.5, 50]")
+        if e_max_ev <= 2.0 * E_HEII:
+            raise ValueError("e_max_ev must be above 2 x 54.42 eV")
+        if absorber_scale < 0.0:
+            raise ValueError("absorber_scale must be >= 0")
+        self.emissivity = emissivity
+        self.filling = filling
+        self.Y = float(helium_fraction)
+        self.absorbers_name = absorbers
+        self.abs = absorber_distribution(absorbers, absorber_scale, per_decade)
+        self.absorber_scale = float(absorber_scale)
+        self.resolution = int(resolution)
+        self.z_max = float(z_max)
+        self.e_max = float(e_max_ev)
+        self.recombination = bool(recombination_emission)
+        self.absorber_helium = bool(absorber_helium)
+        self.max_iter = int(max_iter)
+        self.tol = float(tol)
+
+        p = self.bg.params
+        not4 = M_HE4_U / M_H_MEAN_U
+        self.chi = self.Y / (not4 * (1.0 - self.Y))
+        rho_b0 = 3.0 * (100e3 / _MPC) ** 2 * p.omega_b / (8.0 * math.pi * _G)
+        self.n_H0 = rho_b0 * (1.0 - self.Y) / (M_H_MEAN_U * _U) * 1e-6   # cm^-3
+        self.n_He0 = self.chi * self.n_H0
+
+        # grids
+        d = math.log(E_HEII / E_HI) / self.resolution
+        self.dx = d
+        self.K = int(math.ceil(math.log1p(self.z_max) / d))
+        self.z = [math.expm1(k * d) for k in range(self.K + 1)]
+        self.J_top = int(math.floor(math.log(self.e_max / E_HI) / d + 1e-9))
+        self.E = [E_HI * math.exp(j * d) for j in range(self.J_top + 1)]
+        self.j_he2 = self.resolution
+        self.sig = {s: [cross_section(s, e) for e in self.E] for s in VERNER1996}
+        # cross sections exactly at the thresholds (He II and H I are on nodes)
+        self.sig912 = cross_section("HI", E_HI)
+        self.sig228 = cross_section("HeII", E_HEII)
+        self._rate_weights()
+        self._shapes: Dict[Tuple[float, float], List[float]] = {}
+        self._tables()
+        self._solve()
+
+    # ------------------------------------------------------------------
+    # set-up
+    # ------------------------------------------------------------------
+    def _tables(self) -> None:
+        """Tables that depend on the grids only, not on z or J."""
+        nj = self.J_top + 1
+        s_h = self.sig["HI"]
+        # exp(-N sigma_HI) on (absorber node, frequency). sigma_HI falls with
+        # energy, so each row is negligible (< e^-_EXP_CUT) below an index
+        # _hi_start[i]; sums over a row start there.
+        self._exp_hi, self._hi_start = [], []
+        for n in self.abs.n:
+            row = [math.exp(-n * s) if n * s < _EXP_CUT else 0.0 for s in s_h]
+            j = 0
+            while j < nj and row[j] == 0.0:
+                j += 1
+            self._exp_hi.append(row)
+            self._hi_start.append(j)
+        # 1 - exp(-N sigma_HI): absorbers with hydrogen only
+        self._abs_hi = [[1.0 - e for e in row] for row in self._exp_hi]
+        # sigma_HeII and sigma_HeI fall with energy above their edges; their
+        # negatives rise, for bisection
+        jm = self.j_he2
+        self._neg_he2 = [-v for v in self.sig["HeII"][jm:]]
+        # H I Lyman-continuum re-emission: N_T (1 - exp(-N / N_T)) per node
+        self._nt_hi = [_NT_HI * (e / E_HI) ** 1.5 for e in self.E]
+        self._rec_hi = [[nt * -math.expm1(-n / nt) for n in self.abs.n] for nt in self._nt_hi]
+        self._nt_he2 = [_NT_HEII * (e / E_HEII) ** 1.5 for e in self.E]
+
+    def _first_thin(self, column: float) -> int:
+        """First node j >= j_he2 with column * sigma_HeII[j] < _EXP_CUT."""
+        jm = self.j_he2
+        if column <= 0.0:
+            return jm
+        return jm + bisect.bisect_left(self._neg_he2, -_EXP_CUT / column)
+
+    def _rate_weights(self) -> None:
+        """Trapezoid weights in ln(nu) from each threshold to the top."""
+        d, n = self.dx, self.J_top + 1
+        self.w = {}
+        for s, e_th in (("HI", E_HI), ("HeI", E_HEI), ("HeII", E_HEII)):
+            w = [0.0] * n
+            x_th = math.log(e_th / E_HI) / d
+            j0 = int(math.ceil(x_th - 1e-9))
+            frac = j0 - x_th                      # part-step below the first node
+            for j in range(j0, n):
+                w[j] = d
+            w[j0] = 0.5 * d + frac * d            # node value held down to the edge
+            w[-1] = 0.5 * d
+            self.w[s] = w
+        self.j_th = {s: int(math.ceil(math.log(e / E_HI) / d - 1e-9))
+                     for s, e in (("HI", E_HI), ("HeI", E_HEI), ("HeII", E_HEII))}
+
+    def _shape(self, alpha: float, e_cut: float) -> List[float]:
+        """(E/E_HI)^-alpha below e_cut on the grid, scaled so that the grid
+        holds the photon number of the continuous power law."""
+        key = (alpha, e_cut)
+        hit = self._shapes.get(key)
+        if hit is not None:
+            return hit
+        cut = min(e_cut, self.e_max * (1.0 + 1e-12))
+        vals = [(e / E_HI) ** (-alpha) if e < cut * (1.0 - 1e-12) else 0.0 for e in self.E]
+        w = self.w["HI"]
+        grid_photons = sum(v * wj for v, wj in zip(vals, w))      # sum eps/(h) dln nu, per eps_912/h
+        r = cut / E_HI
+        exact = math.log(r) if alpha == 0.0 else (1.0 - r ** (-alpha)) / alpha
+        scale = exact / grid_photons
+        out = [v * scale for v in vals]
+        self._shapes[key] = out
+        return out
+
+    def _source(self, z: float, H: float) -> List[float]:
+        """S = c eps_c / (4 pi H) on the frequency grid (I units per unit x)."""
+        s = [0.0] * (self.J_top + 1)
+        fac = _C_CM / (_FOUR_PI * H) / _MPC_CM ** 3
+        for eps, alpha, e_cut in self.emissivity(z):
+            if eps <= 0.0:
+                continue
+            shape = self._shape(float(alpha), float(e_cut))
+            a = eps * fac
+            for j, v in enumerate(shape):
+                if v:
+                    s[j] += a * v
+        return s
+
+    def _fill(self, z: float) -> Tuple[float, float]:
+        if self.filling is None:
+            return 1.0, 1.0
+        qh, qhe = self.filling(z)
+        qh = min(max(qh, 0.0), 1.0)
+        qhe = min(max(qhe, 0.0), qh)
+        return qh, qhe
+
+    # ------------------------------------------------------------------
+    # rates from J
+    # ------------------------------------------------------------------
+    def _gamma(self, J: Sequence[float], species: str) -> float:
+        sig, w = self.sig[species], self.w[species]
+        j0 = self.j_th[species]
+        return _FOUR_PI / _H_ERG * sum(J[j] * sig[j] * w[j] for j in range(j0, len(J)))
+
+    def _heat(self, J: Sequence[float], species: str) -> float:
+        """Photoheating rate per ion, eV/s."""
+        sig, w = self.sig[species], self.w[species]
+        j0 = self.j_th[species]
+        e_th = VERNER1996[species][0]
+        E = self.E
+        return _FOUR_PI / _H_ERG * sum(J[j] * sig[j] * w[j] * (E[j] - e_th)
+                                       for j in range(j0, len(J)))
+
+    # ------------------------------------------------------------------
+    # absorbers
+    # ------------------------------------------------------------------
+    def _absorber_state(self, J: Sequence[float], z: float):
+        """eta_n, zeta_n, mean Gamma_HI and Gamma_HeII seen by each absorber
+        node, and the absorber temperature, for the current J (HM12 Sect. 4)."""
+        g_hi = self._gamma(J, "HI")
+        g_he1 = self._gamma(J, "HeI")
+        g_he2 = self._gamma(J, "HeII")
+        n_nodes = len(self.abs.n)
+        if g_hi <= 0.0:
+            zero = [0.0] * n_nodes
+            return dict(eta=zero, zeta=zero, g_hi=zero, g_he2=zero, T=_T_ABS,
+                        thin=(0.0, 0.0, 0.0))
+        j912 = J[0]
+        T = min(max(_T_ABS * (j912 / 1e-22) ** 0.1, 3e3), 1e5)
+        a_h = recombination_coefficient("HII_A", T)
+        a_he3 = recombination_coefficient("HeIII_A", T)
+        a_he2 = recombination_coefficient("HeII_A", T)
+        chi = self.chi
+        eta_thin = chi * g_hi * a_he3 / (g_he2 * a_h) if g_he2 > 0.0 else math.inf
+        sig_h, sig_he2 = self.sig["HI"], self.sig["HeII"]
+        w_h, w_he2 = self.w["HI"], self.w["HeII"]
+        jm = self.j_he2
+        nj = len(J)
+        Jw_h = [a * b * c for a, b, c in zip(J, sig_h, w_h)]
+        Jw_he2 = [a * b * c for a, b, c in zip(J, sig_he2, w_he2)]
+        pref = _FOUR_PI / _H_ERG
+        exp = math.exp
+
+        def node(n: float, exp_hi: Sequence[float], j0: int):
+            gabs_h = pref * sum(map(float.__mul__, Jw_h[j0:], exp_hi[j0:]))
+            if math.isinf(eta_thin):
+                gabs_he2 = 0.0
+            else:
+                t = eta_thin * n
+                j1 = self._first_thin(t)
+                gabs_he2 = pref * sum([Jw_he2[j] * exp(-t * sig_he2[j])
+                                       for j in range(j1, nj)])
+            ne = _NE_17_2 * (n / 10 ** 17.2) ** (2.0 / 3.0) * (g_hi / 1e-12) ** (2.0 / 3.0)
+            gh = 0.5 * (g_hi + gabs_h)
+            ghe = 0.5 * (g_he2 + gabs_he2)
+            r_h = gh / (ne * a_h)
+            r_he = ghe / (ne * a_he3)
+            tau912 = n * self.sig912
+            L = 0.25 * chi * tau912 * r_h / (1.0 + _FARDAL_A * tau912)
+            b = 1.0 + r_he - L * _FARDAL_B
+            t228 = 2.0 * L / (b + math.sqrt(b * b + 4.0 * _FARDAL_B * L))
+            eta = t228 / (self.sig228 * n)
+            zeta = eta * ne * a_he2 / g_he1 if g_he1 > 0.0 else chi
+            return eta, min(zeta, chi), gh, ghe
+
+        etas, zetas, ghs, ghes = [], [], [], []
+        for n, ex, j0 in zip(self.abs.n, self._exp_hi, self._hi_start):
+            e, zt, gh, ghe = node(n, ex, j0)
+            etas.append(e)
+            zetas.append(zt)
+            ghs.append(gh)
+            ghes.append(ghe)
+        # zeta above 10^19: log-linear to n_He/n_H at 10^22 (HM12 Sect. 4)
+        n19 = 1e19
+        ex19 = [math.exp(-n19 * s) if n19 * s < _EXP_CUT else 0.0 for s in sig_h]
+        z19 = node(n19, ex19, 0)[1]
+        lz19, lchi = math.log10(max(z19, 1e-300)), math.log10(chi)
+        for i, l in enumerate(self.abs.log_n):
+            if l > 19.0:
+                zetas[i] = 10.0 ** (lz19 + (lchi - lz19) * min(1.0, (l - 19.0) / 3.0))
+        if not self.absorber_helium:
+            etas = [0.0] * n_nodes
+            zetas = [0.0] * n_nodes
+        return dict(eta=etas, zeta=zetas, g_hi=ghs, g_he2=ghes, T=T,
+                    thin=(g_hi, g_he1, g_he2))
+
+    def _absorber_opacity(self, nf: Sequence[float], state, helium: bool,
+                          base: Optional[Sequence[float]] = None) -> List[float]:
+        """dtau/dz of the absorbers on the frequency grid. With helium, base
+        may hold the hydrogen-only result for the same nf."""
+        if not helium:
+            out = [0.0] * (self.J_top + 1)
+            for wnf, row in zip(nf, self._abs_hi):
+                if wnf:
+                    out = [o + wnf * v for o, v in zip(out, row)]
+            return out
+        out = list(base) if base is not None else self._absorber_opacity(nf, None, False)
+        # 1 - e^-(tau_H + tau_He) = (1 - e^-tau_H) + e^-tau_H (1 - e^-tau_He)
+        s_he1, s_he2 = self.sig["HeI"], self.sig["HeII"]   # zero below their edges
+        j_he1 = self.j_th["HeI"]
+        expm1 = math.expm1
+        for i, wnf in enumerate(nf):
+            if wnf == 0.0:
+                continue
+            n = self.abs.n[i]
+            ne1 = n * state["zeta"][i]
+            ne2 = n * state["eta"][i]
+            if ne1 == 0.0 and ne2 == 0.0:
+                continue
+            j0 = max(j_he1, self._hi_start[i])
+            ex = self._exp_hi[i]
+            out[j0:] = [o - wnf * e * expm1(-(ne1 * a + ne2 * b))
+                        for o, e, a, b in zip(out[j0:], ex[j0:], s_he1[j0:], s_he2[j0:])]
+        return out
+
+    def _profile(self, e_rec: float, T: float, j0: int) -> List[Tuple[int, float]]:
+        """Free-bound profile phi_nu (FG09 Eq. 10) at the nodes from j0, as
+        (j, nu phi_nu dln nu weight) normalized to one photon on the grid."""
+        kt = _KB_EV * T
+        xr = e_rec / kt
+        norm = math.exp(xr) * upper_gamma(0.0, xr)      # e^x Gamma(0, x)
+        out = []
+        j = j0
+        while j <= self.J_top:
+            e = self.E[j]
+            u = (e - e_rec) / kt
+            if u > 40.0:
+                break
+            phi_nu = (e_rec / e) * math.exp(-u) / norm     # nu phi_nu
+            out.append((j, phi_nu))
+            j += 1
+        w = self.w["HI"]
+        tot = sum(v * (w[j] if j > j0 else 0.5 * self.dx) for j, v in out)
+        return [(j, v / tot) for j, v in out]
+
+    def _recombination_source(self, z: float, nf: Sequence[float], state,
+                              q_hii: float, q_heiii: float) -> List[float]:
+        """S of H I and He II Lyman-continuum re-emission (HM12 Sect. 5)."""
+        s = [0.0] * (self.J_top + 1)
+        if not self.recombination or state["thin"][0] <= 0.0:
+            return s
+        T = state["T"]
+        # S = (1+z)^-2 X / (4 pi), X = h nu phi_nu (alpha_1/alpha_A) int dN f I(N)
+        pre = 1.0 / (_FOUR_PI * (1.0 + z) ** 2)
+        a_a = recombination_coefficient("HII_A", T)
+        a_b = recombination_coefficient("HII_B", T)
+        frac = (a_a - a_b) / a_a
+        wg = [wnf * g for wnf, g in zip(nf, state["g_hi"])]
+        for j, nuphi in self._profile(E_HI, T, 0):
+            tot = sum(map(float.__mul__, wg, self._rec_hi[j]))
+            # h nu phi_nu with phi per unit nu: nu phi_nu * h, per unit ln nu on the grid
+            s[j] += pre * q_hii * frac * _H_ERG * nuphi * tot
+        if q_heiii > 0.0 and self.absorber_helium:
+            a_a = recombination_coefficient("HeIII_A", T)
+            a_b = recombination_coefficient("HeIII_B", T)
+            frac = (a_a - a_b) / a_a
+            act = [(wnf * g, e * n) for wnf, g, n, e in
+                   zip(nf, state["g_he2"], self.abs.n, state["eta"]) if wnf]
+            for j, nuphi in self._profile(E_HEII, T, self.j_he2):
+                nt = self._nt_he2[j]
+                tot = nt * sum([wg2 * -math.expm1(-c / nt) for wg2, c in act])
+                s[j] += pre * q_heiii * frac * _H_ERG * nuphi * tot
+        return s
+
+    # ------------------------------------------------------------------
+    # the march from z_max to 0
+    # ------------------------------------------------------------------
+    def _opacity(self, z: float, H: float, q, a_hi_abs, a_abs1) -> List[float]:
+        """a = (1+z) dtau/dz on the frequency grid."""
+        qh, qhe = q
+        zp = 1.0 + z
+        n_h = self.n_H0 * zp ** 3
+        n_he = self.n_He0 * zp ** 3
+        cH = _C_CM / H
+        s_h, s_he1, s_he2 = self.sig["HI"], self.sig["HeI"], self.sig["HeII"]
+        out = []
+        w2, w3 = qh - qhe, 1.0 - qh
+        for j in range(self.J_top + 1):
+            v = qhe * a_abs1[j] + w2 * a_hi_abs[j]
+            v *= zp
+            v += cH * (w2 * n_he * s_he2[j] + w3 * (n_h * s_h[j] + n_he * s_he1[j]))
+            out.append(v)
+        return out
+
+    def _solve(self) -> None:
+        d = self.dx
+        nj = self.J_top + 1
+        K = self.K
+        zp3 = [(1.0 + z) ** 3 for z in self.z]
+        self.J: List[Optional[List[float]]] = [None] * (K + 1)
+        self.rates_nodes: List[Optional[Tuple[float, ...]]] = [None] * (K + 1)
+        self.mfp_nodes: List[Optional[Tuple[float, float]]] = [None] * (K + 1)
+        self.iterations: List[int] = [0] * (K + 1)
+        self.state_nodes: List[Optional[dict]] = [None] * (K + 1)
+
+        # top of the grid: no radiation yet
+        zK = self.z[K]
+        H = self.bg.H(1.0 / (1.0 + zK))
+        q = self._fill(zK)
+        nf = self.abs.nf_nodes(zK)
+        a_hi = self._absorber_opacity(nf, None, helium=False)
+        I_prev = [0.0] * nj
+        a_prev = self._opacity(zK, H, q, a_hi, a_hi)
+        S_prev = self._source(zK, H)
+        self.J[K] = [0.0] * nj
+        self.rates_nodes[K] = (0.0,) * 6
+        self.mfp_nodes[K] = self._mfp(H, a_prev)
+        J_guess = [0.0] * nj
+        J_older: Optional[List[float]] = None
+
+        for k in range(K - 1, -1, -1):
+            z = self.z[k]
+            H = self.bg.H(1.0 / (1.0 + z))
+            q = self._fill(z)
+            nf = self.abs.nf_nodes(z)
+            S_src = self._source(z, H)
+            a_hi = self._absorber_opacity(nf, None, helium=False)
+            gam_old = None
+            it = 0
+            state = None
+            while True:
+                it += 1
+                state = self._absorber_state(J_guess, z)
+                if q[1] > 0.0 and self.absorber_helium:
+                    a1 = self._absorber_opacity(nf, state, helium=True, base=a_hi)
+                else:
+                    a1 = a_hi
+                a = self._opacity(z, H, q, a_hi, a1)
+                S_rec = self._recombination_source(z, nf, state, q[0], q[1])
+                S = [x + y for x, y in zip(S_src, S_rec)]
+                I = [0.0] * nj
+                for j in range(nj):
+                    if j + 1 < nj:
+                        i_in, s_in, a_in = I_prev[j + 1], S_prev[j + 1], a_prev[j + 1]
+                    else:
+                        i_in, s_in, a_in = 0.0, 0.0, a[j]
+                    T = a[j] * d
+                    if T < 1e-4:
+                        w0 = 1.0 - 0.5 * T + T * T / 6.0
+                        w1 = 0.5 - T / 3.0 + T * T / 8.0
+                    else:
+                        e = math.exp(-T)
+                        w0 = (1.0 - e) / T
+                        w1 = (1.0 - (1.0 + T) * e) / (T * T)
+                    I[j] = (i_in * math.exp(-0.5 * d * (a[j] + a_in))
+                            + d * (S[j] * (w0 - w1) + s_in * w1))
+                J_new = [v * zp3[k] for v in I]
+                gam = (self._gamma(J_new, "HI"), self._gamma(J_new, "HeII"))
+                converged = (gam_old is not None and all(
+                    abs(g - go) <= self.tol * max(abs(g), 1e-300) for g, go in zip(gam, gam_old)))
+                J_guess = J_new
+                if converged or it >= self.max_iter or (q[0] == 0.0 and it >= 1):
+                    break
+                gam_old = gam
+            self.iterations[k] = it
+            self.J[k] = J_new
+            self.rates_nodes[k] = (self._gamma(J_new, "HI"), self._heat(J_new, "HI"),
+                                   self._gamma(J_new, "HeI"), self._heat(J_new, "HeI"),
+                                   self._gamma(J_new, "HeII"), self._heat(J_new, "HeII"))
+            self.mfp_nodes[k] = self._mfp(H, a)
+            self.state_nodes[k] = dict(T=state["T"], q=q,
+                                       eta_thin=self._eta_thin(state))
+            I_prev, a_prev, S_prev = I, a, S
+            # first guess for the next step: J extrapolated in log along the
+            # grid (the converged result does not depend on it)
+            if J_older is None:
+                J_guess = J_new
+            else:
+                J_guess = [b * min(max(b / c, 0.5), 2.0) if b > 0.0 and c > 0.0 else b
+                           for b, c in zip(J_new, J_older)]
+            J_older = J_new
+
+    def _eta_thin(self, state) -> float:
+        g_hi, _, g_he2 = state["thin"]
+        if g_hi <= 0.0 or g_he2 <= 0.0:
+            return math.inf
+        T = state["T"]
+        return (self.chi * g_hi * recombination_coefficient("HeIII_A", T)
+                / (g_he2 * recombination_coefficient("HII_A", T)))
+
+    def _mfp(self, H: float, a: Sequence[float]) -> Tuple[float, float]:
+        """Proper mean free path at 912 and 228 A, Mpc: c / (H a)."""
+        out = []
+        for j in (0, self.j_he2):
+            out.append(math.inf if a[j] <= 0.0 else _C_CM / (H * a[j]) / _MPC_CM)
+        return out[0], out[1]
+
+    # ------------------------------------------------------------------
+    # results
+    # ------------------------------------------------------------------
+    def _bracket(self, z: float) -> Tuple[int, float]:
+        if not 0.0 <= z <= self.z[-1]:
+            raise ValueError(f"z = {z} outside [0, {self.z[-1]:.3f}]")
+        x = math.log1p(z) / self.dx
+        k = min(int(x), self.K - 1)
+        return k, x - k
+
+    def rates(self, z: float) -> Dict[str, float]:
+        """Gamma (1/s) and heating (eV/s) per ion at z, interpolated in
+        ln(rate) against ln(1+z) between nodes."""
+        k, t = self._bracket(z)
+        r0, r1 = self.rates_nodes[k], self.rates_nodes[k + 1]
+        vals = []
+        for a, b in zip(r0, r1):
+            if a > 0.0 and b > 0.0:
+                vals.append(math.exp(math.log(a) + t * (math.log(b) - math.log(a))))
+            else:
+                vals.append(a + t * (b - a))
+        keys = ("Gamma_HI", "heat_HI", "Gamma_HeI", "heat_HeI", "Gamma_HeII", "heat_HeII")
+        return dict(zip(keys, vals))
+
+    def mean_free_path(self, z: float) -> Dict[str, float]:
+        """Proper mean free path at 912 A and 228 A, Mpc."""
+        k, t = self._bracket(z)
+        out = {}
+        for i, name in enumerate(("912", "228")):
+            a, b = self.mfp_nodes[k][i], self.mfp_nodes[k + 1][i]
+            if math.isinf(a) or math.isinf(b):
+                out[name] = a if t < 0.5 else b
+            else:
+                out[name] = math.exp(math.log(a) + t * (math.log(b) - math.log(a)))
+        return out
+
+    def spectrum(self, z: float) -> List[Tuple[float, float]]:
+        """(E in eV, J_nu in erg/s/cm^2/Hz/sr) at the grid node nearest z."""
+        k = int(round(math.log1p(z) / self.dx))
+        k = min(max(k, 0), self.K)
+        return list(zip(self.E, self.J[k]))
+
+    def excess_energy(self, z: float) -> Dict[str, float]:
+        """Mean energy above threshold per photoionization, H_i / Gamma_i, eV."""
+        r = self.rates(z)
+        return {s: (r["heat_" + s] / r["Gamma_" + s] if r["Gamma_" + s] > 0 else math.nan)
+                for s in ("HI", "HeI", "HeII")}
+
+    def uvb_table(self, floor: float = 1e-300) -> List[Tuple[float, ...]]:
+        """Rows (z, Gamma_HI, H_HI, Gamma_HeI, H_HeI, Gamma_HeII, H_HeII), rates
+        in 1/s and eV/s, from z = 0 up to the last node where H I is
+        photoionized: the input igm.IntergalacticGas takes."""
+        rows = []
+        for k in range(self.K):
+            r = self.rates_nodes[k]
+            if r[0] <= 0.0:
+                break
+            rows.append((self.z[k],) + tuple(max(v, floor) for v in r))
+        return rows
+
+    def summary(self) -> dict:
+        out = dict(solver=SOLVER_VERSION, absorbers=self.absorbers_name,
+                   absorber_scale=self.absorber_scale, resolution=self.resolution,
+                   step_ln=self.dx, z_max=self.z_max, e_max_ev=self.e_max,
+                   recombination_emission=self.recombination,
+                   absorber_helium=self.absorber_helium, helium_fraction=self.Y,
+                   n_H0_cm3=self.n_H0, nodes_z=self.K + 1, nodes_energy=self.J_top + 1,
+                   max_iterations=max(self.iterations))
+        return out
+
+
+def from_sources(sources: Optional[IonizingSources] = None, *,
+                 reionization: Optional[SourceReionization] = None,
+                 galaxy_alpha: float = 2.0, quasar_cut_ev: float = 1000.0,
+                 helium_fraction: float = 0.2454, **kwargs) -> UVBackground:
+    """The background of IonizingSources, with the ionized fractions of
+    SourceReionization (built with its defaults if not given).
+
+    Galaxies emit N_gal photons per second between 13.6 and 54.42 eV with
+    f_nu proportional to nu^-galaxy_alpha; quasars their eps_912 with
+    nu^-alpha_euv up to quasar_cut_ev."""
+    src = sources if sources is not None else IonizingSources()
+    rei = reionization if reionization is not None else SourceReionization(
+        src, helium_fraction=helium_fraction)
+    if rei.src is not src:
+        raise ValueError("reionization was solved for other sources")
+    ag = float(galaxy_alpha)
+    r_cut = E_HEII / E_HI
+    gal_norm = _H_ERG * ag / (1.0 - r_cut ** (-ag)) if ag != 0.0 else _H_ERG / math.log(r_cut)
+    qa = src.quasar_alpha
+    qcut = float(quasar_cut_ev)
+
+    def emissivity(z: float) -> List[Component]:
+        comps = []
+        ng = src.n_dot_galaxies(z)
+        if ng > 0.0:
+            comps.append((ng * gal_norm, ag, E_HEII))
+        eq = src.epsilon_912(z)
+        if eq > 0.0:
+            comps.append((eq, qa, qcut))
+        return comps
+
+    def filling(z: float) -> Tuple[float, float]:
+        return rei.Q_HII(z), rei.Q_HeIII(z)
+
+    kwargs.setdefault("e_max_ev", max(qcut, 2.5 * E_HEII))
+    bg = src.bg
+    uvb = UVBackground(emissivity, filling, bg, helium_fraction=helium_fraction, **kwargs)
+    uvb.sources = src
+    uvb.reionization = rei
+    uvb.galaxy_alpha = ag
+    return uvb

@@ -101,7 +101,7 @@ The faint limit matters most. The faint end of the luminosity function between M
 
 - The faint galaxies that dominate the photon budget are extrapolated below the measured luminosity functions. f_esc and ξ_ion are not measured for them. The escape fraction here is a fitted number, not a prediction.
 - The equations describe the volume filled with ionized gas on average. They do not model patchy reionization, the mean free path or self-shielded gas. They hold Q at 1 instead of letting it exceed 1.
-- The gas temperature is not computed from these sources. The thermal history in [IGM.md](IGM.md) still uses the Puchwein et al. 2019 background, which ends reionization at z ≈ 6.1, close to the fiducial model here.
+- The thermal history in [IGM.md](IGM.md) uses the Puchwein et al. 2019 background, which ends reionization at z ≈ 6.1, close to the fiducial model here. [UV_BACKGROUND.md](UV_BACKGROUND.md) computes the background of these sources and the temperature it gives; their H I photoionization rate at z = 2.4–5 is 2–3 times the forest measurements.
 - The emissivity measurements assume a source spectrum (α_s = 2) and models of the absorbers. Their errors are those quoted by the authors. They were not converted to the engine's cosmology, because their cosmologies (Ω_m = 0.308) are close to it.
 - The volume runs (z = 19 to 2) do not use this history.
 - The validation ran on Linux. The Windows run is listed in [HANDOFF.md](../HANDOFF.md).
