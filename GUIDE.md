@@ -1,0 +1,187 @@
+# Guide: what the results mean and how to open everything
+
+Immortalis has two separate models. **UniverseSim** computes the history of the universe's gas and dark matter. **WorldSim** computes Earth, the Moon and one site near the lunar south pole. This page explains each result in plain words and says where to find its viewer, its data and its full report.
+
+- [Open it](#open-it)
+- [What each viewer shows](#what-each-viewer-shows)
+- [What the early-universe results mean](#what-the-early-universe-results-mean)
+- [What the structure replay means](#what-the-structure-replay-means)
+- [What the Moon and Earth results mean](#what-the-moon-and-earth-results-mean)
+- [Get the numbers](#get-the-numbers)
+- [Run it yourself](#run-it-yourself)
+- [What not to use these results for](#what-not-to-use-these-results-for)
+
+## Open it
+
+| You want to | Do this |
+|---|---|
+| Look at it now, on a phone or computer | Open **[the website](https://jerichoskyreyes.github.io/Immortalis/)**. Nothing to install. |
+| Use it offline on a computer | [Download the ZIP](https://github.com/JerichoSkyReyes/Immortalis/archive/refs/heads/main.zip), extract all of it, then double-click `START_HERE.html`. |
+| Carry everything in one file | From the project folder run `python tools/single_file.py ../Immortalis-Offline.html`. The result is one 58 MB page with every viewer and its data inside. |
+| Open it on Jericho's PC | Double-click `START_HERE.html` in `Documents\Codex\Immortalis`. |
+| Check or rerun the calculations | See [Run it yourself](#run-it-yourself). |
+
+The website is a copy that is refreshed by hand after changes are merged, so it can lag behind this repository. [HANDOFF.md](HANDOFF.md) gives the date of the last refresh.
+
+If a page opens blank from a phone's file manager, use the website. Previews often block scripts.
+
+## What each viewer shows
+
+| Viewer | Online | Offline file | What to try |
+|---|---|---|---|
+| **The first three billion years** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) | [EarlyUniverse.html](UniverseSim/runs/EarlyUniverse.html) | Move along any chart to read values. Press "disagree" above the table of comparisons to see only what fails. |
+| **Gas and cold matter** (40 MB) | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) | [Immortalis.html](UniverseSim/runs/Immortalis.html) | Press Replay. Switch to Difference to see where gas and dark matter part. Solver check compares the same slice with RAMSES, an independent simulation code. |
+| **Lunar surface** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) | [Surface.html](WorldSim/outputs/Surface.html) | Drag the globe. Type a latitude and longitude for its height. |
+| **Lunar crust** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) | [Crust.html](WorldSim/outputs/Crust.html) | Switch between the four models at one spot to see how uncertain the thickness is. |
+| **Inside the Moon** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Moon.html) | [Moon.html](WorldSim/outputs/Moon.html) | Change the crust or core. The mantle is refitted so that the Moon's mass stays right. |
+| **Earth and Moon report** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/report.html) | [report.html](WorldSim/outputs/report.html) | Green marks a value inside its stated range, brown one that is outside it or uncertain. Some brown marks name the open task. |
+| Earlier 8.4 viewers | [gravity](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gravity.html), [gas](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gas.html) | [Gravity.html](UniverseSim/history/8.4/runs/Gravity.html), [Gas.html](UniverseSim/history/8.4/runs/Gas.html) | Kept for comparison. |
+
+## What the early-universe results mean
+
+Six solvers follow ordinary matter from the first second to today. They are separate from the structure replay below. Each was checked against other codes and against measurements. The viewer compares the calculations with every measurement they were not fitted to, 57 comparisons in all: 33 agree, 4 are strained and 20 disagree. Most of the 20 are the gas temperature and the ionization rate, explained below.
+
+**Two terms.** *Redshift* (z) says how far back you are looking. Larger is earlier: z = 1090 is 372,000 years after the start, z = 6 is about 0.9 billion years and z = 0 is today. *Sigma* (σ) counts measurement errors. Up to 2 σ counts as agreement here and more than 3 σ as disagreement.
+
+### The first minutes: nucleosynthesis
+
+The universe was once hot enough to fuse nuclei everywhere. The solver starts from the measured neutron lifetime and the amount of ordinary matter, and works out which nuclei were left when it cooled.
+
+| | Computed | Measured | |
+|---|---:|---:|---|
+| Helium, share of mass | 24.685% | 24.53 ± 0.34% | agrees (0.5 σ) |
+| Deuterium per hydrogen | 2.497 × 10⁻⁵ | (2.527 ± 0.030) × 10⁻⁵ | agrees (0.6 σ) |
+| Lithium-7 per hydrogen | 5.3 × 10⁻¹⁰ | 1.6 × 10⁻¹⁰ | 3.4 times too high |
+
+**What it means.** Two amounts fixed in the first minutes come out right with nothing tuned to them. The lithium mismatch is the known lithium problem, which other codes show too.
+
+[Report](UniverseSim/BBN.md) · [nucleosynthesis.csv](UniverseSim/runs/early_universe/nucleosynthesis.csv) · [light_elements.csv](UniverseSim/runs/early_universe/light_elements.csv)
+
+### 372,000 years: recombination
+
+Electrons settled into atoms and light could travel freely. That light is now the cosmic microwave background. The solver gives the redshift at which it was released, 1089.80, and the apparent size of the ripples in it, 100θ\* = 1.04119. The Planck satellite's analysis gives 1089.80 ± 0.21 and 1.04119 ± 0.00029.
+
+**What it means.** The calculation is right. It is not a test of the physics: the amounts of matter and the expansion rate are Planck's own best values, fitted to this same light, and Planck used the same atomic model. For that reason these values are not counted among the 57 comparisons.
+
+[Report](UniverseSim/RECOMBINATION.md) · [recombination.csv](UniverseSim/runs/early_universe/recombination.csv) · [planck_scales.csv](UniverseSim/runs/early_universe/planck_scales.csv)
+
+### Under a billion years: reionization
+
+Light from the first galaxies and quasars stripped the electrons off hydrogen again. *Optical depth* measures how much of the microwave background was scattered by the freed electrons on its way here. There are three versions of this history, so that they can be compared:
+
+| Version | Hydrogen still neutral at z = 7 | Optical depth | Fits the measured neutral hydrogen? |
+|---|---:|---:|---|
+| Planck's smooth curve | 4% (up to 39% within Planck's error) | 0.0561 (its input) | Not at Planck's central value |
+| Gas in a published ultraviolet background | 31% | 0.0627 | Yes |
+| Counted galaxies and quasars, 20% of the light escaping | 53% | 0.0518 | Yes |
+| Measured | 40–70% | 0.0561 ± 0.0071 | |
+
+**What it means.** Galaxies and quasars can account for reionization. The main inputs are assumed, though: the 20% of light that escapes, how many ionizing photons each faint galaxy makes, and the light of galaxies too faint to count, which supplies about half the photons at z = 6.
+
+[Planck's curve](UniverseSim/REIONIZATION.md) · [Galaxies and quasars](UniverseSim/IONIZING_SOURCES.md) · [reionization.csv](UniverseSim/runs/early_universe/reionization.csv) · [ionizing_photons.csv](UniverseSim/runs/early_universe/ionizing_photons.csv)
+
+### The ultraviolet background
+
+Light that escapes galaxies and quasars fills the space between them. The solver follows it through the gas and gives two things that can be measured: how far an ionizing photon travels, and how often a hydrogen atom is ionized.
+
+**What it means.** From z = 2.4 to 5.2 the distance is within about 20% of all measurements but one (35% longer). The ionization rate is 3.2 times too high on average at z = 2.4–4.75 and 2.7 times at z = 4.9–5.9. So the same galaxies and quasars that fit reionization are too bright later, and which of the two is at fault is open. Near z = 6 the model fails in another way. The distance is 3 times too long at z = 5.9 and 10–23 times too short at z = 6, where the ionization rate is 12 times too low, because the last neutral gas is spread evenly instead of in clumps.
+
+[Report](UniverseSim/UV_BACKGROUND.md) · [uv_background.csv](UniverseSim/runs/early_universe/uv_background.csv)
+
+### The gas temperature
+
+Ionizing light also heats the gas between galaxies. With a published background it reaches 12,200 K as hydrogen finishes ionizing and 16,500 K at 2.2 billion years, when helium loses its second electron. It has cooled to 3,800 K today.
+
+**What it means.** Two of five measured sets agree. The other three find gas that is cooler: the calculation is 20–44% hotter. The five sets also disagree with one another by up to a factor of two, so this comparison cannot yet say which is right. The result is for gas at average density. It is not a temperature for the structure replay.
+
+[Report](UniverseSim/IGM.md) · [gas_temperature.csv](UniverseSim/runs/early_universe/gas_temperature.csv)
+
+## What the structure replay means
+
+The replay shows gravity pulling slightly uneven matter into filaments inside a box 160 million parsecs (Mpc) wide, which is 520 million light-years, from redshift 19 to 2. Bright areas hold more matter than average. The distances grow with the expansion of space, so a filament that stays put on screen is still expanding with the universe.
+
+| Size of the pattern | Can you trust it? |
+|---|---|
+| 40–160 Mpc | Yes, for density and speed. Immortalis and RAMSES, an independent code, agree within 0.6% in density, and finer grids change the answer by less than 2.4%. |
+| 20–40 Mpc | Not yet. The codes agree within 1.8%, but finer grids still change the answer by up to 8%. |
+| Gas pressure and temperature | No. Pressure still depends on the grid, and the starting temperature is artificial. |
+
+Nothing in the box is a real galaxy or a real place. [Measured results](UniverseSim/RESULTS.md) · [Independent checks](UniverseSim/CROSSCHECK.md) · [Status of every part](STATUS.md)
+
+## What the Moon and Earth results mean
+
+The site is **CR1** on Connecting Ridge, 17 km from the south pole. Each heading in the [WorldSim README](WorldSim/README.md) has the method, the checks and the sources.
+
+| Question | Answer | How far to trust it | Data |
+|---|---|---|---|
+| How thick is the crust? | The far side is 8.0–8.8 km thicker than the near side in all four maps made from NASA's GRAIL gravity mission. | The maps' average thickness runs from 34 to 43 km, so the difference between the sides is firmer than the thickness itself. | [grail_mantles.csv](WorldSim/outputs/grail_mantles.csv) |
+| What is inside? | 84 models match the Moon's mass and its moment of inertia (how the mass is spread). | They match because the mantle is adjusted until they do, so those two numbers cannot say which is right. 76 also have a plausible upper mantle. [Moon report](WorldSim/MOON_REPORT.md) | [lunar_cases.csv](WorldSim/outputs/lunar_cases.csv) |
+| Does the orbit match? | With the Sun's pull, within 1.5 km of JPL's DE421 orbit tables over four 28-day windows. | Short windows only, each started from JPL's own data. The simpler orbit in the report page leaves the Sun out and drifts by 14,000–29,000 km. | [orbit_de421.json](WorldSim/evidence/orbit_de421.json) |
+| [How cold is the ground?](WorldSim/README.md#ground-temperatures) | 54–199 K at the surface, about 111 K one metre down. | The model is 16–40 K colder than the Diviner instrument at CR1. The real ground may be warmer. | [thermal.json](WorldSim/outputs/thermal.json) |
+| [How much soil stops radiation?](WorldSim/README.md#radiation-under-regolith-cover) | 2.7 cm of piled soil brings NASA's October 1989 design storm down to the 30-day limit. 1.2 m removes only 35% of the cosmic-ray dose. | Published doses, converted to thickness. Other recent models give cosmic-ray doses 40–50% higher, and NASA's 1988 solar-storm doses are 8–23 times higher. | [radiation.json](WorldSim/outputs/radiation.json) |
+| [How hard do moonquakes shake?](WorldSim/README.md#moonquake-loads) | 0.94 of lunar gravity once in 475 years at the Apollo 17 site. | One published study that uses Earth equations. CR1 has no calculation of its own. | [seismic.json](WorldSim/outputs/seismic.json) |
+| [How strong is gravity at CR1?](WorldSim/README.md#local-gravity) | 1.6230 m/s², with the plumb line 76 arcseconds off the direction to the Moon's centre. | Based on NASA's GRAIL model plus terrain. Level ground departs from map heights by metres over a few kilometres. | [gravity.json](WorldSim/outputs/gravity.json) |
+| [Does the Moon stretch as measured?](WorldSim/README.md#tidal-stretch-of-the-interior-models) | 7–10% less than GRAIL measures over a month, before the rock is allowed to creep. | Creep and a soft layer above the core can close the gap. The layer is inferred, not seen. | [moon_love.json](WorldSim/outputs/moon_love.json), [moon_creep.json](WorldSim/outputs/moon_creep.json) |
+
+## Get the numbers
+
+**Early universe.** Sixteen files in [UniverseSim/runs/early_universe](UniverseSim/runs/early_universe): 15 CSV tables and `data.json`, which holds all of them. The [data dictionary](UniverseSim/runs/early_universe/README.md) gives the unit and meaning of every column. Files ending in `_measured` hold the published measurements with their errors and sources. `comparisons.csv` lists every comparison and its verdict.
+
+In Excel or Google Sheets, open the CSV directly. In Python:
+
+    import csv
+    with open("UniverseSim/runs/early_universe/gas_temperature.csv", newline="") as f:
+        rows = list(csv.DictReader(f))
+    print(rows[60]["z"], rows[60]["t0_published_uv_K"])      # 3.0 16478.1
+
+**Check records.** Each early-universe report has a `UniverseSim/runs/*_check.json` with full precision, the comparison with other codes and the numerical tests.
+
+**Moon and Earth.** CSV and JSON files are in [WorldSim/outputs](WorldSim/outputs), and the report page links each one.
+
+**Large files.** The 3D fields and the NASA maps are not in Git. [DATA.md](DATA.md) says what they are and how to get or rebuild them.
+
+## Run it yourself
+
+You need [Python](https://www.python.org/downloads/) 3.12 or newer. Version 3.11 is enough for `tools/` and WorldSim. On Windows type `py` wherever this page says `python`. Run the commands in a terminal opened in the project folder. [AGENTS.md](AGENTS.md#checks) has the exact setup for Jericho's PC.
+
+**Check that nothing is broken.** No packages needed, under a minute:
+
+    python tools/verify.py
+
+**Run the tests.**
+
+    cd WorldSim
+    python -m unittest discover -s tests -t .
+    cd ../UniverseSim
+    python -m pip install -r requirements-field.txt
+    python -m validation.verify_release
+    python -m unittest discover -s tests -t .
+
+The WorldSim tests take under a minute, and 17 of them skip if the NASA maps are missing. The UniverseSim tests take 4–8 minutes. `verify_release` takes about two minutes and recomputes the stored decisions.
+
+**Use one solver.** The early-universe solvers need only Python itself. From `UniverseSim`:
+
+    from immortalis.igm import IntergalacticGas
+    gas = IntergalacticGas()
+    print(gas.T(3.0))                                        # temperature in K at redshift 3
+
+**Rebuild a page after a change.** The two early-universe commands need the packages installed above.
+
+| Page or file | Command | Time |
+|---|---|---|
+| Early-universe viewer and CSV files | From `UniverseSim`: `python -m validation.early_view` | 1 minute |
+| The same, only checking | From `UniverseSim`: `python -m validation.early_view --check` | 1 minute |
+| Earth and Moon report, offline | From `WorldSim`: `python start.py --quick --no-download --no-open`. Without the NASA maps it replaces the saved report with a shorter one, so use a copy of the folder. | under a minute |
+| Earth and Moon report with the NASA maps | From `WorldSim`: `python start.py` | 6–12 minutes, 370 MB of downloads the first time |
+| Structure replay | Needs the large arrays. See [REPRODUCE.md](UniverseSim/REPRODUCE.md). | hours |
+| Website | Steps in [AGENTS.md](AGENTS.md#website), after merging | minutes |
+
+Run `validation.early_view` again whenever one of the early-universe solvers or check records changes. `tools/verify.py` stops if the viewer no longer matches the check records. Only `--check` runs the solvers again, so use it after changing one.
+
+## What not to use these results for
+
+- **No construction, mission-safety or site-selection decisions.** The lunar numbers are for study and planning questions.
+- **No temperatures from the structure replay.** It has no heating by light, no cooling and no stars.
+- **No claim that the two models are joined.** UniverseSim's replay stops 10.5 billion years before the present-day Moon. [Exchange](Exchange/README.md) compares only units and dates.
+
+What still fails is listed in [STATUS.md](STATUS.md), and the open questions are in [UniverseSim/OPEN_QUESTIONS.md](UniverseSim/OPEN_QUESTIONS.md) and [WorldSim/TASKS.md](WorldSim/TASKS.md).

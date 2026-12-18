@@ -8,8 +8,9 @@ import sys
 from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/"Exchange"))
+sys.path[:0]=[str(ROOT/"Exchange"),str(ROOT/"UniverseSim")]
 import sim_context
+from validation import early_view
 
 
 def digest(path):
@@ -103,6 +104,14 @@ def measurements():
     print("Stored scope and T15 reproduction checked. See each project for numerical tests.")
 
 
+def early():
+    """Rebuild the early-universe CSV files and viewer from their stored data."""
+    data=early_view.replay(ROOT/"UniverseSim/runs")
+    rows=data["tables"]["comparisons"]["values"]["verdict"]
+    print(f"Early-universe viewer and {len(data['tables'])} data files match the records "
+          f"({rows.count('disagrees')} of {len(rows)} comparisons with measurements disagree).")
+
+
 def archives(directory):
     for name,info in record("data_index.json").items():
         path=directory/name
@@ -125,5 +134,6 @@ if __name__=="__main__":
     check_start.check(ROOT)
     contexts()
     measurements()
+    early()
     if args.archives:
         archives(args.archives)

@@ -1,5 +1,7 @@
 # Gas temperature after reionization
 
+[See it drawn](runs/EarlyUniverse.html) · [Plain-language guide](../GUIDE.md#what-the-early-universe-results-mean) · [Data files](runs/early_universe/README.md)
+
 Until 18 December 2026 the engine followed the gas temperature only through recombination, where scattering on the CMB is the only heating, and treated reionization as a tanh shape with no temperature ([REIONIZATION.md](REIONIZATION.md)). [immortalis/igm.py](immortalis/igm.py) now follows one parcel of intergalactic gas from z = 20 to today while starlight and quasar light ionize and heat it. It gives the hydrogen and helium ionization states and the temperature at mean density, T₀, and the slope γ of the temperature–density relation T = T₀ Δ^(γ−1). These are the quantities that Lyman-alpha forest measurements report. Like the other early-universe solvers it uses only the Python standard library. The comparisons below are recorded in [runs/igm_check.json](runs/igm_check.json).
 
 ## What is computed

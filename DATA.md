@@ -5,6 +5,7 @@ A public checkout includes the sources, original project snapshots, reduced nume
 ## What is included
 
 - [UniverseSim runs](UniverseSim/runs) hold the Fourier coefficients and diagnostics for comparing engines, initial conditions and resolution. Archive hashes identify individual inputs, snapshots and endpoints. Use [the reproduction guide](UniverseSim/REPRODUCE.md) to check the decisions from these measurements or regenerate experiments.
+- [Early-universe data](UniverseSim/runs/early_universe/README.md) holds the curves, published measurements and comparisons behind [the early-universe viewer](UniverseSim/runs/EarlyUniverse.html) as 15 CSV files and one JSON file, with the unit and meaning of every column. The `*_check.json` records keep full precision.
 - [WorldSim evidence](WorldSim/evidence) includes the input ledger, the supplied T15 table, global map statistics and reduced grids used by the explorers. [WorldSim outputs](WorldSim/outputs) include fitted profiles and the recorded site calculation. [Data sources](WorldSim/DATA_SOURCES.md) and [the Moon report](WorldSim/MOON_REPORT.md) describe the upstream models and acquisition procedures.
 - [Exchange](Exchange) holds two source-checked context records and their comparison. It exchanges no evolving state.
 
@@ -23,7 +24,7 @@ Run the following from the repository root if you have the original archives tog
 
 After validation, extract the arrays ZIP at the repository root and the RAMSES ZIP into a separate empty scratch directory. The resulting paths start with `UniverseSim/runs/arrays/` and `cases/` respectively. The optional command `python -m validation.verify_release --archives` from UniverseSim checks the arrays against the run records. To package newly regenerated arrays and primary reference cases, use `python tools/archive_runs.py ../new-data --cases ../scratch/cases` from the root. Keep the resulting index with those archives.
 
-The [WorldSim cache inventory](world_cache_index.json) describes the files used by the full local site run. It contains file names relative to WorldSim/data/nasa, sizes and digests only. The large raw elevation maps, JPL kernels and external regolith database are omitted. The WorldSim launcher can request missing inputs. The offline suite skips three data-dependent tests without this cache.
+The [WorldSim cache inventory](world_cache_index.json) describes the files used by the full local site run. It contains file names relative to WorldSim/data/nasa, sizes and digests only. The large raw elevation maps, JPL kernels and external regolith database are omitted. The WorldSim launcher can request missing inputs. The offline suite skips 17 data-dependent tests without this cache.
 
 ## Check a development snapshot
 

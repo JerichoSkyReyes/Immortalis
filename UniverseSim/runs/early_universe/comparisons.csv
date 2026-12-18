@@ -1,0 +1,58 @@
+topic,quantity,model,against,pull,chi2,points,sigma,verdict,detail,report
+First minutes,Helium-4,Nucleosynthesis,Aver et al. 2021,0.455461,,1,0.455461,agrees,,BBN.md
+First minutes,Deuterium,Nucleosynthesis,Cooke et al. 2018,-0.550376,,1,0.550376,agrees,,BBN.md
+First minutes,Helium-3,Nucleosynthesis,Bania et al. 2002,,,1,,agrees,below the measured upper limit,BBN.md
+First minutes,Lithium-7,Nucleosynthesis,Sbordone et al. 2010,10.6528,,1,10.6528,disagrees,3.4 times the measured value,BBN.md
+Reionization,"Neutral hydrogen, set A",Planck's smooth curve,Quasar and galaxy spectra,,27.2521,6,3.8267,disagrees,"at Planck's central optical depth, without its error",REIONIZATION.md
+Reionization,"Neutral hydrogen, set A",Published background,Quasar and galaxy spectra,,6.96035,6,0.985193,agrees,,IGM.md
+Reionization,"Neutral hydrogen, set A",Galaxies and quasars,Quasar and galaxy spectra,,1.00802,6,0.0184164,agrees,,IONIZING_SOURCES.md
+Reionization,"Neutral hydrogen, set B",Planck's smooth curve,Quasar and galaxy spectra,,25.4069,6,3.62675,disagrees,"at Planck's central optical depth, without its error",REIONIZATION.md
+Reionization,"Neutral hydrogen, set B",Published background,Quasar and galaxy spectra,,8.55943,6,1.2818,agrees,,IGM.md
+Reionization,"Neutral hydrogen, set B",Galaxies and quasars,Quasar and galaxy spectra,,8.91888,6,1.34634,agrees,,IONIZING_SOURCES.md
+Reionization,"Neutral hydrogen, set B","Galaxies and quasars, escape fitted",Quasar and galaxy spectra,,8.08851,6,1.19602,agrees,,IONIZING_SOURCES.md
+Reionization,Optical depth,Published background,"Planck 2018 VI, Table 2",0.9303,,1,0.9303,agrees,,IGM.md
+Reionization,Optical depth,Galaxies and quasars,"Planck 2018 VI, Table 2",-0.602621,,1,0.602621,agrees,,IONIZING_SOURCES.md
+Ionizing photons,Ionizing photons,Galaxies and quasars,Becker & Bolton 2013,,4.12382,4,0.86051,agrees,2.59 times the measured value on average,IONIZING_SOURCES.md
+Ionizing photons,Ionizing photons,Galaxies and quasars,Becker et al. 2021,,4.38585,2,1.59109,agrees,0.50 times the measured value on average,IONIZING_SOURCES.md
+Ionizing photons,Ionizing photons,Galaxies and quasars,Gaikwad et al. 2023,,11.2031,12,0.656351,agrees,1.55 times the measured value on average,IONIZING_SOURCES.md
+Ionizing photons,Ionizing photons,"Galaxies and quasars, escape fitted",Gaikwad et al. 2023,,4.49594,12,0.0341753,agrees,1.30 times the measured value on average,IONIZING_SOURCES.md
+Ultraviolet background,Hydrogen ionization rate,Galaxies and quasars,Becker & Bolton 2013,,115.179,7,9.60366,disagrees,3.21 times the measured value on average,UV_BACKGROUND.md
+Ultraviolet background,Hydrogen ionization rate,Galaxies and quasars,Gaikwad et al. 2023,,74.0295,12,6.55396,disagrees,2.01 times the measured value on average,UV_BACKGROUND.md
+Ultraviolet background,Hydrogen ionization rate,"Galaxies and quasars, escape fitted",Becker & Bolton 2013,,71.5374,7,7.17519,disagrees,2.45 times the measured value on average,UV_BACKGROUND.md
+Ultraviolet background,Hydrogen ionization rate,"Galaxies and quasars, escape fitted",Gaikwad et al. 2023,,42.2418,12,4.17101,disagrees,1.50 times the measured value on average,UV_BACKGROUND.md
+Ultraviolet background,Mean free path,Galaxies and quasars,Worseck et al. 2014,,14.1313,12,1.05286,agrees,0.91 times the measured value on average,UV_BACKGROUND.md
+Ultraviolet background,Mean free path,Galaxies and quasars,Becker et al. 2021,,6.17859,2,1.99969,agrees,0.37 times the measured value on average,UV_BACKGROUND.md
+Ultraviolet background,Mean free path,Galaxies and quasars,Gaikwad et al. 2023,,21.61,12,2.03223,strained,1.14 times the measured value on average,UV_BACKGROUND.md
+Ultraviolet background,Mean free path,"Galaxies and quasars, escape fitted",Worseck et al. 2014,,14.1313,12,1.05286,agrees,0.91 times the measured value on average,UV_BACKGROUND.md
+Ultraviolet background,Mean free path,"Galaxies and quasars, escape fitted",Becker et al. 2021,,6.58248,2,2.08348,strained,0.18 times the measured value on average,UV_BACKGROUND.md
+Ultraviolet background,Mean free path,"Galaxies and quasars, escape fitted",Gaikwad et al. 2023,,21.5227,12,2.02148,strained,1.00 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Temperature,Published background,Hiss et al. 2018,,11.667,8,1.38292,agrees,0.97 times the measured value on average,IGM.md
+Gas temperature,Temperature,Published background,Walther et al. 2019,,169.51,16,10.9081,disagrees,1.44 times the measured value on average,IGM.md
+Gas temperature,Temperature,Published background,Gaikwad et al. 2021,,43.7478,10,4.63019,disagrees,1.20 times the measured value on average,IGM.md
+Gas temperature,Temperature,Published background,Boera et al. 2019,,9.49475,3,2.26705,strained,1.34 times the measured value on average,IGM.md
+Gas temperature,Temperature,Published background,Gaikwad et al. 2020,,0.22032,3,0.0322857,agrees,0.98 times the measured value on average,IGM.md
+Gas temperature,Slope with density,Published background,Hiss et al. 2018,,8.64772,8,0.891093,agrees,,IGM.md
+Gas temperature,Slope with density,Published background,Walther et al. 2019,,113.059,16,8.28584,disagrees,,IGM.md
+Gas temperature,Slope with density,Published background,Gaikwad et al. 2021,,8.49503,10,0.552508,agrees,,IGM.md
+Gas temperature,Slope with density,Published background,Boera et al. 2019,,0.195887,3,0.0272624,agrees,,IGM.md
+Gas temperature,Slope with density,Published background,Gaikwad et al. 2020,,0.516378,3,0.106383,agrees,,IGM.md
+Gas temperature,Temperature,Galaxies and quasars,Hiss et al. 2018,,39.1054,8,4.5778,disagrees,0.88 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Temperature,Galaxies and quasars,Walther et al. 2019,,119.066,16,8.5953,disagrees,1.45 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Temperature,Galaxies and quasars,Gaikwad et al. 2021,,96.8475,10,8.204,disagrees,1.17 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Temperature,Galaxies and quasars,Boera et al. 2019,,23.9367,3,4.2081,disagrees,1.52 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Temperature,Galaxies and quasars,Gaikwad et al. 2020,,1.08759,3,0.279226,agrees,1.10 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Slope with density,Galaxies and quasars,Hiss et al. 2018,,10.8812,8,1.25763,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,Galaxies and quasars,Walther et al. 2019,,103.502,16,7.77386,disagrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,Galaxies and quasars,Gaikwad et al. 2021,,13.0404,10,1.22275,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,Galaxies and quasars,Boera et al. 2019,,0.345632,3,0.0611625,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,Galaxies and quasars,Gaikwad et al. 2020,,1.1949,3,0.313071,agrees,,UV_BACKGROUND.md
+Gas temperature,Temperature,"Galaxies and quasars, escape fitted",Hiss et al. 2018,,38.9682,8,4.56552,disagrees,0.88 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Temperature,"Galaxies and quasars, escape fitted",Walther et al. 2019,,119.163,16,8.60025,disagrees,1.46 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Temperature,"Galaxies and quasars, escape fitted",Gaikwad et al. 2021,,106.055,10,8.69983,disagrees,1.18 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Temperature,"Galaxies and quasars, escape fitted",Boera et al. 2019,,24.1053,3,4.22639,disagrees,1.52 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Temperature,"Galaxies and quasars, escape fitted",Gaikwad et al. 2020,,0.897603,3,0.219827,agrees,1.09 times the measured value on average,UV_BACKGROUND.md
+Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Hiss et al. 2018,,10.8643,8,1.25492,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Walther et al. 2019,,103.614,16,7.78005,disagrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Gaikwad et al. 2021,,12.9689,10,1.21225,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Boera et al. 2019,,0.341229,3,0.0600738,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Gaikwad et al. 2020,,1.19382,3,0.312728,agrees,,UV_BACKGROUND.md

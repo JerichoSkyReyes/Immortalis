@@ -5,10 +5,12 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 SITE = "https://jerichoskyreyes.github.io/Immortalis/"
+GUIDE = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/GUIDE.md"
 
 # These strings identify real embedded data or the rendered report.
 PAGES = {
     "UniverseSim/runs/Immortalis.html": '"replay":[[',
+    "UniverseSim/runs/EarlyUniverse.html": '"thermal_history":{"title":',
     "WorldSim/outputs/Surface.html": '"grid":{"source":',
     "WorldSim/outputs/Crust.html": '"map":{"source":',
     "WorldSim/outputs/Moon.html": '"cases":[{',
@@ -46,7 +48,7 @@ def check(folder):
     start = require_file(folder, "START_HERE.html")
     menu = start.read_text(encoding="utf8")
     links = Links(menu).links
-    if sorted(links) != sorted([*PAGES, SITE]):
+    if sorted(links) != sorted([*PAGES, SITE, GUIDE]):
         raise ValueError(f"Unexpected links in {start}: {links}")
     template = folder / "WorldSim/worldsim/viewer_links.html.in"
     # A portable folder omits the sources. In that case use the embedded script.

@@ -1,5 +1,7 @@
 # Reionization by measured galaxies and quasars
 
+[See it drawn](runs/EarlyUniverse.html) · [Plain-language guide](../GUIDE.md#what-the-early-universe-results-mean) · [Data files](runs/early_universe/README.md)
+
 [REIONIZATION.md](REIONIZATION.md) fixes the ionization history to a tanh shape through Planck's optical depth. [IGM.md](IGM.md) takes the ionizing background from a published model. Since 18 December 2026 [immortalis/ionizing_sources.py](immortalis/ionizing_sources.py) also computes reionization from the measured ultraviolet light of galaxies and quasars. The ionized fractions of hydrogen and helium and the optical depth follow from that light. Like the other early-universe solvers it uses only the Python standard library. The comparisons below are recorded in [runs/ionizing_sources_check.json](runs/ionizing_sources_check.json).
 
 ## What is computed

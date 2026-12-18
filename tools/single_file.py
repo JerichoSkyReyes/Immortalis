@@ -41,7 +41,7 @@ def launcher():
     if seen != PAGES.keys() or len(set(expected)) != len(PAGES) or sorted(Links(source).links) != expected:
         raise ValueError("Incomplete or ambiguous viewer list")
     source = source.replace(
-        "</h1>", "</h1>\n    <p>All seven viewers and their data are in this file. "
+        "</h1>", f"</h1>\n    <p>All {len(PAGES)} viewers and their data are in this file. "
         "Choose a simulation to open it offline.</p>\n"
         "    <noscript><p>Open this file in a web browser with JavaScript enabled. "
         "Some phone previews cannot run interactive pages.</p></noscript>"

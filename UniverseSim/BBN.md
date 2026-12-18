@@ -1,5 +1,7 @@
 # Primordial nucleosynthesis: helium, deuterium and lithium
 
+[See it drawn](runs/EarlyUniverse.html) · [Plain-language guide](../GUIDE.md#what-the-early-universe-results-mean) · [Data files](runs/early_universe/README.md)
+
 Until 17 December 2026 the engine read the primordial helium mass fraction from a table computed by another code. [immortalis/bbn.py](immortalis/bbn.py) now computes it, together with deuterium, helium-3 and lithium-7, from the baryon density and the neutron lifetime. Like the background and recombination solvers it uses only the Python standard library. The comparisons below are recorded in [runs/bbn_check.json](runs/bbn_check.json).
 
 ## What is computed

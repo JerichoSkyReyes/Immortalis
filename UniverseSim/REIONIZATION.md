@@ -1,5 +1,7 @@
 # Reionization and the optical depth
 
+[See it drawn](runs/EarlyUniverse.html) · [Plain-language guide](../GUIDE.md#what-the-early-universe-results-mean) · [Data files](runs/early_universe/README.md)
+
 Until 17 December 2026 the engine kept Planck's reionization optical depth, τ = 0.0561, as a number in its parameter set and used it nowhere. [immortalis/reionization.py](immortalis/reionization.py) now turns it into an ionization history after recombination and computes the mapping between τ and the redshift at which the universe was half reionized, z_re, on the engine's own expansion. Like the recombination and nucleosynthesis solvers it uses only the Python standard library. The comparisons below are recorded in [runs/reionization_check.json](runs/reionization_check.json).
 
 ## What is computed

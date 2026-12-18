@@ -1,8 +1,10 @@
 # Immortalis
 
-**[Open all seven simulations in your browser](https://jerichoskyreyes.github.io/Immortalis/)** · Works on phones and computers. No installation or ZIP required.
+**[Open all eight viewers in your browser](https://jerichoskyreyes.github.io/Immortalis/)** · Works on phones and computers. No installation or ZIP required.
 
-[Universe replay](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) · [Moon surface](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) · [Lunar crust](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) · [Moon interior](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Moon.html) · [Earth and Moon report](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/report.html)
+[Universe replay](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) · [The first three billion years](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) · [Moon surface](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) · [Lunar crust](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) · [Moon interior](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Moon.html) · [Earth and Moon report](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/report.html)
+
+**New here?** [GUIDE.md](GUIDE.md) explains in plain words what each result means and how to open every viewer and data file.
 
 **Work in progress** &middot; This project studies how gravity shapes matter at two scales. **UniverseSim** follows gravity, particles and gas in a cosmological volume. **Jericho WorldSim** models Earth, the Moon and lunar terrain. A small optional exchange compares their units and epochs. Both models retain their own state, coordinates, tests and source data.
 
@@ -12,6 +14,8 @@ The long-term goal is to connect these scales through a tested physical history.
 
 | Question | Where to look |
 |---|---|
+| What does each result mean, and how do I open it? | [The guide](GUIDE.md) |
+| Which early-universe results agree with measurements? | [All comparisons, with verdicts](UniverseSim/runs/EarlyUniverse.html#comparisons) and [their data files](UniverseSim/runs/early_universe/README.md) |
 | How well do two simulation engines agree? | [Three-seed comparison](UniverseSim/RESULTS.md) and [independent checks](UniverseSim/CROSSCHECK.md) |
 | Why does the 20–40 Mpc comparison fail? | [Particle count, mesh size and measurement effects](UniverseSim/REFINEMENT.md) |
 | How cold is the ground at the lunar south pole? | [Ground temperatures and the Diviner comparison](WorldSim/README.md#ground-temperatures) |
@@ -43,13 +47,14 @@ The long-term goal is to connect these scales through a tested physical history.
 
 The complete pages end in `.html`. Files ending in `.html.in` are builder templates. [START_HERE.html](START_HERE.html) also includes the earlier [gravity](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gravity.html) and [gas](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gas.html) views. The saved UniverseSim replay covers the original runs. The new force and transport experiments have their own numerical reports.
 
-**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the seven complete viewers and all 35 local report downloads. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. External research references still need internet access.
+**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the eight complete viewers, the 35 report downloads and the 16 early-universe data files. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. External research references still need internet access.
 
 For a smaller ZIP of the original files, run `python tools/package_viewers.py ../Immortalis-Viewers.zip`. Check the pages and their links with `python tools/check_start.py`. The optional [browser tests](tools/check_navigation.py) use Playwright with Chrome or `--webkit`. Pass `--standalone ../Immortalis-Offline.html` to include offline navigation and download checks.
 
 | Simulation | Open online | What you can inspect |
 |---|---|---|
 | [UniverseSim](UniverseSim/README.md) | [Immortalis](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) | Replay 25 stored epochs. Compare gas and cold density fields with RAMSES at three resolutions. |
+| UniverseSim | [The first three billion years](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) | Read nucleosynthesis, recombination, reionization, the ultraviolet background and the gas temperature against measurements. Download each curve as CSV. |
 | [WorldSim](WorldSim/README.md) | [Lunar crust](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) | Compare the near and far sides, switch among four crust maps and export a cross section. |
 | WorldSim | [Lunar surface](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) | Inspect LOLA topography, radius conventions and profile samples. |
 | WorldSim | [Lunar interior](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Moon.html) | Explore 84 spherical models and compare gravity, density and pressure. |
@@ -71,7 +76,7 @@ From the repository root, with Python 3.11 or newer, run the following for the f
 
 Each project can also be used separately. See [WorldSim setup](WorldSim/README.md) and [UniverseSim setup](UniverseSim/README.md) for their own environments and tests. The numerical comparisons read the stored spectra, so a fresh solver build is optional.
 
-[UniverseSim passed 242 tests](UniverseSim/TESTS_FORCE.txt) on Windows with native kernels enabled. WorldSim passed 301 tests with the full site cache on Linux with Python 3.13. The merged 15 December version passed all 216 of its tests on Windows with Python 3.15, and its ground temperature and radiation results matched Linux exactly. An offline checkout skips the three checks that require external data. These are software checks. Their scope is narrower than the physical questions above.
+On 18 December UniverseSim passed [375 tests](UniverseSim/TESTS_EARLY.txt) on Windows with native kernels enabled, and WorldSim passed all 301 of its tests there with the full site cache. WorldSim also passed 301 tests on Linux with Python 3.13. The merged 15 December version passed all 216 of its tests on Windows with Python 3.15, and its ground temperature and radiation results matched Linux exactly. Without the NASA cache, 17 WorldSim tests skip. These are software checks. Their scope is narrower than the physical questions above.
 
 ## Project records
 

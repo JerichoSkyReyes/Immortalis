@@ -210,6 +210,15 @@ class FromSources(unittest.TestCase):
         self.assertLess(u.rates(7.5)["Gamma_HI"], 0.1 * u.rates(4.0)["Gamma_HI"])
 
 
+class TestEdgeRounding(unittest.TestCase):
+    def test_edge_node_absorbs_whichever_way_it_rounds(self):
+        """E_HI exp(j d) reaches the He II edge only to rounding, which depends on the C library."""
+        edge = cross_section("HeII", E_HEII)
+        self.assertGreater(edge, 1e-18)
+        self.assertAlmostEqual(cross_section("HeII", math.nextafter(E_HEII, 0.0)) / edge, 1.0, places=12)
+        self.assertEqual(cross_section("HeII", E_HEII * 0.999), 0.0)
+
+
 @unittest.skipUnless(EVIDENCE.exists(), "no stored evidence")
 class StoredEvidence(unittest.TestCase):
     def test_same_model(self):
