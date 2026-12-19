@@ -70,10 +70,10 @@ The fiducial T₀ at z = 2 is 10,739 K. None of these choices removes the excess
 
 ## Limits
 
-- The absorber distribution is fitted to observations at z < 6 and extrapolated beyond. Before overlap the neutral gas is treated as a uniform fog by default, which makes the mean free path at z = 6 ten times shorter than measured. [SOURCE_FIT.md](SOURCE_FIT.md#neutral-islands-before-overlap) gathers it into islands, which with the fitted sources reproduce Becker et al.'s value for radii of about 0.6 comoving Mpc.
+- The absorber distribution is fitted to observations at z < 6 and extrapolated beyond. Before overlap the neutral gas is treated as a uniform fog by default, which makes the mean free path at z = 6 ten times shorter than measured. [SOURCE_FIT.md](SOURCE_FIT.md#neutral-islands-before-overlap) gathers it into islands and fits their radius (1.2 comoving Mpc). The fog also makes the rates just after overlap jump by about 30% when the end of reionization crosses a redshift node, so it is not suitable for fitting.
 - The background is uniform. Before reionization ends the rates are averages over ionized and neutral regions, as in P19.
 - Source spectra are power laws. Galaxies emit nothing above 4 Ry.
-- The excess in Γ_HI says the measured sources at z = 2.4–5 are 2–3 times too bright for the forest, but it does not say whether quasars or galaxies are at fault. [SOURCE_FIT.md](SOURCE_FIT.md) fits the escape fraction and a quasar factor to Γ_HI directly (χ² 5.9 for 21 points). The fit wants a quarter of the quasar light, which ends helium reionization later than the He II forest allows.
+- The excess in Γ_HI says the measured sources at z = 2.4–5 are 2–3 times too bright for the forest, but it does not say whether quasars or galaxies are at fault. [SOURCE_FIT.md](SOURCE_FIT.md) fits the escape fraction and a quasar factor to Γ_HI directly (χ² 8.4 for 27 points). The fit wants a fifth of the quasar light, which ends helium reionization later than the He II forest allows.
 - The validation ran on Linux. The Windows run is listed in [HANDOFF.md](../HANDOFF.md).
 
 ## Reproduce

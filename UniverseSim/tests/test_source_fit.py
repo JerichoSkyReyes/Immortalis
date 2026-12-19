@@ -76,23 +76,51 @@ class Islands(unittest.TestCase):
 
 
 @unittest.skipUnless(EVIDENCE.exists(), "no stored evidence")
+class Profile(unittest.TestCase):
+    def test_interval(self):
+        from validation.source_fit_check import interval
+        iv = interval([(1.0, 3.0), (1.5, 1.2), (2.5, 0.8), (3.0, 2.5)], 2.0, 0.0)
+        self.assertAlmostEqual(iv["lower"]["value"], 2.0 - 0.5 / 1.2, places=12)
+        self.assertAlmostEqual(iv["upper"]["value"], 2.5 + 0.5 * 0.2 / 1.7, places=12)
+        self.assertTrue(iv["lower"]["closed"] and iv["upper"]["closed"])
+        open_side = interval([(1.0, 0.5), (3.0, 4.0)], 2.0, 0.0)
+        self.assertFalse(open_side["lower"]["closed"])
+        self.assertEqual(open_side["lower"]["value"], 1.0)
+
+
 class StoredEvidence(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.e = json.loads(EVIDENCE.read_text(encoding="utf8"))
 
-    def test_fit_improves_on_its_start(self):
+    def test_best_is_the_lowest_chi2_found(self):
         f = self.e["fit"]
-        start = sum(self.e["previous_at_fit_resolution"]["joint_emissivity_fit"]["chi2"].values())
-        self.assertLess(f["chi2_total"], start)
-        self.assertAlmostEqual(f["chi2_total"], sum(f["chi2"].values()), delta=1e-6 * f["chi2_total"])
+        others = [s["chi2_total"] for s in self.e["start_fits"].values()]
+        others += [pt["chi2_total"] for prof in self.e["profiles"].values()
+                   for pt in prof["points"]]
+        self.assertLessEqual(f["chi2_total"], min(others) + 1e-9)
+        for prev in self.e["previous_at_fit_resolution"].values():
+            self.assertLess(f["chi2_total"], sum(prev["chi2"].values()))
+        self.assertAlmostEqual(f["chi2_total"], sum(f["chi2"].values()), delta=1e-9)
         self.assertEqual(f["n_data"], sum(len(v) for v in f["pulls"].values()))
+        self.assertEqual(f["n_data"], 27)
 
     def test_parameters_consistent(self):
         f = self.e["fit"]
         self.assertAlmostEqual(math.log10(f["f6"]), f["x"]["log10_f6"], places=9)
         self.assertAlmostEqual(math.log10(f["quasar_scale"]), f["x"]["log10_quasar_scale"], places=9)
+        self.assertAlmostEqual(math.log10(f["island_radius_cmpc"]), f["x"]["log10_island_radius"],
+                               places=9)
         self.assertTrue(0.0 < f["escape_fraction_at"]["6"] <= 1.0)
+
+    def test_profiles_bracket_the_best_fit(self):
+        f = self.e["fit"]
+        for name, prof in self.e["profiles"].items():
+            iv = prof["interval_68"]
+            self.assertLessEqual(iv["lower"]["value"], f["x"][name], name)
+            self.assertGreaterEqual(iv["upper"]["value"], f["x"][name], name)
+            for pt in prof["points"]:
+                self.assertAlmostEqual(pt["x"][name], pt["value"], places=12)
 
     def test_islands(self):
         isl = self.e["islands"]
