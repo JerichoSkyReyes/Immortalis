@@ -31,28 +31,28 @@ Gas temperature,Temperature,Published background,Walther et al. 2019,,169.51,16,
 Gas temperature,Temperature,Published background,Gaikwad et al. 2021,,43.7478,10,4.63019,disagrees,1.20 times the measured value on average,IGM.md
 Gas temperature,Temperature,Published background,Boera et al. 2019,,9.49475,3,2.26705,strained,1.34 times the measured value on average,IGM.md
 Gas temperature,Temperature,Published background,Gaikwad et al. 2020,,0.22032,3,0.0322857,agrees,0.98 times the measured value on average,IGM.md
-Gas temperature,Slope with density,Published background,Hiss et al. 2018,,8.64772,8,0.891093,agrees,,IGM.md
-Gas temperature,Slope with density,Published background,Walther et al. 2019,,113.059,16,8.28584,disagrees,,IGM.md
-Gas temperature,Slope with density,Published background,Gaikwad et al. 2021,,8.49503,10,0.552508,agrees,,IGM.md
-Gas temperature,Slope with density,Published background,Boera et al. 2019,,0.195887,3,0.0272624,agrees,,IGM.md
+Gas temperature,Slope with density,Published background,Hiss et al. 2018,,8.64673,8,0.890928,agrees,,IGM.md
+Gas temperature,Slope with density,Published background,Walther et al. 2019,,113.06,16,8.28587,disagrees,,IGM.md
+Gas temperature,Slope with density,Published background,Gaikwad et al. 2021,,8.49439,10,0.552417,agrees,,IGM.md
+Gas temperature,Slope with density,Published background,Boera et al. 2019,,0.195899,3,0.0272647,agrees,,IGM.md
 Gas temperature,Slope with density,Published background,Gaikwad et al. 2020,,0.516378,3,0.106383,agrees,,IGM.md
 Gas temperature,Temperature,Galaxies and quasars,Hiss et al. 2018,,39.1054,8,4.5778,disagrees,0.88 times the measured value on average,UV_BACKGROUND.md
 Gas temperature,Temperature,Galaxies and quasars,Walther et al. 2019,,119.066,16,8.5953,disagrees,1.45 times the measured value on average,UV_BACKGROUND.md
 Gas temperature,Temperature,Galaxies and quasars,Gaikwad et al. 2021,,96.8475,10,8.204,disagrees,1.17 times the measured value on average,UV_BACKGROUND.md
 Gas temperature,Temperature,Galaxies and quasars,Boera et al. 2019,,23.9367,3,4.2081,disagrees,1.52 times the measured value on average,UV_BACKGROUND.md
 Gas temperature,Temperature,Galaxies and quasars,Gaikwad et al. 2020,,1.08759,3,0.279226,agrees,1.10 times the measured value on average,UV_BACKGROUND.md
-Gas temperature,Slope with density,Galaxies and quasars,Hiss et al. 2018,,10.8812,8,1.25763,agrees,,UV_BACKGROUND.md
-Gas temperature,Slope with density,Galaxies and quasars,Walther et al. 2019,,103.502,16,7.77386,disagrees,,UV_BACKGROUND.md
-Gas temperature,Slope with density,Galaxies and quasars,Gaikwad et al. 2021,,13.0404,10,1.22275,agrees,,UV_BACKGROUND.md
-Gas temperature,Slope with density,Galaxies and quasars,Boera et al. 2019,,0.345632,3,0.0611625,agrees,,UV_BACKGROUND.md
-Gas temperature,Slope with density,Galaxies and quasars,Gaikwad et al. 2020,,1.1949,3,0.313071,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,Galaxies and quasars,Hiss et al. 2018,,10.8809,8,1.2576,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,Galaxies and quasars,Walther et al. 2019,,103.502,16,7.77388,disagrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,Galaxies and quasars,Gaikwad et al. 2021,,13.0389,10,1.22254,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,Galaxies and quasars,Boera et al. 2019,,0.34563,3,0.061162,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,Galaxies and quasars,Gaikwad et al. 2020,,1.1949,3,0.31307,agrees,,UV_BACKGROUND.md
 Gas temperature,Temperature,"Galaxies and quasars, escape fitted",Hiss et al. 2018,,38.9682,8,4.56552,disagrees,0.88 times the measured value on average,UV_BACKGROUND.md
 Gas temperature,Temperature,"Galaxies and quasars, escape fitted",Walther et al. 2019,,119.163,16,8.60025,disagrees,1.46 times the measured value on average,UV_BACKGROUND.md
 Gas temperature,Temperature,"Galaxies and quasars, escape fitted",Gaikwad et al. 2021,,106.055,10,8.69983,disagrees,1.18 times the measured value on average,UV_BACKGROUND.md
 Gas temperature,Temperature,"Galaxies and quasars, escape fitted",Boera et al. 2019,,24.1053,3,4.22639,disagrees,1.52 times the measured value on average,UV_BACKGROUND.md
 Gas temperature,Temperature,"Galaxies and quasars, escape fitted",Gaikwad et al. 2020,,0.897603,3,0.219827,agrees,1.09 times the measured value on average,UV_BACKGROUND.md
-Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Hiss et al. 2018,,10.8643,8,1.25492,agrees,,UV_BACKGROUND.md
-Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Walther et al. 2019,,103.614,16,7.78005,disagrees,,UV_BACKGROUND.md
-Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Gaikwad et al. 2021,,12.9689,10,1.21225,agrees,,UV_BACKGROUND.md
-Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Boera et al. 2019,,0.341229,3,0.0600738,agrees,,UV_BACKGROUND.md
-Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Gaikwad et al. 2020,,1.19382,3,0.312728,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Hiss et al. 2018,,10.8647,8,1.25499,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Walther et al. 2019,,103.613,16,7.77999,disagrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Gaikwad et al. 2021,,12.9694,10,1.21232,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Boera et al. 2019,,0.341228,3,0.0600737,agrees,,UV_BACKGROUND.md
+Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Gaikwad et al. 2020,,1.19381,3,0.312726,agrees,,UV_BACKGROUND.md
