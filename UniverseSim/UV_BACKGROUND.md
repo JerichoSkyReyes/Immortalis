@@ -8,7 +8,7 @@
 
 The space-averaged intensity J_ν obeys the cosmological transfer equation of Haardt & Madau 1996 (P19 Eqs. 1–2). The solver writes it for I = J / (1 + z)³ along the path of a photon whose frequency falls with the expansion, on a frequency grid with the same logarithmic step as the redshift grid (ln(54.42 / 13.60) / 140 = 0.0099), so each step moves a photon down exactly one node. Each step is exact for a transparent universe (trapezoid rule) and for one that absorbs on the spot (I = S / a).
 
-- **Opacity.** P19 Eqs. 7–10: the volume with He III holds absorbers with H I, He I and He II. The volume with H II but He II holds absorbers with H I and a uniform He II fog. The neutral volume is a uniform fog of H I and He I. The ionized fractions Q_HII and Q_HeIII come from [the source-driven reionization](IONIZING_SOURCES.md).
+- **Opacity.** P19 Eqs. 7–10: the volume with He III holds absorbers with H I, He I and He II. The volume with H II but He II holds absorbers with H I and a uniform He II fog. The neutral volume is a uniform fog of H I and He I, or, with the option `island_radius_cmpc`, spheres of one comoving radius ([SOURCE_FIT.md](SOURCE_FIT.md#neutral-islands-before-overlap)). The ionized fractions Q_HII and Q_HeIII come from [the source-driven reionization](IONIZING_SOURCES.md).
 - **Absorbers.** The column density distribution f(N_HI, z) of P19 Table 1 by default, or that of Haardt & Madau 2012 (HM12, Sect. 3), integrated on Gauss–Legendre nodes in ln N_HI. The He II and He I columns of each absorber follow HM12 Sect. 4 (the Fardal et al. 1998 equation with the local ionization rates), so each redshift step is iterated until Γ_HI and Γ_HeII change by less than 10⁻⁶.
 - **Sources.** Galaxies emit N_gal photons per second between 1 and 4 Ry with f_ν ∝ ν^−α, α = 2 (the nominal index of Becker & Bolton 2013, who discuss 1–3). Quasars emit their 912 Å emissivity with ν^−1.70, cut at 1 keV as in P19 Appendix B.
 - **Re-emission.** H I and He II Lyman-continuum recombinations in absorbers (HM12 Sect. 5, with the free-bound profile of Faucher-Giguère et al. 2009 Eq. 10 and the case A and B coefficients of Hui & Gnedin 1997). Helium Balmer, Lyman-α, two-photon and He I recombination radiation and the Lyman-series sawtooth are left out.
@@ -70,10 +70,10 @@ The fiducial T₀ at z = 2 is 10,739 K. None of these choices removes the excess
 
 ## Limits
 
-- The absorber distribution is fitted to observations at z < 6 and extrapolated beyond. Before overlap the neutral gas is treated as a uniform fog, which makes the mean free path at z = 6 ten times shorter than measured.
+- The absorber distribution is fitted to observations at z < 6 and extrapolated beyond. Before overlap the neutral gas is treated as a uniform fog by default, which makes the mean free path at z = 6 ten times shorter than measured. [SOURCE_FIT.md](SOURCE_FIT.md#neutral-islands-before-overlap) gathers it into islands, which with the fitted sources reproduce Becker et al.'s value for radii of about 0.6 comoving Mpc.
 - The background is uniform. Before reionization ends the rates are averages over ionized and neutral regions, as in P19.
 - Source spectra are power laws. Galaxies emit nothing above 4 Ry.
-- The excess in Γ_HI says the measured sources at z = 2.4–5 are 2–3 times too bright for the forest, but it does not say whether quasars or galaxies are at fault. The escape fraction has not yet been refitted with Γ_HI and the forest temperatures.
+- The excess in Γ_HI says the measured sources at z = 2.4–5 are 2–3 times too bright for the forest, but it does not say whether quasars or galaxies are at fault. [SOURCE_FIT.md](SOURCE_FIT.md) fits the escape fraction and a quasar factor to Γ_HI directly (χ² 5.9 for 21 points). The fit wants a quarter of the quasar light, which ends helium reionization later than the He II forest allows.
 - The validation ran on Linux. The Windows run is listed in [HANDOFF.md](../HANDOFF.md).
 
 ## Reproduce

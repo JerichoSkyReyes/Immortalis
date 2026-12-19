@@ -297,6 +297,22 @@ def absorber_distribution(name: str = "puchwein2019", scale: float = 1.0,
     return _Absorbers(ABSORBERS[name], scale, per_decade)
 
 
+def _island_opacity(kappa: float, radius_cm: float) -> float:
+    """Opacity per unit neutral volume fraction of neutral gas gathered into
+    spheres of proper radius R: (3 / 4R) <1 - exp(-kappa l)> over the chord
+    lengths l of a sphere, = (3 / 4R) [1 - 2 (1 - (1 + x) e^-x) / x^2] with
+    x = 2 R kappa. It tends to kappa for small spheres (a uniform fog) and to
+    the geometric 3 / 4R for opaque ones."""
+    x = 2.0 * radius_cm * kappa
+    if x < 0.01:
+        # series: the closed form loses digits to cancellation here
+        mean_abs = x * (2.0 / 3.0 - x * (0.25 - x * (1.0 / 15.0 - x / 72.0)))
+    else:
+        g = -math.expm1(-x) - x * math.exp(-x)          # 1 - (1 + x) e^-x
+        mean_abs = 1.0 - 2.0 * g / (x * x)
+    return 0.75 / radius_cm * mean_abs
+
+
 Component = Tuple[float, float, float]     # (eps_912 per comoving Mpc^3, alpha, E_cut [eV])
 
 
@@ -327,6 +343,10 @@ class UVBackground:
         Top of the frequency grid; components are cut here too.
     recombination_emission : bool
         Include H I and He II Lyman-continuum re-emission by absorbers.
+    island_radius_cmpc : float, optional
+        None (default) treats the neutral volume before overlap as a uniform
+        fog, as P19 do. A radius gathers it into neutral spheres of that
+        comoving radius, which photons can pass between.
     absorber_helium : bool
         False leaves helium out of the absorbers (eta = zeta = 0).
     """
@@ -338,7 +358,8 @@ class UVBackground:
                  absorber_scale: float = 1.0, resolution: int = 140,
                  z_max: float = 20.0, e_max_ev: float = 1000.0,
                  recombination_emission: bool = True, absorber_helium: bool = True,
-                 max_iter: int = 30, tol: float = 1e-6, per_decade: int = 6):
+                 max_iter: int = 30, tol: float = 1e-6, per_decade: int = 6,
+                 island_radius_cmpc: Optional[float] = None):
         self.bg = background if background is not None else Background()
         if not 0.0 < helium_fraction < 0.5:
             raise ValueError("helium mass fraction outside (0, 0.5)")
@@ -361,6 +382,9 @@ class UVBackground:
         self.e_max = float(e_max_ev)
         self.recombination = bool(recombination_emission)
         self.absorber_helium = bool(absorber_helium)
+        if island_radius_cmpc is not None and not island_radius_cmpc > 0.0:
+            raise ValueError("island_radius_cmpc must be positive (or None for a uniform fog)")
+        self.island_radius = None if island_radius_cmpc is None else float(island_radius_cmpc)
         self.max_iter = int(max_iter)
         self.tol = float(tol)
 
@@ -662,10 +686,16 @@ class UVBackground:
         s_h, s_he1, s_he2 = self.sig["HI"], self.sig["HeI"], self.sig["HeII"]
         out = []
         w2, w3 = qh - qhe, 1.0 - qh
+        R = None if self.island_radius is None else self.island_radius * _MPC_CM / zp
         for j in range(self.J_top + 1):
             v = qhe * a_abs1[j] + w2 * a_hi_abs[j]
             v *= zp
-            v += cH * (w2 * n_he * s_he2[j] + w3 * (n_h * s_h[j] + n_he * s_he1[j]))
+            k_fog = n_h * s_h[j] + n_he * s_he1[j]          # per proper cm, all neutral
+            if R is None or w3 == 0.0:
+                k_neutral = w3 * k_fog
+            else:
+                k_neutral = w3 * _island_opacity(k_fog, R)
+            v += cH * (w2 * n_he * s_he2[j] + k_neutral)
             out.append(v)
         return out
 
@@ -840,6 +870,8 @@ class UVBackground:
                    absorber_helium=self.absorber_helium, helium_fraction=self.Y,
                    n_H0_cm3=self.n_H0, nodes_z=self.K + 1, nodes_energy=self.J_top + 1,
                    max_iterations=max(self.iterations))
+        if self.island_radius is not None:
+            out["island_radius_cmpc"] = self.island_radius
         return out
 
 

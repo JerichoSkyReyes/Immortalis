@@ -89,7 +89,9 @@ Light that escapes galaxies and quasars fills the space between them. The solver
 
 **What it means.** From z = 2.4 to 5.2 the distance is within about 20% of all measurements but one (35% longer). The ionization rate is 3.2 times too high on average at z = 2.4–4.75 and 2.7 times at z = 4.9–5.9. So the same galaxies and quasars that fit reionization are too bright later, and which of the two is at fault is open. Near z = 6 the model fails in another way. The distance is 3 times too long at z = 5.9 and 10–23 times too short at z = 6, where the ionization rate is 12 times too low, because the last neutral gas is spread evenly instead of in clumps.
 
-[Report](UniverseSim/UV_BACKGROUND.md) · [uv_background.csv](UniverseSim/runs/early_universe/uv_background.csv)
+**A fit to these measurements.** Letting the share of light that escapes galaxies change with time, and scaling the quasar light, removes the excess: the fit matches the 21 measurements it uses (χ² 5.9, against 171 before). It needs 13% of galaxy light escaping at z = 6, falling to 4% at z = 3, close to the 6% ± 1% measured directly at z ≈ 3, and a quarter of the counted quasar light. Most measurements it was not fitted to agree better than before, including four of the five temperature sets. The catch is helium: with so few quasars, helium loses its second electron at z = 2.7, later than helium absorption in quasar spectra allows. Gathering the last neutral gas into clumps with a radius of about one megaparsec (in today's units) instead of spreading it evenly brings the distance at z = 6 and the ionization rate at z = 5.6–6.0 in line with the measurements.
+
+[Report](UniverseSim/UV_BACKGROUND.md) · [Fit](UniverseSim/SOURCE_FIT.md) · [uv_background.csv](UniverseSim/runs/early_universe/uv_background.csv)
 
 ### The gas temperature
 

@@ -201,6 +201,8 @@ class IonizingSources:
         Key of QUASAR_EMISSIVITY, or None for galaxies alone.
     galaxies : bool
         False leaves the galaxies out.
+    quasar_scale : float
+        Factor on the quasar emissivity (1 keeps the published fit).
     """
 
     def __init__(self, background: Optional[Background] = None, *,
@@ -208,8 +210,11 @@ class IonizingSources:
                  escape_pivot: float = 6.0, log_xi_ion: float = 25.2,
                  m_lim: float = -13.0, galaxy_z_max: Optional[float] = None,
                  quasars: Optional[str] = "kulkarni2019_m18",
-                 quasar_alpha: Optional[float] = None, galaxies: bool = True):
+                 quasar_alpha: Optional[float] = None, galaxies: bool = True,
+                 quasar_scale: float = 1.0):
         self.bg = background if background is not None else Background()
+        if not 0.0 <= quasar_scale <= 100.0:
+            raise ValueError("quasar_scale outside [0, 100]")
         if not 0.0 <= escape_fraction <= 1.0:
             raise ValueError("escape fraction outside [0, 1]")
         if quasars is not None and quasars not in QUASAR_EMISSIVITY:
@@ -224,6 +229,7 @@ class IonizingSources:
         self.galaxy_z_max = galaxy_z_max
         self.quasars = quasars
         self.galaxies = bool(galaxies)
+        self.quasar_scale = float(quasar_scale)
         q = QUASAR_EMISSIVITY.get(quasars or "", {})
         self.quasar_alpha = float(quasar_alpha if quasar_alpha is not None
                                   else q.get("alpha_euv", 1.70))
@@ -236,7 +242,8 @@ class IonizingSources:
         kw = dict(escape_fraction=self.f_esc, escape_slope=self.f_slope,
                   escape_pivot=self.f_pivot, log_xi_ion=self.log_xi, m_lim=self.m_lim,
                   galaxy_z_max=self.galaxy_z_max, quasars=self.quasars,
-                  quasar_alpha=self.quasar_alpha, galaxies=self.galaxies)
+                  quasar_alpha=self.quasar_alpha, galaxies=self.galaxies,
+                  quasar_scale=self.quasar_scale)
         if "quasars" in changes and "quasar_alpha" not in changes:
             kw["quasar_alpha"] = None
         kw.update(changes)
@@ -338,7 +345,7 @@ class IonizingSources:
         else:
             e = (10.0 ** q["log_e0"] * (1.0 + z) ** q["a"] * math.exp(-q["b"] * z)
                  / (math.exp(q["c"] * z) + q["d"])) * (912.0 / 1450.0) ** q["alpha_uv"]
-        return e * self._h_ratio(z, _QUASAR_REF_COSMOLOGY)
+        return self.quasar_scale * e * self._h_ratio(z, _QUASAR_REF_COSMOLOGY)
 
     def n_dot_quasars(self, z: float, band: str = "all") -> float:
         """Quasar photons, s^-1 per comoving Mpc^3: band 'H' (1-4 Ry), 'He' (> 4 Ry) or 'all'."""
