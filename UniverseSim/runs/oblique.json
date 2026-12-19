@@ -1,0 +1,1362 @@
+{
+  "modes": {
+    "axis": [
+      5,
+      0
+    ],
+    "oblique": [
+      3,
+      4
+    ]
+  },
+  "speed": 1,
+  "duration": 0.2,
+  "sound": 0.03,
+  "gamma": 1.6666666666666667,
+  "shear": 0.5,
+  "contrast": 0.25,
+  "grids": [
+    60,
+    120,
+    240
+  ],
+  "steps": 240,
+  "cases": {
+    "axis_vertical": {
+      "minmod": {
+        "60": {
+          "n": 60,
+          "steps": 240,
+          "peak_cfl": 0.06310741535024687,
+          "peak_balance": {
+            "mass": 3.3306690738754696e-16,
+            "momentum": 4.440892098500626e-16,
+            "energy": 2.220446049250313e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.6400825484064143,
+            "momentum": 0.17766523580653645,
+            "pressure_evolution": 16.803972370038586,
+            "pressure_total": 53.015810048598766
+          },
+          "final": {
+            "density": 0.6400825484064143,
+            "momentum": 0.17766523580653645,
+            "pressure_evolution": 16.803972370038586,
+            "pressure_total": 53.015810048598766
+          },
+          "pressure_budget": {
+            "cell_average_bias": 1.7461753102777449,
+            "kinetic_loss": 50.949838577780895,
+            "source_work": 0.0,
+            "net_error": 52.69601388805851,
+            "closure_residual": -1.2789769243681803e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 3.069924028136313,
+            "density_term": 0.019395820061003412,
+            "net": 3.0893198481973165
+          }
+        },
+        "120": {
+          "n": 120,
+          "steps": 240,
+          "peak_cfl": 0.11848532776997547,
+          "peak_balance": {
+            "mass": 4.440892098500626e-16,
+            "momentum": 3.3306690738754696e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.3929936600571986,
+            "momentum": 0.07732999577858249,
+            "pressure_evolution": 12.072254228300482,
+            "pressure_total": 18.361980963561177
+          },
+          "final": {
+            "density": 0.3929936600571986,
+            "momentum": 0.07732999577858249,
+            "pressure_evolution": 12.072254228300482,
+            "pressure_total": 18.361980963561177
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.43966221633850233,
+            "kinetic_loss": 16.664941695490977,
+            "source_work": 0.0,
+            "net_error": 17.104603911829418,
+            "closure_residual": -6.039613253960852e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 2.465959369584401,
+            "density_term": 0.0052171896139945086,
+            "net": 2.4711765591983954
+          }
+        },
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.21636271878243996,
+          "peak_balance": {
+            "mass": 3.3306690738754696e-16,
+            "momentum": 2.220446049250313e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.15074787804977194,
+            "momentum": 0.0293953574050028,
+            "pressure_evolution": 3.1824986247586544,
+            "pressure_total": 3.669318455386525
+          },
+          "final": {
+            "density": 0.15074787804977194,
+            "momentum": 0.0293953574050028,
+            "pressure_evolution": 3.1824986247586544,
+            "pressure_total": 3.669318455386525
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.11011157676817368,
+            "kinetic_loss": 3.348650680977138,
+            "source_work": 0.0,
+            "net_error": 3.4587622577452,
+            "closure_residual": -1.1146639167236572e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 1.3634329149332332,
+            "density_term": 0.0016871477885411525,
+            "net": 1.3651200627217743
+          },
+          "half_step": {
+            "n": 240,
+            "steps": 480,
+            "peak_cfl": 0.10801854109631115,
+            "peak_balance": {
+              "mass": 3.3306690738754696e-16,
+              "momentum": 3.3306690738754696e-16,
+              "energy": 1.1102230246251565e-16
+            },
+            "limited_faces": 0,
+            "peak": {
+              "density": 0.1486686707456389,
+              "momentum": 0.02886446734567212,
+              "pressure_evolution": 3.1737280324966055,
+              "pressure_total": 3.6595729364295133
+            },
+            "final": {
+              "density": 0.1486686707456389,
+              "momentum": 0.02886446734567212,
+              "pressure_evolution": 3.1737280324966055,
+              "pressure_total": 3.6595729364295133
+            },
+            "pressure_budget": {
+              "cell_average_bias": 0.11011157676817368,
+              "kinetic_loss": 3.34638259803058,
+              "source_work": 0.0,
+              "net_error": 3.456494174798585,
+              "closure_residual": -1.6830981053317373e-13
+            },
+            "final_entropy_drift": {
+              "pressure_term": 1.3640083057398151,
+              "density_term": 0.0017139503417634323,
+              "net": 1.3657222560815785
+            }
+          },
+          "time_change": {
+            "density": 0.014485235244137104,
+            "momentum": 0.002558339925641975,
+            "pressure": 0.03250951139161606
+          }
+        }
+      },
+      "mc": {
+        "60": {
+          "n": 60,
+          "steps": 240,
+          "peak_cfl": 0.06007481170221427,
+          "peak_balance": {
+            "mass": 4.440892098500626e-16,
+            "momentum": 4.440892098500626e-16,
+            "energy": 3.3306690738754696e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.4263017428786578,
+            "momentum": 0.09055375513171604,
+            "pressure_evolution": 7.476220783183707,
+            "pressure_total": 24.663963196561664
+          },
+          "final": {
+            "density": 0.4263017428786578,
+            "momentum": 0.09055375513171604,
+            "pressure_evolution": 7.476220783183707,
+            "pressure_total": 24.663963196561664
+          },
+          "pressure_budget": {
+            "cell_average_bias": 1.7461753102777449,
+            "kinetic_loss": 22.1985285797919,
+            "source_work": 0.0,
+            "net_error": 23.944703890069295,
+            "closure_residual": -3.517186542012496e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 2.2771473427508506,
+            "density_term": 0.00826750252259826,
+            "net": 2.285414845273449
+          }
+        },
+        "120": {
+          "n": 120,
+          "steps": 240,
+          "peak_cfl": 0.10826231970305794,
+          "peak_balance": {
+            "mass": 8.881784197001252e-16,
+            "momentum": 3.3306690738754696e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.14875451684562901,
+            "momentum": 0.028710976108217136,
+            "pressure_evolution": 2.23718236174343,
+            "pressure_total": 3.7824771687788377
+          },
+          "final": {
+            "density": 0.14875451684562901,
+            "momentum": 0.028710976108217136,
+            "pressure_evolution": 2.23718236174343,
+            "pressure_total": 3.7824771687788377
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.43966221633850233,
+            "kinetic_loss": 3.0316676830240747,
+            "source_work": 0.0,
+            "net_error": 3.471329899362716,
+            "closure_residual": 1.389999226830696e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 1.1022636978191342,
+            "density_term": 0.001361041215827405,
+            "net": 1.1036247390349616
+          }
+        },
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.2096642130297382,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 2.220446049250313e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.04853995442851601,
+            "momentum": 0.009636312841614375,
+            "pressure_evolution": 0.4053996070281966,
+            "pressure_total": 0.5640450174973782
+          },
+          "final": {
+            "density": 0.04853995442851601,
+            "momentum": 0.009636312841614375,
+            "pressure_evolution": 0.4053996070281966,
+            "pressure_total": 0.5640450174973782
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.11011157676817368,
+            "kinetic_loss": 0.36168269751445814,
+            "source_work": 0.0,
+            "net_error": 0.4717942742826089,
+            "closure_residual": -2.2926105458509483e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 0.2691392167689364,
+            "density_term": 0.00014101389091115968,
+            "net": 0.2692802306598475
+          },
+          "half_step": {
+            "n": 240,
+            "steps": 480,
+            "peak_cfl": 0.10464963603386868,
+            "peak_balance": {
+              "mass": 2.220446049250313e-16,
+              "momentum": 3.3306690738754696e-16,
+              "energy": 1.1102230246251565e-16
+            },
+            "limited_faces": 0,
+            "peak": {
+              "density": 0.05204776958822843,
+              "momentum": 0.009993538937993809,
+              "pressure_evolution": 0.40117809896276546,
+              "pressure_total": 0.5600589039187268
+            },
+            "final": {
+              "density": 0.05204776958822843,
+              "momentum": 0.009993538937993809,
+              "pressure_evolution": 0.40117809896276546,
+              "pressure_total": 0.5600589039187268
+            },
+            "pressure_budget": {
+              "cell_average_bias": 0.11011157676817368,
+              "kinetic_loss": 0.36000230901765845,
+              "source_work": 0.0,
+              "net_error": 0.47011388578588065,
+              "closure_residual": 4.851674617611934e-14
+            },
+            "final_entropy_drift": {
+              "pressure_term": 0.2676195323952488,
+              "density_term": 0.00013952153593455724,
+              "net": 0.2677590539311834
+            }
+          },
+          "time_change": {
+            "density": 0.015482721381021598,
+            "momentum": 0.002806341965751271,
+            "pressure": 0.10833471449372077
+          }
+        }
+      }
+    },
+    "axis_in_plane": {
+      "minmod": {
+        "60": {
+          "n": 60,
+          "steps": 240,
+          "peak_cfl": 0.06310741535024687,
+          "peak_balance": {
+            "mass": 3.3306690738754696e-16,
+            "momentum": 4.440892098500626e-16,
+            "energy": 2.220446049250313e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.6400825484064143,
+            "momentum": 0.17766523580653643,
+            "pressure_evolution": 16.803972370038586,
+            "pressure_total": 53.015810048598766
+          },
+          "final": {
+            "density": 0.6400825484064143,
+            "momentum": 0.17766523580653643,
+            "pressure_evolution": 16.803972370038586,
+            "pressure_total": 53.015810048598766
+          },
+          "pressure_budget": {
+            "cell_average_bias": 1.7461753102777449,
+            "kinetic_loss": 50.949838577780895,
+            "source_work": 0.0,
+            "net_error": 52.69601388805851,
+            "closure_residual": -1.2789769243681803e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 3.069924028136313,
+            "density_term": 0.019395820061003412,
+            "net": 3.0893198481973165
+          }
+        },
+        "120": {
+          "n": 120,
+          "steps": 240,
+          "peak_cfl": 0.11848532776997547,
+          "peak_balance": {
+            "mass": 4.440892098500626e-16,
+            "momentum": 3.3306690738754696e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.3929936600571986,
+            "momentum": 0.07732999577858249,
+            "pressure_evolution": 12.072254228300482,
+            "pressure_total": 18.361980963561177
+          },
+          "final": {
+            "density": 0.3929936600571986,
+            "momentum": 0.07732999577858249,
+            "pressure_evolution": 12.072254228300482,
+            "pressure_total": 18.361980963561177
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.43966221633850233,
+            "kinetic_loss": 16.664941695490977,
+            "source_work": 0.0,
+            "net_error": 17.104603911829418,
+            "closure_residual": -6.039613253960852e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 2.465959369584401,
+            "density_term": 0.0052171896139945086,
+            "net": 2.4711765591983954
+          }
+        },
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.21636271878243996,
+          "peak_balance": {
+            "mass": 3.3306690738754696e-16,
+            "momentum": 2.220446049250313e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.15074787804977194,
+            "momentum": 0.0293953574050028,
+            "pressure_evolution": 3.1824986247586544,
+            "pressure_total": 3.669318455386525
+          },
+          "final": {
+            "density": 0.15074787804977194,
+            "momentum": 0.0293953574050028,
+            "pressure_evolution": 3.1824986247586544,
+            "pressure_total": 3.669318455386525
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.11011157676817368,
+            "kinetic_loss": 3.348650680977138,
+            "source_work": 0.0,
+            "net_error": 3.4587622577452,
+            "closure_residual": -1.1146639167236572e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 1.3634329149332332,
+            "density_term": 0.0016871477885411525,
+            "net": 1.3651200627217743
+          },
+          "half_step": {
+            "n": 240,
+            "steps": 480,
+            "peak_cfl": 0.10801854109631115,
+            "peak_balance": {
+              "mass": 3.3306690738754696e-16,
+              "momentum": 3.3306690738754696e-16,
+              "energy": 1.1102230246251565e-16
+            },
+            "limited_faces": 0,
+            "peak": {
+              "density": 0.1486686707456389,
+              "momentum": 0.02886446734567212,
+              "pressure_evolution": 3.1737280324966055,
+              "pressure_total": 3.6595729364295133
+            },
+            "final": {
+              "density": 0.1486686707456389,
+              "momentum": 0.02886446734567212,
+              "pressure_evolution": 3.1737280324966055,
+              "pressure_total": 3.6595729364295133
+            },
+            "pressure_budget": {
+              "cell_average_bias": 0.11011157676817368,
+              "kinetic_loss": 3.34638259803058,
+              "source_work": 0.0,
+              "net_error": 3.456494174798585,
+              "closure_residual": -1.6830981053317373e-13
+            },
+            "final_entropy_drift": {
+              "pressure_term": 1.3640083057398151,
+              "density_term": 0.0017139503417634323,
+              "net": 1.3657222560815785
+            }
+          },
+          "time_change": {
+            "density": 0.014485235244137104,
+            "momentum": 0.002558339925641975,
+            "pressure": 0.03250951139161606
+          }
+        }
+      },
+      "mc": {
+        "60": {
+          "n": 60,
+          "steps": 240,
+          "peak_cfl": 0.06007481170221427,
+          "peak_balance": {
+            "mass": 4.440892098500626e-16,
+            "momentum": 4.440892098500626e-16,
+            "energy": 3.3306690738754696e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.4263017428786578,
+            "momentum": 0.09055375513171604,
+            "pressure_evolution": 7.476220783183707,
+            "pressure_total": 24.663963196561664
+          },
+          "final": {
+            "density": 0.4263017428786578,
+            "momentum": 0.09055375513171604,
+            "pressure_evolution": 7.476220783183707,
+            "pressure_total": 24.663963196561664
+          },
+          "pressure_budget": {
+            "cell_average_bias": 1.7461753102777449,
+            "kinetic_loss": 22.1985285797919,
+            "source_work": 0.0,
+            "net_error": 23.944703890069295,
+            "closure_residual": -3.517186542012496e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 2.2771473427508506,
+            "density_term": 0.00826750252259826,
+            "net": 2.285414845273449
+          }
+        },
+        "120": {
+          "n": 120,
+          "steps": 240,
+          "peak_cfl": 0.10826231970305794,
+          "peak_balance": {
+            "mass": 8.881784197001252e-16,
+            "momentum": 3.3306690738754696e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.14875451684562901,
+            "momentum": 0.028710976108217136,
+            "pressure_evolution": 2.23718236174343,
+            "pressure_total": 3.7824771687788377
+          },
+          "final": {
+            "density": 0.14875451684562901,
+            "momentum": 0.028710976108217136,
+            "pressure_evolution": 2.23718236174343,
+            "pressure_total": 3.7824771687788377
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.43966221633850233,
+            "kinetic_loss": 3.0316676830240747,
+            "source_work": 0.0,
+            "net_error": 3.471329899362716,
+            "closure_residual": 1.389999226830696e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 1.1022636978191342,
+            "density_term": 0.001361041215827405,
+            "net": 1.1036247390349616
+          }
+        },
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.2096642130297382,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 2.220446049250313e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.04853995442851601,
+            "momentum": 0.009636312841614375,
+            "pressure_evolution": 0.4053996070281966,
+            "pressure_total": 0.5640450174973782
+          },
+          "final": {
+            "density": 0.04853995442851601,
+            "momentum": 0.009636312841614375,
+            "pressure_evolution": 0.4053996070281966,
+            "pressure_total": 0.5640450174973782
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.11011157676817368,
+            "kinetic_loss": 0.36168269751445814,
+            "source_work": 0.0,
+            "net_error": 0.4717942742826089,
+            "closure_residual": -2.2926105458509483e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 0.2691392167689364,
+            "density_term": 0.00014101389091115968,
+            "net": 0.2692802306598475
+          },
+          "half_step": {
+            "n": 240,
+            "steps": 480,
+            "peak_cfl": 0.10464963603386868,
+            "peak_balance": {
+              "mass": 2.220446049250313e-16,
+              "momentum": 3.3306690738754696e-16,
+              "energy": 1.1102230246251565e-16
+            },
+            "limited_faces": 0,
+            "peak": {
+              "density": 0.05204776958822843,
+              "momentum": 0.009993538937993809,
+              "pressure_evolution": 0.40117809896276546,
+              "pressure_total": 0.5600589039187268
+            },
+            "final": {
+              "density": 0.05204776958822843,
+              "momentum": 0.009993538937993809,
+              "pressure_evolution": 0.40117809896276546,
+              "pressure_total": 0.5600589039187268
+            },
+            "pressure_budget": {
+              "cell_average_bias": 0.11011157676817368,
+              "kinetic_loss": 0.36000230901765845,
+              "source_work": 0.0,
+              "net_error": 0.47011388578588065,
+              "closure_residual": 4.851674617611934e-14
+            },
+            "final_entropy_drift": {
+              "pressure_term": 0.2676195323952488,
+              "density_term": 0.00013952153593455724,
+              "net": 0.2677590539311834
+            }
+          },
+          "time_change": {
+            "density": 0.015482721381021598,
+            "momentum": 0.002806341965751271,
+            "pressure": 0.10833471449372077
+          }
+        }
+      }
+    },
+    "axis_none": {
+      "minmod": {
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.20692737915880627,
+          "peak_balance": {
+            "mass": 3.3306690738754696e-16,
+            "momentum": 3.3306690738754696e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.059363519011701636,
+            "momentum": 0.010326709278869124,
+            "pressure_evolution": 3.6249699045113253e-13,
+            "pressure_total": 3.590706905176733e-13
+          },
+          "final": {
+            "density": 0.059363519011701636,
+            "momentum": 0.010326709278869124,
+            "pressure_evolution": 3.6249699045113253e-13,
+            "pressure_total": 3.590706905176733e-13
+          },
+          "pressure_budget": {
+            "cell_average_bias": -2.7707388852407336e-14,
+            "kinetic_loss": 0.0,
+            "source_work": 0.0,
+            "net_error": 3.076089034127469e-14,
+            "closure_residual": 5.846827919368203e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 3.2548244562431924e-14,
+            "density_term": 0.0011377553619401001,
+            "net": 0.0011377553619726483
+          }
+        }
+      },
+      "mc": {
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.20692737915880627,
+          "peak_balance": {
+            "mass": 3.3306690738754696e-16,
+            "momentum": 3.3306690738754696e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.017318098252640413,
+            "momentum": 0.0030126072189662107,
+            "pressure_evolution": 6.081769064517106e-13,
+            "pressure_total": 6.164304471893055e-13
+          },
+          "final": {
+            "density": 0.017318098252640413,
+            "momentum": 0.0030126072189662107,
+            "pressure_evolution": 6.081769064517106e-13,
+            "pressure_total": 6.164304471893055e-13
+          },
+          "pressure_budget": {
+            "cell_average_bias": -2.7707388852407336e-14,
+            "kinetic_loss": 0.0,
+            "source_work": 0.0,
+            "net_error": -1.9624812240162968e-13,
+            "closure_residual": -1.6854073354922235e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": -2.1028316921025505e-13,
+            "density_term": 0.0001262653597321195,
+            "net": 0.00012626535952183632
+          }
+        }
+      }
+    },
+    "oblique_vertical": {
+      "minmod": {
+        "60": {
+          "n": 60,
+          "steps": 240,
+          "peak_cfl": 0.09382559290449943,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 2.220446049250313e-16,
+            "energy": 2.220446049250313e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.6100433955124439,
+            "momentum": 0.1329443267936891,
+            "pressure_evolution": 11.45908692883071,
+            "pressure_total": 36.75688028268593
+          },
+          "final": {
+            "density": 0.6100433955124439,
+            "momentum": 0.1329443267936891,
+            "pressure_evolution": 11.45908692883071,
+            "pressure_total": 36.75688028268593
+          },
+          "pressure_budget": {
+            "cell_average_bias": 1.7443587287163016,
+            "kinetic_loss": 34.295279310523384,
+            "source_work": 0.0,
+            "net_error": 36.0396380392397,
+            "closure_residual": 1.4210854715202004e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 2.6764086261248963,
+            "density_term": 0.010821510826804638,
+            "net": 2.687230136951701
+          }
+        },
+        "120": {
+          "n": 120,
+          "steps": 240,
+          "peak_cfl": 0.16508286839222705,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 1.1102230246251565e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.21733203363473858,
+            "momentum": 0.045066703554626365,
+            "pressure_evolution": 6.25515980848367,
+            "pressure_total": 9.768449435187192
+          },
+          "final": {
+            "density": 0.21733203363473858,
+            "momentum": 0.045066703554626365,
+            "pressure_evolution": 6.25515980848367,
+            "pressure_total": 9.768449435187192
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.43954684705874425,
+            "kinetic_loss": 8.599527234886972,
+            "source_work": 0.0,
+            "net_error": 9.039074081945884,
+            "closure_residual": 1.6697754290362354e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 1.8903126649740574,
+            "density_term": 0.0039409249143231885,
+            "net": 1.8942535898883806
+          }
+        },
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.30595740784513037,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 1.1102230246251565e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.1287355875909247,
+            "momentum": 0.022798286867598817,
+            "pressure_evolution": 1.6643366047162411,
+            "pressure_total": 1.9741055461626653
+          },
+          "final": {
+            "density": 0.1287355875909247,
+            "momentum": 0.022798286867598817,
+            "pressure_evolution": 1.6643366047162411,
+            "pressure_total": 1.9741055461626653
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.11010433713331978,
+            "kinetic_loss": 1.7408804892846446,
+            "source_work": 0.0,
+            "net_error": 1.8509848264178776,
+            "closure_residual": -8.659739592076221e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 0.9260120571122489,
+            "density_term": 0.0007632715473977238,
+            "net": 0.9267753286596466
+          },
+          "half_step": {
+            "n": 240,
+            "steps": 480,
+            "peak_cfl": 0.15260675545268615,
+            "peak_balance": {
+              "mass": 2.220446049250313e-16,
+              "momentum": 1.1102230246251565e-16,
+              "energy": 1.1102230246251565e-16
+            },
+            "limited_faces": 0,
+            "peak": {
+              "density": 0.12652437888316062,
+              "momentum": 0.022290625417379667,
+              "pressure_evolution": 1.6482770264832685,
+              "pressure_total": 1.957098297963129
+            },
+            "final": {
+              "density": 0.12652437888316062,
+              "momentum": 0.022290625417379667,
+              "pressure_evolution": 1.6482770264832685,
+              "pressure_total": 1.957098297963129
+            },
+            "pressure_budget": {
+              "cell_average_bias": 0.11010433713331978,
+              "kinetic_loss": 1.7398656044000083,
+              "source_work": 0.0,
+              "net_error": 1.8499699415334208,
+              "closure_residual": 9.281464485866309e-14
+            },
+            "final_entropy_drift": {
+              "pressure_term": 0.9288804200697159,
+              "density_term": 0.0007922771892594875,
+              "net": 0.9296726972589754
+            }
+          },
+          "time_change": {
+            "density": 0.016697250114495094,
+            "momentum": 0.0029693894735817955,
+            "pressure": 0.05530479655163224
+          }
+        }
+      },
+      "mc": {
+        "60": {
+          "n": 60,
+          "steps": 240,
+          "peak_cfl": 0.084271135355886,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 2.220446049250313e-16,
+            "energy": 2.220446049250313e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.3520647536882416,
+            "momentum": 0.0653372742532388,
+            "pressure_evolution": 3.4143889810836994,
+            "pressure_total": 12.252416385200355
+          },
+          "final": {
+            "density": 0.3520647536882416,
+            "momentum": 0.0653372742532388,
+            "pressure_evolution": 3.4143889810836994,
+            "pressure_total": 12.252416385200355
+          },
+          "pressure_budget": {
+            "cell_average_bias": 1.7443587287163016,
+            "kinetic_loss": 9.756065243515803,
+            "source_work": 0.0,
+            "net_error": 11.500423972231951,
+            "closure_residual": -1.5276668818842154e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 1.55832078036362,
+            "density_term": 0.0032384064506154123,
+            "net": 1.5615591868142356
+          }
+        },
+        "120": {
+          "n": 120,
+          "steps": 240,
+          "peak_cfl": 0.15265982490665012,
+          "peak_balance": {
+            "mass": 0.0,
+            "momentum": 1.1102230246251565e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.12215460286378844,
+            "momentum": 0.021931324847146157,
+            "pressure_evolution": 0.907458495164165,
+            "pressure_total": 1.8179131327213953
+          },
+          "final": {
+            "density": 0.12215460286378844,
+            "momentum": 0.021931324847146157,
+            "pressure_evolution": 0.907458495164165,
+            "pressure_total": 1.8179131327213953
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.43954684705874425,
+            "kinetic_loss": 1.211196568316633,
+            "source_work": 0.0,
+            "net_error": 1.6507434153753562,
+            "closure_residual": -2.1094237467877974e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 0.5969666580465942,
+            "density_term": 0.00040530274141568207,
+            "net": 0.5973719607880099
+          }
+        },
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.2973711319666609,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 1.1102230246251565e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.03447876693373755,
+            "momentum": 0.006702763743147836,
+            "pressure_evolution": 0.23440343605381408,
+            "pressure_total": 0.35321327948919273
+          },
+          "final": {
+            "density": 0.03447876693373755,
+            "momentum": 0.006702763743147836,
+            "pressure_evolution": 0.23440343605381408,
+            "pressure_total": 0.35321327948919273
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.11010433713331978,
+            "kinetic_loss": 0.14377481066505826,
+            "source_work": 0.0,
+            "net_error": 0.25387914779841303,
+            "closure_residual": 3.497202527569243e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 0.10804883020514981,
+            "density_term": 6.589177923295442e-05,
+            "net": 0.10811472198438277
+          },
+          "half_step": {
+            "n": 240,
+            "steps": 480,
+            "peak_cfl": 0.1483627013186869,
+            "peak_balance": {
+              "mass": 2.220446049250313e-16,
+              "momentum": 1.1102230246251565e-16,
+              "energy": 1.1102230246251565e-16
+            },
+            "limited_faces": 0,
+            "peak": {
+              "density": 0.03477272668429456,
+              "momentum": 0.006623449979562024,
+              "pressure_evolution": 0.17645642896691838,
+              "pressure_total": 0.30936428518485765
+            },
+            "final": {
+              "density": 0.03477272668429456,
+              "momentum": 0.006623449979562024,
+              "pressure_evolution": 0.17645642896691838,
+              "pressure_total": 0.30936428518485765
+            },
+            "pressure_budget": {
+              "cell_average_bias": 0.11010433713331978,
+              "kinetic_loss": 0.14275904784017754,
+              "source_work": 0.0,
+              "net_error": 0.25286338497342453,
+              "closure_residual": -7.277511926417901e-14
+            },
+            "final_entropy_drift": {
+              "pressure_term": 0.11682364204801367,
+              "density_term": 7.182518574107288e-05,
+              "net": 0.11689546723375474
+            }
+          },
+          "time_change": {
+            "density": 0.015887375510694208,
+            "momentum": 0.002883830356593445,
+            "pressure": 0.13436050864265933
+          }
+        }
+      }
+    },
+    "oblique_in_plane": {
+      "minmod": {
+        "60": {
+          "n": 60,
+          "steps": 240,
+          "peak_cfl": 0.11233341409243165,
+          "peak_balance": {
+            "mass": 3.3306690738754696e-16,
+            "momentum": 2.220446049250313e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.5508278215936157,
+            "momentum": 0.12529016611774602,
+            "pressure_evolution": 11.51555305021168,
+            "pressure_total": 36.94021575943202
+          },
+          "final": {
+            "density": 0.5508278215936157,
+            "momentum": 0.12529016611774602,
+            "pressure_evolution": 11.51555305021168,
+            "pressure_total": 36.94021575943202
+          },
+          "pressure_budget": {
+            "cell_average_bias": 1.744358728716293,
+            "kinetic_loss": 34.3791125952244,
+            "source_work": 0.0,
+            "net_error": 36.123471323940635,
+            "closure_residual": -5.684341886080802e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 2.6755237277341792,
+            "density_term": 0.010008547070798245,
+            "net": 2.6855322748049777
+          }
+        },
+        "120": {
+          "n": 120,
+          "steps": 240,
+          "peak_cfl": 0.21738311082211575,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 1.1102230246251565e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.2578571974986028,
+            "momentum": 0.0490636780607978,
+            "pressure_evolution": 6.053997999021264,
+            "pressure_total": 9.46365915615207
+          },
+          "final": {
+            "density": 0.2578571974986028,
+            "momentum": 0.0490636780607978,
+            "pressure_evolution": 6.053997999021264,
+            "pressure_total": 9.46365915615207
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.4395468470587247,
+            "kinetic_loss": 8.429791799956801,
+            "source_work": 0.0,
+            "net_error": 8.86933864701558,
+            "closure_residual": 5.3290705182007514e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 1.8736872316307704,
+            "density_term": 0.003013121188371059,
+            "net": 1.8767003528191415
+          }
+        },
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.4319703958450941,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 2.220446049250313e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.14522888126102249,
+            "momentum": 0.02519586445514886,
+            "pressure_evolution": 1.6278964798087558,
+            "pressure_total": 1.9310041139749554
+          },
+          "final": {
+            "density": 0.14522888126102249,
+            "momentum": 0.02519586445514886,
+            "pressure_evolution": 1.6278964798087558,
+            "pressure_total": 1.9310041139749554
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.11010433713331708,
+            "kinetic_loss": 1.7196517077484246,
+            "source_work": 0.0,
+            "net_error": 1.8297560448818453,
+            "closure_residual": 1.0369483049998962e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 0.9136148847630845,
+            "density_term": 0.0006041126716741126,
+            "net": 0.9142189974347587
+          },
+          "half_step": {
+            "n": 240,
+            "steps": 480,
+            "peak_cfl": 0.21598519792254706,
+            "peak_balance": {
+              "mass": 2.220446049250313e-16,
+              "momentum": 2.220446049250313e-16,
+              "energy": 1.1102230246251565e-16
+            },
+            "limited_faces": 0,
+            "peak": {
+              "density": 0.1442647084704241,
+              "momentum": 0.024941340296242114,
+              "pressure_evolution": 1.6156790307009365,
+              "pressure_total": 1.9179233182363693
+            },
+            "final": {
+              "density": 0.1442647084704241,
+              "momentum": 0.024941340296242114,
+              "pressure_evolution": 1.6156790307009365,
+              "pressure_total": 1.9179233182363693
+            },
+            "pressure_budget": {
+              "cell_average_bias": 0.11010433713331708,
+              "kinetic_loss": 1.7182432305124848,
+              "source_work": 0.0,
+              "net_error": 1.828347567645666,
+              "closure_residual": -1.3589129821411916e-13
+            },
+            "final_entropy_drift": {
+              "pressure_term": 0.9153450912632846,
+              "density_term": 0.0006236631811021923,
+              "net": 0.9159687544443867
+            }
+          },
+          "time_change": {
+            "density": 0.01740717604359335,
+            "momentum": 0.0030791488803509604,
+            "pressure": 0.05636202472104629
+          }
+        }
+      },
+      "mc": {
+        "60": {
+          "n": 60,
+          "steps": 240,
+          "peak_cfl": 0.11301009221197014,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 2.220446049250313e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.38903203158077304,
+            "momentum": 0.0707108151748803,
+            "pressure_evolution": 3.3256027635462577,
+            "pressure_total": 11.897994756010183
+          },
+          "final": {
+            "density": 0.38903203158077304,
+            "momentum": 0.0707108151748803,
+            "pressure_evolution": 3.3256027635462577,
+            "pressure_total": 11.897994756010183
+          },
+          "pressure_budget": {
+            "cell_average_bias": 1.744358728716293,
+            "kinetic_loss": 9.501124132659399,
+            "source_work": 0.0,
+            "net_error": 11.245482861375512,
+            "closure_residual": -1.794120407794253e-13
+          },
+          "final_entropy_drift": {
+            "pressure_term": 1.5175945107988111,
+            "density_term": 0.00204125077051669,
+            "net": 1.519635761569328
+          }
+        },
+        "120": {
+          "n": 120,
+          "steps": 240,
+          "peak_cfl": 0.21771733241772212,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 1.1102230246251565e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.11564041369895242,
+            "momentum": 0.021155498247483653,
+            "pressure_evolution": 0.8948218485705605,
+            "pressure_total": 1.7336747009706763
+          },
+          "final": {
+            "density": 0.11564041369895242,
+            "momentum": 0.021155498247483653,
+            "pressure_evolution": 0.8948218485705605,
+            "pressure_total": 1.7336747009706763
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.4395468470587247,
+            "kinetic_loss": 1.1449565147136365,
+            "source_work": 0.0,
+            "net_error": 1.5845033617723858,
+            "closure_residual": 2.4646951146678475e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 0.5439887903264946,
+            "density_term": 0.00029576960298825436,
+            "net": 0.5442845599294829
+          }
+        },
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.43197063090492493,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 2.220446049250313e-16,
+            "energy": 1.1102230246251565e-16
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.03506938263043626,
+            "momentum": 0.006759469663766262,
+            "pressure_evolution": 0.2515467560374398,
+            "pressure_total": 0.3436525156289363
+          },
+          "final": {
+            "density": 0.03506938263043626,
+            "momentum": 0.006759469663766262,
+            "pressure_evolution": 0.2515467560374398,
+            "pressure_total": 0.3436525156289363
+          },
+          "pressure_budget": {
+            "cell_average_bias": 0.11010433713331708,
+            "kinetic_loss": 0.12674092470213147,
+            "source_work": 0.0,
+            "net_error": 0.23684526183547228,
+            "closure_residual": 2.373101715136272e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": 0.07563582220956755,
+            "density_term": 3.312581260132494e-05,
+            "net": 0.07566894802216888
+          },
+          "half_step": {
+            "n": 240,
+            "steps": 480,
+            "peak_cfl": 0.21598531545246247,
+            "peak_balance": {
+              "mass": 2.220446049250313e-16,
+              "momentum": 1.1102230246251565e-16,
+              "energy": 1.1102230246251565e-16
+            },
+            "limited_faces": 0,
+            "peak": {
+              "density": 0.03479565179792424,
+              "momentum": 0.006598340554461757,
+              "pressure_evolution": 0.20061153881267255,
+              "pressure_total": 0.29998595350088236
+            },
+            "final": {
+              "density": 0.03479565179792424,
+              "momentum": 0.006598340554461757,
+              "pressure_evolution": 0.20061153881267255,
+              "pressure_total": 0.29998595350088236
+            },
+            "pressure_budget": {
+              "cell_average_bias": 0.11010433713331708,
+              "kinetic_loss": 0.12575148906596514,
+              "source_work": 0.0,
+              "net_error": 0.2358558261993243,
+              "closure_residual": 4.207745263329343e-14
+            },
+            "final_entropy_drift": {
+              "pressure_term": 0.0836841458055515,
+              "density_term": 4.022524823751872e-05,
+              "net": 0.08372437105378902
+            }
+          },
+          "time_change": {
+            "density": 0.016123514648346337,
+            "momentum": 0.0029262813533982176,
+            "pressure": 0.1370637125389096
+          }
+        }
+      }
+    },
+    "oblique_none": {
+      "minmod": {
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.29385475842602626,
+          "peak_balance": {
+            "mass": 2.220446049250313e-16,
+            "momentum": 0.0,
+            "energy": 0.0
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.036301953044830006,
+            "momentum": 0.006314985005514845,
+            "pressure_evolution": 3.194847459519159e-13,
+            "pressure_total": 3.237160877926379e-13
+          },
+          "final": {
+            "density": 0.036301953044830006,
+            "momentum": 0.006314985005514845,
+            "pressure_evolution": 3.194847459519159e-13,
+            "pressure_total": 3.237160877926379e-13
+          },
+          "pressure_budget": {
+            "cell_average_bias": -5.462697432068691e-14,
+            "kinetic_loss": 0.0,
+            "source_work": 0.0,
+            "net_error": -7.203619934355774e-14,
+            "closure_residual": -1.7409225022870838e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": -1.8396655175960157e-14,
+            "density_term": 0.0005938314830657571,
+            "net": 0.0005938314830473604
+          }
+        }
+      },
+      "mc": {
+        "240": {
+          "n": 240,
+          "steps": 240,
+          "peak_cfl": 0.29385475842602626,
+          "peak_balance": {
+            "mass": 0.0,
+            "momentum": 1.1102230246251565e-16,
+            "energy": 0.0
+          },
+          "limited_faces": 0,
+          "peak": {
+            "density": 0.01087230421286011,
+            "momentum": 0.0018913152687633113,
+            "pressure_evolution": 4.725916586775351e-13,
+            "pressure_total": 4.780485161246626e-13
+          },
+          "final": {
+            "density": 0.01087230421286011,
+            "momentum": 0.0018913152687633113,
+            "pressure_evolution": 4.725916586775351e-13,
+            "pressure_total": 4.780485161246626e-13
+          },
+          "pressure_budget": {
+            "cell_average_bias": -5.462697432068691e-14,
+            "kinetic_loss": 0.0,
+            "source_work": 0.0,
+            "net_error": -8.701119807677603e-14,
+            "closure_residual": -3.2384223756089124e-14
+          },
+          "final_entropy_drift": {
+            "pressure_term": -3.3420852816240566e-14,
+            "density_term": 5.036875375281219e-05,
+            "net": 5.036875371939134e-05
+          }
+        }
+      }
+    }
+  }
+}

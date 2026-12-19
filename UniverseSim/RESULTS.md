@@ -14,7 +14,7 @@ The main experiment has fixed initial bandwidth and phases at each refinement, s
 
 [The follow-up experiment](REFINEMENT.md) uses an extra 64³ mesh run with 128³ particles for each seed. It separates the effects of changing particle count and mesh resolution and checks the effect of measuring the same particles on different grids. The original decisions above are unchanged.
 
-[Force-grid and limiter controls](FORCE_STUDY.md) compare a finer gravity solve with two gas reconstruction methods. [Prescribed and unforced waves](TRANSPORT.md) isolate pressure errors in transport. Both studies use separate diagnostic comparisons and leave the original validation decisions unchanged.
+[Force-grid and limiter controls](FORCE_STUDY.md) now cross two gravity grids with two gas reconstruction methods on all three seeds. At z = 2 in the shortest band the corrected finer force reduced cold density disagreement by 2.96–3.16 percentage points. Changing the limiter to MC reduced gas density disagreement by 4.53–5.12 points. Pressure disagreement increased under MC on seed 43. [Prescribed and unforced waves](TRANSPORT.md) and [angled shear waves](OBLIQUE.md) isolate pressure errors in transport. The original validation decisions stand.
 
 ## Higher resolution and time control
 
@@ -36,7 +36,7 @@ At 128³, switching from the adaptive schedule to 384 fixed steps changed final 
 
 ## Recombination and the acoustic scale
 
-[The recombination solver](RECOMBINATION.md) follows hydrogen, helium and the gas temperature from redshift 10,000 with the RECFAST 1.5.2 model, using the background expansion of this engine. At the Planck 2018 mean parameters it gives z\* = 1089.800, 100 θ\* = 1.041188, z_drag = 1060.003 and r_drag = 147.214 Mpc, within 0.02 σ of Planck's TT,TE,EE+lowE+lensing+BAO values and within 0.07 σ of the CMB-only values. CAMB and CLASS running the same model agree to 0.002 in z\* and z_drag. CLASS with HyRec, a different atomic model, puts z\* 0.030 lower and x_e up to 0.6% different at z = 20: that is the model error of the fit. With CAMB's default parameters and helium fraction the solver reproduces the stored starting gas temperature at z = 19 to 1.8 × 10⁻⁶ and x_e to 1.7 × 10⁻⁵ ([record](runs/recombination_check.json)). Nothing here validates the gas temperature inside the volume runs.
+[The recombination solver](RECOMBINATION.md) follows hydrogen, helium and the gas temperature from redshift 10,000 with the RECFAST 1.5.2 model, using the background expansion of this engine. At the Planck 2018 mean parameters it gives z\* = 1089.800, 100 θ\* = 1.041188, z_drag = 1060.003 and r_drag = 147.214 Mpc, within 0.02 σ of Planck's TT,TE,EE+lowE+lensing+BAO values and within 0.07 σ of the CMB-only values. CAMB and CLASS running the same model agree to 0.002 in z\* and z_drag. CLASS with HyRec, a different atomic model, puts z\* 0.030 lower and x_e up to 0.6% different at z = 20. [Direct HYREC-2](HYREC.md) gives a smaller z\* difference of 0.02656 but a larger low-redshift electron fraction difference of 0.83%. With CAMB's default parameters and helium fraction the solver reproduces the stored starting gas temperature at z = 19 to 1.8 × 10⁻⁶ and x_e to 1.7 × 10⁻⁵ ([record](runs/recombination_check.json)). Nothing here validates the gas temperature inside the volume runs.
 
 ## Primordial nucleosynthesis
 
@@ -53,6 +53,8 @@ At 128³, switching from the adaptive schedule to 384 fixed steps changed final 
 ## Reionization by galaxies and quasars
 
 [The source-driven solver](IONIZING_SOURCES.md) turns the measured ultraviolet luminosity function of galaxies (Bouwens et al. 2021) and the quasar emissivity (Kulkarni et al. 2019) into ionized volume fractions of hydrogen and helium. Run with Madau & Haardt's quasar-only inputs, it reproduces their quoted results: hydrogen fully ionized at z = 5.69 (≃ 5.7), helium at 4.28 (≃ 4.2), τ = 0.0552 (≃ 0.056) and helium's 13% share of τ. With Robertson et al.'s escape fraction of 0.2, photon production 10^25.2 Hz/erg and galaxies down to M = −13, the measured sources give τ = 0.0518 (−0.60 σ from Planck) and end reionization at z = 5.96. They fit the neutral fractions of set A with χ² 1.0 for six points (27.3 for the tanh) and the ionizing emissivity measured at z = 4.9–6 by Gaikwad et al. 2023 with χ² 11.2 for 12 points. At z = 2.4–4.75 they give 2.6 times the emissivity measured by Becker & Bolton 2013, within its 0.4 dex errors. An escape fraction fitted to Planck's τ alone, 0.28, reionizes too early for the neutral fractions (χ² 5.4) and overproduces the emissivity at z ≈ 5 (χ² 29.8). Fitted to τ, two emissivity sets and the neutral fractions together, the escape fraction rises from 0.12 at z = 3 to 0.21 at z = 8. The faint-end limit dominates the uncertainty: M_lim = −17 or −10 gives τ = 0.044 or 0.072 ([record](runs/ionizing_sources_check.json)).
+
+The [JWST sensitivity calculation](JWST_SOURCES.md) substitutes the brighter galaxy contribution in two redshift bins. The optical depth decreases from 0.05182 to 0.05018. Changing the assumed faint population as well brings it to 0.04591–0.04614. These scenarios leave the original fit unchanged.
 
 ## Ultraviolet background
 

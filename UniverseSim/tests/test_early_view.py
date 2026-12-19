@@ -105,7 +105,9 @@ class TestStoredFiles(unittest.TestCase):
             new = ev.record_numbers(rec, ev.comparisons(rec))
             self.assertTrue(any(not math.isclose(new[k], self.data["numbers"][k], rel_tol=1e-4) for k in new), path)
         for path in (("uv_background", "fiducial", "table", 6, "Gamma_HeII"), ("igm", "default_solution", "table", 7, "T"),
-                     ("bbn", "default_solution", "summary", "D_H")):
+                     ("bbn", "default_solution", "summary", "D_H"),
+                     ("igm", "thermal_state", 0, "gamma"),
+                     ("uv_background", "fiducial", "gas", "thermal_state", 0, "gamma")):
             with self.assertRaises(ValueError, msg=str(path)):
                 ev.through_records(self.data["tables"], changed(*path))
 

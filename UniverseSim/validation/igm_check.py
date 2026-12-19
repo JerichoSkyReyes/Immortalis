@@ -43,11 +43,6 @@ from .recombination_check import BBN_TABLE, bbn_helium
 from .reionization_check import NEUTRAL_FRACTION, neutral_chi2
 
 PARAMETER_SET = "planck18_TTTEEE_lowE_lensing_BAO"
-# gamma divides two small differences between parcels whose adaptive steps are
-# chosen independently. At the default tolerance it is good to 2.5e-5 (against
-# rtol 1e-9), and Windows and Linux differ by up to 4.0e-5 (both at z = 3,
-# measured 18 December 2026). The errors of the measured slopes are near 0.1.
-GAMMA_RTOL = 1e-4
 Z_TABLE = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 2.75, 3.0, 3.25, 3.5, 4.0, 4.5, 5.0, 5.5,
            6.0, 6.2, 6.5, 7.0, 7.5, 8.0, 9.0, 10.0, 12.0, 14.0, 15.0, 15.1, 17.0, 20.0)
 
@@ -284,6 +279,42 @@ def scipy_check(gas):
                 max_relative_T=rel_T, max_relative_x_HI=rel_x)
 
 
+def slope_check(mean, redshifts, rows, delta=1e-3):
+    """Integrate the two perturbed parcels independently with SciPy Radau."""
+    from scipy.integrate import solve_ivp
+    hi, lo = mean.symmetric_pair(delta)
+    if hi._step_lo != lo._step_lo:
+        raise RuntimeError("Parcel step sequences diverged")
+
+    def reference(gas):
+        y = list(gas.y_start)
+        temperatures = {}
+        segs = [(gas.z_start, gas._uvb_z[-1], None)] + [
+            (gas._uvb_z[i+1], gas._uvb_z[i], i) for i in range(len(gas._uvb_z)-2, -1, -1)]
+        for a, b, seg in segs:
+            if a <= b:
+                continue
+            sol = solve_ivp(lambda z, v: gas.rhs(z, v, seg), (a, b), y, method="Radau",
+                            rtol=1e-10, atol=[1e-16, 1e-16, 1e-16, 1e-8], dense_output=True)
+            if not sol.success:
+                raise RuntimeError(sol.message)
+            for z in redshifts:
+                if b <= z <= a:
+                    temperatures[z] = float(sol.sol(z)[3])
+            y = list(sol.y[:, -1])
+        return temperatures
+
+    hot, cold = reference(hi), reference(lo)
+    checks = []
+    for row in rows:
+        z = row["z"]
+        # The linear growth factor is an input to both integrations.
+        slope = 1 + math.log(hot[z] / cold[z]) / math.log(hi._density(z)[0] / lo._density(z)[0])
+        checks.append(dict(z=z, gamma_radau=slope, difference=row["gamma"]-slope))
+    return dict(delta=delta, method="independent Radau steps, rtol 1e-10",
+                max_absolute_gamma=max(abs(r["difference"]) for r in checks), rows=checks)
+
+
 def join_check(gas, rec):
     z = gas.uvb[-1][0] + 0.05
     st = gas.state(z)
@@ -340,15 +371,36 @@ def check():
                              pull=(tau - p.tau_reio) / p.sigma["tau_reio"],
                              note="tau counts every free electron from today to z = 20.")
     res["sensitivity"] = sensitivity(bg, Y, rec, gas)
-    res["numerics"] = dict(scipy=scipy_check(gas), join=join_check(gas, rec))
+    res["numerics"] = dict(scipy=scipy_check(gas), join=join_check(gas, rec),
+                           slope=slope_check(gas, zd, ts["rows"]))
     return res
+
+
+def compare_slopes(ts, stored, reference, close):
+    """Compare the synchronized solver with the stored independent integration."""
+    if reference["delta"] != 1e-3:
+        raise ValueError("Wrong density contrast")
+    if [r["z"] for r in ts] != data_redshifts():
+        raise ValueError("Missing or reordered IGM observations")
+    deviations = []
+    for a, b, radau in zip(ts, stored, reference["rows"], strict=True):
+        if a["z"] != radau["z"] or a["z"] != b["z"]:
+            raise ValueError("Mismatched redshifts for slope comparison")
+        residual = b["gamma"] - radau["gamma_radau"]
+        close(residual, radau["difference"], "stored slope residual")
+        deviations.append(abs(residual))
+        if not abs(a["gamma"] - radau["gamma_radau"]) < 1.e-6:
+            raise ValueError(f"IGM slope disagrees with Radau at z={a['z']}")
+        close(a["T0"], b["T0"], f"thermal_state/{b['z']}/T0")
+        close(a["gamma"], b["gamma"], f"thermal_state/{b['z']}/gamma")
+    close(max(deviations), reference["max_absolute_gamma"], "slope residual maximum")
 
 
 def replay(out, rtol=1e-6):
     """Recompute the standard-library parts of the stored record."""
     rec_json = read(Path(out) / "igm_check.json")
 
-    def close(a, b, where, rtol=rtol):
+    def close(a, b, where):
         if a is None or b is None:
             if a is not b:
                 raise ValueError(f"IGM mismatch at {where} ({a} vs {b})")
@@ -377,9 +429,9 @@ def replay(out, rtol=1e-6):
         close(v, rec_json["same_model"]["T0_worst_relative"][k], "same_model/" + k)
     ts = thermal_state(bg, redshifts=[r["z"] for r in rec_json["thermal_state"]],
                        helium_fraction=Y, recombination=rec)["rows"]
-    for a, b in zip(ts, rec_json["thermal_state"]):
-        close(a["T0"], b["T0"], f"thermal_state/{b['z']}/T0")
-        close(a["gamma"], b["gamma"], f"thermal_state/{b['z']}/gamma", GAMMA_RTOL)
+    if rec_json["solver"] != SOLVER_VERSION:
+        raise ValueError("Wrong IGM version")
+    compare_slopes(ts, rec_json["thermal_state"], rec_json["numerics"]["slope"], close)
     td = temperature_data(ts)
     for name, sect in td.items():
         close(sect["chi2_T0"], rec_json["temperature_data"][name]["chi2_T0"], name + "/chi2")

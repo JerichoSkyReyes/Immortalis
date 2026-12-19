@@ -46,7 +46,7 @@ from immortalis.parameters import get_parameters
 from immortalis.recombination import Recombination
 from immortalis.uv_background import (E_HEII, E_HI, SOLVER_VERSION, UVBackground,
                                       absorber_distribution, cross_section, from_sources)
-from .igm_check import T0_DATA, data_redshifts, temperature_data
+from .igm_check import T0_DATA, compare_slopes, data_redshifts, slope_check, temperature_data
 from .ionizing_sources_check import FIDUCIAL, FIDUCIAL_SOURCE
 from .qualification import read, write
 from .recombination_check import BBN_TABLE, bbn_helium
@@ -460,10 +460,10 @@ def rate_data(u, bg):
 
 def gas_record(u, bg, Y, rec, p):
     rows = u.uvb_table()
-    gas = IntergalacticGas(bg, helium_fraction=Y, recombination=rec, uvb=rows)
-    s = gas.summary()
     ts = thermal_state(bg, redshifts=data_redshifts(), helium_fraction=Y, recombination=rec,
                        uvb=rows)
+    gas = ts["mean"]
+    s = gas.summary()
     td = temperature_data(ts["rows"])
     rei = u.reionization
     parcels = [dict(z=z, x_HII=gas.state(z)["x_HII"], Q_HII=rei.Q_HII(z),
@@ -475,6 +475,7 @@ def gas_record(u, bg, Y, rec, p):
                                    "T_peak_hydrogen", "T_peak_helium", "tau_to_z_start")},
         T0={str(z): gas.T(z) for z in (0.0, 2.0, 3.0, 4.0, 5.0, 6.0)},
         thermal_state=ts["rows"],
+        slope=slope_check(gas, data_redshifts(), ts["rows"]),
         temperature_data={k: {kk: v[kk] for kk in ("source", "n", "chi2_T0", "chi2_gamma",
                                                    "mean_ratio_T0")} for k, v in td.items()},
         parcel_vs_filling=parcels,
@@ -631,6 +632,13 @@ def replay(out, rtol=1e-6):
         for k, v in r.items():
             close(v, row[k], f"fiducial/z={row['z']}/{k}")
         close(m["912"], row["mfp912_pmpc"], f"fiducial/z={row['z']}/mfp912")
+    rec = Recombination(bg, helium_fraction=Y)
+    joint, _ = joint_sources(base)
+    for label, uv in (("fiducial", u), ("fit_evolving_joint", from_sources(joint, helium_fraction=Y))):
+        gas = rec_json[label]["gas"]
+        ts = thermal_state(bg, redshifts=data_redshifts(), helium_fraction=Y,
+                           recombination=rec, uvb=uv.uvb_table())
+        compare_slopes(ts["rows"], gas["thermal_state"], gas["slope"], close)
 
 
 def main():

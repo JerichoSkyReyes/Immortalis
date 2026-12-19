@@ -5,7 +5,7 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 from urllib.parse import urljoin
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from check_start import PAGES, SITE
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +27,26 @@ def routes():
     for other in ("Surface.html", "Crust.html"):
         yield WORLD + "Map.html", other, WORLD + other
     yield WORLD + "report.html", "summary.json", WORLD + "summary.json"
+
+
+def check_moon_map(page, mobile):
+    """Exercise the map itself, including the decompressed offline data."""
+    expect(page.locator("#status")).to_be_hidden(timeout=30000)
+    expect(page.locator("#where")).to_contain_text("per pixel")
+    page.locator("#find").fill("CR1")
+    hit = page.locator("#hits button").filter(has_text="CR1").first
+    hit.tap() if mobile else hit.click()
+    expect(page.locator("#card h2")).to_contain_text("CR1")
+    page.locator("#layer").select_option("sun")
+    expect(page.locator("#legendtitle")).to_contain_text("Sunlight")
+    before = page.locator("#where").inner_text()
+    zoom = page.locator("#zout")
+    zoom.tap() if mobile else zoom.click()
+    expect(page.locator("#where")).not_to_have_text(before)
+    page.locator("#find").fill("VIPER")
+    target = page.locator("#hits button").filter(has_text="VIPER").first
+    target.tap() if mobile else target.click()
+    expect(page.locator("#card h2")).to_contain_text("Mons Mouton")
 
 
 def check(browser, mobile, standalone):
@@ -75,6 +95,8 @@ def check(browser, mobile, standalone):
             tab.locator(f'#launcher a[href="#{slug}"]').click()
             screen = tab.frame_locator("#screen iframe")
             screen.locator("body").wait_for()
+            if slug == "map":
+                check_moon_map(screen, mobile)
             if slug == "surface":
                 screen.locator('a[href="#crust"]').click()
                 tab.wait_for_url("**#crust")
@@ -88,6 +110,8 @@ def check(browser, mobile, standalone):
                 names = {link.get_attribute("download") for link in downloads.all()}
                 assert len(names) == count, (slug, names)
                 for name in sorted(names):
+                    # Chrome throttles rapid download bursts on local pages.
+                    tab.wait_for_timeout(160)
                     with tab.expect_download() as download:
                         downloads.and_(screen.locator(f'[download="{name}"]')).first.click()
                     assert download.value.path().read_bytes() == (ROOT / folder / name).read_bytes()

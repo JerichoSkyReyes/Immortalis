@@ -185,7 +185,7 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
         <li><b>All five scales match Planck</b> to a small fraction of its error. The acoustic angle is the apparent size of the ripples in that light.</li>
         <li><b>This checks the calculation, not the physics.</b> The amounts of matter and the expansion rate are Planck's own best values, fitted to this same light, and Planck used the same model of the atoms. That is why these five rows are not counted in the list at the end. A more detailed atomic model, HyRec, puts the release {{hyrec_shift:.2f}} lower in redshift, which is {{hyrec_sigma:.1f}} sigma.</li>
       </ul>
-      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RECOMBINATION.md">Full report</a><a href="early_universe/recombination.csv">recombination.csv</a></p>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RECOMBINATION.md">Full report</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/HYREC.md">Independent HYREC-2 check</a><a href="early_universe/recombination.csv">recombination.csv</a></p>
     </div>
   </section>
 
@@ -205,7 +205,7 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
         <li><b>The smooth curve Planck uses ionizes too early.</b> At Planck's central value it leaves {{neutral_z7_tanh_percent:.0f}}% neutral at redshift 7. Planck's own error allows up to {{neutral_z7_tanh_high_percent:.0f}}%, at the low edge of the measurements. The curve is a convenient shape, not a model of galaxies.</li>
         <li><b>The catch:</b> the share of light that escapes (20%) and the ionizing photons each faint galaxy makes are assumed, not measured. And {{faint_share_percent:.0f}}% of the ionizing light at redshift 6 comes from galaxies fainter than the counts reach.</li>
       </ul>
-      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/REIONIZATION.md">Report: Planck's curve</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/IONIZING_SOURCES.md">Report: galaxies and quasars</a><a href="early_universe/reionization.csv">reionization.csv</a><a href="early_universe/neutral_fraction_measured.csv">neutral_fraction_measured.csv</a></p>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/REIONIZATION.md">Report: Planck's curve</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/IONIZING_SOURCES.md">Report: galaxies and quasars</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/JWST_SOURCES.md">What changes with JWST galaxy counts?</a><a href="early_universe/reionization.csv">reionization.csv</a><a href="early_universe/neutral_fraction_measured.csv">neutral_fraction_measured.csv</a></p>
     </div>
   </section>
 
@@ -285,10 +285,29 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
   <span><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/GUIDE.md">Guide to all results and viewers</a></span>
 </footer>
 <script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="csv-files">__CSV__</script>
 <script>
 (() => {
 "use strict";
-const D = JSON.parse(document.getElementById("data").textContent);
+const rawData = document.getElementById("data").textContent;
+const D = JSON.parse(rawData);
+// A local copy may have no access to its folder. The hosted viewer keeps
+// direct URLs and the all-in-one launcher supplies its own download links.
+if (window.top === window && !["http:", "https:"].includes(location.protocol)) {
+  const files = JSON.parse(document.getElementById("csv-files").textContent);
+  files["data.json"] = rawData.replaceAll("<\\/", "</") + "\n";
+  const urls = new Map();
+  for (const a of document.querySelectorAll('a[href^="early_universe/"]')) {
+    const name = a.getAttribute("href").slice("early_universe/".length);
+    if (!Object.hasOwn(files, name)) continue;
+    if (!urls.has(name)) {
+      const type = name.endsWith(".csv") ? "text/csv" : "application/json";
+      urls.set(name, URL.createObjectURL(new Blob([files[name]], {type})));
+    }
+    a.download = name;
+    a.href = urls.get(name);
+  }
+}
 const T = name => D.tables[name].values, N = D.numbers;
 const NS = "http://www.w3.org/2000/svg";
 const MINUS = "\u2212", SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };

@@ -164,6 +164,16 @@ class Sites(unittest.TestCase):
                 self.assertIn(k, ledger)
         self.assertEqual(set(m.site_sources(self.sites)), {k for s in self.sites for k in s["sources"]})
 
+    def test_viper_uses_the_named_feature_without_invented_coordinates(self):
+        raw = next(s for s in m.read_sites() if s["id"] == "viper")
+        self.assertEqual(raw["fly"], "Mons Mouton")
+        self.assertNotIn("lat", raw)
+        self.assertNotIn("lon", raw)
+        self.assertIn("S-VIPER-SCIENCE", raw["sources"])
+        feature = next(f for f in _places()["names"]["features"] if f[0] == raw["fly"])
+        site = self.by_id["viper"]
+        self.assertEqual((site["lat"], site["lon"]), (feature[1], feature[2]))
+
     def test_artemis_lists(self):
         groups = [s["group"] for s in self.sites]
         self.assertEqual(groups.count("Artemis landing regions"), 9)

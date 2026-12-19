@@ -1,4 +1,4 @@
-"""Fixed-particle force and transport controls on the matched seed-42 volume."""
+"""Fixed-particle force and transport controls for three matched volumes."""
 import argparse
 from pathlib import Path
 
@@ -101,13 +101,31 @@ def difference(a, b):
     return {k: a[k]-b[k] for k in FIELDS}
 
 
+def factorial(states, ref):
+    """Vary one option at a time. Keep phases until after differencing."""
+    gravity = difference(states["retain"], states["dense"])
+    limiter = difference(states["mcdense"], states["dense"])
+    gravity_mc = difference(states["mcretain"], states["mcdense"])
+    limiter_fine = difference(states["mcretain"], states["retain"])
+    return {name: norms(field, ref) for name, field in (
+        ("gravity_minmod", gravity), ("gravity_mc", gravity_mc),
+        ("limiter_coarse", limiter), ("limiter_retained", limiter_fine),
+        ("interaction", difference(gravity_mc, gravity)))}
+
+
 def repeat(out):
-    """Repeat the baseline and the combined variant at two epochs for all seeds."""
-    comparison = {}
+    """Compare two gravity treatments crossed with two limiters at both epochs."""
+    comparison, changes = {}, {}
     for seed in SEEDS:
         _, row, fine = reference_paths(out, seed)
         start, results = None, {}
-        for tag, limiter, factor in (("dense", "minmod", 1), ("mcretain", "mc", 2)):
+        snapshots = {t: {} for t in EPOCHS}
+        refs = {}
+        for t, (i, number) in EPOCHS.items():
+            source = row["outputs"][f"output_{number}/part_{number}.out00001"]
+            refs[t] = target(out / "ramses128_on64.npz", fine, i, source, f"{seed}_{t}_")
+        for tag, limiter, factor in (("dense", "minmod", 1), ("retain", "minmod", 2),
+                                     ("mcdense", "mc", 1), ("mcretain", "mc", 2)):
             name = tag + str(seed)
             meta = local(out, name, 64, dict(BASE, seed=seed, particle_n=128), matched=True,
                          limiter=limiter, force_factor=factor, retain_gas_self=factor==2)
@@ -119,14 +137,15 @@ def repeat(out):
             for field in FIELDS:
                 np.testing.assert_allclose(start[0][field][0], local_data[field][0], atol=2e-14, rtol=0)
             times = {}
-            for time, (i, number) in EPOCHS.items():
-                source = row["outputs"][f"output_{number}/part_{number}.out00001"]
-                ref = target(out / "ramses128_on64.npz", fine, i, source, f"{seed}_{time}_")
+            for time, (i, _) in EPOCHS.items():
+                ref = refs[time]
                 state = {key: local_data[key][i] for key in FIELDS}
+                snapshots[time][tag] = state
                 times[time] = norms(difference(state, ref), ref)
             results[tag] = times
         comparison[str(seed)] = results
-    return comparison
+        changes[str(seed)] = {t: factorial(snapshots[t], refs[t]) for t in EPOCHS}
+    return comparison, changes
 
 
 def assess(out):
@@ -167,10 +186,12 @@ def assess(out):
             "limiter": norms(difference(b, a), refs["matched"]),
             "interaction": norms(difference(difference(b, a), base), refs["matched"]),
         }
-    return dict(ramses_repeats=repeat(out), seed=42, z=2, gas_grid=64, particle_grid=128, records=records,
+    repeats, factorial_changes = repeat(out)
+    return dict(ramses_repeats=repeats, changes_relative_to_ramses_norm=factorial_changes,
+                seed=42, z=2, gas_grid=64, particle_grid=128, records=records,
                 plane_waves=force_waves.assess(), relative_to_reference=errors,
                 changes_relative_to_matched_norm=changes,
-                scope="Seed 42 factorial at z=2. Paired repeats on three seeds at mid and end. Native gas velocity and pressure. Original gates unchanged.")
+                scope="Six seed-42 configurations at z=2. Corrected gravity x limiter on three seeds at mid and end. Native gas velocity and pressure. Original gates unchanged.")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,12 @@
 # UniverseSim changes
 
+## 8.5.0-dev · 19 December 2026
+
+- Completed the [gravity and transport comparison](FORCE_STUDY.md) across three seeds and added [two-direction shear tests](OBLIQUE.md). Pressure remains sensitive to the shear, grid and time step. Production defaults stay unchanged.
+- Checked the two recombination fits against [standalone HYREC-2](HYREC.md) and tested the effect of [two JWST galaxy samples](JWST_SOURCES.md) on optical depth. Both records replay offline.
+- [IGM 1.1](IGM.md) synchronizes the two perturbed gas parcels. New independent Radau integrations check the temperature–density slope under three radiation backgrounds. This supersedes the earlier Windows slope tolerance adjustment.
+- Embedded the 15 CSV files and their combined JSON in [the early-universe page](runs/EarlyUniverse.html) for local downloads from an isolated copy.
+
 ## 8.5.0-dev · 18 December 2026
 
 - Added [The first three billion years](runs/EarlyUniverse.html), a viewer for the six early-universe solvers, and [15 CSV files with a column dictionary](runs/early_universe/README.md) at up to 392 rows per curve, where the check records hold 17 to 58. The viewer puts 57 comparisons with measurements on one sigma scale: 33 agree, 4 are strained and 20 disagree. Built by `validation/early_view.py`, checked by `verify_release`, `tools/verify.py` and 12 tests.

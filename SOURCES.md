@@ -7,6 +7,8 @@ The original files reside under [Originals](Originals/README.md). The project re
 | Resource | Role |
 |---|---|
 | [CAMB](https://camb.info/) and [CLASS](https://github.com/lesgourg/class_public/tree/9c8c7f6fa9db61d82859cd381b62ecfd360eb554) | Independent linear transfer calculations. |
+| [Standalone HYREC-2](https://github.com/nanoomlee/HYREC-2/tree/fe23a4d18efac7dd18fd4b16d07256f0c986a2a4) | [Direct comparison](UniverseSim/HYREC.md) using an external build. The repository contains the driver, source digests and sampled histories. |
+| [BEACON III](https://arxiv.org/html/2604.17963v2), [Genesini et al.](https://arxiv.org/abs/2603.22454) and [Thornton et al.](https://arxiv.org/abs/2612.07860) | Galaxy luminosity integrals and optical-depth comparisons for the [JWST sensitivity calculation](UniverseSim/JWST_SOURCES.md). |
 | [RAMSES](https://github.com/ramses-organisation/ramses/tree/7050a55b57a71ab85d7cae0710254c80aaaa403e) | External coupled hydrodynamics and gravity in a controlled common expansion. |
 | [pmwd](https://github.com/eelregit/pmwd/tree/0552bc0131755367574d8d51ae4fc08d6c29ecf1) and [JaxPM](https://github.com/DifferentiableUniverseInitiative/JaxPM) | Independent gravity and initial-condition comparisons, with different coverage for each package. |
 | [Second-order initial conditions](https://arxiv.org/abs/0910.0258) and [growth calculations](https://arxiv.org/abs/astro-ph/9510137) | Numerical and theoretical context for the quadratic displacement tests. |

@@ -125,6 +125,20 @@ The choices the published network leaves open move T₀ by up to 1.6%. That is a
 - **scipy.** scipy's Radau method at a relative tolerance of 10⁻¹⁰, run segment by segment between the table nodes, agrees with the Rosenbrock solution to 8.2 × 10⁻⁶ in temperature and 3.2 × 10⁻⁵ in neutral hydrogen fraction, at 118 points.
 - **Join to the recombination solution.** Above the top of the rate table, only recombination, Compton scattering and expansion act. At z = 15.15 this solver's temperature matches the recombination solver's to 9.7 × 10⁻⁶ and its electron fraction to 1.4 × 10⁻⁴. The small drift in x_e comes from using case A rates instead of RECFAST's effective three-level atom.
 
+### Temperature–density slope on 19 December 2026
+
+The slope divides a small temperature difference by a small density difference. In version 1.0 the two perturbed parcels could accept different steps. At z = 3 the Windows run and the [earlier Linux record](https://github.com/JerichoSkyReyes/Immortalis/blob/3f2fc426ef9f7907e725062a77f9a77339e89c40/UniverseSim/runs/igm_check.json) differed by 5.28 × 10⁻⁵ in γ. Against the same Radau reference the largest absolute errors were 1.99 × 10⁻⁵ on Windows and 3.29 × 10⁻⁵ in the stored Linux calculation. The mean-density temperatures differed by less than 6 × 10⁻⁹ in relative terms.
+
+Version 1.1 accepts a step only when both perturbed parcels meet their individual tolerances. Each has its own state and derivatives. The mean-density calculation still runs separately. The logarithmic ratios use `log1p`. The [independent stepper](validation/igm_check.py) integrates each perturbation on its own grid with SciPy Radau, relative tolerance 10⁻¹⁰, stopping at the same radiation table boundaries. It shares the physical equations, growth factors and initial values with the main solver. All three rows use δ₀ = ±0.001 and the same 18 measured redshifts from 1.8 to 5.8.
+
+| Radiation model | Largest absolute γ difference from Radau | Redshift |
+|---|---:|---:|
+| [Puchwein et al. table](runs/igm_check.json) | 1.747 × 10⁻⁷ | 5.8 |
+| [Galaxy and quasar model](runs/uv_background_check.json) | 9.375 × 10⁻⁸ | 4.6 |
+| Same sources with the fitted escape fraction | 1.403 × 10⁻⁷ | 5.8 |
+
+The revised calculations ran on Windows 11 with Python 3.15.2 and SciPy 1.18.1. The release replay requires a difference below 10⁻⁶ at each of the 54 points. This supersedes the former 10⁻⁴ relative tolerance for comparing γ across platforms. A new Linux run is still needed. The numerical check cannot resolve the spread among measured forest temperatures or the pressure errors in the 3D volume.
+
 ## Limits
 
 - The ultraviolet background is an input taken from P19, not a prediction of this engine. A different background, such as one with more quasar light or an earlier end of reionization, would give a different thermal history. [UV_BACKGROUND.md](UV_BACKGROUND.md) computes a background from measured sources that can replace it; driven by that background the gas is 11% cooler at z = 2.
@@ -133,7 +147,7 @@ The choices the published network leaves open move T₀ by up to 1.6%. That is a
 - The measured temperatures depend on simulations used to calibrate each method. Their errors are those quoted by the authors.
 - The volume runs (z = 19 to 2) do not use this thermal history. They contain no photoheating, cooling or feedback, and UniverseSim still does not support gas temperatures in its volume runs.
 - A cross-check against Grackle was not run, because building external codes was blocked in this session.
-- The validation ran on Linux. The Windows run is listed in [HANDOFF.md](../HANDOFF.md).
+- The first implementation ran on Linux. [HANDOFF.md](../HANDOFF.md) records the Windows update.
 
 ## Reproduce
 
@@ -142,4 +156,4 @@ From `UniverseSim`, with the packages in [requirements-field.txt](requirements-f
     python -m validation.igm_check
     python -m unittest tests.test_igm
 
-The check takes about 20 seconds and the tests about 18. `python -m validation.verify_release` recomputes the default solution, the comparison with P19's curves, the temperature–density relation and the χ² of each data set offline.
+Run `python -m validation.uv_background_check` to regenerate the two source-driven comparisons as well. `python -m validation.verify_release` recomputes the default solution, the comparison with P19's curves, the temperature–density relation and the χ² of each data set offline.

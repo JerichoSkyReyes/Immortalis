@@ -221,6 +221,16 @@ class TestEdgeRounding(unittest.TestCase):
 
 @unittest.skipUnless(EVIDENCE.exists(), "no stored evidence")
 class StoredEvidence(unittest.TestCase):
+    def test_paired_slopes_against_radau(self):
+        from validation.igm_check import data_redshifts
+        data = evidence()
+        for name in ("fiducial", "fit_evolving_joint"):
+            g = data[name]["gas"]
+            self.assertEqual([r["z"] for r in g["thermal_state"]], data_redshifts())
+            for r, ref in zip(g["thermal_state"], g["slope"]["rows"], strict=True):
+                self.assertEqual(r["z"], ref["z"])
+                self.assertLess(abs(r["gamma"] - ref["gamma_radau"]), 1e-6)
+
     def test_same_model(self):
         sm = evidence()["same_model"]
         r = sm["rate_ratio_ranges"]

@@ -15,9 +15,8 @@ from . import pancake_check, plane_controls, dual_check, class_check
 from . import force_study, transport_isolation, recombination_check, bbn_check
 from . import reionization_check
 from . import igm_check
-from . import ionizing_sources_check
-from . import uv_background_check
-from . import early_view
+from . import ionizing_sources_check, jwst_sources, oblique, hyrec_check
+from . import uv_background_check, early_view
 from .ramses.interface import sha
 
 
@@ -81,6 +80,7 @@ def check(out,archives=False):
     saved("refinement_split",refinement_split.assess(out,out/"arrays" if archives else None))
     saved("force_study",force_study.assess(out))
     saved("transport_isolation",transport_isolation.assess())
+    saved("oblique",oblique.assess())
     saved("pancake",pancake_check.assess(out))
     saved("plane_controls",plane_controls.assess(out))
     saved("layer_check",layer_check.assess(out))
@@ -90,6 +90,8 @@ def check(out,archives=False):
     saved("cold_volume_64",cold_volume.assess(out,levels=cold_volume.GRIDS))
     recombination_check.replay(out)
     print("Recomputed recombination_check",flush=True)
+    hyrec_check.replay(out)
+    print("Recomputed hyrec_check",flush=True)
     bbn_check.replay(out)
     print("Recomputed bbn_check",flush=True)
     reionization_check.replay(out)
@@ -98,6 +100,7 @@ def check(out,archives=False):
     print("Recomputed igm_check",flush=True)
     ionizing_sources_check.replay(out)
     print("Recomputed ionizing_sources_check",flush=True)
+    saved("jwst_sources",jwst_sources.assess(out))
     uv_background_check.replay(out)
     print("Recomputed uv_background_check",flush=True)
     early_view.replay(out)

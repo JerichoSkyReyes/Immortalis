@@ -68,7 +68,7 @@ HyRec's freeze-out is 0.6% higher in x_e at z = 20 and 0.08% different in temper
 
 ## Limits
 
-- The model is a fit. Against HyRec it is good to a few tenths of a percent in x_e and 0.03 in z\*. CosmoRec and HyRec themselves were not run directly; CLASS's HyRec is the only multilevel reference here.
+- The [direct HYREC-2 calculation](HYREC.md) gives a difference of 0.02656 in z\* and up to 0.83% in electron fraction for the default fit. The largest difference occurs at z = 20, where the reference through CLASS gives 0.58%. Direct CosmoRec remains open.
 - The default helium mass fraction is still the nucleosynthesis table's. The engine's own value ([BBN.md](BBN.md)) has to be passed in.
 - No reionization, energy injection, heating by structure or Lyman-alpha coupling. x_e and the gas temperature below z ≈ 15 are those of a universe that never formed stars.
 - Only the default parameter sets were tested. The CLASS comparison ran on Linux; the Windows runs of the other checks are listed in [HANDOFF.md](../HANDOFF.md).

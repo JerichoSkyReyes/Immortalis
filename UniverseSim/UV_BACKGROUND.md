@@ -83,7 +83,7 @@ From `UniverseSim`, with the packages in [requirements-field.txt](requirements-f
     python -m validation.uv_background_check
     python -m unittest tests.test_uv_background
 
-The check takes about three minutes. The tests take about fifteen seconds. `python -m validation.verify_release` recomputes the same-model run and the fiducial background offline.
+On Windows 11 the check took 338 seconds, including [independent integrations of the temperature–density slope](IGM.md) for both source histories. `python -m validation.verify_release` recomputes the same-model rates, fiducial background and slopes for both histories, then compares the slopes with the saved Radau results offline.
 
 ## Sources
 

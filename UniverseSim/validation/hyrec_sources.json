@@ -1,0 +1,17 @@
+{
+  "Alpha_inf.dat": "357101049c9382e90e5e1e896961407d3b465b61b78de9750b852c05ea4d1023",
+  "R_inf.dat": "ce914f4b552ba55ba00f7916f36b0986f19adfdb638e5aefae91f7b2d05a8112",
+  "energy_injection.c": "3c72ef3b47e055e62e37ebb9c698bcfbde8f9507e960cd2d6492a321fd6274c4",
+  "energy_injection.h": "e2f0603b2bfe730814bdd57d46eff9f53d8bb1e10315524b395aa4dde97de2ea",
+  "fit_swift.dat": "46a644d7d2633b8f13080f9062df9b72a2e5adfa956d70d32ad1d7f4ec0a4641",
+  "helium.c": "cc113cdc4b2d4ffa0762ab82d5485816bbbb3bbf63cd3441be5206c4c3bf6587",
+  "helium.h": "ca5cbebf2ad0c256c55ad425bce2c26da7d56463f7e7a5fa9112d7cb6970619c",
+  "history.c": "d1f06c951a3db3d62bb64c6767d70213f19eae084fa904c58a88016b81a6deda",
+  "history.h": "b1331aed246610d2b1d598f8bedfa951974da0d2845b5c8f3d672bf33bf316f1",
+  "hydrogen.c": "7ce4bcae85b415957a9c11d0b3200cf2f20de7be6babbb50b7ca954726d9d908",
+  "hydrogen.h": "1b2c64d108078722dd546f4e8b9bddca2cbe6abdf4b63e44e76fe0e9d58f4e52",
+  "hyrec.c": "a00281f0fc5828a8a60c7fa53bd28c04f41298c990ee31dcd72c302b5da278c1",
+  "hyrectools.c": "868a4f5104e90c18b84948843cb2090b22732e54d88b5f658323a38394275ce4",
+  "hyrectools.h": "00e71fdbaef4831f41822e00750a24e03c9954175b6a9680c67fb0ffc1be5715",
+  "two_photon_tables.dat": "93d23871e21c40f5b72a6ef9acf3eb7be054735c8aee9401e455736c1d9d8cf9"
+}

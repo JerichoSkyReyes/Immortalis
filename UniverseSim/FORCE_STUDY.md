@@ -21,9 +21,33 @@ Each entry gives the baseline → experimental difference from the same 128³ RA
 
 The [complete measurements](runs/force_study.json) also cover gas velocity and cold momentum across three wavelength bands. The combined trial was closer to RAMSES in all 90 paired comparisons across three seeds, two epochs, three bands and five observables. These measurements share modes and initial conditions. They cannot be treated as 90 independent trials.
 
-## Which change helped?
+## Separating the two changes on all three seeds
 
-Seed 42 includes all six combinations at the final epoch. Changing the Poisson mesh alone mostly helps cold matter. Changing the gas limiter alone accounts for much of the improvement in gas density. The two changes interact. Subtracting percentages cannot assign a unique fraction of the remaining pressure difference to either cause.
+Four additional runs complete the comparison on seeds 43 and 44. Each accepted 192 steps without retries or bisections. Within each seed, all four configurations start with the same measured Fourier coefficients to an absolute tolerance of 2 × 10⁻¹⁴. The 128³ grids below restore the original gas self-force. The first four numerical columns give differences from RAMSES at redshift 2 on the 20–40 Mpc band.
+
+| Seed | Field | 64³ minmod | 128³ minmod | 64³ MC | 128³ MC | Interaction |
+|---|---|---:|---:|---:|---:|---:|
+| 42 | Gas density | 7.922% | 7.300% | 2.800% | 2.224% | 0.088% |
+| 42 | Cold density | 4.016% | 1.060% | 3.747% | 0.789% | 0.007% |
+| 42 | Pressure | 39.690% | 32.332% | 37.799% | 28.785% | 1.560% |
+| 43 | Gas density | 6.898% | 6.217% | 2.368% | 1.677% | 0.077% |
+| 43 | Cold density | 4.099% | 1.047% | 3.855% | 0.802% | 0.004% |
+| 43 | Pressure | 18.776% | 13.931% | 21.817% | 13.995% | 0.665% |
+| 44 | Gas density | 7.453% | 6.751% | 2.608% | 1.895% | 0.084% |
+| 44 | Cold density | 4.266% | 1.109% | 4.000% | 0.842% | 0.006% |
+| 44 | Pressure | 35.821% | 27.190% | 35.346% | 24.974% | 1.555% |
+
+- With either limiter, doubling the gravity grid and restoring the gas self-force reduces the cold density difference by 2.96–3.16 percentage points. Changing the limiter alone reduces it by 0.24–0.27 points.
+- With either gravity treatment, changing minmod to MC reduces the gas density difference by 4.53–5.12 points. Changing gravity alone reduces it by 0.58–0.71 points.
+- The pressure result depends on the seed. Switching to MC brings pressure closer to RAMSES on seeds 42 and 44. On seed 43 it increases the discrepancy on both grids, even though it improves gas density. The combined configuration still beats the original baseline on that seed.
+
+The last column measures how much changing the limiter alters the response to finer gravity. For each field, subtract the 64³ solution from the corrected 128³ solution under MC, then subtract the same difference under minmod. Take the norm of this complex difference and divide by the RAMSES norm at that epoch. This retains phase changes even when two solutions are equally far from RAMSES. A zero interaction means the two changes add independently in that band.
+
+The pressure interaction grows from 0.009–0.016% at the midpoint to 0.665–1.560% at the end. These values measure coupling between numerical choices. They cannot identify the source of the remaining pressure discrepancy. The [oblique shear tests](OBLIQUE.md) isolate one possible mechanism without gravity.
+
+## Does the self-force correction matter?
+
+Only seed 42 also has runs with the doubled gravity grid and no self-force correction. Restoring the original gas self-force on that grid reduces the pressure discrepancy by 2.02 percentage points with minmod and 3.11 points with MC. The corresponding reductions in the cold density discrepancy are both below 0.025 points.
 
 | Run | Limiter | Force grid | Gas density | Cold density | Gas velocity | Cold momentum | Pressure |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -58,6 +82,6 @@ The [comparison code](validation/force_study.py) divides the L2 norm of differen
 
 - Cold density and canonical momentum use the same 64³ cloud-in-cell readout. The [compact RAMSES projection](runs/ramses128_on64.npz) comes from the original particle dumps. The projection command checks their digests and reproduces the saved native spectra before changing the readout.
 - Gas density uses the [cell-average window ratio](REFINEMENT.md) on retained modes. This cannot undo aliasing. Gas velocity and pressure remain at their native cell widths because averaging and primitive-variable reconstruction need not commute.
-- The report also stores field differences and the interaction between gravity and reconstruction, normalized to the matched UniverseSim reference. Those quantities use differences of complex modes before taking norms.
+- In [the report](runs/force_study.json), `ramses_repeats` holds the differences from RAMSES. `changes_relative_to_ramses_norm` holds the four individual changes and their interaction. The separate `changes_relative_to_matched_norm` table uses the matched UniverseSim norm for seed 42.
 
-From UniverseSim, run `python -m validation.verify_release` to replay the compact evidence, including the analytical force tests and controlled gas integrations. The [reproduction guide](REPRODUCE.md#test-force-resolution-and-gas-transport) covers the seven new volume integrations and optional raw projection. Repeating the six-way comparison on additional seeds and checking time and gas-grid refinement remain open.
+From UniverseSim, run `python -m validation.verify_release` to replay the compact evidence, including the analytical force tests and controlled gas integrations. The [reproduction guide](REPRODUCE.md#test-force-resolution-and-gas-transport) covers the eleven additional volume integrations and optional raw projection. The two 128³ variants without the gas self-force correction remain to be run on seeds 43 and 44. Time-step and gas-grid refinement also remain open.

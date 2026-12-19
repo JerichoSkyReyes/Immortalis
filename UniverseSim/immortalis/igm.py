@@ -87,6 +87,7 @@ Pure standard library, like cosmology.py.
 from __future__ import annotations
 
 import bisect
+from copy import copy
 import math
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -98,7 +99,7 @@ from .recombination import (ATOMIC_DATA, M_H_MEAN_U, Recombination, _A_RAD,
 __all__ = ["IntergalacticGas", "thermal_state", "SOLVER_VERSION",
            "UVB_PUCHWEIN2019", "rate_coefficients"]
 
-SOLVER_VERSION = "immortalis.igm/1.0.0"
+SOLVER_VERSION = "immortalis.igm/1.1.0"
 
 _EV_ERG = K.value("eV") * 1e7            # erg per eV
 _KB_CGS = _KB * 1e7                      # erg / K
@@ -342,7 +343,6 @@ class IntergalacticGas:
         self.n_steps = 0
         self.n_rejected = 0
         self._solve()
-        self._tau_cache: Dict[float, float] = {}
 
     # ------------------------------------------------------------------
     # inputs
@@ -515,74 +515,103 @@ class IntergalacticGas:
         return (-tol <= y[0] <= 1.0 + tol and y[1] >= -tol and y[2] >= -tol
                 and x5 >= -tol and y[3] > 0.0)
 
-    def _integrate(self, z_hi: float, z_lo: float, y: List[float],
-                   seg: Optional[int]) -> List[float]:
-        """Rosenbrock 2(3) of Shampine & Reichelt (1997) from z_hi to z_lo."""
+    def _trial(self, z, y, f0, seg, h, jac):
+        """One Rosenbrock 2(3) trial. The caller owns accept/reject decisions."""
         d = 1.0 / (2.0 + math.sqrt(2.0))
         e32 = 6.0 + math.sqrt(2.0)
         n = 4
+        J, Tt = jac
+        W = [[(1.0 if i == j else 0.0) - h * d * J[i][j] for j in range(n)]
+             for i in range(n)]
+        try:
+            k1 = _solve_linear(W, [f0[i] + h * d * Tt[i] for i in range(n)])
+            y1 = [y[i] + 0.5 * h * k1[i] for i in range(n)]
+            F1 = self.rhs(z + 0.5 * h, y1, seg)
+            k2 = _solve_linear(W, [F1[i] - k1[i] for i in range(n)])
+            k2 = [k2[i] + k1[i] for i in range(n)]
+            ynew = [y[i] + h * k2[i] for i in range(n)]
+            F2 = self.rhs(z + h, ynew, seg)
+            k3 = _solve_linear(W, [F2[i] - e32 * (k2[i] - F1[i])
+                                   - 2.0 * (k1[i] - f0[i]) + h * d * Tt[i]
+                                   for i in range(n)])
+            err = 0.0
+            for i in range(n):
+                e = abs(h / 6.0 * (k1[i] - 2.0 * k2[i] + k3[i]))
+                err = max(err, e / self._scale(i, y[i], ynew[i]))
+            ok = math.isfinite(err) and self._valid(ynew)
+        except (ZeroDivisionError, OverflowError, ValueError):
+            ok, err = False, float("inf")
+        if not ok:
+            return None, None, float("inf")
+        return ynew, F2, err
+
+    def _integrate(self, z_hi, z_lo, states, seg, parcels):
+        """Advance one parcel or a symmetric pair with one adaptive step size.
+
+        A slope divides two small differences. Independent controller decisions
+        amplify interpolation and truncation errors. Reject the entire pair
+        when either trial fails, without coupling their physical equations.
+        """
         z = z_hi
-        f0 = self.rhs(z, y, seg)
+        f = [p.rhs(z, y, seg) for p, y in zip(parcels, states)]
         h = -min(1e-3 * (1.0 + z), z_hi - z_lo)
         while z > z_lo:
-            hmax = self.max_step_frac * (1.0 + z)
-            h = -min(abs(h), hmax, z - z_lo)
-            J, Tt = self._jacobian(z, y, f0, seg)
+            h = -min(abs(h), self.max_step_frac * (1.0 + z), z - z_lo)
+            jac = [p._jacobian(z, y, f0, seg) for p, y, f0 in zip(parcels, states, f)]
             while True:
-                W = [[(1.0 if i == j else 0.0) - h * d * J[i][j] for j in range(n)]
-                     for i in range(n)]
-                try:
-                    k1 = _solve_linear(W, [f0[i] + h * d * Tt[i] for i in range(n)])
-                    y1 = [y[i] + 0.5 * h * k1[i] for i in range(n)]
-                    F1 = self.rhs(z + 0.5 * h, y1, seg)
-                    k2 = _solve_linear(W, [F1[i] - k1[i] for i in range(n)])
-                    k2 = [k2[i] + k1[i] for i in range(n)]
-                    ynew = [y[i] + h * k2[i] for i in range(n)]
-                    F2 = self.rhs(z + h, ynew, seg)
-                    k3 = _solve_linear(W, [F2[i] - e32 * (k2[i] - F1[i])
-                                           - 2.0 * (k1[i] - f0[i]) + h * d * Tt[i]
-                                           for i in range(n)])
-                    err = 0.0
-                    for i in range(n):
-                        e = abs(h / 6.0 * (k1[i] - 2.0 * k2[i] + k3[i]))
-                        err = max(err, e / self._scale(i, y[i], ynew[i]))
-                    ok = math.isfinite(err) and self._valid(ynew)
-                except (ZeroDivisionError, OverflowError, ValueError):
-                    ok, err = False, float("inf")
-                if ok and err <= 1.0:
+                trials = [p._trial(z, y, f0, seg, h, j)
+                          for p, y, f0, j in zip(parcels, states, f, jac)]
+                err = max(trial[2] for trial in trials)
+                if err <= 1.0:
                     break
-                self.n_rejected += 1
-                fac = 0.2 if not math.isfinite(err) else max(0.2, 0.8 * err ** (-1.0 / 3.0))
-                h *= fac
+                for p in parcels:
+                    p.n_rejected += 1
+                h *= 0.2 if not math.isfinite(err) else max(0.2, 0.8 * err ** (-1.0 / 3.0))
                 if abs(h) < 1e-13 * (1.0 + z):
                     raise RuntimeError(f"IGM step underflow at z = {z:.6g}")
             znew = z + h
             if znew - z_lo < 1e-12 * (1.0 + z_lo):
                 znew = z_lo
-            ynew = [min(max(ynew[0], 0.0), 1.0), max(ynew[1], 0.0),
-                    max(ynew[2], 0.0), ynew[3]]
-            f1 = F2 if znew == z + h else self.rhs(znew, ynew, seg)
-            self._steps.append((znew, z, ynew, list(y), f1, f0))
-            z, y, f0 = znew, ynew, f1
-            self.n_steps += 1
+            for i, (p, (y, F2, _)) in enumerate(zip(parcels, trials)):
+                y = [min(max(y[0], 0.0), 1.0), max(y[1], 0.0), max(y[2], 0.0), y[3]]
+                f1 = F2 if znew == z + h else p.rhs(znew, y, seg)
+                p._steps.append((znew, z, y, states[i], f1, f[i]))
+                states[i], f[i] = y, f1
+                p.n_steps += 1
+            z = znew
             grow = 5.0 if err == 0.0 else min(5.0, 0.8 * err ** (-1.0 / 3.0))
             h *= max(grow, 0.2)
-        return y
 
-    def _solve(self) -> None:
+    def _solve(self, partner=None) -> None:
+        parcels = (self,) if partner is None else (self, partner)
         st = self.rec.state(self.z_start)
-        x2 = st["x_H"]
-        x3 = self.fHe * st["x_He"]
-        y = [x2, x3, 0.0, st["T_m"]]
-        self.y_start = list(y)
-        self._steps: List[tuple] = []
+        initial = [st["x_H"], self.fHe * st["x_He"], 0.0, st["T_m"]]
+        states = [initial.copy() for _ in parcels]
+        for p in parcels:
+            p.y_start = initial.copy()
+            p._steps = []
+            p.n_rhs_calls = p.n_steps = p.n_rejected = 0
+            p._tau_cache = {}
         top = self._uvb_z[-1]
         if self.z_start > top:
-            y = self._integrate(self.z_start, top, y, None)
+            self._integrate(self.z_start, top, states, None, parcels)
         for seg in range(len(self._uvb_z) - 2, -1, -1):
-            y = self._integrate(self._uvb_z[seg + 1], self._uvb_z[seg], y, seg)
-        self._steps.reverse()                           # increasing z
-        self._step_lo = [s[0] for s in self._steps]
+            self._integrate(self._uvb_z[seg + 1], self._uvb_z[seg], states, seg, parcels)
+        for p in parcels:
+            p._steps.reverse()                         # increasing z
+            p._step_lo = [s[0] for s in p._steps]
+
+    def symmetric_pair(self, delta):
+        """Reuse immutable background inputs. Give each parcel its own trajectory."""
+        if not 0.0 < delta < 0.5:
+            raise ValueError("Expected 0 < delta < 0.5")
+        hi = copy(self)
+        hi.delta0 = float(delta)
+        hi._growth_table()
+        lo = copy(hi)
+        lo.delta0 = -hi.delta0
+        hi._solve(partner=lo)
+        return hi, lo
 
     # ------------------------------------------------------------------
     # dense output
@@ -726,19 +755,20 @@ def thermal_state(background: Optional[Background] = None, *,
     """T_0 and the linear slope gamma of the temperature-density relation.
 
     Three parcels are run: the mean, and linear contrasts +delta and -delta
-    today. gamma - 1 = dln T / dln Delta between the two outer parcels
+    today. The two contrasts use the same adaptive time steps.
+    gamma - 1 = dln T / dln Delta between the two outer parcels
     (Hui & Gnedin 1997, linear theory)."""
     bg = background if background is not None else Background()
     rec = kwargs.pop("recombination", None)
     if rec is None:
         rec = Recombination(bg, helium_fraction=kwargs.get("helium_fraction", 0.2454))
     mean = IntergalacticGas(bg, recombination=rec, **kwargs)
-    hi = IntergalacticGas(bg, recombination=rec, overdensity=delta, **kwargs)
-    lo = IntergalacticGas(bg, recombination=rec, overdensity=-delta, **kwargs)
+    hi, lo = mean.symmetric_pair(delta)
     rows = []
     for z in redshifts:
         sh, sl = hi.state(z), lo.state(z)
-        g = 1.0 + math.log(sh["T"] / sl["T"]) / math.log(sh["Delta"] / sl["Delta"])
+        g = 1.0 + (math.log1p((sh["T"] - sl["T"]) / sl["T"]) /
+                   math.log1p((sh["Delta"] - sl["Delta"]) / sl["Delta"]))
         rows.append(dict(z=float(z), T0=mean.T(z), gamma=g))
     return {"mean": mean, "rows": rows}
 

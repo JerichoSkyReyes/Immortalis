@@ -755,10 +755,14 @@ def render(data):
         if html.count(slot) != 1:
             raise ValueError(f"Expected one {slot} in the template")
         html = html.replace(slot, text)
-    if html.count("__DATA__") != 1:
-        raise ValueError("Expected one data slot in the template")
-    # "</" cannot appear inside an inline script
-    return html.replace("__DATA__", dump(data).replace("</", "<\\/"))
+    # A phone may let the browser open the HTML alone. Keep the exact CSV
+    # spellings here instead of converting rounded floats to strings in JS.
+    csv_files = {f"{name}.csv": as_csv(t) for name, t in data["tables"].items()}
+    for slot, content in (("__CSV__", csv_files), ("__DATA__", data)):
+        if html.count(slot) != 1:
+            raise ValueError(f"Expected one {slot} in the template")
+        html = html.replace(slot, dump(content).replace("</", "<\\/"))
+    return html
 
 
 def outputs(data):
@@ -823,19 +827,17 @@ def through_records(tables, rec):
         same("ionizing_photons", "quasars", row["z"], row["n_dot_quasars"] / 1e51)
     for row in rec["reionization"]["neutral_fraction"]["rows"]:
         same("reionization", "neutral_tanh", row["z"], row["model"])
-    for row in rec["uv_background"]["fiducial"]["gas"]["thermal_state"]:
-        same("gas_temperature", "t0_sources_uv_K", row["z"], row["T0"])
+    for gas, key in ((rec["igm"], "published_uv"),
+                     (rec["uv_background"]["fiducial"]["gas"], "sources_uv")):
+        for row in gas["thermal_state"]:
+            same("gas_temperature", f"t0_{key}_K", row["z"], row["T0"])
+            same("gas_temperature", f"gamma_{key}", row["z"], row["gamma"])
     last = {k: v[-1] for k, v in tables["nucleosynthesis"]["values"].items()}
     ten = rec["bbn"]["default_solution"]["summary"]
     h = last["p"] + last["n"]
     for mine, value, name in ((4 * last["he4"], ten["Y_p_bbn"], "helium-4"), (last["d"] / h, ten["D_H"], "deuterium"),
                               ((last["li7"] + last["be7"]) / h, ten["Li7_H"], "lithium-7")):
         close(mine, value, f"nucleosynthesis/{name}")
-
-
-# The slope gamma divides two small differences. On the fine grid its last digits
-# follow the platform's exp and log by up to a few parts in 1e4.
-LOOSE = {"gamma_published_uv": 2e-3, "gamma_sources_uv": 2e-3}
 
 
 def close(a, b, where, rtol=1e-4, floor=0.0):
@@ -858,7 +860,7 @@ def close_table(a, b, name):
             raise ValueError(f"{name}/{key} has a different length; run python -m validation.early_view")
         size = max((abs(v) for v in y if isinstance(v, (int, float)) and not isinstance(v, bool)), default=0.0)
         for i, (p, q) in enumerate(zip(x, y)):
-            close(p, q, f"{name}/{key}/{i}", LOOSE.get(key, 1e-4), 1e-9 * size)
+            close(p, q, f"{name}/{key}/{i}", 1e-4, 1e-9 * size)
 
 
 def close_data(a, b):

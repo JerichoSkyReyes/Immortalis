@@ -81,6 +81,8 @@ Light from the first galaxies and quasars stripped the electrons off hydrogen ag
 
 [Planck's curve](UniverseSim/REIONIZATION.md) · [Galaxies and quasars](UniverseSim/IONIZING_SOURCES.md) · [reionization.csv](UniverseSim/runs/early_universe/reionization.csv) · [ionizing_photons.csv](UniverseSim/runs/early_universe/ionizing_photons.csv)
 
+Two additional checks are available in the reports. [HYREC-2](UniverseSim/HYREC.md), run separately, places the release of light within 0.003% in redshift of the default calculation. [JWST galaxy counts](UniverseSim/JWST_SOURCES.md) give less ultraviolet light than the older fit in two samples. How much that delays reionization depends mainly on how many fainter galaxies there were. These checks leave the viewer’s original curves in place.
+
 ### The ultraviolet background
 
 Light that escapes galaxies and quasars fills the space between them. The solver follows it through the gas and gives two things that can be measured: how far an ionizing photon travels, and how often a hydrogen atom is ionized.
@@ -109,6 +111,8 @@ The replay shows gravity pulling slightly uneven matter into filaments inside a 
 
 Nothing in the box is a real galaxy or a real place. [Measured results](UniverseSim/RESULTS.md) · [Independent checks](UniverseSim/CROSSCHECK.md) · [Status of every part](STATUS.md)
 
+The [three-seed comparison](UniverseSim/FORCE_STUDY.md) points to different causes for two errors. A finer gravity grid helps the dark matter most. The way gas moves between cells matters more for gas density. [A tilted wave](UniverseSim/OBLIQUE.md) should travel at constant pressure even with sideways motion. It still develops pressure errors. This is one reason to avoid reading gas temperatures from the structure replay.
+
 ## What the Moon and Earth results mean
 
 The site is **CR1** on Connecting Ridge, 17 km from the south pole. Each heading in the [WorldSim README](WorldSim/README.md) has the method, the checks and the sources.
@@ -121,9 +125,11 @@ The site is **CR1** on Connecting Ridge, 17 km from the south pole. Each heading
 | [How cold is the ground?](WorldSim/README.md#ground-temperatures) | 54–199 K at the surface, about 111 K one metre down. | The model is 16–40 K colder than the Diviner instrument at CR1. The real ground may be warmer. | [thermal.json](WorldSim/outputs/thermal.json) |
 | [How much soil stops radiation?](WorldSim/README.md#radiation-under-regolith-cover) | 2.7 cm of piled soil brings NASA's October 1989 design storm down to the 30-day limit. 1.2 m removes only 35% of the cosmic-ray dose. | Published doses, converted to thickness. Other recent models give cosmic-ray doses 40–50% higher, and NASA's 1988 solar-storm doses are 8–23 times higher. | [radiation.json](WorldSim/outputs/radiation.json) |
 | [How hard do moonquakes shake?](WorldSim/README.md#moonquake-loads) | 0.94 of lunar gravity once in 475 years at the Apollo 17 site. | One published study that uses Earth equations. CR1 has no calculation of its own. | [seismic.json](WorldSim/outputs/seismic.json) |
-| [Where are landings and bases planned?](WorldSim/README.md#moon-map) | Near the south pole: NASA's nine Artemis landing regions, Moon Base I on the Connecting Ridge where CR1 sits, Chang'e 7 on Shackleton's rim and four Chang'e 8 candidate areas. | Plans change. NASA and China publish regions or place names, not landing points, and the Artemis III landing has moved to Artemis IV. | [moon_sites.csv](WorldSim/data/moon_sites.csv) |
+| [Where are landings and bases planned?](WorldSim/README.md#moon-map) | Near the south pole: NASA's nine Artemis landing regions, Moon Base I on the Connecting Ridge where CR1 sits, Chang'e 7 on Shackleton's rim and four Chang'e 8 candidate areas. The VIPER marker uses the centre of Mons Mouton. | Plans change. NASA and China publish regions or place names, not landing points, and the Artemis III landing has moved to Artemis IV. | [moon_sites.csv](WorldSim/data/moon_sites.csv) |
 | [How strong is gravity at CR1?](WorldSim/README.md#local-gravity) | 1.6230 m/s², with the plumb line 76 arcseconds off the direction to the Moon's centre. | Based on NASA's GRAIL model plus terrain. Level ground departs from map heights by metres over a few kilometres. | [gravity.json](WorldSim/outputs/gravity.json) |
 | [Does the Moon stretch as measured?](WorldSim/README.md#tidal-stretch-of-the-interior-models) | 7–10% less than GRAIL measures over a month, before the rock is allowed to creep. | Creep and a soft layer above the core can close the gap. The layer is inferred, not seen. | [moon_love.json](WorldSim/outputs/moon_love.json), [moon_creep.json](WorldSim/outputs/moon_creep.json) |
+
+In the [lunar tide follow-up](WorldSim/LUNAR_TIDES.md), 38 of the 39 candidate interiors meet the original approximate loss limits at both long periods. The last one lies just outside. A 1% increase in the limits would admit it. These data do not pick out a unique interior.
 
 ## Get the numbers
 

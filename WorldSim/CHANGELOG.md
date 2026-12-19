@@ -2,6 +2,9 @@
 
 ## In development
 
+- Recalculated the long-period lunar tidal losses at the periods used by Williams and Boggs. Of 39 candidates, 38 meet both approximate limits and one is borderline. [T15h and T15j](LUNAR_TIDES.md) also compare how the tide responds to changes in mantle and inner-core rigidity.
+
+- Updated twelve [map entries](data/moon_sites.csv) from NASA sources on 19 December. The Artemis IV list retains nine candidate regions. VIPER now points to the IAU centre of Mons Mouton, the destination named by NASA Science. The planned touchdown point remains unknown.
 - Added [T23 the Moon map](README.md#moon-map), outputs/Map.html: a globe that zooms from the whole Moon to the 20 m terrain at CR1, with the 9,087 IAU feature names, 41 planned or past sites with sources (data/moon_sites.csv), NASA's polar sunlight, Earth visibility and permanent shadow, and Lunar Prospector composition. Select any spot for height, slope, light and composition, or a site for its region statistics. `python -m worldsim.moonmap` builds it offline from two new evidence files; `--prepare data/nasa --fetch` rebuilds those from pinned NASA, USGS and PDS files. The Surface, Crust and Interior pages link to it, and the model step of the launcher rebuilds it. 16 new tests.
 - The GeoTIFF reader now wraps integer horizontal differences modulo 2^bits, as TIFF 6.0 requires. NASA's permanent-shadow map needs it; the height maps are floating point and were not affected. 1 new test.
 - The launcher's step 10 is faster. The soft-layer part now recomputes one stored fit per interior, the one closest to the yearly tide, instead of all 39; that part took 5 minutes on Windows. The nearside-farside part computes its angular integrals once instead of for every interior (results unchanged). On Linux step 10 now takes about 17 seconds. 1 new test.

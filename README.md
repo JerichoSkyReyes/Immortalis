@@ -16,6 +16,8 @@ The long-term goal is to connect these scales through a tested physical history.
 |---|---|
 | What does each result mean, and how do I open it? | [The guide](GUIDE.md) |
 | Which early-universe results agree with measurements? | [All comparisons, with verdicts](UniverseSim/runs/EarlyUniverse.html#comparisons) and [their data files](UniverseSim/runs/early_universe/README.md) |
+| What changes with new JWST galaxy measurements? | [Bright galaxies and uncertain faint light](UniverseSim/JWST_SOURCES.md) |
+| How well does the early-universe model reproduce an independent calculation? | [Direct HYREC-2 comparison](UniverseSim/HYREC.md) |
 | How well do two simulation engines agree? | [Three-seed comparison](UniverseSim/RESULTS.md) and [independent checks](UniverseSim/CROSSCHECK.md) |
 | Why does the 20–40 Mpc comparison fail? | [Particle count, mesh size and measurement effects](UniverseSim/REFINEMENT.md) |
 | How cold is the ground at the lunar south pole? | [Ground temperatures and the Diviner comparison](WorldSim/README.md#ground-temperatures) |
@@ -24,7 +26,7 @@ The long-term goal is to connect these scales through a tested physical history.
 | How strong is gravity at the base site, and which way is down? | [Local gravity](WorldSim/README.md#local-gravity) |
 | Do the interior models stretch like the real Moon under Earth's tide? | [Tidal stretch](WorldSim/README.md#tidal-stretch-of-the-interior-models) |
 | Does creep in the interior explain the monthly and yearly tidal lag? | [Creep and the tidal lag](WorldSim/README.md#creep-and-the-tidal-lag) |
-| Can the tidal lag stay small over years? | [The lag over years](WorldSim/README.md#the-lag-over-years-a-soft-layer-above-the-core) |
+| Can the tidal lag stay small over years? | [The soft layer](WorldSim/README.md#the-lag-over-years-a-soft-layer-above-the-core) and [the original laser-ranging limits](WorldSim/LUNAR_TIDES.md) |
 | Is the Moon's near side softer than its far side? | [Near side and far side](WorldSim/README.md#near-side-and-far-side-the-degree-3-tide) |
 | How closely does the simulated Moon follow JPL's orbit? | [Four 28-day comparisons](WorldSim/README.md#lunar-orbit-check) and [reference samples](WorldSim/evidence/orbit_de421.json) |
 | When did the universe become transparent, and how warm was the gas? | [Recombination against Planck 2018, CAMB and CLASS](UniverseSim/RECOMBINATION.md) |
@@ -34,7 +36,7 @@ The long-term goal is to connect these scales through a tested physical history.
 | How strong was the ultraviolet light between galaxies? | [Ultraviolet background of measured galaxies and quasars](UniverseSim/UV_BACKGROUND.md) |
 | How hot did reionization make the gas between galaxies? | [Gas temperature against Lyman-alpha forest measurements](UniverseSim/IGM.md) |
 | How much does the gravity grid change the result? | [Force comparison against RAMSES](UniverseSim/FORCE_STUDY.md) |
-| Does gas pressure drift without gravity? | [Controlled transport tests](UniverseSim/TRANSPORT.md) |
+| Does gas pressure drift without gravity? | [Controlled transport tests](UniverseSim/TRANSPORT.md) and [waves crossing two grid directions](UniverseSim/OBLIQUE.md) |
 | What did the Moon data constrain? | [Lunar models, fitted values and discrepancies](WorldSim/MOON_REPORT.md) |
 | What still fails? | [Research status](STATUS.md), [universe priorities](UniverseSim/ROADMAP.md) and [WorldSim questions](WorldSim/TASKS.md) |
 | Can I reproduce the checks? | [Data inventory](DATA.md), [UniverseSim commands](UniverseSim/REPRODUCE.md) and [WorldSim setup](WorldSim/README.md) |
@@ -47,7 +49,7 @@ The long-term goal is to connect these scales through a tested physical history.
 
 The complete pages end in `.html`. Files ending in `.html.in` are builder templates. [START_HERE.html](START_HERE.html) also includes the earlier [gravity](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gravity.html) and [gas](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gas.html) views. The saved UniverseSim replay covers the original runs. The new force and transport experiments have their own numerical reports.
 
-**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the nine complete viewers, the 35 report downloads and the 16 early-universe data files. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. External research references still need internet access.
+**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the nine complete viewers, the 35 report downloads and the 16 early-universe data files. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. The separate [early-universe page](UniverseSim/runs/EarlyUniverse.html) also carries its 16 downloads when opened by itself. External research references still need internet access.
 
 For a smaller ZIP of the original files, run `python tools/package_viewers.py ../Immortalis-Viewers.zip`. Check the pages and their links with `python tools/check_start.py`. The optional [browser tests](tools/check_navigation.py) use Playwright with Chrome or `--webkit`. Pass `--standalone ../Immortalis-Offline.html` to include offline navigation and download checks.
 

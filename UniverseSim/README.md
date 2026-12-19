@@ -13,7 +13,9 @@ The two components are collisionless cold particles and an adiabatic ideal gas. 
 | [Measured results](RESULTS.md) | Scale limits, seed dependence, time control, pressure sensitivity and the finer reference |
 | [Gravity and gas refinement](REFINEMENT.md) | Separate particle sampling, mesh spacing and density measurements |
 | [Force resolution](FORCE_STUDY.md) | A doubled Poisson grid, gas self-gravity and comparison against RAMSES |
-| [Gas transport](TRANSPORT.md) | Smooth shear waves with prescribed forcing and with gravity disabled |
+| [Gas transport](TRANSPORT.md) | Smooth shear waves and [angled waves crossing two grid directions](OBLIQUE.md) |
+| [Direct HYREC-2](HYREC.md) | Two RECFAST fits against a separate multilevel recombination code |
+| [JWST galaxy samples](JWST_SOURCES.md) | How assumptions about unseen galaxies affect reionization |
 | [Recombination](RECOMBINATION.md) | Hydrogen and helium recombination, last scattering, the acoustic scale and the starting gas temperature, against Planck 2018, CAMB and CLASS |
 | [Nucleosynthesis](BBN.md) | Primordial helium, deuterium, helium-3 and lithium-7 from the baryon density and neutron lifetime, against measured abundances, PRIMAT, PArthENoPE and PRyMordial |
 | [Reionization](REIONIZATION.md) | The ionization history after recombination and the CMB optical depth, against Planck 2018, CAMB, CLASS and measured neutral fractions at z ≈ 6–7.5 |

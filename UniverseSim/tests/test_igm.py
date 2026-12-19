@@ -183,6 +183,33 @@ class TestDensitySlope(unittest.TestCase):
         self.assertTrue(1.35 < rows[0]["gamma"] < 1.62)
 
 
+class TestPairedParcels(unittest.TestCase):
+    def test_shared_grid_and_independent_states(self):
+        mean = gas()
+        t = mean.T(3.)
+        high, low = mean.symmetric_pair(.001)
+        self.assertEqual(high._step_lo, low._step_lo)
+        self.assertEqual(high.n_rejected, low.n_rejected)
+        self.assertIsNot(high._steps, low._steps)
+        self.assertIsNot(high._tau_cache, low._tau_cache)
+        self.assertGreater(high.T(3.), low.T(3.))
+        self.assertEqual(mean.T(3.), t)
+        self.assertEqual(mean.delta0, 0.)
+
+    def test_reject_invalid_contrast(self):
+        for x in (0., -.1, .5, float("nan")):
+            with self.assertRaises(ValueError):
+                gas().symmetric_pair(x)
+
+    def test_saved_slope_vs_independent_integrator(self):
+        d = evidence()
+        rows = d["numerics"]["slope"]["rows"]
+        self.assertEqual(len(rows), 18)
+        for model, reference in zip(d["thermal_state"], rows, strict=True):
+            self.assertEqual(model["z"], reference["z"])
+            self.assertLess(abs(model["gamma"] - reference["gamma_radau"]), 1e-6)
+
+
 class TestStoredEvidence(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

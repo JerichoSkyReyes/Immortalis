@@ -12,7 +12,7 @@ Use a separate Python environment. The recorded Windows run used 64-bit CPython 
 
 The [numerical verifier](validation/verify_release.py) checks the HTML digest, the compact RAMSES allocation control, CLASS transfers, the pilot, spectral and volume comparisons, plane collapse, entropy controls and cold-volume sensitivity. It recomputes decisions from reduced measurements. It also recomputes the [recombination solution](RECOMBINATION.md), the [nucleosynthesis solution](BBN.md), the [reionization history](REIONIZATION.md), the [gas temperature after reionization](IGM.md), [reionization by measured galaxies and quasars](IONIZING_SOURCES.md) and [the ultraviolet background](UV_BACKGROUND.md) with the standard library and checks them against the stored records, Planck 2018 and PRIMAT. It does not integrate the large three-dimensional trajectories again.
 
-The [test log of 18 December](TESTS_EARLY.txt) records 375 passing tests on Windows with native kernels enabled. The [force and transport test log](TESTS_FORCE.txt) records the 242 tests before the early-universe solvers. The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [original Windows run](TESTS_85.txt) passed 219 tests with the native library available. The [follow-up log](TESTS_REFINEMENT.txt) records a full 226-test run and an eight-test rerun with one new cell-average check, covering 227 distinct tests. The two optional native tests skip without that library.
+The [test log of 19 December](TESTS_RESEARCH.txt) records 401 passing tests with the native library and the offline replay. The [test log of 18 December](TESTS_EARLY.txt) records 375 passing tests on Windows with native kernels enabled. The [force and transport test log](TESTS_FORCE.txt) records the 242 tests before the early-universe solvers. The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [original Windows run](TESTS_85.txt) passed 219 tests with the native library available. The [follow-up log](TESTS_REFINEMENT.txt) records a full 226-test run and an eight-test rerun with one new cell-average check, covering 227 distinct tests. The two optional native tests skip without that library.
 
 To repeat the comparison with the stored pmwd fields, use the following command in a working copy. It rewrites the summary in [runs/lpt_check.json](runs/lpt_check.json).
 
@@ -63,9 +63,13 @@ Run the sections in order and stop on an unexpected error. The reducer records t
     python -m validation.igm_check
     python -m validation.ionizing_sources_check
     python -m validation.uv_background_check
+    python -m validation.jwst_sources
+    python -m validation.hyrec_check
     python -m validation.early_view
     python -m validation.parity $lib --reference
     python -m validation.spectral --native $lib
+
+The [JWST scenarios](JWST_SOURCES.md) use the stored fiducial source solution. The [HYREC-2 check](HYREC.md) replays the pinned samples. To regenerate those samples, follow the build instructions there. The IGM and UV background commands integrate independent SciPy Radau references for the gas slopes.
 
 The last of the early-universe commands, `validation.early_view`, rebuilds [the viewer](runs/EarlyUniverse.html) and [its data files](runs/early_universe/README.md) from the records above and the solvers. It takes about a minute. `--check` recomputes and compares without writing.
 
@@ -119,6 +123,10 @@ The [force study](FORCE_STUDY.md) reuses the dense particle runs above. The new 
     python -m validation.volume @common --seed 42 --label retain42 --force-factor 2 --retain-gas-self
     python -m validation.volume @common --seed 42 --label mcdense42 --limiter mc
     python -m validation.volume @common --seed 42 --label mcforce42 --limiter mc --force-factor 2
+    foreach ($s in 43,44) {
+        python -m validation.volume @common --seed $s --label "retain$s" --force-factor 2 --retain-gas-self
+        python -m validation.volume @common --seed $s --label "mcdense$s" --limiter mc
+    }
     foreach ($s in 42,43,44) {
         python -m validation.volume @common --seed $s --label "mcretain$s" --limiter mc --force-factor 2 --retain-gas-self
     }
@@ -128,9 +136,10 @@ The particle projection requires both RAMSES outputs 00003 and 00005 from **all 
     python -m validation.force_study --project $cases
     python -m validation.force_study
     python -m validation.transport_isolation
-    python -m unittest tests.test_force_mesh tests.test_transport_isolation
+    python -m validation.oblique
+    python -m unittest tests.test_force_mesh tests.test_force_factorial tests.test_transport_isolation tests.test_oblique
 
-The first analysis recomputes the force comparisons from the compact spectra. The [transport study](TRANSPORT.md) integrates 64 controlled variations of a smooth flow. The two analysis commands rewrite their reports. To compare against the saved reports without rewriting them, run `python -m validation.verify_release`.
+The first analysis recomputes the force comparisons from the compact spectra. The [transport study](TRANSPORT.md) integrates 64 controlled variations of a smooth flow. The [oblique experiment](OBLIQUE.md) adds 36 runs varying shear, orientation, limiter, spacing and time step. These commands rewrite the corresponding reports. To compare against the saved reports without rewriting them, run `python -m validation.verify_release`.
 
 ## Check second-order growth
 
