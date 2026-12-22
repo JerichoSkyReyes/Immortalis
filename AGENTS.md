@@ -91,7 +91,7 @@ Read order for each part:
     python start.py --quick --no-download --no-open
     python start.py
 
-The tests finish in under a minute. Without the NASA cache 17 of them skip. The second command rebuilds the summary page offline. The third is the full launcher. It downloads NASA maps and JPL kernels into `WorldSim/data/nasa` (ignored by Git) and takes about 6 minutes on Linux and 12 on the PC. The launcher rewrites outputs, so afterwards run `python tools/update_state.py` and read `git diff` for changes that are only floating-point noise before committing.
+The tests finish in under a minute. Without the NASA cache 20 of them skip. The second command rebuilds the summary page offline. The third is the full launcher. It downloads NASA maps and JPL kernels into `WorldSim/data/nasa` (ignored by Git) and takes about 6 minutes on Linux and 12 on the PC. The launcher rewrites outputs, so afterwards run `python tools/update_state.py` and read `git diff` for changes that are only floating-point noise before committing.
 
 **UniverseSim.** The recorded runs used CPython 3.15 on Windows. The offline checks also work on Linux. From `UniverseSim/`:
 
