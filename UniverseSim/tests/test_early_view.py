@@ -66,6 +66,12 @@ class TestStoredFiles(unittest.TestCase):
         self.assertIn(("Hydrogen ionization rate", src, "Becker & Bolton 2013"), failed)
         self.assertIn(("Temperature", "Published background", "Walther et al. 2019"), failed)
         self.assertIn(("Neutral hydrogen, set A", "Planck's smooth curve", "Quasar and galaxy spectra"), failed)
+        self.assertIn(("Helium ionization rate", src, "Worseck et al. 2019"), failed)
+        both = "Galaxies and quasars, fitted to both forests"
+        self.assertIn(("Temperature", both, "Walther et al. 2019"), failed)
+        rows = {(r["quantity"], r["model"]): r["verdict"] for r in ev.rows_of(self.data["tables"]["comparisons"])}
+        self.assertNotEqual(rows["Helium still singly ionized, z = 3.16", both], "agrees")
+        self.assertNotEqual(rows["Share of light leaving galaxies, z = 3", both], "agrees")
 
     def test_fitted_models_are_not_scored_on_their_own_data(self):
         rows = ev.rows_of(self.data["tables"]["comparisons"])
@@ -75,10 +81,56 @@ class TestStoredFiles(unittest.TestCase):
                      ("Ionizing photons", "Becker et al. 2021"), ("Neutral hydrogen, set A", "Quasar and galaxy spectra")):
             self.assertNotIn(pair, fitted)
         self.assertNotIn("Recombination", {r["model"] for r in rows})
+        both = {(r["quantity"], r["against"]) for r in rows if r["model"] == "Galaxies and quasars, fitted to both forests"}
+        self.assertTrue(both)
+        for pair in (("Optical depth", ev.PLANCK), ("Neutral hydrogen, set A", "Quasar and galaxy spectra"),
+                     ("Hydrogen ionization rate", "Becker & Bolton 2013"), ("Hydrogen ionization rate", "Gaikwad et al. 2023"),
+                     ("Helium ionization rate", "Worseck et al. 2019"), ("Mean free path", "Becker et al. 2021"),
+                     ("Ionizing photons", "Becker & Bolton 2013"), ("Ionizing photons", "Gaikwad et al. 2023")):
+            self.assertNotIn(pair, both)
+
+    def test_helium_rates_scored_as_in_the_fit(self):
+        """The page's chi-squared of the He II rates is the one the checks store."""
+        rec = ev.read_records(RUNS)
+        best, start = rec["quasar_light"]["models"][ev.BEST], rec["helium_fit"]["published_sources"]
+        fitted, assumed = "Galaxies and quasars, fitted to both forests", "Galaxies and quasars"
+        want = {(assumed, "Worseck et al. 2019"): start["helium"]["worseck2019"], (assumed, "Makan et al. 2022"): start["helium"]["makan2022"],
+                (fitted, "Makan et al. 2022"): best["helium"]["makan2022"], (fitted, "Gaikwad et al. 2025"): best["gaikwad2025"]["Gamma_HeII"]}
+        rows = {(r["model"], r["against"]): r for r in ev.rows_of(self.data["tables"]["comparisons"]) if r["quantity"] == "Helium ionization rate"}
+        self.assertEqual(set(rows), set(want) | {(assumed, "Gaikwad et al. 2025")})
+        for k, v in want.items():
+            self.assertTrue(math.isclose(rows[k]["chi2"], v["chi2_rates"], rel_tol=1e-5), k)
+            self.assertEqual(rows[k]["points"], v["n_rates"])
+
+    def test_assumed_sources_are_the_ones_of_the_helium_fit(self):
+        """The helium comparisons of the assumed sources come from another record than their curve."""
+        rec = ev.read_records(RUNS)
+        a, b = rec["uv_background"]["fiducial"]["table"], rec["helium_fit"]["published_sources"]["uv_background"]["table"]
+        for x, y in zip(a, b, strict=True):
+            for k in ("z", "Gamma_HI", "Gamma_HeII"):
+                self.assertTrue(math.isclose(x[k], y[k], rel_tol=1e-6), (x["z"], k))
+
+    def test_text_about_the_fit(self):
+        """Statements in the page's text that are words, not filled-in numbers."""
+        rows = ev.rows_of(self.data["tables"]["comparisons"])
+        got = {}
+        for r in rows:
+            if r["quantity"] == "Temperature":
+                got.setdefault(r["model"], []).append(r["verdict"])
+        count = lambda model: tuple(got[model].count(v) for v in ("agrees", "strained"))
+        self.assertEqual(count("Published background")[0], 2)
+        self.assertEqual(count("Galaxies and quasars")[0], 1)
+        self.assertEqual(count("Galaxies and quasars, fitted to both forests"), (2, 1))
+        rec = ev.read_records(RUNS)
+        pahl = rec["source_fit"]["independent"]["pahl2021"]
+        self.assertEqual((pahl["z"], pahl["escape_fraction"], pahl["sigma"]), (3.0, 0.06, 0.01))
+        light = next(r for r in rec["quasar_light"]["emissivity_912"] if r["z"] == 3.0)
+        self.assertAlmostEqual(light["shen2020"] / light["kulkarni2019_m18"], 1 / 3, delta=0.04)   # "a third as much"
 
     def test_small_changes_are_caught(self):
         """A one percent error in any numeric column fails the comparison, however small the numbers."""
-        for name in ("uv_background", "uv_background_measured", "nucleosynthesis", "light_elements", "gas_temperature"):
+        for name in ("uv_background", "uv_background_measured", "nucleosynthesis", "light_elements", "gas_temperature",
+                     "forest_fit", "helium_rate_measured"):
             good = self.data["tables"][name]
             for key, col in good["values"].items():
                 i = max((i for i, v in enumerate(col) if isinstance(v, float)), key=lambda i: abs(col[i]), default=None)
@@ -100,14 +152,17 @@ class TestStoredFiles(unittest.TestCase):
             return rec
         for path in (("igm", "default_solution", "summary", "T_peak_helium", "T"), ("igm", "planck2018", "tau"),
                      ("ionizing_sources", "fiducial", "summary", "tau"),
-                     ("recombination", "class", "HyRec", "ours_minus_class", "z_star")):
+                     ("recombination", "class", "HyRec", "ours_minus_class", "z_star"),
+                     ("quasar_light", "fit", "chi2_total")):
             rec = changed(*path)
             new = ev.record_numbers(rec, ev.comparisons(rec))
             self.assertTrue(any(not math.isclose(new[k], self.data["numbers"][k], rel_tol=1e-4) for k in new), path)
         for path in (("uv_background", "fiducial", "table", 6, "Gamma_HeII"), ("igm", "default_solution", "table", 7, "T"),
                      ("bbn", "default_solution", "summary", "D_H"),
                      ("igm", "thermal_state", 0, "gamma"),
-                     ("uv_background", "fiducial", "gas", "thermal_state", 0, "gamma")):
+                     ("uv_background", "fiducial", "gas", "thermal_state", 0, "gamma"),
+                     ("quasar_light", "models", ev.BEST, "uv_background", "table", 6, "Gamma_HeII"),
+                     ("quasar_light", "models", ev.BEST, "gas_with_fog", "thermal_state", 0, "T0")):
             with self.assertRaises(ValueError, msg=str(path)):
                 ev.through_records(self.data["tables"], changed(*path))
 

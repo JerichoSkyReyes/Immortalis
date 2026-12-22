@@ -105,6 +105,24 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `gamma_hi_published` | 1/s | Puchwein et al. 2019, Table D1; blank above z = 15.1 |
 | `gamma_heii_published` | 1/s | Puchwein et al. 2019, Table D1; blank above z = 15.1 |
 
+## [forest_fit.csv](forest_fit.csv)
+
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 38 measurements of hydrogen, helium, the optical depth and quasars. The last neutral gas sits in clumps. Report: [QUASAR_LIGHT.md](../../QUASAR_LIGHT.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `age_gyr` | Gyr | Age of the universe in billions of years |
+| `gamma_hi` | 1/s | Photoionizations per second per neutral hydrogen atom |
+| `gamma_heii` | 1/s | Photoionizations per second per singly ionized helium ion |
+| `free_path_912_mpc` | proper Mpc | Mean free path of photons that just ionize hydrogen (912 A) |
+| `free_path_228_mpc` | proper Mpc | Mean free path of photons that just ionize He II (228 A) |
+| `galaxies` | 1e51 photons/s/Mpc^3 | Ionizing photons that leave galaxies |
+| `quasars` | 1e51 photons/s/Mpc^3 | Ionizing photons that leave quasars |
+| `escape_fraction_galaxies` | fraction | Fitted share of galaxies' ionizing light that escapes |
+| `neutral` | fraction | Volume not yet ionized |
+| `helium_doubly_ionized` | fraction | Volume in which helium has lost both electrons |
+
 ## [gas_temperature.csv](gas_temperature.csv)
 
 **Gas temperature after reionization**, 281 rows. Temperature of gas at the average density, and the slope gamma of temperature against density (T = T0 times density to the power gamma - 1). Report: [IGM.md](../../IGM.md).
@@ -117,11 +135,13 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `gamma_published_uv` |  | Slope with that background |
 | `t0_sources_uv_K` | K | Temperature with the background computed from measured sources |
 | `gamma_sources_uv` |  | Slope with that background |
+| `t0_forest_fit_uv_K` | K | Temperature with the background of the sources fitted to both forests |
+| `gamma_forest_fit_uv` |  | Slope with that background |
 | `light_temperature_K` | K | Temperature of the cosmic microwave background |
 
 ## [comparisons.csv](comparisons.csv)
 
-**Comparisons with measurements**, 57 rows. The calculations drawn on the page against every measurement they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
+**Comparisons with measurements**, 79 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -206,6 +226,22 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `gamma_hi` | 1/s | Photoionizations per second per hydrogen atom |
 | `error_up` | same | One sigma upward |
 | `error_down` | same | One sigma downward |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
+## [helium_rate_measured.csv](helium_rate_measured.csv)
+
+**Measured helium photoionization rates**, 23 rows. From the helium Lyman-alpha forest. The errors are statistical. Worseck et al. 2019 put the error from the unknown gas temperature at +0.1 and -0.2 in the logarithm. Report: [HELIUM_FIT.md](../../HELIUM_FIT.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift, middle of the bin |
+| `z_low` |  | Start of the bin |
+| `z_high` |  | End of the bin |
+| `gamma_heii` | 1/s | Photoionizations per second per singly ionized helium ion |
+| `error_up` | 1/s | One sigma upward; blank for limits |
+| `error_down` | 1/s | One sigma downward; blank for limits |
+| `upper_limit` |  | True for an upper limit |
 | `paper` |  | Short name |
 | `source` |  | Reference |
 

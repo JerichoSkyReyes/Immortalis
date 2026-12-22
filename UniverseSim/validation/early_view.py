@@ -1,7 +1,8 @@
 """Build the early-universe data files and the EarlyUniverse.html viewer.
 
-The six early-universe checks store their evidence at 17 to 58 redshifts each.
-This script runs the same solvers on fine grids and writes
+The six early-universe checks and the fits to the Lyman-alpha forests store
+their evidence at 17 to 58 redshifts each. This script runs the same solvers on
+fine grids and writes
 
   runs/early_universe/data.json   every curve, measurement and comparison
   runs/early_universe/*.csv       the same tables, one per file
@@ -16,7 +17,7 @@ reports quote the same numbers. Values are rounded to six significant digits.
     python -m validation.early_view --check    # recompute and compare, write nothing
     python -m validation.early_view --page     # rebuild files and page from data.json
 
-Rerun it after any of the six solvers or check records changes. Needs numpy
+Rerun it after any of the six solvers or the check records changes. Needs numpy
 (imported by the check modules); the solvers use the standard library only.
 """
 import argparse
@@ -45,7 +46,9 @@ TEMPLATE = Path(__file__).with_name("early_view.html.in")
 PAGE = "EarlyUniverse.html"
 FOLDER = "early_universe"
 REPORTS = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/"
-RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background")
+RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background",
+           "source_fit", "helium_fit", "quasar_light")
+BEST = "measured quasars"                             # the fit drawn, in quasar_light_check.json
 
 KELVIN_PER_MEV = 1.602176634e-13 / 1.380649e-23       # exact, SI 2019
 YEAR_S = 365.25 * 86400.0
@@ -150,6 +153,16 @@ class Models:
         self.sources, self.joint = (SourceReionization(x, **kw) for x in (base, joint))
         self.uv, self.uv_joint = (from_sources(r.src, reionization=r, **kw)
                                   for r in (self.sources, self.joint))
+        # both forests fitted, with the measured properties of quasars
+        from .quasar_light_check import NAMES, sources
+        x = rec["quasar_light"]["fit"]["x"]
+        self.forest = SourceReionization(sources(base, [x[k] for k in NAMES]), **kw)
+        self.uv_forest = from_sources(
+            self.forest.src, reionization=self.forest, island_radius_cmpc=10.0 ** x["log10_island_radius"],
+            helium_island_radius_cmpc=10.0 ** x["log10_helium_island_radius"], **kw)
+        # For the gas temperature, as in the check: rates averaged over all space,
+        # so that the parcel is ionized when most of the volume is.
+        self.uv_forest_fog = from_sources(self.forest.src, reionization=self.forest, **kw)
 
     @lru_cache(maxsize=None)
     def age(self, z):
@@ -294,11 +307,36 @@ def ultraviolet(m, zs):
         rows, "UV_BACKGROUND.md")
 
 
-def temperature(m, zs, a, b):
+def forest_fit(m, zs):
+    src = m.forest.src
     rows = []
-    for z, ra, rb in zip(zs, a["rows"], b["rows"]):
+    for z in zs:
+        r, path = m.uv_forest.rates(z), m.uv_forest.mean_free_path(z)
+        rows.append([z, m.age(z) / (1e9 * YEAR_S), r["Gamma_HI"], r["Gamma_HeII"], path["912"], path["228"],
+                     src.n_dot_galaxies(z) / 1e51, src.n_dot_quasars(z) / 1e51, src.escape(z),
+                     m.forest.x_HI(z), m.forest.Q_HeIII(z)])
+    unit = "1e51 photons/s/Mpc^3"
+    return table(
+        "Galaxies and quasars fitted to both forests",
+        "The measured galaxies and quasars with less of their light escaping, fitted to 38 measurements of "
+        "hydrogen, helium, the optical depth and quasars. The last neutral gas sits in clumps.",
+        [("z", "", "Redshift"), ("age_gyr", "Gyr", "Age of the universe in billions of years"),
+         ("gamma_hi", "1/s", "Photoionizations per second per neutral hydrogen atom"),
+         ("gamma_heii", "1/s", "Photoionizations per second per singly ionized helium ion"),
+         ("free_path_912_mpc", "proper Mpc", "Mean free path of photons that just ionize hydrogen (912 A)"),
+         ("free_path_228_mpc", "proper Mpc", "Mean free path of photons that just ionize He II (228 A)"),
+         ("galaxies", unit, "Ionizing photons that leave galaxies"), ("quasars", unit, "Ionizing photons that leave quasars"),
+         ("escape_fraction_galaxies", "fraction", "Fitted share of galaxies' ionizing light that escapes"),
+         ("neutral", "fraction", "Volume not yet ionized"),
+         ("helium_doubly_ionized", "fraction", "Volume in which helium has lost both electrons")],
+        rows, "QUASAR_LIGHT.md")
+
+
+def temperature(m, zs, a, b, c):
+    rows = []
+    for z, ra, rb, rc in zip(zs, a["rows"], b["rows"], c["rows"]):
         rows.append([z, m.age(z) / (1e9 * YEAR_S), ra["T0"], ra["gamma"], rb["T0"], rb["gamma"],
-                     m.p.T_cmb_K * (1.0 + z)])
+                     rc["T0"], rc["gamma"], m.p.T_cmb_K * (1.0 + z)])
     return table(
         "Gas temperature after reionization",
         "Temperature of gas at the average density, and the slope gamma of temperature against density "
@@ -308,6 +346,8 @@ def temperature(m, zs, a, b):
          ("gamma_published_uv", "", "Slope with that background"),
          ("t0_sources_uv_K", "K", "Temperature with the background computed from measured sources"),
          ("gamma_sources_uv", "", "Slope with that background"),
+         ("t0_forest_fit_uv_K", "K", "Temperature with the background of the sources fitted to both forests"),
+         ("gamma_forest_fit_uv", "", "Slope with that background"),
          ("light_temperature_K", "K", "Temperature of the cosmic microwave background")], rows, "IGM.md")
 
 
@@ -425,6 +465,21 @@ def measurements(rec):
     ga = table("Measured photoionization rates", "From the Lyman-alpha forest.",
                [("z", "", "Redshift"), ("gamma_hi", "1/s", "Photoionizations per second per hydrogen atom")] + err,
                ga, "UV_BACKGROUND.md")
+    he = []
+    for name, (d, source) in helium_rates(rec).items():
+        for z0, z1, v, up, down in d["rates"]:
+            he.append([0.5 * (z0 + z1), z0, z1, v * 1e-15, up * 1e-15, down * 1e-15, False, short(source), source])
+        for z0, z1, v in d["limits"]:
+            he.append([0.5 * (z0 + z1), z0, z1, v * 1e-15, None, None, True, short(source), source])
+    he = table("Measured helium photoionization rates",
+               "From the helium Lyman-alpha forest. The errors are statistical. Worseck et al. 2019 put the error "
+               "from the unknown gas temperature at +0.1 and -0.2 in the logarithm.",
+               [("z", "", "Redshift, middle of the bin"), ("z_low", "", "Start of the bin"), ("z_high", "", "End of the bin"),
+                ("gamma_heii", "1/s", "Photoionizations per second per singly ionized helium ion"),
+                ("error_up", "1/s", "One sigma upward; blank for limits"),
+                ("error_down", "1/s", "One sigma downward; blank for limits"),
+                ("upper_limit", "", "True for an upper limit"), ("paper", "", "Short name"), ("source", "", "Reference")],
+               he, "HELIUM_FIT.md")
     fp = table("Measured mean free paths", "Scaled to this project's expansion rate.",
                [("z", "", "Redshift"), ("free_path_912_mpc", "proper Mpc", "Mean free path at 912 A")] + err,
                fp, "UV_BACKGROUND.md")
@@ -440,7 +495,30 @@ def measurements(rec):
                 ("paper", "", "Short name"), ("method", "", "How it was measured"), ("source", "", "Reference")],
                te, "IGM.md")
     return dict(light_elements=light, planck_scales=scales, neutral_fraction_measured=neutral, ionizing_photons_measured=ph,
-                uv_background_measured=ga, free_path_measured=fp, gas_temperature_measured=te)
+                uv_background_measured=ga, helium_rate_measured=he, free_path_measured=fp, gas_temperature_measured=te)
+
+
+def helium_rates(rec):
+    """Each set of measured He II rates [1e-15/s], with its reference."""
+    old, new = rec["helium_fit"]["helium_data"], rec["quasar_light"]["data"]
+    return dict(
+        worseck2019=(old["worseck2019"], "Worseck, Davies, Hennawi & Prochaska 2019, doi:10.3847/1538-4357/ab0fa1, "
+                                         "arXiv:1808.05247, Table 6"),
+        makan2022=(old["makan2022"], "Makan, Worseck, Davies et al. 2022, doi:10.3847/1538-4357/ac524a, "
+                                     "arXiv:2112.07691, Table 3"),
+        gaikwad2025=(new["gaikwad2025"], "Gaikwad, Davies & Haehnelt 2025, doi:10.1088/1475-7516/2025/09/057, "
+                                         "arXiv:2503.04893, Table 2"))
+
+
+def rate_pulls(models, rates, systematic):
+    """Pulls of log10 of the rates, with the errors helium_fit_check uses."""
+    out = []
+    for model, (_, _, v, up, down) in zip(models, rates, strict=True):
+        d = math.log10(model / v)
+        s = (math.hypot(math.log10(1.0 + up / v), systematic[0]) if d > 0
+             else math.hypot(math.log10(1.0 - down / v), systematic[1]))
+        out.append(d / s)
+    return out
 
 
 PLANCK = "Planck 2018 VI, Table 2"
@@ -455,13 +533,16 @@ def times(ratio):
 
 
 def comparisons(rec):
-    """The calculations the page draws against every measurement they were not fitted to.
+    """The page's calculations against the measurements on it that they were not fitted to.
 
     Left out because they would agree by construction or count one measurement
     twice: the five scales of the microwave background, which are computed at
     Planck's own fitted parameters (planck_scales holds them), the baryon
-    density from deuterium, and the optical depths fitted to the neutral
-    fractions."""
+    density from deuterium, the optical depths fitted to the neutral
+    fractions, and for the sources fitted to the forests the photon numbers
+    that Becker & Bolton 2013 and Gaikwad et al. 2023 derive from the rates in
+    the fit, and the free path of Becker et al. 2021, one of whose two points
+    was fitted."""
     rows = []
 
     def add(topic, what, model, against, report, *, pull=None, chi2=None, n=1, limit=None, detail=""):
@@ -472,6 +553,16 @@ def comparisons(rec):
             return
         p = math.erfc(abs(pull) / math.sqrt(2)) if chi2 is None else chi2_tail(chi2, n)
         rows.append([topic, what, model, against, pull, chi2, n, sigma_of(p), verdict(p), detail, report])
+
+    def helium_row(model, bins, name, report):
+        """bins: the stored comparison of this calculation at the same redshifts."""
+        data, source = helium_rates(rec)[name]
+        at = {(r["z_low"], r["z_high"]): r["model"] for r in bins}
+        models = [at[r[0], r[1]] for r in data["rates"]]
+        pulls = rate_pulls(models, data["rates"], data.get("systematic", (0.1, 0.2)))
+        ratio = sum(math.log10(m / r[2]) for m, r in zip(models, data["rates"])) / len(models)
+        add(uvb, "Helium ionization rate", model, short(source), report, chi2=sum(v * v for v in pulls),
+            n=len(pulls), detail=times(10 ** ratio))
 
     first, reio, phot, uvb, gast = TOPICS
     d = rec["bbn"]["data"]
@@ -488,6 +579,8 @@ def comparisons(rec):
     uv, uv_fit = (rec["uv_background"][k] for k in ("fiducial", "fit_evolving_joint"))
     pub, src, smooth = "Published background", "Galaxies and quasars", "Planck's smooth curve"
     fit = "Galaxies and quasars, escape fitted"
+    both = "Galaxies and quasars, fitted to both forests"
+    best, start = rec["quasar_light"]["models"][BEST], rec["helium_fit"]["published_sources"]
     for s in ("A", "B"):
         what = f"Neutral hydrogen, set {s}"
         v = ig["neutral_fraction"]["chi2"][s]
@@ -498,6 +591,16 @@ def comparisons(rec):
         add(reio, what, src, "Quasar and galaxy spectra", "IONIZING_SOURCES.md", chi2=v["model"], n=v["n"])
     v = so_fit["neutral_fraction"]["chi2"]["B"]          # set A was fitted
     add(reio, "Neutral hydrogen, set B", fit, "Quasar and galaxy spectra", "IONIZING_SOURCES.md", chi2=v["model"], n=v["n"])
+    v = best["reionization"]["neutral_fraction"]["chi2"]["B"]          # so was this one
+    add(reio, "Neutral hydrogen, set B", both, "Quasar and galaxy spectra", "QUASAR_LIGHT.md", chi2=v["model"], n=v["n"])
+    he = best["gaikwad2025"]["HeII_volume"]
+    source = short(helium_rates(rec)["gaikwad2025"][1])
+    if start["reionization"]["summary"]["z_HeIII_full"] < he["z"]:
+        raise ValueError("The assumed sources leave singly ionized helium; compare its share")
+    for model, left, rep in ((src, 0.0, "SOURCE_FIT.md"), (both, he["model"], "QUASAR_LIGHT.md")):
+        add(reio, f"Helium still singly ionized, z = {he['z']}", model, source, rep,
+            pull=(left - he["value"]) / (he["plus"] if left > he["value"] else he["minus"]),
+            detail=f"{100 * left:.0f}% where {100 * he['value']:.0f}% is measured")
     add(reio, "Optical depth", pub, PLANCK, "IGM.md", pull=ig["planck2018"]["pull"])
     add(reio, "Optical depth", src, PLANCK, "IONIZING_SOURCES.md", pull=so["summary"]["planck_pull"])
     for s in so["emissivity"].values():
@@ -507,22 +610,41 @@ def comparisons(rec):
         if name not in so_fit["fit"]["fitted_to"]:
             add(phot, "Ionizing photons", fit, short(s["source"]), "IONIZING_SOURCES.md", chi2=s["chi2"], n=s["n"],
                 detail=times(10 ** s["mean_log_ratio"]))
+    s = best["emissivity"]["Becker2021"]
+    add(phot, "Ionizing photons", both, short(so["emissivity"]["Becker2021"]["source"]), "QUASAR_LIGHT.md",
+        chi2=s["chi2"], n=s["n"])
+    pahl = rec["source_fit"]["independent"]["pahl2021"]
+    left = rec["quasar_light"]["fit"]["escape_fraction_at"][f"{pahl['z']:g}"]
+    add(phot, f"Share of light leaving galaxies, z = {pahl['z']:g}", both, "Pahl et al. 2021", "QUASAR_LIGHT.md",
+        pull=(left - pahl["escape_fraction"]) / pahl["sigma"],
+        detail=f"{100 * left:.1f}% where {100 * pahl['escape_fraction']:.0f}% is measured in bright galaxies")
     for key, what in (("Gamma_HI", "Hydrogen ionization rate"), ("mean_free_path", "Mean free path")):
         for model, run in ((src, uv), (fit, uv_fit)):
             for s in run["data"][key].values():
                 add(uvb, what, model, short(s["source"]), "UV_BACKGROUND.md", chi2=s["chi2"], n=s["n"],
                     detail=times(10 ** s["mean_log10_ratio"]))
+    for name in ("Worseck2014", "Gaikwad2023"):
+        s = best["uv_background"]["data"]["mean_free_path"][name]
+        add(uvb, "Mean free path", both, short(s["source"]), "QUASAR_LIGHT.md", chi2=s["chi2"], n=s["n"],
+            detail=times(10 ** s["mean_log10_ratio"]))
+    stored = [r for t in start["helium"].values() for r in t["rows"]]
+    for name in ("worseck2019", "makan2022", "gaikwad2025"):
+        helium_row(src, stored, name, "HELIUM_FIT.md")
+    helium_row(both, best["helium"]["makan2022"]["rows"], "makan2022", "QUASAR_LIGHT.md")
+    helium_row(both, best["gaikwad2025"]["Gamma_HeII"]["rows"], "gaikwad2025", "QUASAR_LIGHT.md")
     for model, data, rep in ((pub, ig["temperature_data"], "IGM.md"),
                              (src, uv["gas"]["temperature_data"], "UV_BACKGROUND.md"),
-                             (fit, uv_fit["gas"]["temperature_data"], "UV_BACKGROUND.md")):
-        for s in data.values():
-            add(gast, "Temperature", model, short(s["source"]), rep, chi2=s["chi2_T0"], n=s["n"],
-                detail=times(s["mean_ratio_T0"]))
-        for s in data.values():
-            add(gast, "Slope with density", model, short(s["source"]), rep, chi2=s["chi2_gamma"], n=s["n"])
+                             (fit, uv_fit["gas"]["temperature_data"], "UV_BACKGROUND.md"),
+                             (both, best["gas_with_fog"]["temperature_data"], "QUASAR_LIGHT.md")):
+        for k, s in data.items():
+            add(gast, "Temperature", model, short(ig["temperature_data"][k]["source"]), rep, chi2=s["chi2_T0"],
+                n=s["n"], detail=times(s["mean_ratio_T0"]))
+        for k, s in data.items():
+            add(gast, "Slope with density", model, short(ig["temperature_data"][k]["source"]), rep,
+                chi2=s["chi2_gamma"], n=s["n"])
     return table(
         "Comparisons with measurements",
-        "The calculations drawn on the page against every measurement they were not fitted to, on one scale. A "
+        "The page's calculations against the measurements on it that they were not fitted to, on one scale. A "
         "chi-squared over n points becomes the number of sigma with the same probability, treating the points as "
         "independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The "
         "scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters.",
@@ -553,6 +675,12 @@ def record_numbers(rec, compared):
     photon = [10 ** (r["model_log"] - r["log"])
               for r in rec["ionizing_sources"]["fiducial"]["emissivity"]["BeckerBolton2013"]["rows"]]
     before = [math.log(q) for z, q in late.items() if z < 6]
+    ql = rec["quasar_light"]
+    best, bf = ql["models"][BEST], ql["fit"]
+    share = ql["profiles"]["log10_quasar_scale"]["interval_68"]
+    fewer = next(c for c in ql["counts_and_escape"]
+                 if c["counts"] == "shen2020" and c["escape_fraction_quasars"] == 1.0)
+    he = best["gaikwad2025"]["HeII_volume"]
     num = dict(
         tau_planck=planck["tau"], tau_planck_error=planck["tau_sigma"],
         helium_percent=100 * d["Y_p_bbn"]["ours"], helium_sigma=abs(d["Y_p_bbn"]["pull"]),
@@ -577,6 +705,17 @@ def record_numbers(rec, compared):
         photon_excess_low=min(photon), photon_excess_high=max(photon),
         path_long_5p9=path["Gaikwad2023"][5.9], path_short_z6_low=1 / path["Becker2021"][6.0],
         path_short_z6_high=1 / path["Gaikwad2023"][6.0],
+        fit_chi2=bf["chi2_total"], fit_points=bf["n_data"], fit_values=bf["n_free"],
+        fit_quasar_percent=100 * bf["quasar_scale"],
+        fit_quasar_low_percent=100 * 10 ** share["lower"]["value"],
+        fit_quasar_high_percent=100 * 10 ** share["upper"]["value"],
+        fit_galaxies_z6_percent=100 * bf["f6"], fit_galaxies_z3_percent=100 * bf["escape_fraction_at"]["3"],
+        fit_clump_mpc=bf["island_radius_cmpc"],
+        fewer_chi2=fewer["chi2_total"], fewer_points=fewer["n_data"],
+        fit_helium_done_z=best["reionization"]["summary"]["z_HeIII_full"],
+        fit_helium_left_percent=100 * he["model"], helium_left_percent=100 * he["value"], helium_left_z=he["z"],
+        fit_shape_chi2=ql["variants"]["covariant H I errors"]["chi2"]["BeckerBolton2013"],
+        fit_T3_late_K=best["gas_with_fog"]["T0"]["3.0"], fit_T3_early_K=best["uv_background"]["gas"]["T0"]["3.0"],
         agree=v.count("agrees"), strained=v.count("strained"), disagree=v.count("disagrees"), compared=len(v))
     return {k: rnd(x) for k, x in num.items()}
 
@@ -604,7 +743,7 @@ def key_numbers(rec, m, gas, compared):
         half_ionized_sources_gyr=gyr(held["half_ionized_sources_z"]), peak_helium_gyr=gyr(held["peak_helium_z"]),
         neutral_z7_tanh_percent=100 * m.tanh.x_HI(7.0), neutral_z7_tanh_high_percent=100 * m.tanh_lo.x_HI(7.0),
         neutral_z7_sources_percent=100 * m.sources.x_HI(7.0),
-        neutral_z7_published_percent=100 * gas.state(7.0)["x_HI"],
+        neutral_z7_published_percent=100 * gas.state(7.0)["x_HI"], fit_helium_done_gyr=gyr(held["fit_helium_done_z"]),
         free_path_z6_mpc=m.uv.mean_free_path(6.0)["912"])
     return {**held, **{k: rnd(x) for k, x in num.items()}}
 
@@ -631,13 +770,14 @@ def compute(out):
     m = Models(rec)
     fine = steps((0, 16, 0.05))
     zt = steps((0, 14, 0.05))
-    a, b = m.gas(zt), m.gas(zt, m.uv.uvb_table())
+    a, b, c = m.gas(zt), m.gas(zt, m.uv.uvb_table()), m.gas(zt, m.uv_forest_fog.uvb_table())
     gas, gas_src = a["mean"], b["mean"]
     tables = dict(
         thermal_history=thermal_history(m, gas), nucleosynthesis=nucleosynthesis(m),
         recombination=recombination(m), reionization=reionization(m, fine, gas, gas_src),
         ionizing_photons=photons(m, steps((0, 15, 0.05))), uv_background=ultraviolet(m, steps((0, 15, 0.05))),
-        gas_temperature=temperature(m, zt, a, b), comparisons=comparisons(rec), **measurements(rec))
+        forest_fit=forest_fit(m, steps((0, 15, 0.05))), gas_temperature=temperature(m, zt, a, b, c),
+        comparisons=comparisons(rec), **measurements(rec))
     return dict(format=FORMAT, parameter_set=m.p.name, helium_mass_fraction=m.Y,
                 note="Six significant digits. Built by validation/early_view.py.",
                 numbers=key_numbers(rec, m, gas, tables["comparisons"]), tables=tables)
@@ -825,10 +965,20 @@ def through_records(tables, rec):
     for row in rec["ionizing_sources"]["fiducial"]["table"]:
         same("ionizing_photons", "galaxies", row["z"], row["n_dot_galaxies"] / 1e51)
         same("ionizing_photons", "quasars", row["z"], row["n_dot_quasars"] / 1e51)
+    best = rec["quasar_light"]["models"][BEST]
+    for row in best["uv_background"]["table"]:
+        for key, name in (("gamma_hi", "Gamma_HI"), ("gamma_heii", "Gamma_HeII"),
+                          ("free_path_912_mpc", "mfp912_pmpc"), ("free_path_228_mpc", "mfp228_pmpc"),
+                          ("helium_doubly_ionized", "Q_HeIII")):
+            same("forest_fit", key, row["z"], row[name])
+        same("forest_fit", "neutral", row["z"], 1.0 - row["Q_HII"])
+    for z, share in rec["quasar_light"]["fit"]["escape_fraction_at"].items():
+        same("forest_fit", "escape_fraction_galaxies", int(z), share)
     for row in rec["reionization"]["neutral_fraction"]["rows"]:
         same("reionization", "neutral_tanh", row["z"], row["model"])
     for gas, key in ((rec["igm"], "published_uv"),
-                     (rec["uv_background"]["fiducial"]["gas"], "sources_uv")):
+                     (rec["uv_background"]["fiducial"]["gas"], "sources_uv"),
+                     (best["gas_with_fog"], "forest_fit_uv")):
         for row in gas["thermal_state"]:
             same("gas_temperature", f"t0_{key}_K", row["z"], row["T0"])
             same("gas_temperature", f"gamma_{key}", row["z"], row["gamma"])

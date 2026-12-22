@@ -40,7 +40,7 @@ If a page opens blank from a phone's file manager, use the website. Previews oft
 
 ## What the early-universe results mean
 
-Six solvers follow ordinary matter from the first second to today. They are separate from the structure replay below. Each was checked against other codes and against measurements. The viewer compares the calculations with every measurement they were not fitted to, 57 comparisons in all: 33 agree, 4 are strained and 20 disagree. Most of the 20 are the gas temperature and the ionization rate, explained below.
+Six solvers follow ordinary matter from the first second to today. They are separate from the structure replay below. Each was checked against other codes and against measurements. The viewer compares the calculations with measurements they were not fitted to, 79 comparisons in all: 44 agree, 8 are strained and 27 disagree. Most of the 27 are the gas temperature and the ionization rates, explained below.
 
 **Two terms.** *Redshift* (z) says how far back you are looking. Larger is earlier: z = 1090 is 372,000 years after the start, z = 6 is about 0.9 billion years and z = 0 is today. *Sigma* (σ) counts measurement errors. Up to 2 σ counts as agreement here and more than 3 σ as disagreement.
 
@@ -93,11 +93,11 @@ Light that escapes galaxies and quasars fills the space between them. The solver
 
 **Helium fits too, if quasar light is more energetic.** A second fit adds nine measurements of how often helium is ionized. The first fit missed them by factors of 5 to 28. Letting the color of quasar light vary solves this: with more of the light at high energy, the same small number of quasars ionizes helium on time, by z = 3.1 (2.0 billion years after the Big Bang). All 36 measurements then fit (χ² 9.05, against 232). The spectrum it needs is close to those measured in quasars directly. But this fit wants only 7–33% of the counted quasar light at the energy that ionizes hydrogen, and its best version heats the gas more than most temperature measurements allow.
 
-**Where the quasar light went.** The usual count of quasar light assumes that all of it gets out. Astronomers who measured it directly in 38 quasars found that only about 30% does. The rest is presumably absorbed inside the quasar's own galaxy. Put that measurement into the fit, and everything above fits together (38 measurements, χ² 9.9): the hydrogen, the helium, and quasars with the ordinary colors astronomers see. The gas also cools to about the measured temperatures.
+**Where the quasar light went.** The usual count of quasar light assumes that all of it gets out. Astronomers who measured it directly in 38 quasars found that only about 30% does. The rest is presumably absorbed inside the quasar's own galaxy. Put that measurement into the fit, and everything above fits together (38 measurements, χ² 9.9): the hydrogen, the helium, and quasars with the ordinary colors astronomers see. The gas also cools to about the measured temperatures. [The viewer draws this fit](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html#fit) beside the measurements.
 
 There is a second possibility. A newer count finds only a third as much quasar light to begin with, and with all of it escaping the fit is nearly as good. The gas between galaxies only shows how much light arrived, so it cannot say which is true. Three mismatches remain. Helium finishes ionizing somewhat too early (z = 3.0, when a 2025 study finds it still under way), the share of light escaping galaxies at z = 3 comes out at 3.7% where 6% ± 1% is measured, and the hydrogen rate changes with time a little differently than measured.
 
-[Report](UniverseSim/UV_BACKGROUND.md) · [Fit](UniverseSim/SOURCE_FIT.md) · [Helium fit](UniverseSim/HELIUM_FIT.md) · [Quasar light](UniverseSim/QUASAR_LIGHT.md) · [uv_background.csv](UniverseSim/runs/early_universe/uv_background.csv)
+[Report](UniverseSim/UV_BACKGROUND.md) · [Fit](UniverseSim/SOURCE_FIT.md) · [Helium fit](UniverseSim/HELIUM_FIT.md) · [Quasar light](UniverseSim/QUASAR_LIGHT.md) · [uv_background.csv](UniverseSim/runs/early_universe/uv_background.csv) · [forest_fit.csv](UniverseSim/runs/early_universe/forest_fit.csv)
 
 ### The gas temperature
 
@@ -141,7 +141,7 @@ In the [lunar tide follow-up](WorldSim/LUNAR_TIDES.md), 38 of the 39 candidate i
 
 ## Get the numbers
 
-**Early universe.** Sixteen files in [UniverseSim/runs/early_universe](UniverseSim/runs/early_universe): 15 CSV tables and `data.json`, which holds all of them. The [data dictionary](UniverseSim/runs/early_universe/README.md) gives the unit and meaning of every column. Files ending in `_measured` hold the published measurements with their errors and sources. `comparisons.csv` lists every comparison and its verdict.
+**Early universe.** Eighteen files in [UniverseSim/runs/early_universe](UniverseSim/runs/early_universe): 17 CSV tables and `data.json`, which holds all of them. The [data dictionary](UniverseSim/runs/early_universe/README.md) gives the unit and meaning of every column. Files ending in `_measured` hold the published measurements with their errors and sources. `comparisons.csv` lists every comparison and its verdict.
 
 In Excel or Google Sheets, open the CSV directly. In Python:
 

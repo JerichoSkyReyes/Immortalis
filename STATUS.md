@@ -1,6 +1,6 @@
-# Research status · 19 December 2026
+# Research status · 22 December 2026
 
-[GUIDE.md](GUIDE.md) explains the same results in plain words. [The early-universe viewer](UniverseSim/runs/EarlyUniverse.html) draws the first six early-universe rows against measurements.
+[GUIDE.md](GUIDE.md) explains the same results in plain words. [The early-universe viewer](UniverseSim/runs/EarlyUniverse.html) draws the early-universe rows from recombination to the gas temperature against measurements, including the fit in the quasar light row.
 
 The saved results concern named numerical experiments. Passing a code test or reproducing a fitted constraint does not establish a physical model.
 
