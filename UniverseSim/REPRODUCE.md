@@ -68,6 +68,7 @@ Run the sections in order and stop on an unexpected error. The reducer records t
     python -m validation.quasar_light_check --cache ../scratch/quasar_light.jsonl
     python -m validation.rate_shape_check --cache ../scratch/rate_shape.jsonl
     python -m validation.gas_cloud_check --cache ../scratch/gas_cloud.jsonl
+    python -m validation.small_cloud_check --cache ../scratch/small_cloud.jsonl
     python -m validation.jwst_sources
     python -m validation.hyrec_check
     python -m validation.early_view

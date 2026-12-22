@@ -74,7 +74,9 @@ Two more numbers, (dex, slope, dex_thick, slope_thick), let absorbers that are
 opaque at 912 A change separately from thin ones: the factor's logarithm goes
 over from the first pair to the second linearly in log N_HI between 10^17 and
 10^18 cm^-2, optical depths of 0.6 and 6 (validation/gas_cloud_check.py). A
-fifth and sixth number put the two ends of that range elsewhere.
+fifth and sixth number put the two ends of that range elsewhere. Triples
+((log N, dex, slope), ...) give any number of such points, so that the shape
+of the distribution can be fitted too (validation/small_cloud_check.py).
 path_at_depth_one() gives the distance at which a quasar's light at 912 A
 has fallen by e, as stacked quasar spectra measure it.
 
@@ -246,26 +248,38 @@ _NT_HI, _NT_HEII = 6.5e16, 2.3e17
 _EXP_CUT = 50.0
 
 
+def _evolution_points(evolution) -> Tuple[Tuple[float, float, float], ...]:
+    """absorber_evolution in any of its forms as points (log10 N_HI, dex,
+    slope). One point holds at every column density."""
+    if len(evolution) and isinstance(evolution[0], (tuple, list)):
+        points = tuple(tuple(map(float, p)) for p in evolution)
+        if any(len(p) != 3 for p in points):
+            raise ValueError("a point of the absorber evolution is (log N, dex, slope)")
+        if any(a[0] >= b[0] for a, b in zip(points, points[1:])):
+            raise ValueError("the points of the absorber evolution must rise in log N")
+        return points
+    e = tuple(map(float, evolution))
+    if len(e) == 2:
+        return ((THIN_THICK[0],) + e,)
+    if len(e) not in (4, 6):
+        raise ValueError("absorber evolution takes 2, 4 or 6 numbers, or points")
+    lo, hi = e[4:] or THIN_THICK
+    if not lo < hi:
+        raise ValueError("the thin end of the range must lie below the thick end")
+    return ((lo,) + e[:2], (hi,) + e[2:4])
+
+
 class _Absorbers:
     """f(N_HI, z) on fixed Gauss-Legendre nodes in ln N_HI."""
 
     def __init__(self, spec, scale: float = 1.0, per_decade: int = 6,
-                 evolution: Optional[Sequence[float]] = None):
+                 evolution: Optional[Sequence] = None):
         self.spec = spec
         self.scale = float(scale)
-        self.evolution = self.thick = None
+        self.points = None if evolution is None else _evolution_points(evolution)
         bounds = set()
-        if evolution is not None:
-            e = tuple(map(float, evolution))
-            if len(e) not in (2, 4, 6):
-                raise ValueError("absorber evolution takes 2, 4 or 6 numbers")
-            self.evolution = e[:2]
-            if len(e) > 2:
-                self.thick = e[2:4]
-                self.ramp = e[4:] or THIN_THICK
-                if not self.ramp[0] < self.ramp[1]:
-                    raise ValueError("the thin end of the range must lie below the thick end")
-                bounds.update(self.ramp)
+        if self.points is not None and len(self.points) > 1:
+            bounds.update(p[0] for p in self.points)
         for regime in spec["pieces"]:
             for p in regime:
                 bounds.update((p[0], p[1]))
@@ -289,17 +303,20 @@ class _Absorbers:
 
     def log_factor(self, z: float, log_n: Optional[float] = None) -> float:
         """log10 of the factor on the published distribution. log_n matters
-        only where thin and thick absorbers evolve separately."""
+        only where absorbers of different columns evolve separately."""
         out = math.log10(self.scale) if self.scale > 0.0 else -math.inf
-        if self.evolution is not None:
-            dex, slope = self.evolution
-            if self.thick is not None:
+        if self.points is not None:
+            lo, dex, slope = self.points[0]
+            if len(self.points) > 1:
                 if log_n is None:
-                    raise ValueError("thin and thick absorbers have different factors")
-                lo, hi = self.ramp
+                    raise ValueError("absorbers of different columns have different factors")
+                i = 1
+                while i < len(self.points) - 1 and log_n > self.points[i][0]:
+                    i += 1
+                (lo, dex, slope), (hi, dex_hi, slope_hi) = self.points[i - 1:i + 1]
                 t = min(1.0, max(0.0, (log_n - lo) / (hi - lo)))
-                dex += t * (self.thick[0] - dex)
-                slope += t * (self.thick[1] - slope)
+                dex += t * (dex_hi - dex)
+                slope += t * (slope_hi - slope)
             low = self.spec["z_split"][0]
             out += dex + slope * math.log10((1.0 + max(z, low)) / (1.0 + EVOLUTION_PIVOT))
         return out
@@ -370,7 +387,7 @@ class _Absorbers:
 
 def absorber_distribution(name: str = "puchwein2019", scale: float = 1.0,
                           per_decade: int = 6,
-                          evolution: Optional[Sequence[float]] = None) -> _Absorbers:
+                          evolution: Optional[Sequence] = None) -> _Absorbers:
     """The column density distribution ABSORBERS[name] times scale, on
     Gauss-Legendre nodes with at least per_decade nodes per decade.
 
@@ -378,7 +395,9 @@ def absorber_distribution(name: str = "puchwein2019", scale: float = 1.0,
     the distribution's lowest redshift split (1.56) and by the value at the
     split below it. (dex, slope, dex_thick, slope_thick) gives absorbers above
     10^18 cm^-2 their own pair, with a transition from 10^17; a fifth and
-    sixth number replace the two ends of the transition."""
+    sixth number replace the two ends of the transition. Any number of points
+    ((log N, dex, slope), ...) can be given instead: the pair changes linearly
+    in log N between them and stays constant outside."""
     if name not in ABSORBERS:
         raise ValueError(f"unknown absorbers {name!r}")
     if per_decade < 1:
@@ -461,7 +480,7 @@ class UVBackground:
                  island_radius_cmpc: Optional[float] = None,
                  helium_island_radius_cmpc: Optional[float] = None,
                  z_min: float = 0.0,
-                 absorber_evolution: Optional[Sequence[float]] = None):
+                 absorber_evolution: Optional[Sequence] = None):
         self.bg = background if background is not None else Background()
         if not 0.0 < helium_fraction < 0.5:
             raise ValueError("helium mass fraction outside (0, 0.5)")
@@ -482,8 +501,9 @@ class UVBackground:
         self.abs = absorber_distribution(absorbers, absorber_scale, per_decade,
                                          absorber_evolution)
         self.absorber_scale = float(absorber_scale)
-        self.absorber_evolution = (None if absorber_evolution is None
-                                   else tuple(map(float, absorber_evolution)))
+        self.absorber_evolution = (None if absorber_evolution is None else tuple(
+            tuple(map(float, v)) if isinstance(v, (tuple, list)) else float(v)
+            for v in absorber_evolution))
         self.resolution = int(resolution)
         self.z_max = float(z_max)
         self.e_max = float(e_max_ev)

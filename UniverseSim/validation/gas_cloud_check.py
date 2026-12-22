@@ -388,15 +388,17 @@ def rate_pulls(tau="becker2013", shift=None):
 
 # -- model and pulls ----------------------------------------------------------
 def residuals(base, Y, p, x, *, one_factor=False, ramp=None, tau="becker2013", shift=None,
-              counts=True, thin=True, absorbers="puchwein2019", **kw):
+              counts=True, thin=True, absorbers="puchwein2019", clouds=None, **kw):
     """Pulls by data set. one_factor uses the thin pair for all absorbers;
-    ramp moves the range between thin and thick."""
+    ramp moves the range between thin and thick; clouds replaces the absorber
+    evolution that x gives."""
     x = tuple(map(float, x))
     v = x[:len(rs.NAMES)] if one_factor else x + tuple(ramp or ())
     if tau != "becker2013" or shift is not None:
         kw["rates"] = rate_pulls(tau, shift)
-    out = rs.residuals(base, Y, p, v, absorbers=absorbers, **kw)
-    n, s, t, _ = cloud_pulls(absorber_distribution(absorbers, evolution=rs.evolution(v)))
+    clouds = rs.evolution(v) if clouds is None else clouds
+    out = rs.residuals(base, Y, p, v, absorbers=absorbers, clouds=clouds, **kw)
+    n, s, t, _ = cloud_pulls(absorber_distribution(absorbers, evolution=clouds))
     if counts:
         out["LLS_counts"], out["SDSS_common_shift"] = n, [s]
     if thin:
@@ -417,20 +419,22 @@ def xs(f):
 HISTORIES = ("first", "overlap")
 
 
-def gas_at(base, Y, rec, x, quasars, history):
+def gas_at(base, Y, rec, x, quasars, history, clouds=rs.evolution):
     """(T0, gamma) at the redshifts of BECKER2011 in the model at x, for gas
-    ionized by the first sources or as the volume finishes."""
+    ionized by the first sources or as the volume finishes. clouds gives the
+    absorber evolution at x."""
     src = rs.sources(base, x, quasars)
     kw = dict(island_radius_cmpc=10.0 ** x[3], helium_island_radius_cmpc=10.0 ** x[I_HE])
-    u = from_sources(src, helium_fraction=Y, absorber_evolution=rs.evolution(x),
+    u = from_sources(src, helium_fraction=Y, absorber_evolution=clouds(x),
                      resolution=sf.FIT_RESOLUTION, **(kw if history == "first" else {}))
     rows = thermal_state(base.bg, redshifts=[r[0] for r in BECKER2011], helium_fraction=Y,
                          recombination=rec, uvb=u.uvb_table())["rows"]
     return [(r["T0"], r["gamma"]) for r in rows]
 
 
-def _own_gas(task):
-    """The fit and the gas repeated until the rates move by less than TOLERANCE."""
+def _own_gas(task, run=residuals, space=SPACE, clouds=rs.evolution):
+    """The fit and the gas repeated until the rates move by less than TOLERANCE.
+    run, space and clouds are for checks with other parameters."""
     parameter_set, Y, x0, fixed, kw = task
     kw = dict(kw)
     history = kw.pop("history")
@@ -438,12 +442,12 @@ def _own_gas(task):
     rec = Recombination(base.bg, helium_fraction=Y)
     quasars = kw["quasars"]
     x, steps = tuple(x0), []
-    shift = temperature_shift(gas_at(base, Y, rec, x, quasars, history))
+    shift = temperature_shift(gas_at(base, Y, rec, x, quasars, history, clouds))
     for _ in range(MAX_ROUNDS):
-        f = hf.fit(base, Y, p, x, fixed=fixed, run=residuals, not_data=NOT_DATA, space=SPACE,
+        f = hf.fit(base, Y, p, x, fixed=fixed, run=run, not_data=NOT_DATA, space=space,
                    shift=shift, **kw)
-        x = xs(f)
-        gas = gas_at(base, Y, rec, x, quasars, history)
+        x = tuple(f["x"][n] for n in space[0])
+        gas = gas_at(base, Y, rec, x, quasars, history, clouds)
         new = temperature_shift(gas)
         steps.append(max(abs(a - b) for a, b in zip(new, shift)))
         if steps[-1] < TOLERANCE:
@@ -536,15 +540,14 @@ def rate_record(u, shifts):
     return out
 
 
-def _full(task):
+def full(parameter_set, Y, x, label, quasars, names=NAMES, clouds=rs.evolution):
     """Every comparison of rate_shape_check at full resolution, and the new ones."""
-    parameter_set, Y, x, label, quasars = task
     base, p = sf._context(parameter_set)
-    out = rs._full((parameter_set, Y, x, label, quasars))
-    out["x"] = dict(zip(NAMES, map(float, x)))
+    out = rs.full(parameter_set, Y, x, label, quasars, clouds(x))
+    out["x"] = dict(zip(names, map(float, x)))
     rec = Recombination(base.bg, helium_fraction=Y)
-    gas = {h: gas_at(base, Y, rec, x, quasars, h) for h in HISTORIES}
-    _, _, u = rs.background(base, Y, x, quasars, z_min=2.0)
+    gas = {h: gas_at(base, Y, rec, x, quasars, h, clouds) for h in HISTORIES}
+    _, _, u = rs.background(base, Y, x, quasars, clouds=clouds(x), z_min=2.0)
     out["clouds"] = cloud_record(u.abs)
     out["rates"] = rate_record(u, {h: temperature_shift(g) for h, g in gas.items()})
     out["gas_at_forest"] = {h: [dict(z=r[0], T0=t, gamma=g) for r, (t, g) in zip(BECKER2011, v)]
@@ -552,38 +555,44 @@ def _full(task):
     return out
 
 
+def _full(task):
+    return full(*task)
+
+
 # -- the check ----------------------------------------------------------------
 PROFILED = rs.PROFILED + ("thick_dex", "thick_slope")
 
 
-def _curvature(task):
+def _curvature(task, run=residuals, space=SPACE):
     """(J^T J)^-1 of the free parameters at a fit, with the steps of the search."""
     parameter_set, Y, x, fixed, kw = task
     base, p = sf._context(parameter_set)
+    names, bounds, _, steps = space
 
     def pulls(v):
         return np.concatenate([np.asarray(r, dtype=float)
-                               for r in residuals(base, Y, p, v, **kw).values()])
-    free = [i for i in range(len(NAMES)) if i not in fixed]
+                               for r in run(base, Y, p, v, **kw).values()])
+    free = [i for i in range(len(names)) if i not in fixed]
     f0, cols = pulls(x), []
     for i in free:
         up = list(x)
-        up[i] += STEPS[i] if x[i] + STEPS[i] <= BOUNDS[1][i] else -STEPS[i]
+        up[i] += steps[i] if x[i] + steps[i] <= bounds[1][i] else -steps[i]
         cols.append((pulls(up) - f0) / (up[i] - x[i]))
     J = np.array(cols).T
     return free, np.linalg.inv(J.T @ J)
 
 
-def profile_starts(x, free, cov):
+def profile_starts(x, free, cov, profiled=PROFILED, space=SPACE):
     """As rate_shape_check.profile_starts, for the parameters here."""
+    names, bounds = space[:2]
     out = []
-    for n in PROFILED:
-        i = free.index(NAMES.index(n))
+    for n in profiled:
+        i = free.index(names.index(n))
         for k in rs.PROFILE_SIGMAS:
             v = np.array(x, dtype=float)
             v[free] += k * cov[:, i] / math.sqrt(cov[i, i])
-            v = np.clip(v, BOUNDS[0], BOUNDS[1])
-            out.append((n, float(v[NAMES.index(n)]), tuple(map(float, v))))
+            v = np.clip(v, bounds[0], bounds[1])
+            out.append((n, float(v[names.index(n)]), tuple(map(float, v))))
     return out
 
 
