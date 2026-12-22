@@ -226,9 +226,9 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
         </figure>
       </div>
       <ul class="verdicts">
-        <li><b>The travel distance is about right from redshift 2.4 to 5.2,</b> within about 20% of all measurements but one. After that it fails. At redshift 5.9 it is {{path_long_5p9:.1f}} times too long. At redshift 6 it is {{path_short_z6_low:.0f}} to {{path_short_z6_high:.0f}} times too short, because the model spreads the last neutral gas evenly instead of in clumps.</li>
+        <li><b>The travel distance is close from redshift 2.4 to 5.2,</b> within about 20% of all but one of these older measurements. Newer ones, compared more strictly in <a href="#fit">the fit below</a>, make it up to {{path_published_high:.2f}} times too long. After redshift 5.2 it fails. At redshift 5.9 it is {{path_long_5p9:.1f}} times too long. At redshift 6 it is {{path_short_z6_low:.0f}} to {{path_short_z6_high:.0f}} times too short, because the model spreads the last neutral gas evenly instead of in clumps.</li>
         <li><b>The ionization rate is too high:</b> {{gamma_excess_early:.1f}} times the measured rate on average at redshift 2.4 to 4.75, and {{gamma_excess_late:.1f}} times at 4.9 to 5.9. At redshift 6 it is {{gamma_short_z6:.0f}} times too low, for the same reason as the distance.</li>
-        <li><b>Where the distance is right, the light must be too bright.</b> Up to redshift 4.75 these sources give off {{photon_excess_low:.1f}} to {{photon_excess_high:.0f}} times the photons that the measured rate implies. The run does not say whether galaxies or quasars are at fault. <a href="#fit">The fit below</a> looks into that.</li>
+        <li><b>Where the distance is close, the light must be too bright.</b> Up to redshift 4.75 these sources give off {{photon_excess_low:.1f}} to {{photon_excess_high:.0f}} times the photons that the measured rate implies. The run does not say whether galaxies or quasars are at fault. <a href="#fit">The fit below</a> looks into that.</li>
       </ul>
       <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/UV_BACKGROUND.md">Full report</a><a href="early_universe/ionizing_photons.csv">ionizing_photons.csv</a><a href="early_universe/uv_background.csv">uv_background.csv</a></p>
     </div>
@@ -237,26 +237,28 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
   <section id="fit" class="part">
     <p class="when"><b>0.9 to 3 billion years</b> redshift 6 to 2</p>
     <div>
-      <h2>With less light getting out, hydrogen and helium both fit</h2>
-      <p class="lead">The run above assumes how much light gets out. This one tunes it, along with the color of quasar light and the size of the last clumps of neutral gas: {{fit_values}} values in all, matched to {{fit_points}} measurements. Most of those say how often hydrogen and helium are ionized. One comes from quasars themselves. A 2021 study found that only about 30% of their ionizing light escapes.</p>
+      <h2>With less light getting out, hydrogen and helium nearly fit</h2>
+      <p class="lead">The run above assumes how much light gets out. This one tunes it, along with the color of quasar light, the size of the last clumps of neutral gas and the amount of gas that blocks the light: {{fit_values}} values in all, matched to {{fit_points}} measurements. About half of those say how often hydrogen and helium are ionized. {{path_points}} come from 12,595 quasars seen by the DESI survey and say how far their light gets.</p>
       <div class="pair">
         <figure class="chart" id="c-fit-hydrogen">
           <figcaption><h3>How often hydrogen is ionized</h3><p>Times per second for one neutral atom. The fit was tuned to these points.</p></figcaption>
         </figure>
         <figure class="chart" id="c-fit-path">
-          <figcaption><h3>How far an ionizing photon travels</h3><p>At 912 Å. Only the point of Becker et al. 2021 at redshift 6 was used in the fit.</p></figcaption>
+          <figcaption><h3>How far ionizing light gets from a quasar</h3><p>Until about a third of it (1/e) is left. The fit was tuned to the filled points.</p></figcaption>
         </figure>
       </div>
       <figure class="chart" id="c-fit-helium">
         <figcaption><h3>How often helium is ionized</h3><p>Times per second for one helium atom that still has one electron. The fit was tuned to the filled points. The open ones are later studies of similar spectra. Arrows are upper limits.</p></figcaption>
       </figure>
       <ul class="verdicts">
-        <li><b>All {{fit_points}} measurements fit together</b> (χ² {{fit_chi2:.1f}}). About {{fit_quasar_percent:.0f}}% of quasars' ionizing light escapes, with a range of {{fit_quasar_low_percent:.0f}} to {{fit_quasar_high_percent:.0f}}%. For galaxies it is {{fit_galaxies_z6_percent:.0f}}% at redshift 6 and {{fit_galaxies_z3_percent:.0f}}% at redshift 3. The clumps are about {{fit_clump_mpc:.1f}} megaparsecs in radius, in today's units.</li>
-        <li><b>There is a rival explanation.</b> A 2020 count finds only a third as much quasar light. With that count and all of the light escaping, the fit is nearly as good (χ² {{fewer_chi2:.1f}} for {{fewer_points}} measurements). The gas shows how much light arrived, not how much was made.</li>
+        <li><b>Overall, the {{fit_points}} measurements fit</b> (χ² {{fit_chi2:.1f}}). About {{fit_quasar_percent:.0f}}% of quasars' ionizing light escapes, with a range of {{fit_quasar_low_percent:.0f}} to {{fit_quasar_high_percent:.0f}}%. For galaxies it is {{fit_galaxies_z6_percent:.0f}}% at redshift 6 and {{fit_galaxies_z3_percent:.0f}}% at redshift 3. The clumps are about {{fit_clump_mpc:.1f}} megaparsecs in radius, in today's units.</li>
+        <li><b>There is more gas in the way than assumed.</b> With the published amount, light from quasars at redshift 3.2 gets {{path_published_high:.2f}} times as far as DESI measures. The fit needs {{absorbers_z3_percent:.0f}}% more absorbing gas at redshift 3.</li>
+        <li><b>The faintest quasars are left out.</b> Their number is extrapolated beyond what surveys reach. With them the fit is worse (χ² {{faint_chi2:.1f}}), unless galaxies at redshift 3 let out only {{faint_curved_galaxies_z3_percent:.1f}}% of their light, far less than measured.</li>
+        <li><b>The hydrogen rate is closer, but not right.</b> The errors of the seven points at redshift 2.4 to 4.75 are linked. Counting that, their χ² was {{shape_chi2_before:.0f}} and is now {{shape_chi2:.0f}}. Chance alone would do as badly about 1 time in {{shape_odds:.0f}}. The curve also runs about {{shape_low_percent:.0f}}% below them.</li>
         <li><b>Helium finishes too early.</b> It is done at redshift {{fit_helium_done_z:.2f}}, {{fit_helium_done_gyr:.1f}} billion years after the start. At redshift {{helium_left_z}} the fit has {{fit_helium_left_percent:.0f}}% of the helium left to finish, where a 2025 study finds {{helium_left_percent:.0f}}%.</li>
-        <li><b>Two more things are off.</b> At redshift 3 bright galaxies are measured to let out 6% ± 1% of their ionizing light, more than the {{fit_galaxies_z3_percent:.1f}}% here. And the hydrogen rate changes with time differently than measured. The fit hides this because it treats the points as independent. Once the errors they share are counted, the seven points at redshift 2.4 to 4.75 miss (χ² {{fit_shape_chi2:.0f}}).</li>
+        <li><b>Galaxies let out less light than measured.</b> At redshift 3 bright galaxies are measured to let out 6% ± 1% of their ionizing light. The fit has {{fit_galaxies_z3_percent:.1f}}%.</li>
       </ul>
-      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/QUASAR_LIGHT.md">Report: quasar light</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/HELIUM_FIT.md">Report: helium</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SOURCE_FIT.md">Report: first fit</a><a href="early_universe/forest_fit.csv">forest_fit.csv</a><a href="early_universe/helium_rate_measured.csv">helium_rate_measured.csv</a></p>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RATE_SHAPE.md">Report: this fit</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/QUASAR_LIGHT.md">Report: quasar light</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/HELIUM_FIT.md">Report: helium</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SOURCE_FIT.md">Report: first fit</a><a href="early_universe/forest_fit.csv">forest_fit.csv</a><a href="early_universe/light_path_measured.csv">light_path_measured.csv</a><a href="early_universe/helium_rate_measured.csv">helium_rate_measured.csv</a></p>
     </div>
   </section>
 
@@ -769,10 +771,12 @@ const BOTH = { label: "Galaxies and quasars, fitted to both gases", color: C("vi
     points: measured("uv_background_measured", "gamma_hi", "error_up", "error_down", { "Becker & Bolton 2013": "square", "Gaikwad et al. 2023": "circle" })
   });
   chart("c-fit-path", {
-    left: 44, x: zx([7, 2], [7, 6, 5, 4, 3, 2], [7, 5, 3, 2]), heading: when,
-    y: { log: true, domain: [.01, 1000], ticks: tens(-2, 3), title: "Megaparsecs", format: v => `${sig(v, 2)} Mpc` },
-    lines: [L(SRC, U, "free_path_912_mpc"), L(BOTH, F, "free_path_912_mpc")],
-    points: measured("free_path_measured", "free_path_912_mpc", "error_up", "error_down", { "Worseck et al. 2014": "square", "Becker et al. 2021": "diamond", "Gaikwad et al. 2023": "circle" })
+    left: 44, x: zx([5, 2], [5, 4.5, 4, 3.5, 3, 2.5, 2], [5, 4, 3, 2]), heading: when,
+    y: { log: true, domain: [10, 1000], ticks: tens(1, 3), title: "Megaparsecs", format: v => `${sig(v, 2)} Mpc` },
+    lines: [L(SRC, F, "light_path_published_absorbers_mpc"), L(BOTH, F, "light_path_mpc")],
+    points: measured("light_path_measured", "light_path_mpc", "error_up", "error_down",
+      { "Gao et al. 2025": "circle", "Lusso et al. 2018": "square", "O'Meara et al. 2013": "diamond", "Fumagalli et al. 2013": "triangle", "Worseck et al. 2014": "flip" },
+      { "Lusso et al. 2018": { open: true }, "O'Meara et al. 2013": { open: true }, "Fumagalli et al. 2013": { open: true }, "Worseck et al. 2014": { open: true } })
   });
   chart("c-fit-helium", {
     left: 44, x: zAxis([4, 2.2], [4, 3.5, 3, 2.5], [4, 3.8, 3.6, 3.4, 3.2, 3, 2.8, 2.6, 2.4, 2.2]), heading: when,

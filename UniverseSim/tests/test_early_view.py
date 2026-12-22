@@ -86,13 +86,14 @@ class TestStoredFiles(unittest.TestCase):
         for pair in (("Optical depth", ev.PLANCK), ("Neutral hydrogen, set A", "Quasar and galaxy spectra"),
                      ("Hydrogen ionization rate", "Becker & Bolton 2013"), ("Hydrogen ionization rate", "Gaikwad et al. 2023"),
                      ("Helium ionization rate", "Worseck et al. 2019"), ("Mean free path", "Becker et al. 2021"),
+                     ("Path of quasar light", "Gao et al. 2025"),
                      ("Ionizing photons", "Becker & Bolton 2013"), ("Ionizing photons", "Gaikwad et al. 2023")):
             self.assertNotIn(pair, both)
 
     def test_helium_rates_scored_as_in_the_fit(self):
         """The page's chi-squared of the He II rates is the one the checks store."""
         rec = ev.read_records(RUNS)
-        best, start = rec["quasar_light"]["models"][ev.BEST], rec["helium_fit"]["published_sources"]
+        best, start = rec["rate_shape"]["models"][ev.BEST], rec["helium_fit"]["published_sources"]
         fitted, assumed = "Galaxies and quasars, fitted to both forests", "Galaxies and quasars"
         want = {(assumed, "Worseck et al. 2019"): start["helium"]["worseck2019"], (assumed, "Makan et al. 2022"): start["helium"]["makan2022"],
                 (fitted, "Makan et al. 2022"): best["helium"]["makan2022"], (fitted, "Gaikwad et al. 2025"): best["gaikwad2025"]["Gamma_HeII"]}
@@ -124,8 +125,9 @@ class TestStoredFiles(unittest.TestCase):
         rec = ev.read_records(RUNS)
         pahl = rec["source_fit"]["independent"]["pahl2021"]
         self.assertEqual((pahl["z"], pahl["escape_fraction"], pahl["sigma"]), (3.0, 0.06, 0.01))
-        light = next(r for r in rec["quasar_light"]["emissivity_912"] if r["z"] == 3.0)
-        self.assertAlmostEqual(light["shen2020"] / light["kulkarni2019_m18"], 1 / 3, delta=0.04)   # "a third as much"
+        shape = rec["rate_shape"]
+        self.assertEqual(shape["fit"]["settings"]["quasars"], "kulkarni2019_m21")          # "the faintest are left out"
+        self.assertGreater(max(shape["paths_alone"]["puchwein2019"]["published"]["model_over_measured"]), 1.3)
 
     def test_small_changes_are_caught(self):
         """A one percent error in any numeric column fails the comparison, however small the numbers."""
@@ -153,7 +155,7 @@ class TestStoredFiles(unittest.TestCase):
         for path in (("igm", "default_solution", "summary", "T_peak_helium", "T"), ("igm", "planck2018", "tau"),
                      ("ionizing_sources", "fiducial", "summary", "tau"),
                      ("recombination", "class", "HyRec", "ours_minus_class", "z_star"),
-                     ("quasar_light", "fit", "chi2_total")):
+                     ("rate_shape", "fit", "chi2_total")):
             rec = changed(*path)
             new = ev.record_numbers(rec, ev.comparisons(rec))
             self.assertTrue(any(not math.isclose(new[k], self.data["numbers"][k], rel_tol=1e-4) for k in new), path)
@@ -161,8 +163,8 @@ class TestStoredFiles(unittest.TestCase):
                      ("bbn", "default_solution", "summary", "D_H"),
                      ("igm", "thermal_state", 0, "gamma"),
                      ("uv_background", "fiducial", "gas", "thermal_state", 0, "gamma"),
-                     ("quasar_light", "models", ev.BEST, "uv_background", "table", 6, "Gamma_HeII"),
-                     ("quasar_light", "models", ev.BEST, "gas_with_fog", "thermal_state", 0, "T0")):
+                     ("rate_shape", "models", ev.BEST, "uv_background", "table", 6, "Gamma_HeII"),
+                     ("rate_shape", "models", ev.BEST, "gas_with_fog", "thermal_state", 0, "T0")):
             with self.assertRaises(ValueError, msg=str(path)):
                 ev.through_records(self.data["tables"], changed(*path))
 

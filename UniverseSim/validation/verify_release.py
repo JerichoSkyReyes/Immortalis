@@ -17,7 +17,7 @@ from . import reionization_check
 from . import igm_check
 from . import ionizing_sources_check, jwst_sources, oblique, hyrec_check
 from . import uv_background_check, early_view, source_fit_check, helium_fit_check
-from . import quasar_light_check
+from . import quasar_light_check, rate_shape_check
 from .ramses.interface import sha
 
 
@@ -110,6 +110,8 @@ def check(out,archives=False):
     print("Recomputed helium_fit_check",flush=True)
     quasar_light_check.replay(out)
     print("Recomputed quasar_light_check",flush=True)
+    rate_shape_check.replay(out)
+    print("Recomputed rate_shape_check",flush=True)
     early_view.replay(out)
     print("Rebuilt the early-universe files and viewer",flush=True)
     if archives:

@@ -67,6 +67,12 @@ eta / R_HeI up to 10^19 cm^-2, then log-linear to n_He / n_H at 10^22.
 Because these depend on J_nu, each redshift step is iterated to a
 self-consistent solution.
 
+absorber_evolution = (dex, slope) multiplies f(N_HI, z) at every column by
+10^dex ((1 + z) / 4.5)^slope, so that its total and its change with
+redshift can be fitted to measured paths (validation/rate_shape_check.py).
+path_at_depth_one() gives the distance at which a quasar's light at 912 A
+has fallen by e, as stacked quasar spectra measure it.
+
 SOURCES AND RE-EMISSION
 -----------------------
 The emissivity is a sum of power laws eps_912 (nu / nu_912)^-alpha cut at
@@ -220,6 +226,10 @@ ABSORBERS = {
         lls=(17.5, 19.0)),
 }
 
+# Redshift at which the `evolution` of absorber_distribution is 10^dex: the
+# middle of the DESI measurements it is meant for (z = 3.2-4.6).
+EVOLUTION_PIVOT = 3.5
+
 # HM12 Sect. 4 (Fardal et al. 1998 form) and Sect. 5 (recombination emission).
 _FARDAL_A, _FARDAL_B = 0.02, 0.25
 _NE_17_2, _T_ABS = 3.0e-3, 2e4
@@ -231,9 +241,11 @@ _EXP_CUT = 50.0
 class _Absorbers:
     """f(N_HI, z) on fixed Gauss-Legendre nodes in ln N_HI."""
 
-    def __init__(self, spec, scale: float = 1.0, per_decade: int = 6):
+    def __init__(self, spec, scale: float = 1.0, per_decade: int = 6,
+                 evolution: Optional[Tuple[float, float]] = None):
         self.spec = spec
         self.scale = float(scale)
+        self.evolution = None if evolution is None else (float(evolution[0]), float(evolution[1]))
         bounds = set()
         for regime in spec["pieces"]:
             for p in regime:
@@ -256,14 +268,22 @@ class _Absorbers:
         i = bisect.bisect_right(self.spec["z_split"], z)
         return self.spec["pieces"][i]
 
+    def log_factor(self, z: float) -> float:
+        """log10 of the factor on the published distribution."""
+        out = math.log10(self.scale) if self.scale > 0.0 else -math.inf
+        if self.evolution is not None:
+            dex, slope = self.evolution
+            low = self.spec["z_split"][0]
+            out += dex + slope * math.log10((1.0 + max(z, low)) / (1.0 + EVOLUTION_PIVOT))
+        return out
+
     def log_f(self, log_n: float, z: float) -> Optional[float]:
         """log10 f(N, z), or None outside the distribution."""
         pieces = self._regime(z)
         l1 = math.log10(1.0 + z)
         for lo, hi, beta, log_a, gamma in pieces:
             if lo <= log_n <= hi:
-                return (log_a - beta * log_n + gamma * l1
-                        + (math.log10(self.scale) if self.scale > 0.0 else -math.inf))
+                return log_a - beta * log_n + gamma * l1 + self.log_factor(z)
         lo, hi = self.spec["lls"]
         if lo < log_n < hi:
             below = self.log_f(lo, z)
@@ -285,16 +305,54 @@ class _Absorbers:
         lo, hi = self.spec["lls"]
         return -(self.log_f(hi, z) - self.log_f(lo, z)) / (hi - lo)
 
+    def continuum_depth(self, z_emission: float, z_912: float, steps: int = 24) -> float:
+        """Mean Lyman-continuum optical depth between z_emission and z_912 for
+        light that reaches 912 A at z_912: the integral over z and N of
+        f(N, z) (1 - exp(-N sigma)), with sigma at the energy the light has at
+        z (Simpson's rule in z, steps rounded up to an even number)."""
+        if not 0.0 <= z_912 <= z_emission:
+            raise ValueError("needs 0 <= z_912 <= z_emission")
+        if z_912 == z_emission:
+            return 0.0
+        m = 2 * max(1, int(math.ceil(steps / 2)))
+        h = (z_emission - z_912) / m
+        total = 0.0
+        for i in range(m + 1):
+            z = z_912 + i * h
+            s = cross_section("HI", E_HI * max(1.0, (1.0 + z) / (1.0 + z_912)))
+            w = 1.0 if i in (0, m) else (4.0 if i % 2 else 2.0)
+            total += w * sum(-v * math.expm1(-n * s) for v, n in zip(self.nf_nodes(z), self.n))
+        return total * h / 3.0
+
+    def redshift_at_depth(self, z_emission: float, depth: float = 1.0, steps: int = 24) -> float:
+        """The z_912 for which continuum_depth is `depth` (bisection), or 0 if
+        the light gets through."""
+        lo, hi = 0.0, z_emission
+        if self.continuum_depth(z_emission, lo, steps) <= depth:
+            return 0.0
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            if self.continuum_depth(z_emission, mid, steps) > depth:
+                lo = mid
+            else:
+                hi = mid
+        return 0.5 * (lo + hi)
+
 
 def absorber_distribution(name: str = "puchwein2019", scale: float = 1.0,
-                          per_decade: int = 6) -> _Absorbers:
+                          per_decade: int = 6,
+                          evolution: Optional[Tuple[float, float]] = None) -> _Absorbers:
     """The column density distribution ABSORBERS[name] times scale, on
-    Gauss-Legendre nodes with at least per_decade nodes per decade."""
+    Gauss-Legendre nodes with at least per_decade nodes per decade.
+
+    evolution = (dex, slope) multiplies it by 10^dex ((1+z)/4.5)^slope above
+    the distribution's lowest redshift split (1.56) and by the value at the
+    split below it."""
     if name not in ABSORBERS:
         raise ValueError(f"unknown absorbers {name!r}")
     if per_decade < 1:
         raise ValueError("per_decade must be >= 1")
-    return _Absorbers(ABSORBERS[name], scale, per_decade)
+    return _Absorbers(ABSORBERS[name], scale, per_decade, evolution)
 
 
 def _island_opacity(kappa: float, radius_cm: float) -> float:
@@ -371,7 +429,8 @@ class UVBackground:
                  max_iter: int = 30, tol: float = 1e-6, per_decade: int = 6,
                  island_radius_cmpc: Optional[float] = None,
                  helium_island_radius_cmpc: Optional[float] = None,
-                 z_min: float = 0.0):
+                 z_min: float = 0.0,
+                 absorber_evolution: Optional[Tuple[float, float]] = None):
         self.bg = background if background is not None else Background()
         if not 0.0 < helium_fraction < 0.5:
             raise ValueError("helium mass fraction outside (0, 0.5)")
@@ -389,8 +448,11 @@ class UVBackground:
         self.filling = filling
         self.Y = float(helium_fraction)
         self.absorbers_name = absorbers
-        self.abs = absorber_distribution(absorbers, absorber_scale, per_decade)
+        self.abs = absorber_distribution(absorbers, absorber_scale, per_decade,
+                                         absorber_evolution)
         self.absorber_scale = float(absorber_scale)
+        self.absorber_evolution = (None if absorber_evolution is None
+                                   else tuple(map(float, absorber_evolution)))
         self.resolution = int(resolution)
         self.z_max = float(z_max)
         self.e_max = float(e_max_ev)
@@ -877,6 +939,23 @@ class UVBackground:
                 out[name] = math.exp(math.log(a) + t * (math.log(b) - math.log(a)))
         return out
 
+    def path_at_depth_one(self, z: float) -> float:
+        """Proper Mpc that ionizing light emitted at z travels before the
+        absorbers' optical depth at the Lyman continuum reaches one, for light
+        that is at 912 A when it gets there. This is what stacked quasar
+        spectra measure (Worseck et al. 2014; Gao et al. 2025, Eq. 10).
+        mean_free_path gives the local c / (H a) at 912 A instead, which is
+        shorter because the light starts above 912 A and the absorbers thin
+        out along the way. Neutral gas between the absorbers is left out."""
+        z9 = self.abs.redshift_at_depth(z)
+        m, h = 32, (z - z9) / 32
+        total = 0.0
+        for i in range(m + 1):
+            t = z9 + i * h
+            w = 1.0 if i in (0, m) else (4.0 if i % 2 else 2.0)
+            total += w / (self.bg.H(1.0 / (1.0 + t)) * (1.0 + t))
+        return _C_CM * total * h / 3.0 / _MPC_CM
+
     def spectrum(self, z: float) -> List[Tuple[float, float]]:
         """(E in eV, J_nu in erg/s/cm^2/Hz/sr) at the grid node nearest z."""
         k = int(round(math.log1p(z) / self.dx))
@@ -915,6 +994,8 @@ class UVBackground:
             out["island_radius_cmpc"] = self.island_radius
         if self.helium_island_radius is not None:
             out["helium_island_radius_cmpc"] = self.helium_island_radius
+        if self.absorber_evolution is not None:
+            out["absorber_evolution"] = list(self.absorber_evolution)
         if self.z_min > 0.0:
             out["z_min"] = self.z_min
         return out
