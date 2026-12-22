@@ -339,6 +339,10 @@ class UVBackground:
         ln(1+z) is ln(E_HeII / E_HI) / resolution.
     z_max : float
         No radiation above this redshift.
+    z_min : float
+        Stop the march at the first node at or below this redshift (default
+        0). The nodes above it do not change; nothing is known below it, and
+        uvb_table() needs the full march.
     e_max_ev : float
         Top of the frequency grid; components are cut here too.
     recombination_emission : bool
@@ -347,6 +351,9 @@ class UVBackground:
         None (default) treats the neutral volume before overlap as a uniform
         fog, as P19 do. A radius gathers it into neutral spheres of that
         comoving radius, which photons can pass between.
+    helium_island_radius_cmpc : float, optional
+        The same for the volume where hydrogen is ionized and helium still
+        He II, before He III overlap. None (default) is the uniform fog.
     absorber_helium : bool
         False leaves helium out of the absorbers (eta = zeta = 0).
     """
@@ -359,7 +366,9 @@ class UVBackground:
                  z_max: float = 20.0, e_max_ev: float = 1000.0,
                  recombination_emission: bool = True, absorber_helium: bool = True,
                  max_iter: int = 30, tol: float = 1e-6, per_decade: int = 6,
-                 island_radius_cmpc: Optional[float] = None):
+                 island_radius_cmpc: Optional[float] = None,
+                 helium_island_radius_cmpc: Optional[float] = None,
+                 z_min: float = 0.0):
         self.bg = background if background is not None else Background()
         if not 0.0 < helium_fraction < 0.5:
             raise ValueError("helium mass fraction outside (0, 0.5)")
@@ -367,6 +376,8 @@ class UVBackground:
             raise ValueError("resolution below 20 steps per factor of 4 in energy")
         if not 0.5 <= z_max <= 50.0:
             raise ValueError("z_max outside [0.5, 50]")
+        if not 0.0 <= z_min < z_max:
+            raise ValueError("z_min outside [0, z_max)")
         if e_max_ev <= 2.0 * E_HEII:
             raise ValueError("e_max_ev must be above 2 x 54.42 eV")
         if absorber_scale < 0.0:
@@ -385,6 +396,11 @@ class UVBackground:
         if island_radius_cmpc is not None and not island_radius_cmpc > 0.0:
             raise ValueError("island_radius_cmpc must be positive (or None for a uniform fog)")
         self.island_radius = None if island_radius_cmpc is None else float(island_radius_cmpc)
+        if helium_island_radius_cmpc is not None and not helium_island_radius_cmpc > 0.0:
+            raise ValueError("helium_island_radius_cmpc must be positive "
+                             "(or None for a uniform fog)")
+        self.helium_island_radius = (None if helium_island_radius_cmpc is None
+                                     else float(helium_island_radius_cmpc))
         self.max_iter = int(max_iter)
         self.tol = float(tol)
 
@@ -400,6 +416,8 @@ class UVBackground:
         self.dx = d
         self.K = int(math.ceil(math.log1p(self.z_max) / d))
         self.z = [math.expm1(k * d) for k in range(self.K + 1)]
+        self.z_min = float(z_min)
+        self.k_min = min(int(math.log1p(self.z_min) / d), self.K - 1)
         self.J_top = int(math.floor(math.log(self.e_max / E_HI) / d + 1e-9))
         self.E = [E_HI * math.exp(j * d) for j in range(self.J_top + 1)]
         self.j_he2 = self.resolution
@@ -687,6 +705,8 @@ class UVBackground:
         out = []
         w2, w3 = qh - qhe, 1.0 - qh
         R = None if self.island_radius is None else self.island_radius * _MPC_CM / zp
+        R2 = (None if self.helium_island_radius is None
+              else self.helium_island_radius * _MPC_CM / zp)
         for j in range(self.J_top + 1):
             v = qhe * a_abs1[j] + w2 * a_hi_abs[j]
             v *= zp
@@ -695,7 +715,11 @@ class UVBackground:
                 k_neutral = w3 * k_fog
             else:
                 k_neutral = w3 * _island_opacity(k_fog, R)
-            v += cH * (w2 * n_he * s_he2[j] + k_neutral)
+            if R2 is None or w2 == 0.0 or s_he2[j] == 0.0:
+                k_he2 = w2 * n_he * s_he2[j]
+            else:
+                k_he2 = w2 * _island_opacity(n_he * s_he2[j], R2)
+            v += cH * (k_he2 + k_neutral)
             out.append(v)
         return out
 
@@ -725,7 +749,7 @@ class UVBackground:
         J_guess = [0.0] * nj
         J_older: Optional[List[float]] = None
 
-        for k in range(K - 1, -1, -1):
+        for k in range(K - 1, self.k_min - 1, -1):
             z = self.z[k]
             H = self.bg.H(1.0 / (1.0 + z))
             q = self._fill(z)
@@ -806,8 +830,8 @@ class UVBackground:
     # results
     # ------------------------------------------------------------------
     def _bracket(self, z: float) -> Tuple[int, float]:
-        if not 0.0 <= z <= self.z[-1]:
-            raise ValueError(f"z = {z} outside [0, {self.z[-1]:.3f}]")
+        if not self.z_min <= z <= self.z[-1]:
+            raise ValueError(f"z = {z} outside [{self.z_min:g}, {self.z[-1]:.3f}]")
         x = math.log1p(z) / self.dx
         k = min(int(x), self.K - 1)
         return k, x - k
@@ -841,7 +865,7 @@ class UVBackground:
     def spectrum(self, z: float) -> List[Tuple[float, float]]:
         """(E in eV, J_nu in erg/s/cm^2/Hz/sr) at the grid node nearest z."""
         k = int(round(math.log1p(z) / self.dx))
-        k = min(max(k, 0), self.K)
+        k = min(max(k, self.k_min), self.K)
         return list(zip(self.E, self.J[k]))
 
     def excess_energy(self, z: float) -> Dict[str, float]:
@@ -854,6 +878,8 @@ class UVBackground:
         """Rows (z, Gamma_HI, H_HI, Gamma_HeI, H_HeI, Gamma_HeII, H_HeII), rates
         in 1/s and eV/s, from z = 0 up to the last node where H I is
         photoionized: the input igm.IntergalacticGas takes."""
+        if self.k_min > 0:
+            raise ValueError("uvb_table needs the march down to z = 0 (z_min = 0)")
         rows = []
         for k in range(self.K):
             r = self.rates_nodes[k]
@@ -872,6 +898,10 @@ class UVBackground:
                    max_iterations=max(self.iterations))
         if self.island_radius is not None:
             out["island_radius_cmpc"] = self.island_radius
+        if self.helium_island_radius is not None:
+            out["helium_island_radius_cmpc"] = self.helium_island_radius
+        if self.z_min > 0.0:
+            out["z_min"] = self.z_min
         return out
 
 
