@@ -82,9 +82,9 @@
   ],
   "worldsim_version": "0.5.0",
   "tests": {
-    "ran": 318,
+    "ran": 329,
     "failures": 0,
-    "skipped": 17,
+    "skipped": 20,
     "passing": true
   },
   "open_task_ids": [
@@ -94,7 +94,7 @@
     "T3d",
     "T15b",
     "T15i",
-    "T15h",
+    "T15k",
     "T15e",
     "T4",
     "T13",
@@ -123,7 +123,6 @@
     "T20c",
     "T20d",
     "T20e",
-    "T20f",
     "T21b",
     "T21c",
     "T21d",

@@ -4,7 +4,7 @@
 
 [UV_BACKGROUND.md](UV_BACKGROUND.md) found that the ultraviolet background of the measured galaxies and quasars ionizes hydrogen 0.51 dex more strongly than the Lyman-alpha forest measurements at z = 2.4–4.75, although its mean free path matches. The escape fraction in [IONIZING_SOURCES.md](IONIZING_SOURCES.md) had been fitted to emissivities that other authors derived from those rates with their own mean free path and spectrum. Since 19 December 2026 [validation/source_fit_check.py](validation/source_fit_check.py) fits the sources to the rates themselves: for each trial set of sources it solves the reionization history and the background again. The last neutral gas before overlap is gathered into islands, whose size is fitted too. The results are recorded in [runs/source_fit_check.json](runs/source_fit_check.json).
 
-**Update, 22 December 2026.** [HELIUM_FIT.md](HELIUM_FIT.md) adds the measured He II rates and frees the quasar spectrum. It removes the helium deficit described below and leaves the escape fraction and the hydrogen fit nearly unchanged. It also replaces the comparison with Worseck et al. 2016's He II fraction, which the same group's 2019 analysis no longer supports as stated.
+**Update, 22 December 2026.** [HELIUM_FIT.md](HELIUM_FIT.md) adds the measured He II rates and frees the quasar spectrum. It removes the helium deficit described below and leaves the escape fraction and the hydrogen fit nearly unchanged. It also replaces the comparison with Worseck et al. 2016's He II fraction, which the same group's 2019 analysis no longer supports as stated. [QUASAR_LIGHT.md](QUASAR_LIGHT.md) explains why so little of the counted quasar light is needed.
 
 ## What is fitted
 

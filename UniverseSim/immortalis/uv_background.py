@@ -75,8 +75,8 @@ with N_gal photons per second between 1 and 4 Ry and a spectral index
 alpha_gal (default 2, the nominal value of Becker & Bolton 2013, MNRAS
 436, 1023, arXiv:1307.2259, Sect. 6, who discuss 1 to 3), and quasars with
 their 912 A emissivity and index (1.70), cut at 1 keV as P19 do in their
-Appendix B. On the grid each power law is renormalized so that it emits
-exactly its photon number.
+Appendix B, or with a second index above a break. On the grid each spectrum
+is renormalized so that it emits exactly its photon number.
 
 Absorbers re-emit part of what they absorb as recombination radiation.
 HI Lyman-continuum and He II Lyman-continuum recombinations are included
@@ -313,7 +313,9 @@ def _island_opacity(kappa: float, radius_cm: float) -> float:
     return 0.75 / radius_cm * mean_abs
 
 
-Component = Tuple[float, float, float]     # (eps_912 per comoving Mpc^3, alpha, E_cut [eV])
+# (eps_912 per comoving Mpc^3, alpha, E_cut [eV]) and, for a spectrum with a
+# break, (E_break [eV], alpha above it) after them
+Component = Tuple[float, ...]
 
 
 class UVBackground:
@@ -324,7 +326,8 @@ class UVBackground:
     emissivity : callable z -> sequence of (eps_912, alpha, e_cut_ev)
         Power-law components of the comoving emissivity: eps_912 in erg/s/Hz
         per comoving Mpc^3 at 13.6 eV, f_nu proportional to nu^-alpha up to
-        e_cut_ev.
+        e_cut_ev. Two more numbers, e_break_ev and alpha_high, change the
+        index to alpha_high above e_break_ev.
     filling : callable z -> (Q_HII, Q_HeIII), optional
         Ionized volume fractions. None means fully ionized at all times
         (absorbers only, as in HM12 without its reionization).
@@ -426,7 +429,7 @@ class UVBackground:
         self.sig912 = cross_section("HI", E_HI)
         self.sig228 = cross_section("HeII", E_HEII)
         self._rate_weights()
-        self._shapes: Dict[Tuple[float, float], List[float]] = {}
+        self._shapes: Dict[Tuple[float, ...], List[float]] = {}
         self._tables()
         self._solve()
 
@@ -483,19 +486,31 @@ class UVBackground:
         self.j_th = {s: int(math.ceil(math.log(e / E_HI) / d - 1e-9))
                      for s, e in (("HI", E_HI), ("HeI", E_HEI), ("HeII", E_HEII))}
 
-    def _shape(self, alpha: float, e_cut: float) -> List[float]:
+    def _shape(self, alpha: float, e_cut: float, e_break: Optional[float] = None,
+               alpha_high: float = 0.0) -> List[float]:
         """(E/E_HI)^-alpha below e_cut on the grid, scaled so that the grid
-        holds the photon number of the continuous power law."""
-        key = (alpha, e_cut)
+        holds the photon number of the continuous power law. With e_break the
+        index is alpha_high above it."""
+        key = (alpha, e_cut) if e_break is None else (alpha, e_cut, e_break, alpha_high)
         hit = self._shapes.get(key)
         if hit is not None:
             return hit
         cut = min(e_cut, self.e_max * (1.0 + 1e-12))
         vals = [(e / E_HI) ** (-alpha) if e < cut * (1.0 - 1e-12) else 0.0 for e in self.E]
+        rb = None if e_break is None else e_break / E_HI
+        if rb is not None:
+            if not 1.0 < rb < cut / E_HI:
+                raise ValueError("the break must lie between 13.6 eV and the upper energy")
+            vals = [v * (e / e_break) ** (alpha - alpha_high) if e > e_break else v
+                    for v, e in zip(vals, self.E)]
         w = self.w["HI"]
         grid_photons = sum(v * wj for v, wj in zip(vals, w))      # sum eps/(h) dln nu, per eps_912/h
+
+        def photons(a, r):                                       # from 1 to r, in E / E_HI
+            return math.log(r) if a == 0.0 else (1.0 - r ** (-a)) / a
         r = cut / E_HI
-        exact = math.log(r) if alpha == 0.0 else (1.0 - r ** (-alpha)) / alpha
+        exact = photons(alpha, r) if rb is None else (
+            photons(alpha, rb) + rb ** (-alpha) * photons(alpha_high, r / rb))
         scale = exact / grid_photons
         out = [v * scale for v in vals]
         self._shapes[key] = out
@@ -505,10 +520,10 @@ class UVBackground:
         """S = c eps_c / (4 pi H) on the frequency grid (I units per unit x)."""
         s = [0.0] * (self.J_top + 1)
         fac = _C_CM / (_FOUR_PI * H) / _MPC_CM ** 3
-        for eps, alpha, e_cut in self.emissivity(z):
+        for eps, *spectrum in self.emissivity(z):
             if eps <= 0.0:
                 continue
-            shape = self._shape(float(alpha), float(e_cut))
+            shape = self._shape(*map(float, spectrum))
             a = eps * fac
             for j, v in enumerate(shape):
                 if v:
@@ -914,7 +929,8 @@ def from_sources(sources: Optional[IonizingSources] = None, *,
 
     Galaxies emit N_gal photons per second between 13.6 and 54.42 eV with
     f_nu proportional to nu^-galaxy_alpha; quasars their eps_912 with
-    nu^-alpha_euv up to quasar_cut_ev."""
+    nu^-alpha_euv up to quasar_cut_ev, or with quasar_alpha_high above
+    quasar_break_ev where the sources have a break."""
     src = sources if sources is not None else IonizingSources()
     rei = reionization if reionization is not None else SourceReionization(
         src, helium_fraction=helium_fraction)
@@ -925,6 +941,9 @@ def from_sources(sources: Optional[IonizingSources] = None, *,
     gal_norm = _H_ERG * ag / (1.0 - r_cut ** (-ag)) if ag != 0.0 else _H_ERG / math.log(r_cut)
     qa = src.quasar_alpha
     qcut = float(quasar_cut_ev)
+    eb, qh = src.quasar_break_ev, src.quasar_alpha_high
+    if eb is not None and not eb < qcut:
+        raise ValueError("quasar_break_ev must be below quasar_cut_ev")
 
     def emissivity(z: float) -> List[Component]:
         comps = []
@@ -933,7 +952,7 @@ def from_sources(sources: Optional[IonizingSources] = None, *,
             comps.append((ng * gal_norm, ag, E_HEII))
         eq = src.epsilon_912(z)
         if eq > 0.0:
-            comps.append((eq, qa, qcut))
+            comps.append((eq, qa, qcut) if eb is None else (eq, qa, qcut, eb, qh))
         return comps
 
     def filling(z: float) -> Tuple[float, float]:

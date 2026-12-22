@@ -133,10 +133,14 @@ QUASAR_EMISSIVITY = {
                              alpha_uv=0.61, alpha_euv=1.70, z_max=None),
     "kulkarni2019_m21": dict(log_e0=23.91, a=8.26, b=1.3, c=1.62, d=13.6,
                              alpha_uv=0.61, alpha_euv=1.70, z_max=None),
+    # Shen et al. 2020, Eq. 25 (global fit A, M_1450 < -18), already at 912 A
+    "shen2020": dict(log_e0=24.108, a=5.865, b=-0.731, c=3.055, d=15.60,
+                     alpha_uv=0.0, alpha_euv=1.70, z_max=None),
     # Madau & Haardt 2015, Eq. 1, zero above z_QSO = 12
     "madau_haardt2015": dict(alpha_euv=1.70, z_max=12.0),
 }
 _QUASAR_REF_COSMOLOGY = (0.3, 0.7, 70.0)
+_E_HI_EV = 13.598                            # hydrogen threshold, as uv_background.py
 
 
 def upper_gamma(s: float, x: float) -> float:
@@ -203,6 +207,12 @@ class IonizingSources:
         False leaves the galaxies out.
     quasar_scale : float
         Factor on the quasar emissivity (1 keeps the published fit).
+    quasar_alpha : float, optional
+        Spectral index above 13.6 eV, f_nu ~ nu^-alpha (default: the one
+        published with the emissivity).
+    quasar_break_ev, quasar_alpha_high : float, optional
+        A break: index quasar_alpha below quasar_break_ev and quasar_alpha_high
+        above it. Give both or neither.
     """
 
     def __init__(self, background: Optional[Background] = None, *,
@@ -211,7 +221,8 @@ class IonizingSources:
                  m_lim: float = -13.0, galaxy_z_max: Optional[float] = None,
                  quasars: Optional[str] = "kulkarni2019_m18",
                  quasar_alpha: Optional[float] = None, galaxies: bool = True,
-                 quasar_scale: float = 1.0):
+                 quasar_scale: float = 1.0, quasar_break_ev: Optional[float] = None,
+                 quasar_alpha_high: Optional[float] = None):
         self.bg = background if background is not None else Background()
         if not 0.0 <= quasar_scale <= 100.0:
             raise ValueError("quasar_scale outside [0, 100]")
@@ -233,6 +244,13 @@ class IonizingSources:
         q = QUASAR_EMISSIVITY.get(quasars or "", {})
         self.quasar_alpha = float(quasar_alpha if quasar_alpha is not None
                                   else q.get("alpha_euv", 1.70))
+        if (quasar_break_ev is None) != (quasar_alpha_high is None):
+            raise ValueError("give both quasar_break_ev and quasar_alpha_high, or neither")
+        if quasar_break_ev is not None and not (quasar_break_ev > _E_HI_EV
+                                                and quasar_alpha_high > 0.0):
+            raise ValueError("quasar_break_ev must be above 13.6 eV and quasar_alpha_high positive")
+        self.quasar_break_ev = None if quasar_break_ev is None else float(quasar_break_ev)
+        self.quasar_alpha_high = None if quasar_alpha_high is None else float(quasar_alpha_high)
         self._dc_cache: Dict[Tuple[float, ...], List[Tuple[float, float]]] = {}
         self._rho_cache: Dict[float, float] = {}
 
@@ -243,7 +261,8 @@ class IonizingSources:
                   escape_pivot=self.f_pivot, log_xi_ion=self.log_xi, m_lim=self.m_lim,
                   galaxy_z_max=self.galaxy_z_max, quasars=self.quasars,
                   quasar_alpha=self.quasar_alpha, galaxies=self.galaxies,
-                  quasar_scale=self.quasar_scale)
+                  quasar_scale=self.quasar_scale, quasar_break_ev=self.quasar_break_ev,
+                  quasar_alpha_high=self.quasar_alpha_high)
         if "quasars" in changes and "quasar_alpha" not in changes:
             kw["quasar_alpha"] = None
         kw.update(changes)
@@ -353,8 +372,16 @@ class IonizingSources:
         if e == 0.0:
             return 0.0
         a = self.quasar_alpha
-        total = e / (_H_ERG * a)
-        above = total * 4.0 ** (-a)
+        if self.quasar_break_ev is None:
+            total = e / (_H_ERG * a)
+            above = total * 4.0 ** (-a)
+        else:
+            def photons(r):       # above r Ry, in units of e / h
+                if r < rb:
+                    return (r ** -a - rb ** -a) / a + rb ** -a / b
+                return rb ** (b - a) * r ** -b / b
+            b, rb = self.quasar_alpha_high, self.quasar_break_ev / _E_HI_EV
+            total, above = (e / _H_ERG * photons(r) for r in (1.0, 4.0))
         return {"all": total, "He": above, "H": total - above}[band]
 
     def n_dot(self, z: float) -> float:
@@ -362,10 +389,12 @@ class IonizingSources:
         return self.n_dot_galaxies(z) + self.n_dot_quasars(z, "all")
 
     def describe(self) -> dict:
+        broken = {} if self.quasar_break_ev is None else dict(
+            quasar_break_ev=self.quasar_break_ev, quasar_alpha_high=self.quasar_alpha_high)
         return dict(escape_fraction=self.f_esc, escape_slope=self.f_slope,
                     escape_pivot=self.f_pivot, log_xi_ion=self.log_xi, m_lim=self.m_lim,
                     galaxy_z_max=self.galaxy_z_max, galaxies=self.galaxies,
-                    quasars=self.quasars, quasar_alpha=self.quasar_alpha)
+                    quasars=self.quasars, quasar_alpha=self.quasar_alpha, **broken)
 
 
 CLUMPING = {

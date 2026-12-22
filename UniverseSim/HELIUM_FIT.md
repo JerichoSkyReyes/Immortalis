@@ -6,6 +6,8 @@
 
 **In short.** Both forests fit together (χ² 9.05 for 36 points, against 231.6 before). The quasars need a harder spectrum than the assumed f_ν ∝ ν^−1.70: the index is 1.04, with a 68% range of 0.83–1.57. The indices of 1.41 and 1.57 measured directly in quasar composites are inside that range. What the data fix best is the quasars' light above 54.4 eV, 0.41–0.47 of the published amount. Their light at 13.6 eV stays uncertain by a factor of 4.5 and low, at 0.07–0.33 of the published count, which remains unexplained. The forest temperatures, which were not fitted, prefer the softer end of the range.
 
+**Update, 22 December 2026.** [QUASAR_LIGHT.md](QUASAR_LIGHT.md) finds two explanations for the missing light, and the forests cannot choose between them. Either 30% of the ionizing light escapes from quasars, as Iwata et al. 2021 measure, or there are fewer quasars, as Shen et al. 2020 count. Kulkarni et al. assume that all of it escapes. In both cases the quasars have the spectrum of the composites, with an index of 1.5–1.6.
+
 ## What is fitted
 
 Six parameters. The first four are those of [SOURCE_FIT.md](SOURCE_FIT.md#what-is-fitted):
@@ -121,7 +123,7 @@ Each is one fit from the best fit with one choice changed.
 
 - **Quasar spectra.** Measured directly in composites, the index is 1.76 ± 0.12 for all quasars and 1.57 ± 0.17 for radio-quiet ones (Telfer et al. 2002), 1.41 ± 0.21 (Shull et al. 2012), 1.41 ± 0.15 (Stevans et al. 2014) and 1.70 ± 0.61 (Lusso et al. 2015). They agree with the fit within 1.4σ. All of them lie above the best value of 1.04. They reach wavelengths down to 475–600 Å, not the 228 Å where He II absorbs, so the fit extrapolates one power law. Khaire 2017 inferred 1.6–2.0 from an earlier set of He II measurements with the full light of optically counted quasars. The variant with all published light gives 2.11.
 - **Makan et al. 2022.** Their rates share sightlines with Worseck et al., so they check the method, not the sample.
-- **Mean free path at 228 Å.** The model gives 0.67 proper Mpc (3 comoving) at z = 3.4. Worseck et al. 2016 inferred about 50 comoving Mpc there, on the reading that helium was already ionized. This fit disagrees with that, and reaches 32 comoving Mpc at z = 3.0.
+- **Mean free path at 228 Å.** The model gives 0.67 proper Mpc (3 comoving) at z = 3.4. Worseck et al. 2016 inferred about 50 comoving Mpc there, on the reading that helium was already ionized. This fit disagrees with that, and reaches 32 comoving Mpc at z = 3.0. Gaikwad et al. 2025 since measured less than 2.1 comoving Mpc/h at z = 3.42, in line with this model (see [QUASAR_LIGHT.md](QUASAR_LIGHT.md#against-data-that-were-not-fitted)).
 - **Gas temperature.** More light above 54.4 eV per ionization heats the gas more. As in SOURCE_FIT.md, two one-parcel histories bound the gas: ionized by the first sources, or ionized at overlap. Mean ratios model / data, with χ²:
 
   | Set | Source fit | This fit (α = 1.04) | α = 1.5 | α = 1.7 |
@@ -146,7 +148,7 @@ Each is one fit from the best fit with one choice changed.
 
 ## Limits
 
-- **Quasar light at 13.6 eV.** The fit wants 7–33% of the light Kulkarni et al. count, or 0.9–4.3 × 10²⁴ erg s⁻¹ Hz⁻¹ Mpc⁻³ at z = 3. That is below their count of quasars brighter than M = −21 (8.0 × 10²⁴) and below Puchwein et al. 2019's emissivity (5.7 × 10²⁴). Quasars that keep part of their ionizing light, a spectrum that is not one power law, and measured H I rates that are too low could each explain it. The fit cannot tell them apart.
+- **Quasar light at 13.6 eV.** The fit wants 7–33% of the light Kulkarni et al. count, or 0.9–4.3 × 10²⁴ erg s⁻¹ Hz⁻¹ Mpc⁻³ at z = 3. That is below their count of quasars brighter than M = −21 (8.0 × 10²⁴) and below Puchwein et al. 2019's emissivity (5.7 × 10²⁴). Quasars that keep part of their ionizing light, a spectrum that is not one power law, and measured H I rates that are too low could each explain it. The fit cannot tell them apart. [QUASAR_LIGHT.md](QUASAR_LIGHT.md) tests all three.
 - **Mean and median.** Worseck et al.'s rates are medians over a patchy background. The model gives the mean, which is higher, most of all above z = 3. Dropping the rates above z = 3 leaves the result unchanged.
 - **One spectrum.** All quasars share one index at all redshifts, from 13.6 eV to 1 keV.
 - **Islands.** One radius for He II and one for H I, without partly ionized shells. Makan et al. see He II troughs from 30 to more than 100 comoving Mpc long, more than spheres of the fitted size can make. They change the background but not the ionized fractions.

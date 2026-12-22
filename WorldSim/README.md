@@ -72,7 +72,18 @@ Solar particle events are easy to stop. About 4 g/cm², or 2.7 cm of piled regol
 
 Chang'E 4 measured 57.1 ± 10.6 µSv/h from charged particles in early 2019. The same Geant4 model gives 64.7 µSv/h for that thin-detector quantity, within the measurement error. The body shields its own organs, so the whole-body value is about half of that. Other recent models give 40–50% higher cosmic-ray doses at the same shielding, so the report also shows a value 1.5 times higher. NASA's 1988 flare results, used in earlier lunar-base plans, are 8 to 23 times higher than the 2024 calculation.
 
-The cosmic-ray points are sparse between 20 and 180 g/cm² and none exist beyond, so the module returns nothing outside the published range. The 600 mSv career limit is NASA's, quoted from memory because the standard could not be read ([T20f](TASKS.md)). These are planning numbers for exposure, not medical predictions. Run `python -m worldsim.radiation` to write `outputs/radiation.json`.
+The cosmic-ray points are sparse between 20 and 180 g/cm² and none exist beyond, so the module returns nothing outside the published range. These are planning numbers for exposure, not medical predictions.
+
+### NASA's limits
+
+[NASA-STD-3001 Volume 1, Revision C](DATA_SOURCES.md) (2023) sets the limits used here. A crew member's total career effective dose must stay below 600 mSv, whatever their age or sex (requirement V1 4030). The 30-day limits for organs in its Table 4.8-1 are the ones the module already used. Two more limits apply to the design of a habitat:
+
+| Limit | NASA | In these results |
+|---|---|---|
+| Cosmic rays on a planetary surface, for systems that support a crew for more than 60 days (V1 4033) | 0.9 mSv/day | 0.84 in a suit, 0.60 behind 20 g/cm², 0.65 behind 90 and 0.55 behind 180. Models 1.5 times higher give 1.26, 0.90, 0.98 and 0.83. |
+| Design solar storm, the sum of the October 1989 events (V1 4031) | 250 mSv effective dose | Not tested. The stored storm doses are for the blood-forming organs, which is a different quantity. |
+
+The published study stays below the daily limit even in a suit. With the higher models a habitat reaches it only at about 20 g/cm² and beyond about 135 g/cm², or 0.9 m of piled regolith. NASA computes effective dose with its own quality factor and a 35-year-old female body model, while the study used a male phantom. The comparison is therefore approximate, and so is the "days to 600 mSv" column. Run `python -m worldsim.radiation` to write `outputs/radiation.json`.
 
 ## Moonquake loads
 

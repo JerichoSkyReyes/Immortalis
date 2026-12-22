@@ -44,9 +44,9 @@ The earlier list and completion notes are in [history/TASKS.md](history/TASKS.md
 - [x] T20 Estimate cosmic-ray and solar-particle dose against regolith cover from published transport calculations and surface measurements. See [radiation](README.md#radiation-under-regolith-cover).
 - [ ] T20b Extend the cosmic-ray curve beyond 180 g/cm² and resolve the 45–180 g/cm² shape. The published points are sparse there and neutrons dominate.
 - [ ] T20c Reduce the model spread. Recent calculations differ by 40–50% at the same shielding. Read Dobynde and Guo 2024 and Naito et al. 2020 directly.
-- [ ] T20d Digitise the October 1989 reference event curve, which is stated only approximately in the text.
+- [ ] T20d Digitise the October 1989 reference event curve, which is stated only approximately in the text. NASA-STD-3001 Volume 1 Revision C prints the event's proton spectrum (Table 4.8-3), which a transport calculation could use.
 - [ ] T20e Add the site geometry: terrain above the horizon, habitat walls and slant paths through a mound, instead of a uniform half dome.
-- [ ] T20f Read NASA-STD-3001 directly for the career limit and the dose quantities it uses.
+- [x] T20f Read NASA-STD-3001 directly for the career limit and the dose quantities it uses. See [NASA's limits](README.md#nasas-limits).
 - [x] T21 Collect the Apollo shallow-moonquake record and published lunar hazard results, check them against each other and work out what shaking means at lunar gravity. See [moonquake loads](README.md#moonquake-loads).
 - [ ] T21b Read Watters et al. 2024 (PSJ 5, 22) and Watters et al. 2019 directly: de Gerlache scarp position and length, the modelled N9 ground motion and the landslide model. The publisher blocks the build machine.
 - [ ] T21c Run a site hazard calculation for CR1 with the de Gerlache scarp as the source, instead of borrowing the Apollo 17 result.
