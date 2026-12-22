@@ -1,8 +1,10 @@
 # Why the hydrogen rate changes with redshift in the wrong way
 
-[See it drawn](runs/EarlyUniverse.html#fit) · [Plain-language guide](../GUIDE.md#the-ultraviolet-background) · [Curves](runs/early_universe/forest_fit.csv) · [Record](runs/rate_shape_check.json)
+[Plain-language guide](../GUIDE.md#the-ultraviolet-background) · [The later fit, drawn on the early-universe page](runs/EarlyUniverse.html#fit) · [Record](runs/rate_shape_check.json)
 
 [QUASAR_LIGHT.md](QUASAR_LIGHT.md) fitted the hydrogen and helium Lyman-α forests with measured quasars, but one mismatch was left. Becker & Bolton 2013 measure how often hydrogen is ionized at seven redshifts between 2.4 and 4.75. With the error covariance they publish, the model's rate has the wrong shape with redshift (χ² 25 for 7 points). Since 22 December 2026 [validation/rate_shape_check.py](validation/rate_shape_check.py) tests the three inputs that could bend it: the gas that absorbs the light, the count of quasars and the escape fraction of galaxies. The results are recorded in [runs/rate_shape_check.json](runs/rate_shape_check.json).
+
+**Update, 22 December 2026.** [GAS_CLOUDS.md](GAS_CLOUDS.md) goes further. With DESI's newer measurement of the Lyman-α absorption behind Becker & Bolton's rates, their shape fits (χ² 5.4 for 7), and leaving out the faintest quasars is no longer needed. Thin and thick clouds that evolve separately fit DESI's paths and the counted Lyman-limit systems together. The early-universe page now draws that fit. The results below are unchanged.
 
 **In short.** The mismatch is smaller but not gone: χ² 16.5 for 7 points, which chance alone would reach about 1 time in 48. Most of the gain comes from leaving out the faintest quasars, whose number is extrapolated. New DESI measurements show separately that the model had too little absorbing gas, by 56% at z = 3. Correcting that is required by the data but helps the shape only a little. A galaxy escape fraction that bends with redshift is not the answer. It would have to fall to 0.5–0.7% at z = 3, where 6% ± 1% is measured. The whole fit has χ² 36.7 for 55 points and seven parameters. Some data that were not fitted agree better than before, and others worse.
 
