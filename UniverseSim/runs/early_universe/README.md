@@ -107,7 +107,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [forest_fit.csv](forest_fit.csv)
 
-**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 55 measurements of hydrogen, helium, the optical depth, quasars and the gas that absorbs their light. The last neutral gas sits in clumps. Report: [RATE_SHAPE.md](../../RATE_SHAPE.md).
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 68 measurements of hydrogen, helium, the optical depth, quasars and the gas that absorbs their light. The last neutral gas sits in clumps. Report: [GAS_CLOUDS.md](../../GAS_CLOUDS.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -119,6 +119,8 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `free_path_228_mpc` | proper Mpc | Mean free path of photons that just ionize He II (228 A) |
 | `light_path_mpc` | proper Mpc | How far light from a quasar gets before 1/e of it is left, at 912 A by then; z = 2 to 5 |
 | `light_path_published_absorbers_mpc` | proper Mpc | The same with the absorbers of Puchwein et al. 2019 |
+| `clouds` | per unit redshift | Gas clouds on a line of sight that let less than 1/e^2 of the light at 912 A through; z = 2 to 6 |
+| `clouds_published_absorbers` | per unit redshift | The same with the absorbers of Puchwein et al. 2019 |
 | `galaxies` | 1e51 photons/s/Mpc^3 | Ionizing photons that leave galaxies |
 | `quasars` | 1e51 photons/s/Mpc^3 | Ionizing photons that leave quasars |
 | `escape_fraction_galaxies` | fraction | Fitted share of galaxies' ionizing light that escapes |
@@ -143,7 +145,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [comparisons.csv](comparisons.csv)
 
-**Comparisons with measurements**, 92 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
+**Comparisons with measurements**, 102 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -220,7 +222,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [uv_background_measured.csv](uv_background_measured.csv)
 
-**Measured photoionization rates**, 19 rows. From the Lyman-alpha forest. Report: [UV_BACKGROUND.md](../../UV_BACKGROUND.md).
+**Measured photoionization rates**, 26 rows. From the Lyman-alpha forest. The seven rates of Becker & Bolton 2013 are given twice: as published, and worked out again here with the newer absorption measurements of DESI below z = 4.2. Report: [UV_BACKGROUND.md](../../UV_BACKGROUND.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -268,6 +270,20 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 |---|---|---|
 | `z` |  | Redshift of the quasars |
 | `light_path_mpc` | proper Mpc | Path at 912 A |
+| `error_up` | same | One sigma upward |
+| `error_down` | same | One sigma downward |
+| `fitted` |  | True for the points the fit was tuned to |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
+## [gas_clouds_measured.csv](gas_clouds_measured.csv)
+
+**Counted gas clouds**, 14 rows. Lyman-limit systems: clouds that let less than 1/e^2 of the light at 912 A through, counted in the spectra of quasars. The six points of 2010 share a further error of about 15%. Report: [GAS_CLOUDS.md](../../GAS_CLOUDS.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift of the clouds |
+| `clouds` | per unit redshift | Number on a line of sight |
 | `error_up` | same | One sigma upward |
 | `error_down` | same | One sigma downward |
 | `fitted` |  | True for the points the fit was tuned to |

@@ -199,8 +199,10 @@ def sources(base, x, quasars):
 
 
 def evolution(x):
-    e = (float(x[I_DEX]), float(x[I_SLOPE]))
-    return None if e == (0.0, 0.0) else e
+    """Two numbers for all absorbers; four if x carries a pair for the thick
+    ones after its own parameters (gas_cloud_check)."""
+    e = (float(x[I_DEX]), float(x[I_SLOPE])) + tuple(map(float, x[len(NAMES):]))
+    return None if not any(e) else e
 
 
 def background(base, Y, x, quasars, absorbers="puchwein2019", **kw):
@@ -214,15 +216,18 @@ def background(base, Y, x, quasars, absorbers="puchwein2019", **kw):
 
 def residuals(base, Y, p, x, *, quasars="kulkarni2019_m21", absorbers="puchwein2019",
               helium="worseck2019", covariant=True, desi="telfer2002", pahl=False, drop=(),
-              gamma2021=False, galaxy_alpha=2.0, resolution=sf.FIT_RESOLUTION, z_min=hf.Z_MIN):
-    """Pulls by data set. desi=None leaves the DESI paths out."""
+              gamma2021=False, rates=None, galaxy_alpha=2.0, resolution=sf.FIT_RESOLUTION,
+              z_min=hf.Z_MIN):
+    """Pulls by data set. desi=None leaves the DESI paths out. rates replaces
+    bb13_pulls: a function of log10 (model / Becker & Bolton 2013) at their
+    seven redshifts that returns the pulls and the common shift."""
     src, rei, u = background(base, Y, x, quasars, absorbers, galaxy_alpha=galaxy_alpha,
                              resolution=resolution, z_min=z_min)
     out = sf.hydrogen_pulls(rei, u, p, base.bg)
     if covariant:
-        r, s = ql.bb13_pulls([math.log10(u.rates(z)["Gamma_HI"] / 1e-12) - lg
-                              - (bb13_gamma_shift(z) if gamma2021 else 0.0)
-                              for z, lg, _, _ in BB13_GAMMA])
+        r, s = (rates or ql.bb13_pulls)(
+            [math.log10(u.rates(z)["Gamma_HI"] / 1e-12) - lg
+             - (bb13_gamma_shift(z) if gamma2021 else 0.0) for z, lg, _, _ in BB13_GAMMA])
         out["BeckerBolton2013"], out["BB13_common_shift"] = r, [s]
     he = hf.helium_pulls(u, ql.HELIUM[helium])
     out["HeII_rates"], out["HeII_limits"] = he["rates"], he["limits"]
