@@ -39,6 +39,7 @@ The long-term goal is to connect these scales through a tested physical history.
 | Why does the gas between galaxies see so little quasar light? | [The measured escape of quasar light in the same fit](UniverseSim/QUASAR_LIGHT.md) |
 | Why did the ionization of hydrogen change with time as it did? | [New gas measurements and three quasar counts in the same fit](UniverseSim/RATE_SHAPE.md) |
 | How many gas clouds block the light between galaxies, and does the hydrogen rate fit then? | [Thin and thick clouds fitted to DESI and to counts](UniverseSim/GAS_CLOUDS.md) |
+| How many of those clouds are small, and does the model predict counts it has not seen? | [Clouds of three sizes, tested on Hubble and DESI](UniverseSim/SMALL_CLOUDS.md) |
 | How hot did reionization make the gas between galaxies? | [Gas temperature against Lyman-alpha forest measurements](UniverseSim/IGM.md) |
 | How much does the gravity grid change the result? | [Force comparison against RAMSES](UniverseSim/FORCE_STUDY.md) |
 | Does gas pressure drift without gravity? | [Controlled transport tests](UniverseSim/TRANSPORT.md) and [waves crossing two grid directions](UniverseSim/OBLIQUE.md) |

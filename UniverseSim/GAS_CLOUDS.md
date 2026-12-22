@@ -6,6 +6,8 @@
 
 **In short.** Both problems are solved, for different reasons. With a factor each for thin and thick clouds, the paths and the counts fit together, and the thick clouds grow as counted (index 1.57, measured 1.70 ± 0.22). The shape of the hydrogen rate was mostly in the data. BB13 used an older measurement of how much light hydrogen absorbs. With DESI's newer one the seven rates fit (χ² 5.4), and a third measurement from the Keck telescope, which was not used, agrees with DESI's and not with the older one. The whole fit has χ² 35.6 for 68 points and nine parameters. The model still lies 23% below the rates, within their common error. The numbers of the thinnest clouds, the paths after z = 5 and the end of helium reionization are still wrong.
 
+**Update, 22 December 2026.** [SMALL_CLOUDS.md](SMALL_CLOUDS.md) goes further. With a third group for clouds of about 10¹⁷ cm⁻² the small clouds fit their counts, too, and the results for the sources hardly change. The early-universe page now draws that fit. The results below are unchanged.
+
 ## What is new in the fit
 
 The parameters and data are those of [RATE_SHAPE.md](RATE_SHAPE.md#what-is-new-in-the-fit), without the bend in the escape fraction. Three things change.

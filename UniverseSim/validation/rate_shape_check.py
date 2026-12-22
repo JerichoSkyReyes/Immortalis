@@ -205,23 +205,26 @@ def evolution(x):
     return None if not any(e) else e
 
 
-def background(base, Y, x, quasars, absorbers="puchwein2019", **kw):
+def background(base, Y, x, quasars, absorbers="puchwein2019", clouds=None, **kw):
+    """clouds replaces the absorber evolution that evolution(x) gives."""
     src = sources(base, x, quasars)
     rei = SourceReionization(src, helium_fraction=Y)
     u = from_sources(src, reionization=rei, helium_fraction=Y, absorbers=absorbers,
-                     absorber_evolution=evolution(x), island_radius_cmpc=10.0 ** x[3],
+                     absorber_evolution=evolution(x) if clouds is None else clouds,
+                     island_radius_cmpc=10.0 ** x[3],
                      helium_island_radius_cmpc=10.0 ** x[I_HE], **kw)
     return src, rei, u
 
 
 def residuals(base, Y, p, x, *, quasars="kulkarni2019_m21", absorbers="puchwein2019",
               helium="worseck2019", covariant=True, desi="telfer2002", pahl=False, drop=(),
-              gamma2021=False, rates=None, galaxy_alpha=2.0, resolution=sf.FIT_RESOLUTION,
-              z_min=hf.Z_MIN):
+              gamma2021=False, rates=None, clouds=None, galaxy_alpha=2.0,
+              resolution=sf.FIT_RESOLUTION, z_min=hf.Z_MIN):
     """Pulls by data set. desi=None leaves the DESI paths out. rates replaces
     bb13_pulls: a function of log10 (model / Becker & Bolton 2013) at their
-    seven redshifts that returns the pulls and the common shift."""
-    src, rei, u = background(base, Y, x, quasars, absorbers, galaxy_alpha=galaxy_alpha,
+    seven redshifts that returns the pulls and the common shift. clouds
+    replaces the absorber evolution that evolution(x) gives."""
+    src, rei, u = background(base, Y, x, quasars, absorbers, clouds, galaxy_alpha=galaxy_alpha,
                              resolution=resolution, z_min=z_min)
     out = sf.hydrogen_pulls(rei, u, p, base.bg)
     if covariant:
@@ -305,15 +308,15 @@ def galaxy_record(src):
                 escape={str(z): src.escape(z) for z in (2.4, 3, 4, 5, 6, 8, 10)})
 
 
-def _full(task):
+def full(parameter_set, Y, x, label, quasars, clouds=None):
     """Every comparison of quasar_light_check at full resolution, and the new ones."""
-    parameter_set, Y, x, label, quasars = task
+    clouds = evolution(x) if clouds is None else clouds
     base, p = sf._context(parameter_set)
     b = base.replace(quasars=quasars, escape_curvature=float(x[I_CURVE]))
     out = hf.full_record(b, Y, p, Recombination(base.bg, helium_fraction=Y),
                          Reionization(base.bg, helium_fraction=Y), x, label,
-                         absorber_evolution=evolution(x))
-    src, rei, u = background(base, Y, x, quasars, z_min=2.0)
+                         absorber_evolution=clouds)
+    src, rei, u = background(base, Y, x, quasars, clouds=clouds, z_min=2.0)
     g = 1e12 * u.rates(ql.SHAW2026["z"])["Gamma_HI"]
     out.update(label=label, quasars=quasars, x=dict(zip(NAMES, map(float, x))),
                gaikwad2025=ql.helium_2025(src, rei, u, base.bg),
@@ -327,6 +330,10 @@ def _full(task):
     out["photons"] = {str(z): dict(galaxies=src.n_dot_galaxies(z), quasars=src.n_dot_quasars(z))
                       for z in (2.4, 2.8, 3.2, 3.6, 4.0, 4.4, 4.75, 5.5)}
     return out
+
+
+def _full(task):
+    return full(*task)
 
 
 # -- the check ----------------------------------------------------------------

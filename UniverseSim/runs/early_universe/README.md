@@ -107,7 +107,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [forest_fit.csv](forest_fit.csv)
 
-**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 68 measurements of hydrogen, helium, the optical depth, quasars and the gas that absorbs their light. The last neutral gas sits in clumps. Report: [GAS_CLOUDS.md](../../GAS_CLOUDS.md).
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 86 measurements of hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. The last neutral gas sits in clumps. Report: [SMALL_CLOUDS.md](../../SMALL_CLOUDS.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -127,6 +127,18 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `neutral` | fraction | Volume not yet ionized |
 | `helium_doubly_ionized` | fraction | Volume in which helium has lost both electrons |
 
+## [cloud_sizes.csv](cloud_sizes.csv)
+
+**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [SMALL_CLOUDS.md](../../SMALL_CLOUDS.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `log_atoms` | log10 of 1/cm2 | Neutral hydrogen atoms along the line of sight through a cloud |
+| `light_blocked` |  | Share of the light at 912 A that one such cloud stops |
+| `frequency_published` | cm2 | Puchwein et al. 2019 |
+| `frequency` | cm2 | The fit |
+| `times_published` |  | The fit over the published distribution |
+
 ## [gas_temperature.csv](gas_temperature.csv)
 
 **Gas temperature after reionization**, 281 rows. Temperature of gas at the average density, and the slope gamma of temperature against density (T = T0 times density to the power gamma - 1). Report: [IGM.md](../../IGM.md).
@@ -145,7 +157,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [comparisons.csv](comparisons.csv)
 
-**Comparisons with measurements**, 102 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
+**Comparisons with measurements**, 105 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -287,6 +299,40 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `error_up` | same | One sigma upward |
 | `error_down` | same | One sigma downward |
 | `fitted` |  | True for the points the fit was tuned to |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
+## [cloud_sizes_measured.csv](cloud_sizes_measured.csv)
+
+**Clouds counted by size**, 16 rows. Lines counted one by one in the spectra of quasars at redshift 2.3 to 2.4, by their number of hydrogen atoms. The fit was tuned to these points. Report: [SMALL_CLOUDS.md](../../SMALL_CLOUDS.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `log_atoms` | log10 of 1/cm2 | Middle of the bin |
+| `log_atoms_low` | log10 of 1/cm2 | Start of the bin |
+| `log_atoms_high` | log10 of 1/cm2 | End of the bin |
+| `light_blocked` |  | Share of the light at 912 A that one such cloud stops |
+| `z` |  | Mean redshift |
+| `frequency` | cm2 | Clouds per column density and absorption distance |
+| `times_published` |  | Number of clouds over that of the published distribution |
+| `error_up` |  | One sigma upward, for times_published |
+| `error_down` |  | One sigma downward, for times_published |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
+## [forest_absorption.csv](forest_absorption.csv)
+
+**Light absorbed in the forest**, 22 rows. Mean share of a quasar's light that hydrogen absorbs at its Lyman-alpha color. The number of clouds was not tuned to it. The computed values put clouds with a line width of 24 km/s at random places. Report: [SMALL_CLOUDS.md](../../SMALL_CLOUDS.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift of the hydrogen |
+| `absorbed` | fraction | Measured share |
+| `error_up` | fraction | One sigma upward |
+| `error_down` | fraction | One sigma downward |
+| `published_absorbers` | fraction | Computed with the absorbers of Puchwein et al. 2019 |
+| `two_groups` | fraction | Computed with the clouds of the earlier fit in GAS_CLOUDS.md |
+| `fitted` | fraction | Computed with the clouds of the fit |
 | `paper` |  | Short name |
 | `source` |  | Reference |
 
