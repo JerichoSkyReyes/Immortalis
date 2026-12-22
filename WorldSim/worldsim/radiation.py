@@ -12,7 +12,7 @@ Sources (DATA_SOURCES.md):
   S-ZHANG-2020-LND        Chang'E 4 Lunar Lander Neutrons and Dosimetry, Jan-Feb 2019 (low solar activity)
   S-NEALY-1988            NASA TP-2869, BRYNTRN slab and habitat doses for three large flares, 5 cm tissue
   S-SIMONSEN-NEALY-1991   NASA TP-3079, GCR solar-minimum doses in regolith-covered habitats
-  S-NASA-STD-3001-2022    30-day limits, quoted in S-MATTHIAE-BERGER-2024 Table 1
+  S-NASA-STD-3001-2023    NASA-STD-3001 Volume 1 Revision C, section 4.8: dose limits and the quantities they use
 
 Thickness convention: "regolith g/cm2" is the mass of regolith above the person, on top of the
 0.5 g/cm2 suit that every S-MATTHIAE-BERGER-2024 case includes. 0 means suit only.
@@ -89,12 +89,19 @@ NEALY1988_TABLE2_REM = {
 }
 
 # --- limits ----------------------------------------------------------------------------------------
-# NASA 30-day limits for non-cancer effects, mGy-Eq (S-NASA-STD-3001-2022 Table 4.8-1 via
-# S-MATTHIAE-BERGER-2024 Table 1).
+# All from S-NASA-STD-3001-2023, read directly.
+# Table 4.8-1, 30-day limits for non-cancer effects, mGy-Eq (S-MATTHIAE-BERGER-2024 Table 1 quotes the same).
 LIMIT_30D_MGY_EQ = {"lens": 1000.0, "skin": 1500.0, "bfo": 250.0, "circulatory": 250.0}
-# NASA career limit, effective dose. The standard itself was not reachable; general knowledge of
-# NASA-STD-3001 Vol. 1 Rev. B (2022). Treat as unverified.
+# V1 4030: total career effective dose from spaceflight, the same for all ages and sexes. NASA computes it
+# with its own quality factor and a 35-year-old female model. The table above holds whole-body dose
+# equivalent in a male phantom, so days to this limit are a comparison and not NASA's own calculation.
 CAREER_LIMIT_MSV = 600.0
+# V1 4031: effective dose behind the design's shielding from the reference event (sum of October 1989).
+# The stored event doses are for the blood-forming organs, so nothing here is tested against it.
+SPE_DESIGN_LIMIT_MSV = 250.0
+# V1 4033: cosmic-ray effective dose rate inside systems that support a crew for more than 60 days,
+# at the 2009 solar minimum, in mSv/day.
+GCR_DESIGN_LIMIT_MSV_D = {"free_space": 1.3, "planetary_surface": 0.9}
 
 # Placed (piled) cover density. NASA's 1988 and 1991 studies assumed 1.5 g/cm3 (reported range 0.8-2.15).
 # moonbase.py uses 1734 kg/m3 (Project Chrono example); natural ground below 1 m is about 1.9 g/cm3.
@@ -185,6 +192,17 @@ def stay_dose_msv(days, inside_g_cm2, eva_hours_per_day=0.0, eva_g_cm2=0.0, spre
     return days * ((1.0 - f_eva) * inside + f_eva * eva) * spread
 
 
+def gcr_rate_against_design_limit(points_g_cm2=(0.0, 20.0, 90.0, 180.0)):
+    """Cosmic-ray rate at the published shielding points beside NASA's surface design limit, mSv/day."""
+    limit = GCR_DESIGN_LIMIT_MSV_D["planetary_surface"]
+    rows = []
+    for g in points_g_cm2:
+        rate = gcr_whole_body_msv_d(g)
+        rows.append({"g_cm2": g, "msv_day": rate, "upper_msv_day": round(rate * GCR_MODEL_SPREAD, 3)})
+    return {"limit_msv_day": limit, "applies_to": "systems that support a crew for more than 60 days",
+            "points": rows}
+
+
 def cover_table(thicknesses_m=(0.0, 0.025, 0.05, 0.10, 0.20, 0.50, 0.75, 1.0, 1.2),
                 density_kg_m3=PLACED_DENSITY_KG_M3):
     """Doses under piled cover of constant density, with the natural-ground depth for the same mass."""
@@ -258,7 +276,10 @@ def report():
         "nealy1988_table2_rem": {k: {str(g): v for g, v in d.items()} for k, d in NEALY1988_TABLE2_REM.items()},
         "gcr_comparison": [dict(c, points=[list(p) for p in c["points"]]) for c in GCR_COMPARISON],
         "solar_max_over_min": GCR_SOLAR_MAX_OVER_MIN,
-        "limits": {"30_day_mgy_eq": LIMIT_30D_MGY_EQ, "career_msv_unverified": CAREER_LIMIT_MSV},
+        "limits": {"source": "NASA-STD-3001 Volume 1 Revision C (2023), section 4.8",
+                   "30_day_mgy_eq": LIMIT_30D_MGY_EQ, "career_msv": CAREER_LIMIT_MSV,
+                   "design_event_msv": SPE_DESIGN_LIMIT_MSV, "gcr_design_msv_day": GCR_DESIGN_LIMIT_MSV_D},
+        "gcr_rate_against_design_limit": gcr_rate_against_design_limit(),
         "checks": checks(),
     }
 

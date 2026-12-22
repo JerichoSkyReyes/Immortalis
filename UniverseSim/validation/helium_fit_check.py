@@ -136,10 +136,13 @@ def _z_mid(row):
 def helium_pulls(u, data="worseck2019", z_max=None, common_shift=False):
     """Pulls of log10 Gamma_HeII against the measured rates and limits.
 
+    data is a key of HELIUM_DATA, or a set of the same form, which may bring
+    its own systematic error in dex, (+, -), as "systematic".
+
     With common_shift the systematic error is one shift of all rates, chosen
     here to minimize chi2 and returned as one more pull, instead of an
     independent error on each rate."""
-    d = HELIUM_DATA[data]
+    d = HELIUM_DATA[data] if isinstance(data, str) else data
     keep = [r for r in d["rates"] if z_max is None or r[1] <= z_max]
     limits = [r for r in d["limits"] if z_max is None or r[1] <= z_max]
     diff, plus, minus = [], [], []
@@ -149,7 +152,7 @@ def helium_pulls(u, data="worseck2019", z_max=None, common_shift=False):
         plus.append(math.log10(1.0 + r[3] / r[2]))
         minus.append(-math.log10(1.0 - r[4] / r[2]))
     lim = [LIMIT_SIGMA * 1e15 * u.rates(_z_mid(r))["Gamma_HeII"] / r[2] for r in limits]
-    sp, sm = SYSTEMATIC_DEX
+    sp, sm = d.get("systematic", SYSTEMATIC_DEX)
     if not common_shift:
         rates = [sf._pull(x, 0.0, math.hypot(a, sp), math.hypot(b, sm))
                  for x, a, b in zip(diff, plus, minus)]
@@ -201,8 +204,12 @@ def _helium_light(alpha):
     return -alpha * math.log10(4.0) - math.log10(alpha)
 
 
-def fit(base, Y, p, x0, fixed=None, **kw):
+def fit(base, Y, p, x0, fixed=None, *, run=None, light=_helium_light, not_data=(), **kw):
     """Least squares over the parameters not in `fixed` ({index: value}).
+
+    run gives the pulls by data set (default: `residuals`), light the He II
+    light per unit emissivity as a function of the index, and not_data the
+    sets of pulls, besides the common He II shift, that are not measurements.
 
     The He II data fix the quasars' photons above 54.4 eV, s_q 4^-alpha / alpha,
     far better than s_q or alpha. When both are free the search therefore runs
@@ -214,19 +221,20 @@ def fit(base, Y, p, x0, fixed=None, **kw):
     for i, v in fixed.items():
         x_full[i] = v
     calls = [0]
+    run = residuals if run is None else run
     valley = I_S in free and I_A in free
     lo, hi = (np.array([b[i] for i in free]) for b in BOUNDS)
     steps = np.array([STEPS[i] for i in free])
     if valley:
         js, ja = free.index(I_S), free.index(I_A)
-        lo[js] += _helium_light(BOUNDS[1][I_A])
-        hi[js] += _helium_light(BOUNDS[0][I_A])
+        lo[js] += light(BOUNDS[1][I_A])
+        hi[js] += light(BOUNDS[0][I_A])
 
     def to_x(z):
         x = x_full.copy()
         x[free] = z
         if valley:
-            x[I_S] = z[js] - _helium_light(z[ja])
+            x[I_S] = z[js] - light(z[ja])
         return x
     last = {}
 
@@ -235,7 +243,7 @@ def fit(base, Y, p, x0, fixed=None, **kw):
         if key not in last:
             calls[0] += 1
             last[key] = np.concatenate([np.asarray(v, dtype=float)
-                                        for v in residuals(base, Y, p, to_x(z), **kw).values()])
+                                        for v in run(base, Y, p, to_x(z), **kw).values()])
         return last[key]
 
     def jac(z):
@@ -248,13 +256,13 @@ def fit(base, Y, p, x0, fixed=None, **kw):
     t0 = time.time()
     z0 = np.clip(x_full[free], [BOUNDS[0][i] for i in free], [BOUNDS[1][i] for i in free])
     if valley:
-        z0[js] += _helium_light(z0[ja])
+        z0[js] += light(z0[ja])
     res = least_squares(fun, z0, jac, xtol=1e-3, ftol=3e-3, bounds=(lo, hi),
                         x_scale=[X_SCALE[i] for i in free], max_nfev=15)
     x = to_x(res.x)
-    pulls = residuals(base, Y, p, x, **kw)
+    pulls = run(base, Y, p, x, **kw)
     chi2 = sf.chi2_sets(pulls)
-    n = sum(len(v) for k, v in pulls.items() if k != "HeII_common_shift")
+    n = sum(len(v) for k, v in pulls.items() if k not in ("HeII_common_shift", *not_data))
     return dict(
         x={k: float(v) for k, v in zip(NAMES, x)},
         fixed={NAMES[i]: float(v) for i, v in fixed.items()},
@@ -270,8 +278,8 @@ def _fit_task(task):
     return fit(base, Y, p, x0, fixed=fixed, **kw)
 
 
-def fit_all(tasks, workers, cache=None):
-    """The fits of `tasks` in order. With a cache file each finished fit is
+def fit_all(tasks, workers, cache=None, run=None):
+    """The fits of `tasks` in order, each by run(task). With a cache file each finished fit is
     added to it at once, and a fit already in it is not run again, so an
     interrupted check continues where it stopped."""
     keys = [json.dumps([t[0], t[1], list(t[2]), sorted((t[3] or {}).items()),
@@ -281,6 +289,7 @@ def fit_all(tasks, workers, cache=None):
         for line in Path(cache).read_text(encoding="utf8").splitlines():
             entry = json.loads(line)
             done[entry["key"]] = entry["fit"]
+    run = _fit_task if run is None else run
     todo = [i for i, k in enumerate(keys) if k not in done]
 
     def keep(i, f):
@@ -290,10 +299,10 @@ def fit_all(tasks, workers, cache=None):
                 h.write(json.dumps(dict(key=keys[i], fit=f)) + "\n")
     if workers <= 1:
         for i in todo:
-            keep(i, _fit_task(tasks[i]))
+            keep(i, run(tasks[i]))
     elif todo:
         with ProcessPoolExecutor(max_workers=workers) as ex:
-            jobs = {ex.submit(_fit_task, tasks[i]): i for i in todo}
+            jobs = {ex.submit(run, tasks[i]): i for i in todo}
             for job in as_completed(jobs):
                 keep(jobs[job], job.result())
     return [done[k] for k in keys]
@@ -322,7 +331,7 @@ def physical(f):
 
 def helium_table(rei, u, data):
     """Model and measured He II rates, bin by bin."""
-    d = HELIUM_DATA[data]
+    d = HELIUM_DATA[data] if isinstance(data, str) else data
     he = helium_pulls(u, data)
     rows = [dict(z_low=r[0], z_high=r[1], measured=r[2], plus=r[3], minus=r[4],
                  model=1e15 * u.rates(_z_mid(r))["Gamma_HeII"], pull=v)

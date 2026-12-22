@@ -460,7 +460,8 @@ def radiation_section(rd):
     parts.append("</table><p class='muted'>Blank cells lie outside the published range (effective dose 0–60 g/cm², "
                  "whole body 0–180 g/cm², events 0–20 g/cm²). The upper model column is 1.5 times the "
                  "whole-body value, because other recent models give 40–50% more. The 600 mSv career limit "
-                 "is NASA's, quoted from memory because the standard could not be read. At solar maximum "
+                 "is requirement V1 4030 of NASA-STD-3001 Volume 1 Revision C (2023). NASA computes that dose "
+                 "with its own quality factor and body model, so the days are a comparison. At solar maximum "
                  f"cosmic-ray doses fall to about {rd['solar_max_over_min']:.2f} of these values.</p>")
     need = rd["spe_cover_needed"]
     lim = need["30-day BFO limit"]

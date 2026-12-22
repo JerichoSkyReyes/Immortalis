@@ -66,6 +66,20 @@ class StayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rad.stay_dose_msv(10, 200.0)
 
+    def test_design_rate_comparison(self):
+        rate = rad.gcr_rate_against_design_limit()
+        self.assertEqual(rate["limit_msv_day"], 0.9)
+        self.assertEqual([p["msv_day"] for p in rate["points"]], [0.84, 0.60, 0.65, 0.55])
+        # The stored study stays below the limit everywhere; models 1.5 times higher do not.
+        self.assertLess(max(p["msv_day"] for p in rate["points"]), 0.9)
+        self.assertEqual([p["upper_msv_day"] for p in rate["points"]], [1.26, 0.9, 0.975, 0.825])
+
+    def test_limits_from_the_nasa_standard(self):
+        limits = rad.report()["limits"]
+        self.assertEqual(limits["30_day_mgy_eq"], {"lens": 1000.0, "skin": 1500.0, "bfo": 250.0, "circulatory": 250.0})
+        self.assertEqual((limits["career_msv"], limits["design_event_msv"]), (600.0, 250.0))
+        self.assertEqual(limits["gcr_design_msv_day"], {"free_space": 1.3, "planetary_surface": 0.9})
+
     def test_report_shape(self):
         data = rad.report()
         self.assertEqual(data["task"], "T20")
