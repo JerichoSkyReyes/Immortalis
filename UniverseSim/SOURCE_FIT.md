@@ -4,6 +4,8 @@
 
 [UV_BACKGROUND.md](UV_BACKGROUND.md) found that the ultraviolet background of the measured galaxies and quasars ionizes hydrogen 0.51 dex more strongly than the Lyman-alpha forest measurements at z = 2.4–4.75, although its mean free path matches. The escape fraction in [IONIZING_SOURCES.md](IONIZING_SOURCES.md) had been fitted to emissivities that other authors derived from those rates with their own mean free path and spectrum. Since 19 December 2026 [validation/source_fit_check.py](validation/source_fit_check.py) fits the sources to the rates themselves: for each trial set of sources it solves the reionization history and the background again. The last neutral gas before overlap is gathered into islands, whose size is fitted too. The results are recorded in [runs/source_fit_check.json](runs/source_fit_check.json).
 
+**Update, 22 December 2026.** [HELIUM_FIT.md](HELIUM_FIT.md) adds the measured He II rates and frees the quasar spectrum. It removes the helium deficit described below and leaves the escape fraction and the hydrogen fit nearly unchanged. It also replaces the comparison with Worseck et al. 2016's He II fraction, which the same group's 2019 analysis no longer supports as stated.
+
 ## What is fitted
 
 Four parameters:
@@ -146,7 +148,7 @@ Only the ratio of the neutral volume to the island size is constrained when the 
 
 ## Limits
 
-- **Helium.** The quasar factor that fits Γ_HI ends helium reionization at z = 2.46, while the He II forest says it was nearly complete by z = 3.4, and no quasar factor inside the 68% range fixes that. The excess in H I ionization may instead lie in the spectrum of quasars (more He II photons per H I photon), in faint quasars evolving differently from bright ones, or in the forest analyses. A fit that includes He II data, or lets the quasar spectral index vary, is the next step.
+- **Helium.** The quasar factor that fits Γ_HI ends helium reionization at z = 2.46, while the He II forest says it was nearly complete by z = 3.4, and no quasar factor inside the 68% range fixes that. The excess in H I ionization may instead lie in the spectrum of quasars (more He II photons per H I photon), in faint quasars evolving differently from bright ones, or in the forest analyses. [HELIUM_FIT.md](HELIUM_FIT.md) fits the He II data with a free quasar spectral index and finds the first of these.
 - **Escape fraction.** Only the product of escape fraction, photon production (log ξ_ion = 25.2) and the luminosity function down to M = −13 is constrained. The fitted 0.043 at z = 3 is a population average, which need not equal the average for the bright galaxies that Pahl et al. measured.
 - **Ranges.** The profile points are local fits. The second pass lowered some by up to 0.54, so a few may still sit slightly above the true profile, which would widen the ranges a little. The galaxy spectrum and the absorbers shift κ by as much as its 68% range.
 - **Islands.** One radius, fully neutral gas at the mean density, no ionized shells. They change the background but not the ionized fractions.

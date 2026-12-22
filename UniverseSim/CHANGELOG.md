@@ -1,5 +1,11 @@
 # UniverseSim changes
 
+## 8.5.0-dev · 22 December 2026
+
+- Added [the helium fit](HELIUM_FIT.md): the sources fitted to nine measured He II photoionization rates (Worseck et al. 2019) as well as the 27 points of the source fit, with the quasar spectral index and the radius of the He II islands free. χ² is 9.05 for 36 points, against 231.6 for the source fit. The index is 1.04 (0.83–1.57), consistent with the 1.41 and 1.57 measured in quasar composites, and helium reionization ends at z = 3.14. The quasar light at 13.6 eV stays below the published counts (0.07–0.33), and the forest temperatures prefer the softer end of the range. Added `validation/helium_fit_check.py`, which can continue after an interruption (`--cache`), 15 tests and an offline replay in `verify_release`.
+- Added two options to `uv_background.py`: `helium_island_radius_cmpc` gathers the He II before overlap into islands, and `z_min` stops the march early. Their defaults leave every stored number unchanged.
+- Corrected the reading of Worseck et al. 2016 in [SOURCE_FIT.md](SOURCE_FIT.md): their He II fraction below 1% at z ≈ 3.4 is superseded by the same group's 2019 analysis.
+
 ## 8.5.0-dev · 19 December 2026
 
 - Completed the [gravity and transport comparison](FORCE_STUDY.md) across three seeds and added [two-direction shear tests](OBLIQUE.md). Pressure remains sensitive to the shear, grid and time step. Production defaults stay unchanged.

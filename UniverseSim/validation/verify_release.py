@@ -16,7 +16,7 @@ from . import force_study, transport_isolation, recombination_check, bbn_check
 from . import reionization_check
 from . import igm_check
 from . import ionizing_sources_check, jwst_sources, oblique, hyrec_check
-from . import uv_background_check, early_view, source_fit_check
+from . import uv_background_check, early_view, source_fit_check, helium_fit_check
 from .ramses.interface import sha
 
 
@@ -105,6 +105,8 @@ def check(out,archives=False):
     print("Recomputed uv_background_check",flush=True)
     source_fit_check.replay(out)
     print("Recomputed source_fit_check",flush=True)
+    helium_fit_check.replay(out)
+    print("Recomputed helium_fit_check",flush=True)
     early_view.replay(out)
     print("Rebuilt the early-universe files and viewer",flush=True)
     if archives:

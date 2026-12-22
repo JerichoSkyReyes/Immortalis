@@ -10,7 +10,7 @@ Use a separate Python environment. The recorded Windows run used 64-bit CPython 
     python -m validation.verify_release
     python -m unittest discover -s tests -t .
 
-The [numerical verifier](validation/verify_release.py) checks the HTML digest, the compact RAMSES allocation control, CLASS transfers, the pilot, spectral and volume comparisons, plane collapse, entropy controls and cold-volume sensitivity. It recomputes decisions from reduced measurements. It also recomputes the [recombination solution](RECOMBINATION.md), the [nucleosynthesis solution](BBN.md), the [reionization history](REIONIZATION.md), the [gas temperature after reionization](IGM.md), [reionization by measured galaxies and quasars](IONIZING_SOURCES.md), [the ultraviolet background](UV_BACKGROUND.md) and [the source fit](SOURCE_FIT.md) with the standard library and checks them against the stored records, Planck 2018 and PRIMAT. It does not integrate the large three-dimensional trajectories again.
+The [numerical verifier](validation/verify_release.py) checks the HTML digest, the compact RAMSES allocation control, CLASS transfers, the pilot, spectral and volume comparisons, plane collapse, entropy controls and cold-volume sensitivity. It recomputes decisions from reduced measurements. It also recomputes the [recombination solution](RECOMBINATION.md), the [nucleosynthesis solution](BBN.md), the [reionization history](REIONIZATION.md), the [gas temperature after reionization](IGM.md), [reionization by measured galaxies and quasars](IONIZING_SOURCES.md), [the ultraviolet background](UV_BACKGROUND.md), [the source fit](SOURCE_FIT.md) and [the helium fit](HELIUM_FIT.md) with the standard library and checks them against the stored records, Planck 2018 and PRIMAT. It does not integrate the large three-dimensional trajectories again.
 
 The [test log of 19 December](TESTS_RESEARCH.txt) records 401 passing tests with the native library and the offline replay. The [test log of 18 December](TESTS_EARLY.txt) records 375 passing tests on Windows with native kernels enabled. The [force and transport test log](TESTS_FORCE.txt) records the 242 tests before the early-universe solvers. The expected result includes 28 successful pilot checks, a failed 20–40 Mpc band and unqualified cold pressure. The [original Windows run](TESTS_85.txt) passed 219 tests with the native library available. The [follow-up log](TESTS_REFINEMENT.txt) records a full 226-test run and an eight-test rerun with one new cell-average check, covering 227 distinct tests. The two optional native tests skip without that library.
 
@@ -64,6 +64,7 @@ Run the sections in order and stop on an unexpected error. The reducer records t
     python -m validation.ionizing_sources_check
     python -m validation.uv_background_check
     python -m validation.source_fit_check
+    python -m validation.helium_fit_check --cache ../scratch/helium_fit.jsonl
     python -m validation.jwst_sources
     python -m validation.hyrec_check
     python -m validation.early_view

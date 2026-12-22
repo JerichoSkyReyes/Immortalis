@@ -131,6 +131,11 @@ def residuals(base, Y, p, x, *, resolution=FIT_RESOLUTION, mfp_z6=True, **uv):
     rei = SourceReionization(src, helium_fraction=Y)
     u = from_sources(src, reionization=rei, helium_fraction=Y, resolution=resolution,
                      island_radius_cmpc=island_radius(x), **uv)
+    return hydrogen_pulls(rei, u, p, base.bg, mfp_z6)
+
+
+def hydrogen_pulls(rei, u, p, bg, mfp_z6=True):
+    """The pulls of `residuals` for a solved ionization history and background."""
     out = {"tau": [(rei.tau - p.tau_reio) / p.sigma["tau_reio"]]}
     nf = []
     for r in NEUTRAL_A:
@@ -148,7 +153,7 @@ def residuals(base, Y, p, x, *, resolution=FIT_RESOLUTION, mfp_z6=True, **uv):
     out["Gaikwad2023"] = [v for z, v in g if z <= GAIKWAD_Z_EARLY + 1e-9]
     out["Gaikwad2023_late"] = [v for z, v in g if z > GAIKWAD_Z_EARLY + 1e-9]
     if mfp_z6:
-        b = becker_z6(base.bg)
+        b = becker_z6(bg)
         out["Becker2021_mfp_z6"] = [_pull(u.mean_free_path(BECKER2021_Z6[0])["912"],
                                           b["mfp_pmpc"], b["plus"], b["minus"])]
     return out
@@ -214,20 +219,23 @@ def _fit_task(task):
     return fit(base, Y, p, x0, fixed=fixed, **kw)
 
 
-def fit_many(tasks, workers):
+def fit_many(tasks, workers, run=_fit_task):
     """Independent fits; each is deterministic, so the order of completion
     and the number of workers do not change the results."""
     if workers <= 1:
-        return [_fit_task(t) for t in tasks]
+        return [run(t) for t in tasks]
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        return list(ex.map(_fit_task, tasks))
+        return list(ex.map(run, tasks))
 
 
 # -- profiles -----------------------------------------------------------------
-def interval(points, best_value, chi2_min, level=1.0):
+def interval(points, best_value, chi2_min, level=1.0, parabolic=False):
     """Where the profile chi2 rises by `level` on each side of the best value,
     by linear interpolation between grid points. A side that never rises that
-    far within the grid is open and reports the last grid value."""
+    far within the grid is open and reports the last grid value.
+
+    parabolic interpolates the square root of the rise instead, which is
+    exact for a parabola; on a coarse grid the linear form is too narrow."""
     pts = sorted([(v, c) for v, c in points if v != best_value] + [(best_value, chi2_min)])
     i0 = pts.index((best_value, chi2_min))
 
@@ -237,7 +245,11 @@ def interval(points, best_value, chi2_min, level=1.0):
             v, c = pts[j]
             if c - chi2_min >= level:
                 pv, pc = prev
-                t = (chi2_min + level - pc) / (c - pc)
+                if parabolic:
+                    a, b = (math.sqrt(max(q - chi2_min, 0.0)) for q in (pc, c))
+                    t = (math.sqrt(level) - a) / (b - a)
+                else:
+                    t = (chi2_min + level - pc) / (c - pc)
                 return dict(value=pv + t * (v - pv), closed=True)
             prev, j = pts[j], j + step
         return dict(value=prev[0], closed=False)
