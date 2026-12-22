@@ -228,9 +228,35 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
       <ul class="verdicts">
         <li><b>The travel distance is about right from redshift 2.4 to 5.2,</b> within about 20% of all measurements but one. After that it fails. At redshift 5.9 it is {{path_long_5p9:.1f}} times too long. At redshift 6 it is {{path_short_z6_low:.0f}} to {{path_short_z6_high:.0f}} times too short, because the model spreads the last neutral gas evenly instead of in clumps.</li>
         <li><b>The ionization rate is too high:</b> {{gamma_excess_early:.1f}} times the measured rate on average at redshift 2.4 to 4.75, and {{gamma_excess_late:.1f}} times at 4.9 to 5.9. At redshift 6 it is {{gamma_short_z6:.0f}} times too low, for the same reason as the distance.</li>
-        <li><b>Where the distance is right, the light must be too bright.</b> Up to redshift 4.75 these sources give off {{photon_excess_low:.1f}} to {{photon_excess_high:.0f}} times the photons that the measured rate implies. The run does not say whether galaxies or quasars are at fault.</li>
+        <li><b>Where the distance is right, the light must be too bright.</b> Up to redshift 4.75 these sources give off {{photon_excess_low:.1f}} to {{photon_excess_high:.0f}} times the photons that the measured rate implies. The run does not say whether galaxies or quasars are at fault. <a href="#fit">The fit below</a> looks into that.</li>
       </ul>
       <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/UV_BACKGROUND.md">Full report</a><a href="early_universe/ionizing_photons.csv">ionizing_photons.csv</a><a href="early_universe/uv_background.csv">uv_background.csv</a></p>
+    </div>
+  </section>
+
+  <section id="fit" class="part">
+    <p class="when"><b>0.9 to 3 billion years</b> redshift 6 to 2</p>
+    <div>
+      <h2>With less light getting out, hydrogen and helium both fit</h2>
+      <p class="lead">The run above assumes how much light gets out. This one tunes it, along with the color of quasar light and the size of the last clumps of neutral gas: {{fit_values}} values in all, matched to {{fit_points}} measurements. Most of those say how often hydrogen and helium are ionized. One comes from quasars themselves. A 2021 study found that only about 30% of their ionizing light escapes.</p>
+      <div class="pair">
+        <figure class="chart" id="c-fit-hydrogen">
+          <figcaption><h3>How often hydrogen is ionized</h3><p>Times per second for one neutral atom. The fit was tuned to these points.</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-fit-path">
+          <figcaption><h3>How far an ionizing photon travels</h3><p>At 912 Å. Only the point of Becker et al. 2021 at redshift 6 was used in the fit.</p></figcaption>
+        </figure>
+      </div>
+      <figure class="chart" id="c-fit-helium">
+        <figcaption><h3>How often helium is ionized</h3><p>Times per second for one helium atom that still has one electron. The fit was tuned to the filled points. The open ones are later studies of similar spectra. Arrows are upper limits.</p></figcaption>
+      </figure>
+      <ul class="verdicts">
+        <li><b>All {{fit_points}} measurements fit together</b> (χ² {{fit_chi2:.1f}}). About {{fit_quasar_percent:.0f}}% of quasars' ionizing light escapes, with a range of {{fit_quasar_low_percent:.0f}} to {{fit_quasar_high_percent:.0f}}%. For galaxies it is {{fit_galaxies_z6_percent:.0f}}% at redshift 6 and {{fit_galaxies_z3_percent:.0f}}% at redshift 3. The clumps are about {{fit_clump_mpc:.1f}} megaparsecs in radius, in today's units.</li>
+        <li><b>There is a rival explanation.</b> A 2020 count finds only a third as much quasar light. With that count and all of the light escaping, the fit is nearly as good (χ² {{fewer_chi2:.1f}} for {{fewer_points}} measurements). The gas shows how much light arrived, not how much was made.</li>
+        <li><b>Helium finishes too early.</b> It is done at redshift {{fit_helium_done_z:.2f}}, {{fit_helium_done_gyr:.1f}} billion years after the start. At redshift {{helium_left_z}} the fit has {{fit_helium_left_percent:.0f}}% of the helium left to finish, where a 2025 study finds {{helium_left_percent:.0f}}%.</li>
+        <li><b>Two more things are off.</b> At redshift 3 bright galaxies are measured to let out 6% ± 1% of their ionizing light, more than the {{fit_galaxies_z3_percent:.1f}}% here. And the hydrogen rate changes with time differently than measured. The fit hides this because it treats the points as independent. Once the errors they share are counted, the seven points at redshift 2.4 to 4.75 miss (χ² {{fit_shape_chi2:.0f}}).</li>
+      </ul>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/QUASAR_LIGHT.md">Report: quasar light</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/HELIUM_FIT.md">Report: helium</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SOURCE_FIT.md">Report: first fit</a><a href="early_universe/forest_fit.csv">forest_fit.csv</a><a href="early_universe/helium_rate_measured.csv">helium_rate_measured.csv</a></p>
     </div>
   </section>
 
@@ -240,14 +266,15 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
       <h2>The gas between galaxies is heated twice</h2>
       <p class="lead">Ionizing an atom also warms the gas. With the published ultraviolet background, the gas reaches {{peak_hydrogen_K:3s}} K as hydrogen finishes ionizing. It reaches {{peak_helium_K:3s}} K at {{peak_helium_gyr:.1f}} billion years, when quasars strip helium's second electron. Expansion has since cooled it to {{gas_today_K:3s}} K.</p>
       <figure class="chart" id="c-temperature">
-        <figcaption><h3>Temperature of gas at average density</h3><p>Two calculations that differ only in the ultraviolet background that heats the gas, and five sets of measurements.</p></figcaption>
+        <figcaption><h3>Temperature of gas at average density</h3><p>Three calculations that differ only in the ultraviolet background that heats the gas, and five sets of measurements.</p></figcaption>
       </figure>
       <figure class="chart" id="c-slope">
         <figcaption><h3>How much hotter denser gas is</h3><p>The slope γ. At 1 all gas has the same temperature. At 1.6 gas twice as dense is about 1.5 times as hot.</p></figcaption>
       </figure>
       <ul class="verdicts">
         <li><b>The measurements disagree with one another,</b> by up to a factor of two at the same redshift.</li>
-        <li><b>The published background matches two of the five temperature sets</b> and runs 20 to 44% hotter than the other three. The one computed from galaxies and quasars matches one.</li>
+        <li><b>The published background matches two of the five temperature sets</b> and runs 20 to 44% hotter than the other three. The one computed from galaxies and quasars matches one. With those sources fitted, two sets match and a third is strained.</li>
+        <li><b>When the gas was ionized matters.</b> The curves show gas ionized when most of space was. In the fit, gas next to the first galaxies was ionized much earlier and has cooled more: {{fit_T3_early_K:3s}} K at redshift 3 instead of {{fit_T3_late_K:3s}} K.</li>
         <li><b>This is one parcel of gas at average density.</b> The volume replay contains no heating by light, so its gas temperatures should not be used.</li>
       </ul>
       <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/IGM.md">Full report</a><a href="early_universe/gas_temperature.csv">gas_temperature.csv</a><a href="early_universe/gas_temperature_measured.csv">gas_temperature_measured.csv</a></p>
@@ -256,7 +283,7 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
 
   <section id="comparisons">
     <h2>Every comparison with a measurement</h2>
-    <p class="lead">These are the calculations drawn above against every measurement they were not fitted to. Sigma counts how many measurement errors separate the two. Up to 2 is agreement, 2 to 3 is strained and more than 3 is disagreement. Where several points were compared, their combined misfit (χ²) is put on the same scale as if the points were independent.</p>
+    <p class="lead">These are the calculations above against the measurements on this page that they were not fitted to. Sigma counts how many measurement errors separate the two. Up to 2 is agreement, 2 to 3 is strained and more than 3 is disagreement. Where several points were compared, their combined misfit (χ²) is put on the same scale as if the points were independent.</p>
     <p class="lead">Agreement can also mean that the measurement is loose. The mean free path of Becker et al. 2021 counts as agreement at 2.00 sigma although one of its two points is missed tenfold.</p>
     <div class="filter" id="filter" hidden></div>
     __COMPARISONS__
@@ -520,7 +547,7 @@ function chart(id, o) {
       div.style.marginTop = "4px";
       div.append(key(d.s));
       const t = html("span", "", div), u = o.y.format;
-      html("b", "", t, d.p.limit ? `≤ ${u(d.p.y)}, error ${u(d.p.up)}` : `${u(d.p.y)} (+${u(d.p.up)}, ${MINUS}${u(d.p.down)})`);
+      html("b", "", t, d.p.limit ? `≤ ${u(d.p.y)}${d.p.up ? `, error ${u(d.p.up)}` : ""}` : `${u(d.p.y)} (+${u(d.p.up)}, ${MINUS}${u(d.p.down)})`);
       html("i", "", t, `  ${d.p.name || d.s.label}, z = ${d.p.x}`);
     }
     tip.hidden = false;
@@ -577,7 +604,7 @@ function details(fig, o, value, read) {
       const body = html("tbody", "", t2);
       for (const s of o.points) for (const p of s.rows) {
         const tr = html("tr", "", body), u = o.y.format;
-        for (const v of [p.name || s.label, p.x, (p.limit ? "≤ " : "") + u(p.y), p.limit ? `+${u(p.up)}` : `+${u(p.up)}, ${MINUS}${u(p.down)}`]) html("td", "", tr, v);
+        for (const v of [p.name || s.label, p.x, (p.limit ? "≤ " : "") + u(p.y), p.limit ? (p.up ? `+${u(p.up)}` : "") : `+${u(p.up)}, ${MINUS}${u(p.down)}`]) html("td", "", tr, v);
       }
     }
   });
@@ -630,11 +657,12 @@ const measured = (name, col, up, down, shapes, extra = {}) => {
   const t = T(name);
   return Object.entries(shapes).map(([paper, shape]) => ({
     label: paper, shape, rows: t.paper.map((p, i) => ({ p, i })).filter(r => r.p === paper)
-      .map(({ i }) => ({ x: t.z[i], y: t[col][i], up: t[up][i], down: t[down][i], ...extra }))
+      .map(({ i }) => ({ x: t.z[i], y: t[col][i], up: t[up][i], down: t[down][i], limit: t.upper_limit && t.upper_limit[i] })), ...(extra[paper] || {})
   }));
 };
 const PUB = { label: "Published background", color: C("blue") }, SRC = { label: "Computed from galaxies and quasars", color: C("orange") };
 const FIT = { label: "Same, with the escaping share fitted", color: C("aqua") };
+const BOTH = { label: "Galaxies and quasars, fitted to both gases", color: C("violet") };
 
 {
   const h = T("thermal_history"), YR = 31557600, now = h.time_s[h.time_s.length - 1];
@@ -733,17 +761,37 @@ const FIT = { label: "Same, with the escaping share fitted", color: C("aqua") };
     lines: [L(SRC, U, "free_path_912_mpc")],
     points: measured("free_path_measured", "free_path_912_mpc", "error_up", "error_down", { "Worseck et al. 2014": "square", "Becker et al. 2021": "diamond", "Gaikwad et al. 2023": "circle" })
   });
+  const F = T("forest_fit");
+  chart("c-fit-hydrogen", {
+    left: 44, x: zx([7, 2], [7, 6, 5, 4, 3, 2], [7, 5, 3, 2]), heading: when,
+    y: { log: true, domain: [1e-14, 1e-11], ticks: decades(-14, -11), title: "Per second", format: v => sig(v, 2) },
+    lines: [L(SRC, U, "gamma_hi"), L(BOTH, F, "gamma_hi")],
+    points: measured("uv_background_measured", "gamma_hi", "error_up", "error_down", { "Becker & Bolton 2013": "square", "Gaikwad et al. 2023": "circle" })
+  });
+  chart("c-fit-path", {
+    left: 44, x: zx([7, 2], [7, 6, 5, 4, 3, 2], [7, 5, 3, 2]), heading: when,
+    y: { log: true, domain: [.01, 1000], ticks: tens(-2, 3), title: "Megaparsecs", format: v => `${sig(v, 2)} Mpc` },
+    lines: [L(SRC, U, "free_path_912_mpc"), L(BOTH, F, "free_path_912_mpc")],
+    points: measured("free_path_measured", "free_path_912_mpc", "error_up", "error_down", { "Worseck et al. 2014": "square", "Becker et al. 2021": "diamond", "Gaikwad et al. 2023": "circle" })
+  });
+  chart("c-fit-helium", {
+    left: 44, x: zAxis([4, 2.2], [4, 3.5, 3, 2.5], [4, 3.8, 3.6, 3.4, 3.2, 3, 2.8, 2.6, 2.4, 2.2]), heading: when,
+    y: { log: true, domain: [1e-16, 1e-14], ticks: decades(-16, -14), title: "Per second", format: v => sig(v, 2) },
+    lines: [L(SRC, U, "gamma_heii"), L(BOTH, F, "gamma_heii")],
+    points: measured("helium_rate_measured", "gamma_heii", "error_up", "error_down", { "Worseck et al. 2019": "circle", "Makan et al. 2022": "circle", "Gaikwad et al. 2025": "square" },
+      { "Makan et al. 2022": { open: true }, "Gaikwad et al. 2025": { open: true } })
+  });
   const sets = { "Hiss et al. 2018": "circle", "Walther et al. 2019": "square", "Gaikwad et al. 2021": "triangle", "Boera et al. 2019": "diamond", "Gaikwad et al. 2020": "flip" };
   chart("c-temperature", {
     height: 420, left: 50, x: zx([8, 0], [8, 7, 6, 5, 4, 3, 2, 1, 0], [8, 6, 4, 3, 2, 0]), heading: when,
     y: { domain: [0, 24000], ticks: [[0, "0"], [5000, "5,000"], [10000, "10,000"], [15000, "15,000"], [20000, "20,000"]], title: "Temperature, K", format: kelvin },
-    lines: [L(PUB, Z, "t0_published_uv_K"), L(SRC, Z, "t0_sources_uv_K")],
+    lines: [L(PUB, Z, "t0_published_uv_K"), L(SRC, Z, "t0_sources_uv_K"), L(BOTH, Z, "t0_forest_fit_uv_K")],
     points: measured("gas_temperature_measured", "t0_K", "t0_error_up_K", "t0_error_down_K", sets)
   });
   chart("c-slope", {
     height: 320, left: 36, x: zx([8, 0], [8, 7, 6, 5, 4, 3, 2, 1, 0], [8, 6, 4, 3, 2, 0]), heading: when,
     y: { domain: [.8, 2.4], ticks: [[1, "1"], [1.5, "1.5"], [2, "2"]], title: "", format: v => v.toFixed(2) },
-    lines: [L(PUB, Z, "gamma_published_uv"), L(SRC, Z, "gamma_sources_uv")],
+    lines: [L(PUB, Z, "gamma_published_uv"), L(SRC, Z, "gamma_sources_uv"), L(BOTH, Z, "gamma_forest_fit_uv")],
     points: measured("gas_temperature_measured", "gamma", "gamma_error_up", "gamma_error_down", sets)
   });
 }

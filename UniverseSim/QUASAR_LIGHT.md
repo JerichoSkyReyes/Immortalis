@@ -1,6 +1,6 @@
 # Why the forests want so little quasar light
 
-[Plain-language guide](../GUIDE.md#the-ultraviolet-background) · [Record](runs/quasar_light_check.json)
+[See it drawn](runs/EarlyUniverse.html#fit) · [Plain-language guide](../GUIDE.md#the-ultraviolet-background) · [Curves](runs/early_universe/forest_fit.csv) · [Record](runs/quasar_light_check.json)
 
 [HELIUM_FIT.md](HELIUM_FIT.md) fitted the hydrogen and helium Lyman-α forests together, but only with 7–33% of the quasar light at 13.6 eV that Kulkarni et al. 2019 count, and with a harder spectrum than quasars show. Since 22 December 2026 [validation/quasar_light_check.py](validation/quasar_light_check.py) puts measured properties of quasars into the same fit and asks which of them remove the mismatch. The results are recorded in [runs/quasar_light_check.json](runs/quasar_light_check.json).
 
