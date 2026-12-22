@@ -133,6 +133,36 @@ class HeliumPulls(unittest.TestCase):
         self.assertEqual((len(r["rates"]), len(r["limits"])), (5, 0))
 
 
+@unittest.skipUnless(_requires_packages(), "needs scipy and camb")
+class Search(unittest.TestCase):
+    def test_parabolic_interval_is_exact_for_a_parabola(self):
+        from validation.source_fit_check import interval
+        pts = [(v, 5.0 + ((v - 0.3) / 0.2) ** 2) for v in (-1.0, 0.0, 1.0, 2.0)]
+        iv = interval(pts, 0.3, 5.0, parabolic=True)
+        self.assertAlmostEqual(iv["lower"]["value"], 0.1, places=12)
+        self.assertAlmostEqual(iv["upper"]["value"], 0.5, places=12)
+
+    def test_finished_fits_are_read_back(self):
+        import tempfile
+        from validation import helium_fit_check as h
+        calls = []
+
+        def fake(task):
+            calls.append(task)
+            return dict(chi2_total=task[2][0])
+        original, h._fit_task = h._fit_task, fake
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                cache = Path(d) / "fits.jsonl"
+                tasks = [("p", 0.25, (v, 1.0), {2: 0.5}, dict(helium_fog=True)) for v in (1.5, 0.1)]
+                first = h.fit_all(tasks[:1], 1, cache)
+                again = h.fit_all(tasks, 1, cache)
+        finally:
+            h._fit_task = original
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(again, first + [dict(chi2_total=0.1)])
+
+
 @unittest.skipUnless(EVIDENCE.exists(), "no stored evidence")
 class StoredEvidence(unittest.TestCase):
     @classmethod

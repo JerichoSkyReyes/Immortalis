@@ -229,10 +229,13 @@ def fit_many(tasks, workers, run=_fit_task):
 
 
 # -- profiles -----------------------------------------------------------------
-def interval(points, best_value, chi2_min, level=1.0):
+def interval(points, best_value, chi2_min, level=1.0, parabolic=False):
     """Where the profile chi2 rises by `level` on each side of the best value,
     by linear interpolation between grid points. A side that never rises that
-    far within the grid is open and reports the last grid value."""
+    far within the grid is open and reports the last grid value.
+
+    parabolic interpolates the square root of the rise instead, which is
+    exact for a parabola; on a coarse grid the linear form is too narrow."""
     pts = sorted([(v, c) for v, c in points if v != best_value] + [(best_value, chi2_min)])
     i0 = pts.index((best_value, chi2_min))
 
@@ -242,7 +245,11 @@ def interval(points, best_value, chi2_min, level=1.0):
             v, c = pts[j]
             if c - chi2_min >= level:
                 pv, pc = prev
-                t = (chi2_min + level - pc) / (c - pc)
+                if parabolic:
+                    a, b = (math.sqrt(max(q - chi2_min, 0.0)) for q in (pc, c))
+                    t = (math.sqrt(level) - a) / (b - a)
+                else:
+                    t = (chi2_min + level - pc) / (c - pc)
                 return dict(value=pv + t * (v - pv), closed=True)
             prev, j = pts[j], j + step
         return dict(value=prev[0], closed=False)

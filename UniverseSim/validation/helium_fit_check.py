@@ -33,9 +33,9 @@ values of each parameter run twice, and a polish of the lowest chi2 found.
 The second pass starts each point from its better neighbour. The fits use
 the background at half the default resolution, stopped at z = 2.35, below
 the last datum; every reported model is run at full resolution down to
-z = 0. At half resolution chi2 ripples by up to about 0.3 as the end of
-hydrogen reionization moves between redshift nodes, so fits within 0.3 of
-the lowest are equally good.
+z = 0. chi2 at half resolution differs by up to 0.4 from the default one, as
+the end of hydrogen reionization moves between redshift nodes, so fits
+within that of the lowest are equally good.
 
 Variants change one choice: the quasar light or its spectrum fixed at
 published values, only quasars brighter than M_1450 = -21, the He II rates of
@@ -52,7 +52,8 @@ free paths and the forest temperatures.
 
 Needs numpy, scipy and camb, as source_fit_check. Writes
 runs/helium_fit_check.json. The result does not depend on the number of
-workers.
+workers. It takes about 40 minutes with four. Delete the cache file after any
+change to the solvers or the data.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -377,13 +378,28 @@ def full_record(base, Y, p, rec, tanh, x, label, *, islands=True):
     if islands:
         # gas ionized only as the volume finishes, as in source_fit_check
         _, fog = model_record(src, Y, p, rec, label + ", uniform fogs")
-        g = fog["gas"]
-        out["gas_with_fog"] = dict(
-            summary=g["summary"], T0=g["T0"], thermal_state=g["thermal_state"],
-            temperature_data={k: {kk: v[kk] for kk in ("n", "chi2_T0", "chi2_gamma",
-                                                       "mean_ratio_T0")}
-                              for k, v in g["temperature_data"].items()})
+        out["gas_with_fog"] = _gas(fog)
     return out
+
+
+def _gas(record):
+    g = record["gas"]
+    return dict(summary=g["summary"], T0=g["T0"], thermal_state=g["thermal_state"],
+                temperature_data={k: {kk: v[kk] for kk in ("n", "chi2_T0", "chi2_gamma",
+                                                           "mean_ratio_T0")}
+                                  for k, v in g["temperature_data"].items()})
+
+
+def _gas_task(task):
+    """The two bounding gas histories of one fit: rates with islands (gas
+    ionized by the first sources) and with the fogs (ionized at overlap)."""
+    parameter_set, Y, x = task
+    base, p = sf._context(parameter_set)
+    rec = Recombination(base.bg, helium_fraction=Y)
+    src = sf.sources(base, x).replace(quasar_alpha=float(x[4]))
+    isl = dict(island_radius_cmpc=10.0 ** x[3], helium_island_radius_cmpc=10.0 ** x[5])
+    return dict(first=_gas(model_record(src, Y, p, rec, "islands", **isl)[1]),
+                overlap=_gas(model_record(src, Y, p, rec, "fogs")[1]))
 
 
 def _full_task(task):
@@ -467,7 +483,7 @@ def check(workers=1, cache=None):
         res["profiles"][n] = dict(
             points=[dict(value=v, chi2_total=f["chi2_total"], x=f["x"]) for v, f in pts],
             interval_68=sf.interval([(v, f["chi2_total"]) for v, f in pts], best["x"][n],
-                                    chi2_min))
+                                    chi2_min, parabolic=True))
     res["fit"] = dict(best, **physical(best))
     xb = xs(best)
 
@@ -501,6 +517,14 @@ def check(workers=1, cache=None):
     a = best["x"]["quasar_index"]
     iv = res["profiles"]["quasar_index"]["interval_68"]
     res["quasar_light"] = quasar_light(base, res)
+    # do the forest temperatures choose between the indices the fit allows?
+    pts = [pt for pt in res["profiles"]["quasar_index"]["points"]
+           if pt["chi2_total"] - chi2_min <= 2.5]
+    gas = sf.fit_many([(sf.PARAMETER_SET, Y, tuple(pt["x"][n] for n in NAMES)) for pt in pts],
+                      workers, run=_gas_task)
+    res["temperature_by_index"] = [dict(quasar_index=pt["value"], chi2_total=pt["chi2_total"],
+                                        quasar_scale=10.0 ** pt["x"]["log10_quasar_scale"], **g)
+                                   for pt, g in zip(pts, gas)]
     res["independent"] = dict(
         quasar_index={k: dict(index=v, sigma=s,
                               pull=(a - v) / math.hypot(s, (iv["upper"]["value"] - a) if v > a
@@ -578,6 +602,12 @@ def report(res):
                        for k, v in g["temperature_data"].items()})
         print("    photons at 2.4", b["photons_at_2p4"])
     print("quasar light", res["quasar_light"])
+    for row in res["temperature_by_index"]:
+        print("index %.2f factor %.2f chi2 %.2f" % (row["quasar_index"], row["quasar_scale"],
+                                                    row["chi2_total"]),
+              {h: ([round(row[h]["T0"][z]) for z in ("2.0", "3.0", "4.0")],
+                   {k: (round(v["chi2_T0"], 1), round(v["mean_ratio_T0"], 2))
+                    for k, v in row[h]["temperature_data"].items()}) for h in ("first", "overlap")})
     print("independent", res["independent"])
 
 

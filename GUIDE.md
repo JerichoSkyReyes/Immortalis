@@ -91,7 +91,9 @@ Light that escapes galaxies and quasars fills the space between them. The solver
 
 **A fit to these measurements.** Three changes remove the excess together: the share of light that escapes galaxies changes with time, the quasar light is scaled, and the last neutral gas sits in clumps instead of being spread evenly. The fit matches the 27 measurements it uses (χ² 8.4, against 192 before). It needs 13% of galaxy light escaping at z = 6, falling to 4% at z = 3, close to the 6% ± 1% measured directly at z ≈ 3. It needs a fifth of the counted quasar light (at most 37%), and clumps with a radius of about 1.2 megaparsecs in today's units. Measurements it was not fitted to mostly agree better than before, including the distance at z = 5–6. The catch is helium: with so few quasars, helium loses its second electron at z = 2.5, later than helium absorption in quasar spectra allows.
 
-[Report](UniverseSim/UV_BACKGROUND.md) · [Fit](UniverseSim/SOURCE_FIT.md) · [uv_background.csv](UniverseSim/runs/early_universe/uv_background.csv)
+**Helium fits too, if quasar light is more energetic.** A second fit adds nine measurements of how often helium is ionized. The first fit missed them by factors of 5 to 28. Letting the color of quasar light vary solves this: with more of the light at high energy, the same small number of quasars ionizes helium on time, by z = 3.1 (2.0 billion years after the Big Bang). All 36 measurements then fit (χ² 9.05, against 232). The spectrum it needs is close to those measured in quasars directly. Two puzzles remain. The fit still wants only 7–33% of the counted quasar light at the energy that ionizes hydrogen, and its best version heats the gas more than most temperature measurements allow.
+
+[Report](UniverseSim/UV_BACKGROUND.md) · [Fit](UniverseSim/SOURCE_FIT.md) · [Helium fit](UniverseSim/HELIUM_FIT.md) · [uv_background.csv](UniverseSim/runs/early_universe/uv_background.csv)
 
 ### The gas temperature
 
