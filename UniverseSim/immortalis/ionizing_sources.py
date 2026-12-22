@@ -195,6 +195,9 @@ class IonizingSources:
     escape_slope : float
         f_esc(z) = escape_fraction ((1+z) / (1+escape_pivot))^escape_slope,
         capped at 1. Zero keeps it constant.
+    escape_curvature : float
+        Multiplies f_esc by exp(c x^2) with x = ln((1+z) / (1+escape_pivot)),
+        so that its logarithmic slope, escape_slope + 2 c x, changes with z.
     log_xi_ion : float
         log10 of the ionizing photons per unit 1600 A luminosity, Hz/erg.
     m_lim : float
@@ -222,7 +225,8 @@ class IonizingSources:
                  quasars: Optional[str] = "kulkarni2019_m18",
                  quasar_alpha: Optional[float] = None, galaxies: bool = True,
                  quasar_scale: float = 1.0, quasar_break_ev: Optional[float] = None,
-                 quasar_alpha_high: Optional[float] = None):
+                 quasar_alpha_high: Optional[float] = None,
+                 escape_curvature: float = 0.0):
         self.bg = background if background is not None else Background()
         if not 0.0 <= quasar_scale <= 100.0:
             raise ValueError("quasar_scale outside [0, 100]")
@@ -235,6 +239,7 @@ class IonizingSources:
         self.f_esc = float(escape_fraction)
         self.f_slope = float(escape_slope)
         self.f_pivot = float(escape_pivot)
+        self.f_curve = float(escape_curvature)
         self.log_xi = float(log_xi_ion)
         self.m_lim = float(m_lim)
         self.galaxy_z_max = galaxy_z_max
@@ -262,7 +267,8 @@ class IonizingSources:
                   galaxy_z_max=self.galaxy_z_max, quasars=self.quasars,
                   quasar_alpha=self.quasar_alpha, galaxies=self.galaxies,
                   quasar_scale=self.quasar_scale, quasar_break_ev=self.quasar_break_ev,
-                  quasar_alpha_high=self.quasar_alpha_high)
+                  quasar_alpha_high=self.quasar_alpha_high,
+                  escape_curvature=self.f_curve)
         if "quasars" in changes and "quasar_alpha" not in changes:
             kw["quasar_alpha"] = None
         kw.update(changes)
@@ -343,6 +349,8 @@ class IonizingSources:
 
     def escape(self, z: float) -> float:
         f = self.f_esc * ((1.0 + z) / (1.0 + self.f_pivot)) ** self.f_slope
+        if self.f_curve != 0.0:
+            f *= math.exp(self.f_curve * math.log((1.0 + z) / (1.0 + self.f_pivot)) ** 2)
         return min(1.0, f)
 
     def n_dot_galaxies(self, z: float) -> float:
@@ -391,6 +399,8 @@ class IonizingSources:
     def describe(self) -> dict:
         broken = {} if self.quasar_break_ev is None else dict(
             quasar_break_ev=self.quasar_break_ev, quasar_alpha_high=self.quasar_alpha_high)
+        if self.f_curve != 0.0:
+            broken["escape_curvature"] = self.f_curve
         return dict(escape_fraction=self.f_esc, escape_slope=self.f_slope,
                     escape_pivot=self.f_pivot, log_xi_ion=self.log_xi, m_lim=self.m_lim,
                     galaxy_z_max=self.galaxy_z_max, galaxies=self.galaxies,

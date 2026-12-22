@@ -204,31 +204,35 @@ def _helium_light(alpha):
     return -alpha * math.log10(4.0) - math.log10(alpha)
 
 
-def fit(base, Y, p, x0, fixed=None, *, run=None, light=_helium_light, not_data=(), **kw):
+def fit(base, Y, p, x0, fixed=None, *, run=None, light=_helium_light, not_data=(),
+        space=None, **kw):
     """Least squares over the parameters not in `fixed` ({index: value}).
 
     run gives the pulls by data set (default: `residuals`), light the He II
     light per unit emissivity as a function of the index, and not_data the
     sets of pulls, besides the common He II shift, that are not measurements.
+    space = (names, bounds, x_scale, steps) replaces the module's parameters;
+    the quasar factor and index must keep their places in it.
 
     The He II data fix the quasars' photons above 54.4 eV, s_q 4^-alpha / alpha,
     far better than s_q or alpha. When both are free the search therefore runs
     in log10 of that product and alpha, along the valley instead of across it."""
     from scipy.optimize import least_squares
+    names, bounds, x_scale, steps_all = space or (NAMES, BOUNDS, X_SCALE, STEPS)
     fixed = dict(fixed or {})
-    free = [i for i in range(len(NAMES)) if i not in fixed]
+    free = [i for i in range(len(names)) if i not in fixed]
     x_full = np.asarray(x0, dtype=float).copy()
     for i, v in fixed.items():
         x_full[i] = v
     calls = [0]
     run = residuals if run is None else run
     valley = I_S in free and I_A in free
-    lo, hi = (np.array([b[i] for i in free]) for b in BOUNDS)
-    steps = np.array([STEPS[i] for i in free])
+    lo, hi = (np.array([b[i] for i in free]) for b in bounds)
+    steps = np.array([steps_all[i] for i in free])
     if valley:
         js, ja = free.index(I_S), free.index(I_A)
-        lo[js] += light(BOUNDS[1][I_A])
-        hi[js] += light(BOUNDS[0][I_A])
+        lo[js] += light(bounds[1][I_A])
+        hi[js] += light(bounds[0][I_A])
 
     def to_x(z):
         x = x_full.copy()
@@ -254,20 +258,20 @@ def fit(base, Y, p, x0, fixed=None, *, run=None, light=_helium_light, not_data=(
             cols.append((fun(up) - f0) / (up[i] - z[i]))
         return np.array(cols).T
     t0 = time.time()
-    z0 = np.clip(x_full[free], [BOUNDS[0][i] for i in free], [BOUNDS[1][i] for i in free])
+    z0 = np.clip(x_full[free], [bounds[0][i] for i in free], [bounds[1][i] for i in free])
     if valley:
         z0[js] += light(z0[ja])
     res = least_squares(fun, z0, jac, xtol=1e-3, ftol=3e-3, bounds=(lo, hi),
-                        x_scale=[X_SCALE[i] for i in free], max_nfev=15)
+                        x_scale=[x_scale[i] for i in free], max_nfev=15)
     x = to_x(res.x)
     pulls = run(base, Y, p, x, **kw)
     chi2 = sf.chi2_sets(pulls)
     n = sum(len(v) for k, v in pulls.items() if k not in ("HeII_common_shift", *not_data))
     return dict(
-        x={k: float(v) for k, v in zip(NAMES, x)},
-        fixed={NAMES[i]: float(v) for i, v in fixed.items()},
-        at_bound=[NAMES[i] for i in free
-                  if min(abs(x[i] - BOUNDS[0][i]), abs(x[i] - BOUNDS[1][i])) < 1e-4],
+        x={k: float(v) for k, v in zip(names, x)},
+        fixed={names[i]: float(v) for i, v in fixed.items()},
+        at_bound=[names[i] for i in free
+                  if min(abs(x[i] - bounds[0][i]), abs(x[i] - bounds[1][i])) < 1e-4],
         chi2=chi2, chi2_total=float(sum(chi2.values())), n_data=int(n), n_free=len(free),
         pulls=pulls, evaluations=calls[0], seconds=time.time() - t0, status=int(res.status))
 
@@ -325,7 +329,9 @@ def physical(f):
                 quasar_index=x["quasar_index"],
                 helium_island_radius_cmpc=10.0 ** x["log10_helium_island_radius"],
                 escape_fraction_at={str(z): min(1.0, 10.0 ** x["log10_f6"]
-                                                * ((1 + z) / 7.0) ** x["kappa"])
+                                                * ((1 + z) / 7.0) ** x["kappa"]
+                                                * math.exp(x.get("escape_curvature", 0.0)
+                                                           * math.log((1 + z) / 7.0) ** 2))
                                     for z in (3, 4, 5, 6, 7, 8, 10)})
 
 
@@ -366,16 +372,16 @@ def quasar_light(base, res):
         highest_within_1=max(near + [above(f["x"])]), points=len(near)))
 
 
-def full_record(base, Y, p, rec, tanh, x, label, *, islands=True):
+def full_record(base, Y, p, rec, tanh, x, label, *, islands=True, **uv):
     """Every comparison at full resolution. islands=False gives the uniform
-    fogs, for the earlier models."""
+    fogs, for the earlier models. uv goes to from_sources."""
     src = sf.sources(base, x).replace(quasar_alpha=float(x[4]))
     rei = SourceReionization(src, helium_fraction=Y)
     kw = dict(island_radius_cmpc=10.0 ** x[3] if x[3] is not None else None,
               helium_island_radius_cmpc=10.0 ** x[5] if x[5] is not None else None)
-    u, uv = model_record(src, Y, p, rec, label, **kw)
+    u, record = model_record(src, Y, p, rec, label, **kw, **uv)
     out = dict(
-        uv_background=uv,
+        uv_background=record,
         helium={k: helium_table(rei, u, k) for k in HELIUM_DATA},
         mfp228={f"{z:g}": u.mean_free_path(z)["228"] for z in (2.5, 3.0, 3.4)},
         reionization=dict(summary=sf.describe(rei, p),
@@ -386,7 +392,7 @@ def full_record(base, Y, p, rec, tanh, x, label, *, islands=True):
                             quasars_above_54eV=src.n_dot_quasars(2.4, "He")))
     if islands:
         # gas ionized only as the volume finishes, as in source_fit_check
-        _, fog = model_record(src, Y, p, rec, label + ", uniform fogs")
+        _, fog = model_record(src, Y, p, rec, label + ", uniform fogs", **uv)
         out["gas_with_fog"] = _gas(fog)
     return out
 

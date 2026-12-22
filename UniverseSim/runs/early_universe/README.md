@@ -107,7 +107,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [forest_fit.csv](forest_fit.csv)
 
-**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 38 measurements of hydrogen, helium, the optical depth and quasars. The last neutral gas sits in clumps. Report: [QUASAR_LIGHT.md](../../QUASAR_LIGHT.md).
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 55 measurements of hydrogen, helium, the optical depth, quasars and the gas that absorbs their light. The last neutral gas sits in clumps. Report: [RATE_SHAPE.md](../../RATE_SHAPE.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -117,6 +117,8 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `gamma_heii` | 1/s | Photoionizations per second per singly ionized helium ion |
 | `free_path_912_mpc` | proper Mpc | Mean free path of photons that just ionize hydrogen (912 A) |
 | `free_path_228_mpc` | proper Mpc | Mean free path of photons that just ionize He II (228 A) |
+| `light_path_mpc` | proper Mpc | How far light from a quasar gets before 1/e of it is left, at 912 A by then; z = 2 to 5 |
+| `light_path_published_absorbers_mpc` | proper Mpc | The same with the absorbers of Puchwein et al. 2019 |
 | `galaxies` | 1e51 photons/s/Mpc^3 | Ionizing photons that leave galaxies |
 | `quasars` | 1e51 photons/s/Mpc^3 | Ionizing photons that leave quasars |
 | `escape_fraction_galaxies` | fraction | Fitted share of galaxies' ionizing light that escapes |
@@ -141,7 +143,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [comparisons.csv](comparisons.csv)
 
-**Comparisons with measurements**, 79 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
+**Comparisons with measurements**, 92 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -255,6 +257,20 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `free_path_912_mpc` | proper Mpc | Mean free path at 912 A |
 | `error_up` | same | One sigma upward |
 | `error_down` | same | One sigma downward |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
+## [light_path_measured.csv](light_path_measured.csv)
+
+**Measured paths of ionizing light**, 28 rows. How far light from quasars gets before 1/e of it is left, from the average of many quasar spectra. In the authors' cosmology (h = 0.7, matter 0.3). Report: [RATE_SHAPE.md](../../RATE_SHAPE.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift of the quasars |
+| `light_path_mpc` | proper Mpc | Path at 912 A |
+| `error_up` | same | One sigma upward |
+| `error_down` | same | One sigma downward |
+| `fitted` |  | True for the points the fit was tuned to |
 | `paper` |  | Short name |
 | `source` |  | Reference |
 
