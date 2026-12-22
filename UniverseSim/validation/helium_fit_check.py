@@ -28,11 +28,14 @@ Their rates are medians over a fluctuating background and the model's is the
 mean, which is higher, most of all above z = 3 (their Sect. 6.1). One variant
 therefore keeps only the rates below z = 3.
 
-The search is that of source_fit_check: several starts, a profile over fixed
+The search follows source_fit_check: several starts, a profile over fixed
 values of each parameter run twice, and a polish of the lowest chi2 found.
-The fits use the background at half the default resolution, stopped at
-z = 2.35, below the last datum; every reported model is run at full
-resolution down to z = 0.
+The second pass starts each point from its better neighbour. The fits use
+the background at half the default resolution, stopped at z = 2.35, below
+the last datum; every reported model is run at full resolution down to
+z = 0. At half resolution chi2 ripples by up to about 0.3 as the end of
+hydrogen reionization moves between redshift nodes, so fits within 0.3 of
+the lowest are equally good.
 
 Variants change one choice: the quasar light or its spectrum fixed at
 published values, only quasars brighter than M_1450 = -21, the He II rates of
@@ -45,13 +48,15 @@ rates of Makan et al. 2022 (which share sightlines with Worseck et al.), the
 escape fraction measured at z ~ 3, the ionizing emissivities, the other mean
 free paths and the forest temperatures.
 
-    python -m validation.helium_fit_check [--workers N]
+    python -m validation.helium_fit_check [--workers N] [--cache FILE]
 
 Needs numpy, scipy and camb, as source_fit_check. Writes
 runs/helium_fit_check.json. The result does not depend on the number of
 workers.
 """
 import argparse
+from concurrent.futures import ProcessPoolExecutor, as_completed
+import json
 import math
 import os
 from pathlib import Path
@@ -67,7 +72,7 @@ from immortalis.uv_background import SOLVER_VERSION, from_sources
 from . import source_fit_check as sf
 from .qualification import read, write
 from .recombination_check import BBN_TABLE, bbn_helium
-from .uv_background_check import model_record
+from .uv_background_check import model_record, p19_eps_quasars
 
 NAMES = sf.NAMES + ("quasar_index", "log10_helium_island_radius")
 BOUNDS = (sf.BOUNDS[0] + [0.3, -0.5], sf.BOUNDS[1] + [3.5, 2.3])
@@ -75,6 +80,7 @@ X_SCALE = sf.X_SCALE + (0.3, 0.5)
 # Absolute steps of the finite-difference Jacobian, wide enough to average
 # over the small jumps the redshift grid leaves in the rates.
 STEPS = (0.02, 0.06, 0.04, 0.05, 0.05, 0.10)
+I_S, I_A = NAMES.index("log10_quasar_scale"), NAMES.index("quasar_index")
 Z_MIN = 2.35                       # below the lowest datum, z = 2.4
 LIMIT_SIGMA = 1.405                # 84th percentile of a half-Gaussian, in sigma
 
@@ -109,6 +115,7 @@ QUASAR_INDEX = {
 EXTRA_STARTS = {
     "source fit, softer and brighter quasars": (None, None, -0.4, None, 1.7, 1.0),
     "source fit, harder and fainter quasars": (None, None, -1.0, None, 1.0, 1.5),
+    "source fit, hard spectrum and small islands": (None, None, -0.95, None, 1.05, 0.0),
     "distant": (-1.0, 3.0, -0.1, 0.3, 1.9, 0.5),
 }
 PROFILES = {
@@ -187,8 +194,18 @@ def residuals(base, Y, p, x, *, helium="worseck2019", helium_z_max=None, common_
     return out
 
 
+def _helium_light(alpha):
+    """log10 of the photons above 54.4 eV per unit emissivity at 912 A, up to
+    a constant: 4^-alpha / alpha."""
+    return -alpha * math.log10(4.0) - math.log10(alpha)
+
+
 def fit(base, Y, p, x0, fixed=None, **kw):
-    """Least squares over the parameters not in `fixed` ({index: value})."""
+    """Least squares over the parameters not in `fixed` ({index: value}).
+
+    The He II data fix the quasars' photons above 54.4 eV, s_q 4^-alpha / alpha,
+    far better than s_q or alpha. When both are free the search therefore runs
+    in log10 of that product and alpha, along the valley instead of across it."""
     from scipy.optimize import least_squares
     fixed = dict(fixed or {})
     free = [i for i in range(len(NAMES)) if i not in fixed]
@@ -196,19 +213,28 @@ def fit(base, Y, p, x0, fixed=None, **kw):
     for i, v in fixed.items():
         x_full[i] = v
     calls = [0]
+    valley = I_S in free and I_A in free
     lo, hi = (np.array([b[i] for i in free]) for b in BOUNDS)
     steps = np.array([STEPS[i] for i in free])
+    if valley:
+        js, ja = free.index(I_S), free.index(I_A)
+        lo[js] += _helium_light(BOUNDS[1][I_A])
+        hi[js] += _helium_light(BOUNDS[0][I_A])
 
+    def to_x(z):
+        x = x_full.copy()
+        x[free] = z
+        if valley:
+            x[I_S] = z[js] - _helium_light(z[ja])
+        return x
     last = {}
 
     def fun(z):
         key = tuple(z)
         if key not in last:
             calls[0] += 1
-            x = x_full.copy()
-            x[free] = z
             last[key] = np.concatenate([np.asarray(v, dtype=float)
-                                        for v in residuals(base, Y, p, x, **kw).values()])
+                                        for v in residuals(base, Y, p, to_x(z), **kw).values()])
         return last[key]
 
     def jac(z):
@@ -219,10 +245,12 @@ def fit(base, Y, p, x0, fixed=None, **kw):
             cols.append((fun(up) - f0) / (up[i] - z[i]))
         return np.array(cols).T
     t0 = time.time()
-    res = least_squares(fun, np.clip(x_full[free], lo, hi), jac, xtol=1e-3, ftol=1e-3,
-                        bounds=(lo, hi), x_scale=[X_SCALE[i] for i in free], max_nfev=12)
-    x = x_full.copy()
-    x[free] = res.x
+    z0 = np.clip(x_full[free], [BOUNDS[0][i] for i in free], [BOUNDS[1][i] for i in free])
+    if valley:
+        z0[js] += _helium_light(z0[ja])
+    res = least_squares(fun, z0, jac, xtol=1e-3, ftol=3e-3, bounds=(lo, hi),
+                        x_scale=[X_SCALE[i] for i in free], max_nfev=15)
+    x = to_x(res.x)
     pulls = residuals(base, Y, p, x, **kw)
     chi2 = sf.chi2_sets(pulls)
     n = sum(len(v) for k, v in pulls.items() if k != "HeII_common_shift")
@@ -239,6 +267,35 @@ def _fit_task(task):
     parameter_set, Y, x0, fixed, kw = task
     base, p = sf._context(parameter_set)
     return fit(base, Y, p, x0, fixed=fixed, **kw)
+
+
+def fit_all(tasks, workers, cache=None):
+    """The fits of `tasks` in order. With a cache file each finished fit is
+    added to it at once, and a fit already in it is not run again, so an
+    interrupted check continues where it stopped."""
+    keys = [json.dumps([t[0], t[1], list(t[2]), sorted((t[3] or {}).items()),
+                        sorted(t[4].items())]) for t in tasks]
+    done = {}
+    if cache is not None and Path(cache).exists():
+        for line in Path(cache).read_text(encoding="utf8").splitlines():
+            entry = json.loads(line)
+            done[entry["key"]] = entry["fit"]
+    todo = [i for i, k in enumerate(keys) if k not in done]
+
+    def keep(i, f):
+        done[keys[i]] = f
+        if cache is not None:
+            with open(cache, "a", encoding="utf8", newline="\n") as h:
+                h.write(json.dumps(dict(key=keys[i], fit=f)) + "\n")
+    if workers <= 1:
+        for i in todo:
+            keep(i, _fit_task(tasks[i]))
+    elif todo:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            jobs = {ex.submit(_fit_task, tasks[i]): i for i in todo}
+            for job in as_completed(jobs):
+                keep(jobs[job], job.result())
+    return [done[k] for k in keys]
 
 
 def _brief(f):
@@ -278,6 +335,27 @@ def helium_table(rei, u, data):
                 chi2_limits=sum(v * v for v in he["limits"]), n_limits=len(d["limits"]))
 
 
+def quasar_light(base, res):
+    """The fitted 912 A emissivity (erg/s/Hz per comoving Mpc^3) beside the
+    published ones, and the photons above 54.4 eV relative to Kulkarni et
+    al. 2019 with index 1.70, for the best fit and for every profile point
+    within 1 of the lowest chi2."""
+    f = res["fit"]
+    faint = base.replace(quasars="kulkarni2019_m21")
+    rows = [dict(z=z, kulkarni2019_m18=base.epsilon_912(z), kulkarni2019_m21=faint.epsilon_912(z),
+                 puchwein2019=p19_eps_quasars(z), fit=f["quasar_scale"] * base.epsilon_912(z))
+            for z in (2.4, 3.0, 3.5, 4.0, 5.0)]
+
+    def above(x):
+        return 10.0 ** (x["log10_quasar_scale"] + _helium_light(x["quasar_index"])
+                        - _helium_light(QUASAR_INDEX["Lusso et al. 2015"][0]))
+    near = [above(pt["x"]) for prof in res["profiles"].values() for pt in prof["points"]
+            if pt["chi2_total"] - f["chi2_total"] <= 1.0]
+    return dict(emissivity_912=rows, photons_above_54eV=dict(
+        fit=above(f["x"]), lowest_within_1=min(near + [above(f["x"])]),
+        highest_within_1=max(near + [above(f["x"])]), points=len(near)))
+
+
 def full_record(base, Y, p, rec, tanh, x, label, *, islands=True):
     """Every comparison at full resolution. islands=False gives the uniform
     fogs, for the earlier models."""
@@ -315,7 +393,7 @@ def _full_task(task):
                        Reionization(base.bg, helium_fraction=Y), x, label, islands=islands)
 
 
-def check(workers=1):
+def check(workers=1, cache=None):
     import camb
     import scipy
     p = sf.get_parameters(sf.PARAMETER_SET)
@@ -348,7 +426,7 @@ def check(workers=1):
     t0 = time.time()
 
     def many(tasks, label):
-        fits = sf.fit_many(tasks, workers, run=_fit_task)
+        fits = fit_all(tasks, workers, cache)
         print(f"{time.time() - t0:.0f} s: {label}, {len(fits)} fits, lowest chi2 "
               f"{min(f['chi2_total'] for f in fits):.3f}", flush=True)
         return fits
@@ -367,7 +445,14 @@ def check(workers=1):
     pass1 = many([task(xs(lowest(start_fits)), {i: v}) for i, _, v in pkeys],
                  "first profiles")
     best1 = polish(start_fits + pass1)
-    pass2 = many([task(xs(best1), {i: v}) for i, _, v in pkeys], "second profiles")
+    # second pass: from the better of the neighbouring points, or the best fit
+    second = []
+    for j, (i, n, v) in enumerate(pkeys):
+        near = [pass1[k] for k in (j - 1, j + 1) if 0 <= k < len(pkeys) and pkeys[k][1] == n]
+        cand = lowest(near)
+        inside = abs(cand["x"][n] - best1["x"][n]) < abs(v - best1["x"][n])
+        second.append(task(xs(cand if inside else best1), {i: v}))
+    pass2 = many(second, "second profiles")
     prof = [lowest([a, b]) for a, b in zip(pass1, pass2)]
     best = polish([best1] + prof)
     chi2_min = best["chi2_total"]
@@ -386,14 +471,13 @@ def check(workers=1):
     res["fit"] = dict(best, **physical(best))
     xb = xs(best)
 
-    i_s, i_a = NAMES.index("log10_quasar_scale"), NAMES.index("quasar_index")
     variants = {
-        "published quasar light": ({i_s: 0.0}, {}),
-        "published light and index 1.70": ({i_s: 0.0, i_a: lusso}, {}),
-        "quasars brighter than -21, published light": ({i_s: 0.0},
+        "published quasar light": ({I_S: 0.0}, {}),
+        "published light and index 1.70": ({I_S: 0.0, I_A: lusso}, {}),
+        "quasars brighter than -21, published light": ({I_S: 0.0},
                                                        dict(quasars="kulkarni2019_m21")),
-        "index 1.70 (Lusso et al. 2015)": ({i_a: lusso}, {}),
-        "index 1.41 (Stevans et al. 2014)": ({i_a: stevans}, {}),
+        "index 1.70 (Lusso et al. 2015)": ({I_A: lusso}, {}),
+        "index 1.41 (Stevans et al. 2014)": ({I_A: stevans}, {}),
         "He II rates of Makan et al. 2022": (None, dict(helium="makan2022")),
         "He II rates below z = 3 only": (None, dict(helium_z_max=3.0)),
         "common systematic shift": (None, dict(common_shift=True)),
@@ -416,6 +500,7 @@ def check(workers=1):
     res["best"], res["source_fit"], res["published_sources"] = recs
     a = best["x"]["quasar_index"]
     iv = res["profiles"]["quasar_index"]["interval_68"]
+    res["quasar_light"] = quasar_light(base, res)
     res["independent"] = dict(
         quasar_index={k: dict(index=v, sigma=s,
                               pull=(a - v) / math.hypot(s, (iv["upper"]["value"] - a) if v > a
@@ -492,6 +577,7 @@ def report(res):
                       {k: (round(v["chi2_T0"], 1), v["n"], round(v["mean_ratio_T0"], 3))
                        for k, v in g["temperature_data"].items()})
         print("    photons at 2.4", b["photons_at_2p4"])
+    print("quasar light", res["quasar_light"])
     print("independent", res["independent"])
 
 
@@ -500,10 +586,12 @@ def main():
     ap.add_argument("--out", type=Path, default=Path("runs"))
     ap.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 1),
                     help="processes for the independent fits (default: up to 4)")
+    ap.add_argument("--cache", type=Path,
+                    help="keep finished fits in this file and continue from it after an interruption")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    res = check(max(1, args.workers))
+    res = check(max(1, args.workers), args.cache)
     write(args.out / "helium_fit_check.json", res)
     report(res)
     print(f"{time.time() - t0:.0f} s with {args.workers} workers")
