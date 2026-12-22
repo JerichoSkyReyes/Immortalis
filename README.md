@@ -34,6 +34,7 @@ The long-term goal is to connect these scales through a tested physical history.
 | When did the first galaxies reionize the universe? | [Reionization against Planck 2018, CAMB, CLASS and quasar spectra](UniverseSim/REIONIZATION.md) |
 | Were galaxies and quasars bright enough to reionize the universe? | [Reionization by measured galaxies and quasars](UniverseSim/IONIZING_SOURCES.md) |
 | How strong was the ultraviolet light between galaxies? | [Ultraviolet background of measured galaxies and quasars](UniverseSim/UV_BACKGROUND.md) |
+| How much of their light escaped galaxies, and how much came from quasars? | [Sources fitted to the measured ionization rate](UniverseSim/SOURCE_FIT.md) |
 | How hot did reionization make the gas between galaxies? | [Gas temperature against Lyman-alpha forest measurements](UniverseSim/IGM.md) |
 | How much does the gravity grid change the result? | [Force comparison against RAMSES](UniverseSim/FORCE_STUDY.md) |
 | Does gas pressure drift without gravity? | [Controlled transport tests](UniverseSim/TRANSPORT.md) and [waves crossing two grid directions](UniverseSim/OBLIQUE.md) |
