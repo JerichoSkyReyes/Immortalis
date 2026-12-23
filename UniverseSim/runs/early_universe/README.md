@@ -336,6 +336,31 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `paper` |  | Short name |
 | `source` |  | Reference |
 
+## [middle_clouds.csv](middle_clouds.csv)
+
+**Half-opaque clouds through time, three laws**, 36 rows. Clouds with an optical depth between 0.5 and 2 at 912 A, which stop 39 to 86% of that light. Each law was fitted to the paths of light, the counts of thick clouds and the clouds counted by size at redshift 2 to 3.4. Report: [EARLY_CLOUDS.md](../../EARLY_CLOUDS.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift of the clouds |
+| `growing` | per unit redshift | Growing in number like the published distribution |
+| `steady` | per unit redshift | A steady number for each step of 1 in redshift |
+| `free` | per unit redshift | A free power of 1 + z, as in the fit |
+
+## [middle_clouds_measured.csv](middle_clouds_measured.csv)
+
+**Half-opaque clouds through time**, 6 rows. Clouds with an optical depth between 0.5 and 2 at 912 A, which stop 39 to 86% of that light. One count, and five estimates from the paths of light and the other clouds. Report: [EARLY_CLOUDS.md](../../EARLY_CLOUDS.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift of the clouds |
+| `clouds` | per unit redshift | Number on a line of sight |
+| `error_up` | same | One sigma upward |
+| `error_down` | same | One sigma downward |
+| `estimate` |  | True for the estimates, false for the count |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
 ## [gas_temperature_measured.csv](gas_temperature_measured.csv)
 
 **Measured gas temperatures**, 40 rows. From the Lyman-alpha forest, at average density. Report: [IGM.md](../../IGM.md).

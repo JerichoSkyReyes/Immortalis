@@ -227,14 +227,14 @@ def counted_opacity(rows, lo, hi):
 KIM_OPACITY = counted_opacity(KIM_F, *KIM_RANGE)
 
 
-def cloud_pulls(dist):
+def cloud_pulls(dist, counts=COUNTS):
     """Pulls of the counts, the shift common to the SDSS ones, and the thin
     absorbers' opacity."""
-    model = [rs.lyman_limit_systems(dist, r[0]) for r in COUNTS]
+    model = [rs.lyman_limit_systems(dist, r[0]) for r in counts]
 
     def pulls(s):
         out = []
-        for (z, v, a, b, who), m in zip(COUNTS, model):
+        for (z, v, a, b, who), m in zip(counts, model):
             f = 1.0 + SDSS_SYSTEMATIC * s if who == "SDSS" else 1.0
             out.append((m - v * f) / ((a if m > v * f else b) * f))
         return out

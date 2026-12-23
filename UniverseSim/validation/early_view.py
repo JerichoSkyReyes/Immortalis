@@ -47,9 +47,11 @@ PAGE = "EarlyUniverse.html"
 FOLDER = "early_universe"
 REPORTS = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/"
 RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background",
-           "source_fit", "helium_fit", "quasar_light", "rate_shape", "gas_cloud", "small_cloud")
+           "source_fit", "helium_fit", "quasar_light", "rate_shape", "gas_cloud", "small_cloud", "early_cloud")
 BEST = "small clouds"                                 # the fit drawn, in small_cloud_check.json
 REPORT = "SMALL_CLOUDS.md"                            # and its report
+EARLY = "EARLY_CLOUDS.md"                             # the middle-sized clouds through time
+ESTIMATE = "Estimate from light paths"                # their name in the chart
 SIZE_Z = 2.4                                          # where the clouds are drawn by size
 WIDTH = "24"                                          # their line width in the mean absorption, km/s
 PATH_Z = 5.0                                          # above it the neutral clumps matter too
@@ -572,6 +574,29 @@ def measurements(rec):
                   ("two_groups", "fraction", "Computed with the clouds of the earlier fit in GAS_CLOUDS.md"),
                   ("fitted", "fraction", "Computed with the clouds of the fit"),
                   ("paper", "", "Short name"), ("source", "", "Reference")], lost, REPORT)
+    early, half = rec["early_cloud"], rec["small_cloud"]["models"][BEST]["sizes"]["half_opaque"]
+    drawn = early["drawn"]["half_opaque"]
+    about = "Clouds with an optical depth between 0.5 and 2 at 912 A, which stop 39 to 86% of that light. "
+    middle = table("Half-opaque clouds through time, three laws",
+                   about + "Each law was fitted to the paths of light, the counts of thick clouds and the clouds "
+                   "counted by size at redshift 2 to 3.4.",
+                   [("z", "", "Redshift of the clouds"),
+                    ("growing", "per unit redshift", "Growing in number like the published distribution"),
+                    ("steady", "per unit redshift", "A steady number for each step of 1 in redshift"),
+                    ("free", "per unit redshift", "A free power of 1 + z, as in the fit")],
+                   [list(r) for r in zip(early["drawn"]["z"], *(drawn[n] for n in (
+                       "published evolution", "steady per unit redshift", "free power law")), strict=True)], EARLY)
+    mid = [[half["z"], half["value"], half["plus"], half["minus"], False, short(CLOUD_SOURCES["HST"]), CLOUD_SOURCES["HST"]]]
+    for s in early["steps"]:
+        lo, hi = (s["half_opaque_68"][k] for k in ("lower", "upper"))
+        if not s["interval_68"]["lower"]["closed"]:
+            lo = 0.0                                   # none at all is allowed too
+        mid.append([s["z"], s["half_opaque"], hi - s["half_opaque"], s["half_opaque"] - lo, True, ESTIMATE,
+                    "validation/early_cloud_check.py, with the number free at five redshifts"])
+    mid = table("Half-opaque clouds through time",
+                about + "One count, and five estimates from the paths of light and the other clouds.",
+                [("z", "", "Redshift of the clouds"), ("clouds", "per unit redshift", "Number on a line of sight")] + err[:2]
+                + [("estimate", "", "True for the estimates, false for the count")] + err[2:], mid, EARLY)
     te = []
     for s in rec["igm"]["temperature_data"].values():
         for r in s["rows"]:
@@ -586,7 +611,7 @@ def measurements(rec):
     return dict(light_elements=light, planck_scales=scales, neutral_fraction_measured=neutral, ionizing_photons_measured=ph,
                 uv_background_measured=ga, helium_rate_measured=he, free_path_measured=fp,
                 light_path_measured=lp, gas_clouds_measured=cl, cloud_sizes_measured=sizes, forest_absorption=lost,
-                gas_temperature_measured=te)
+                middle_clouds=middle, middle_clouds_measured=mid, gas_temperature_measured=te)
 
 
 CLOUD_SOURCES = {
@@ -863,6 +888,7 @@ def record_numbers(rec, compared):
     half, before_half = (k["half_opaque"] for k in (best["sizes"], sc["previous_absorbers"]))
     lost, before_lost = (k["mean_absorption"]["models"][WIDTH] for k in (best["sizes"], sc["previous_absorbers"]))
     far = [r for r in best["sizes"]["songaila2010"]["rows"] if r["z"] > 4.0]
+    laws = rec["early_cloud"]["laws"]
     third = gc["third_optical_depth"]
     he = best["gaikwad2025"]["HeII_volume"]
     num = dict(
@@ -904,6 +930,9 @@ def record_numbers(rec, compared):
         half_opaque_before=before_half["model"], half_opaque_z=half["z"],
         absorption_low=lost["lowest_ratio"], absorption_high=lost["highest_ratio"],
         absorption_low_before=before_lost["lowest_ratio"], absorption_high_before=before_lost["highest_ratio"],
+        steady_clouds=laws["steady per unit redshift"]["half_opaque"]["3.7"],
+        steady_rise=laws["steady per unit redshift"]["chi2"] - laws["free power law"]["chi2"],
+        growing_rise=laws["published evolution"]["chi2"] - laws["free power law"]["chi2"],
         early_thick_clouds_low=min(r["model"] / r["value"] for r in far),
         early_thick_clouds_high=max(r["model"] / r["value"] for r in far),
         keck_points=third["n"], keck_older_chi2=third["chi2"]["becker2013"], keck_desi_chi2=third["chi2"]["turner2024"],
