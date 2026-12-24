@@ -6,6 +6,8 @@
 
 **In short.** The number of small clouds is now right within 30% at z = 2.1 and within 10% at z = 2.5–3.4. Three groups of clouds are needed: small, middle and thick. The middle ones, which stop about half of the ionizing light that hits them, are 4.3 times as common at z = 2.4 as in the published distribution. The whole fit has χ² 62.4 for 86 points and eleven parameters, where two groups give 103.2. Two tests that were not fitted come out well: the number of half-opaque clouds seen by Hubble and the average Lyman-α absorption seen by DESI. The other results barely move, so the earlier conclusions about galaxies, quasars and helium do not depend on the small clouds. The price is that the middle clouds must become rarer toward earlier times while all others become more common. None of the surveys used here counts them by size at those times, and one older survey disagrees there.
 
+> **Update, 23 December 2026.** [EARLY_CLOUDS.md](EARLY_CLOUDS.md) tests that last point. The middle clouds did not multiply like the others, but they need not have been rarer: a steady number of about one half-opaque cloud per unit redshift fits almost as well (χ² 2.6 higher here). The older survey counts more clouds than the model with any law for the middle ones, so it does not contradict their drop. The other results stay the same.
+
 ## What is new in the fit
 
 The parameters, the data and Becker & Bolton 2013's rates with DESI's absorption are those of [GAS_CLOUDS.md](GAS_CLOUDS.md#what-is-new-in-the-fit). Two things change.
@@ -154,7 +156,7 @@ Then the light.
 
 What is still wrong:
 
-- **The middle clouds at early times.** In the fit a line of sight crosses 1.7 clouds of 10^16.7–10^17.3 cm⁻² per unit redshift at z = 2.1 and only 1.0 at z = 4.4, while all other clouds become more common. Nothing measured says so directly. Songaila & Cowie 2010 count clouds above an optical depth of 1 and find 3.8 ± 0.6 at z = 4.0 and 4.0 ± 0.7 at z = 4.4, where the fit has 2.3 and 2.5. Putting these five counts into the fit raises χ² by 13.1 and leaves the middle clouds as they are. The thick ones become a little more common (d = 0.165), and the five counts still have χ² 11.0.
+- **The middle clouds at early times.** In the fit a line of sight crosses 1.7 clouds of 10^16.7–10^17.3 cm⁻² per unit redshift at z = 2.1 and only 1.0 at z = 4.4, while all other clouds become more common. Nothing measured says so directly, and [a later test](EARLY_CLOUDS.md) shows that a steady number is allowed. Songaila & Cowie 2010 count clouds above an optical depth of 1 and find 3.8 ± 0.6 at z = 4.0 and 4.0 ± 0.7 at z = 4.4, where the fit has 2.3 and 2.5. Putting these five counts into the fit raises χ² by 13.1 and leaves the middle clouds as they are. The thick ones become a little more common (d = 0.165), and the five counts still have χ² 11.0.
 - **Kim et al. 2013 find fewer clouds of 10^15.5–10^16.5 cm⁻²** than the fit, by factors of 2.0 and 1.8 (2.5σ and 1.6σ). Rudie et al. 2013 do not. The surveys disagree there.
 - **The weakest lines** at z = 2.5 are 22% too few (−4.8σ with the small published error). They lie partly below the fitted range and hold almost none of the opacity at 912 Å.
 - **Paths after z = 5** are closer than before but still too long. At z = 5.31 light gets 10.5 Mpc where Zhu et al. 2023 measure 5.4 (+1.5, −1.4), 3.4σ.

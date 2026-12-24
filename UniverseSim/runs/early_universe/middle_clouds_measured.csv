@@ -1,0 +1,7 @@
+z,clouds,error_up,error_down,estimate,paper,source
+2.22,1.01,0.276948,0.330908,false,O'Meara et al. 2013,"O'Meara, Prochaska, Worseck et al. 2013, doi:10.1088/0004-637X/765/2/137, arXiv:1204.3093, Table 5, with the spectra of Ribaudo et al. 2011"
+2.3,0.898087,0.199445,0.163114,true,Estimate from light paths,"validation/early_cloud_check.py, with the number free at five redshifts"
+3.1,1.03716,0.36164,0.300192,true,Estimate from light paths,"validation/early_cloud_check.py, with the number free at five redshifts"
+3.8,0.758659,0.342779,0.285147,true,Estimate from light paths,"validation/early_cloud_check.py, with the number free at five redshifts"
+4.5,0.142078,0.302595,0.142078,true,Estimate from light paths,"validation/early_cloud_check.py, with the number free at five redshifts"
+5.1,0.763544,1.28098,0.763544,true,Estimate from light paths,"validation/early_cloud_check.py, with the number free at five redshifts"

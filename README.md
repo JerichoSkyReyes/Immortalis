@@ -40,6 +40,7 @@ The long-term goal is to connect these scales through a tested physical history.
 | Why did the ionization of hydrogen change with time as it did? | [New gas measurements and three quasar counts in the same fit](UniverseSim/RATE_SHAPE.md) |
 | How many gas clouds block the light between galaxies, and does the hydrogen rate fit then? | [Thin and thick clouds fitted to DESI and to counts](UniverseSim/GAS_CLOUDS.md) |
 | How many of those clouds are small, and does the model predict counts it has not seen? | [Clouds of three sizes, tested on Hubble and DESI](UniverseSim/SMALL_CLOUDS.md) |
+| Were middle-sized clouds rarer when the universe was younger? | [Six ways their number could change, and an older survey counted again](UniverseSim/EARLY_CLOUDS.md) |
 | How hot did reionization make the gas between galaxies? | [Gas temperature against Lyman-alpha forest measurements](UniverseSim/IGM.md) |
 | How much does the gravity grid change the result? | [Force comparison against RAMSES](UniverseSim/FORCE_STUDY.md) |
 | Does gas pressure drift without gravity? | [Controlled transport tests](UniverseSim/TRANSPORT.md) and [waves crossing two grid directions](UniverseSim/OBLIQUE.md) |
@@ -55,7 +56,7 @@ The long-term goal is to connect these scales through a tested physical history.
 
 The complete pages end in `.html`. Files ending in `.html.in` are builder templates. [START_HERE.html](START_HERE.html) also includes the earlier [gravity](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gravity.html) and [gas](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/history/8.4/runs/Gas.html) views. The saved UniverseSim replay covers the original runs. The new force and transport experiments have their own numerical reports.
 
-**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the nine complete viewers, the 35 report downloads and the 19 early-universe data files. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. The separate [early-universe page](UniverseSim/runs/EarlyUniverse.html) also carries its 19 downloads when opened by itself. External research references still need internet access.
+**Single-file mode.** Run `python tools/single_file.py ../Immortalis-Offline.html` with Python 3.11 or later. This creates a portable HTML file containing the nine complete viewers, the 35 report downloads and the 25 early-universe data files. Open it in a current browser with JavaScript and gzip decompression support. Only the selected viewer is decompressed. Use All simulations or the browser Back button to switch pages. The separate [early-universe page](UniverseSim/runs/EarlyUniverse.html) also carries its 25 downloads when opened by itself. External research references still need internet access.
 
 For a smaller ZIP of the original files, run `python tools/package_viewers.py ../Immortalis-Viewers.zip`. Check the pages and their links with `python tools/check_start.py`. The optional [browser tests](tools/check_navigation.py) use Playwright with Chrome or `--webkit`. Pass `--standalone ../Immortalis-Offline.html` to include offline navigation and download checks.
 

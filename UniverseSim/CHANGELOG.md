@@ -1,5 +1,11 @@
 # UniverseSim changes
 
+## 8.5.0-dev · 23 December 2026
+
+- Added [the early cloud check](EARLY_CLOUDS.md), which tests whether clouds of about 10¹⁷ cm⁻² become rarer toward higher redshift. Six laws for their number are fitted to 51 points of absorber data without radiation. Growth as published fails (χ² 79.7), a steady number per unit redshift (52.4) does almost as well as a falling one (49.5 with one number more). Simulated sightlines show that the counts of Songaila & Cowie 2010 cannot decide between them. The sources of light are the same with either. Added `validation/early_cloud_check.py`, [runs/early_cloud_check.json](runs/early_cloud_check.json), 17 tests and an offline replay in `verify_release`.
+- The early-universe page has a chart of half-opaque clouds through time and two new files, `middle_clouds.csv` and `middle_clouds_measured.csv`. Its text no longer says that the middle clouds must become rarer. The fit it draws and its 105 comparisons did not change.
+- `cloud_pulls` in `validation/gas_cloud_check.py` takes another set of counts. Its default is the old one.
+
 ## 8.5.0-dev · 22 December 2026
 
 - Added [the small cloud check](SMALL_CLOUDS.md). Absorbers change in three groups, and 20 numbers of clouds counted by size join the fit. χ² is 62.4 for 86 points, against 103.2 with two groups. The number of small clouds at z = 2.1 goes from 2.3 to 1.3 times the measured one. Hubble's count of half-opaque clouds and DESI's mean Lyman-alpha absorption, not fitted, agree. Clouds of about 10¹⁷ cm⁻² must become rarer toward higher redshift, which needs a check. Added `validation/small_cloud_check.py`, [runs/small_cloud_check.json](runs/small_cloud_check.json) and 19 tests.

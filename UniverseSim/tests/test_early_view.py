@@ -139,6 +139,14 @@ class TestStoredFiles(unittest.TestCase):
         self.assertGreater(min(x["absorber_dex"], x["thick_dex"]), 0.0)                    # "more small clouds", "more thick ones"
         self.assertLess(x["near_slope"], -2.0)                                             # "the middle ones are down"
         self.assertLess(sizes["factor_on_published"]["4"]["near"], 1.0)
+        early = rec["early_cloud"]                                                         # "does not prove"
+        chi2 = {k: f["chi2"] for k, f in early["laws"].items()}
+        self.assertLess(chi2["steady per unit redshift"] - chi2["free power law"], 4.0)    # "almost as well"
+        self.assertGreater(chi2["published evolution"] - chi2["free power law"], 25.0)     # "fits badly"
+        steady = early["laws"]["steady per unit redshift"]["half_opaque"].values()
+        self.assertTrue(0.8 < min(steady) and max(steady) < 1.2)                           # "about 1"
+        at = {s["z"]: s["half_opaque_68"]["upper"] for s in early["steps"]}
+        self.assertLess(at[4.5], 0.5)                                                      # "hint at fewer"
         half = ev.blocked(17.0)                                                            # "stop about half of the light"
         self.assertTrue(0.4 < half < 0.6)
         self.assertLess(abs(sizes["half_opaque"]["pull"]), 1.0)                            # "two tests came out well"
@@ -154,7 +162,7 @@ class TestStoredFiles(unittest.TestCase):
         """A one percent error in any numeric column fails the comparison, however small the numbers."""
         for name in ("uv_background", "uv_background_measured", "nucleosynthesis", "light_elements", "gas_temperature",
                      "forest_fit", "helium_rate_measured", "gas_clouds_measured", "cloud_sizes", "cloud_sizes_measured",
-                     "forest_absorption"):
+                     "forest_absorption", "middle_clouds", "middle_clouds_measured"):
             good = self.data["tables"][name]
             for key, col in good["values"].items():
                 i = max((i for i, v in enumerate(col) if isinstance(v, float)), key=lambda i: abs(col[i]), default=None)
@@ -177,7 +185,8 @@ class TestStoredFiles(unittest.TestCase):
         for path in (("igm", "default_solution", "summary", "T_peak_helium", "T"), ("igm", "planck2018", "tau"),
                      ("ionizing_sources", "fiducial", "summary", "tau"),
                      ("recombination", "class", "HyRec", "ours_minus_class", "z_star"),
-                     ("small_cloud", "fit", "chi2_total")):
+                     ("small_cloud", "fit", "chi2_total"),
+                     ("early_cloud", "laws", "steady per unit redshift", "chi2")):
             rec = changed(*path)
             new = ev.record_numbers(rec, ev.comparisons(rec))
             self.assertTrue(any(not math.isclose(new[k], self.data["numbers"][k], rel_tol=1e-4) for k in new), path)
