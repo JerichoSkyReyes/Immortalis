@@ -1,5 +1,11 @@
 # UniverseSim changes
 
+## 8.5.0-dev · 25 December 2026
+
+- Added [the early path check](EARLY_PATHS.md). The paths of ionizing light that Gaikwad et al. 2026 measured at z = 5.08–5.93 and the limits on neutral gas of Davies et al. 2025 join the fit, and the clouds may change faster above z = 4.5. χ² is 60.6 for 91 points and twelve parameters, against 69.4 without that change. Clouds that respond to the fading light by a published rule give 61.0 with no new parameter. A later end of reionization does not shorten the paths at z = 5.1–5.3. Added `validation/early_path_check.py`, [runs/early_path_check.json](runs/early_path_check.json), 22 tests and an offline replay in `verify_release`.
+- `uv_background.py` has a new option `absorber_late`, which changes the number of absorbers above a redshift, a method `continuum_depth` that counts neutral islands in the optical depth between two redshifts, and `path_at_depth_one(z, neutral=True)`. The defaults leave every stored number unchanged.
+- The early-universe page draws the new fit. Its chart of light paths now reaches z = 6, `light_path_measured.csv` has the four new paths, and `forest_fit.csv` has a column with the fit's half-opaque clouds. It has 104 comparisons (57 agree, 9 strained, 38 disagree). The paths of Zhu et al. 2023 are no longer scored for this fit, because their quasars are now in it. The gas temperature of Boera et al. 2019 moved from strained (2.8σ) to disagreeing (3.0σ).
+
 ## 8.5.0-dev · 23 December 2026
 
 - Added [the early cloud check](EARLY_CLOUDS.md), which tests whether clouds of about 10¹⁷ cm⁻² become rarer toward higher redshift. Six laws for their number are fitted to 51 points of absorber data without radiation. Growth as published fails (χ² 79.7), a steady number per unit redshift (52.4) does almost as well as a falling one (49.5 with one number more). Simulated sightlines show that the counts of Songaila & Cowie 2010 cannot decide between them. The sources of light are the same with either. Added `validation/early_cloud_check.py`, [runs/early_cloud_check.json](runs/early_cloud_check.json), 17 tests and an offline replay in `verify_release`.

@@ -238,13 +238,13 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
     <p class="when"><b>0.9 to 3 billion years</b> redshift 6 to 2</p>
     <div>
       <h2>With less light getting out, hydrogen fits and helium nearly does</h2>
-      <p class="lead">The run above assumes how much light gets out. This one tunes it, along with the color of quasar light, the size of the last clumps of neutral gas and the amount of gas that blocks the light: {{fit_values}} values in all, matched to {{fit_points}} measurements. They include how often hydrogen and helium are ionized, how far the light of 12,595 quasars seen by the DESI survey gets, and counts of the gas clouds in its way.</p>
+      <p class="lead">The run above assumes how much light gets out. This one tunes it, along with the color of quasar light, the size of the last clumps of neutral gas and the amount of gas that blocks the light: {{fit_values}} values in all, matched to {{fit_points}} measurements. They include how often hydrogen and helium are ionized, how far the light of 12,595 quasars seen by the DESI survey and of 97 much earlier ones gets, and counts of the gas clouds in its way.</p>
       <div class="pair">
         <figure class="chart" id="c-fit-hydrogen">
           <figcaption><h3>How often hydrogen is ionized</h3><p>Times per second for one neutral atom. The fit was tuned to the filled points. The open squares are the older values of the filled ones, before DESI measured the hydrogen's absorption again.</p></figcaption>
         </figure>
         <figure class="chart" id="c-fit-path">
-          <figcaption><h3>How far ionizing light gets from a quasar</h3><p>Until about a third of it (1/e) is left. The fit was tuned to the filled points.</p></figcaption>
+          <figcaption><h3>How far ionizing light gets from a quasar</h3><p>Until about a third of it (1/e) is left. The fit was tuned to the filled points. The open circles, drawn a little to the right, are an earlier study of the same quasars as the filled diamonds.</p></figcaption>
         </figure>
       </div>
       <div class="pair">
@@ -268,17 +268,20 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
       </figure>
       <ul class="verdicts">
         <li><b>Overall, the {{fit_points}} measurements fit</b> (χ² {{fit_chi2:.1f}}). About {{fit_quasar_percent:.0f}}% of quasars' ionizing light escapes, with a range of {{fit_quasar_low_percent:.0f}} to {{fit_quasar_high_percent:.0f}}%. For galaxies it is {{fit_galaxies_z6_percent:.0f}}% at redshift 6 and {{fit_galaxies_z3_percent:.0f}}% at redshift 3. The clumps are about {{fit_clump_mpc:.1f}} megaparsecs in radius, in today's units.</li>
+        <li><b>Early light now gets as far as measured.</b> At redshift {{early_path_z:.1f}}, about 1.1 billion years after the start, it gets {{early_path_mpc:.1f}} megaparsecs. The spectra give {{early_path_measured:.1f}} (between {{early_path_from:.1f}} and {{early_path_to:.1f}}), and the fit before had {{early_path_before:.0f}}. Above redshift 4.5 the gas clouds now block more light than their later trend would give, {{early_clouds_factor:.1f}} times as much at redshift 5.3.</li>
+        <li><b>Weaker light can explain that.</b> With fewer ionizing photons around, each cloud keeps more neutral atoms and blocks more. A published rule for this makes the clouds {{early_clouds_expected:.1f}} times as opaque at that time. A fit that follows the rule, with nothing extra to tune, does almost as well (χ² {{early_response_rise:.1f}} higher).</li>
+        <li><b>The last neutral gas may still go too early.</b> By redshift 5.6 all hydrogen in the fit is ionized. One 2024 study still finds {{early_neutral_measured_percent:.0f}} ± {{early_neutral_error_percent:.0f}}% of space neutral then.</li>
         <li><b>Clouds of three sizes change in three ways.</b> At redshift 2.4 the fit needs {{small_percent:.0f}}% more small clouds than the published count and {{thick_percent:.0f}}% more thick ones, but {{near_factor:.1f}} times as many of those in between, which stop about half of the light. By redshift 4 the middle ones are down to {{near_z4_factor:.1f}} times the published count.</li>
         <li><b>That does not prove the middle clouds were once rarer.</b> The published count rises fast toward earlier times, and growth like that fits badly (χ² {{growing_rise:.0f}} higher). A steady number of about {{steady_clouds:.0f}} per step of 1 in redshift fits almost as well as a falling one (χ² {{steady_rise:.0f}} higher). Around redshift 4.5 the light paths hint at fewer. No survey counts these clouds one by one that early.</li>
         <li><b>The small clouds are now close to the count.</b> At redshift {{small_clouds_z:.1f}} the fit has {{small_clouds_ratio:.1f}} times the measured number. The earlier fit, with only two sizes, had {{small_clouds_ratio_before:.1f}} times.</li>
         <li><b>Two tests came out well.</b> Hubble counted {{half_opaque_measured:.1f}} ± {{half_opaque_error:.1f}} half-opaque clouds per step of 1 in redshift, and the fit predicts {{half_opaque:.1f}} (before: {{half_opaque_before:.1f}}). The clouds also absorb {{absorption_low:.2f}} to {{absorption_high:.2f}} times what DESI measured at hydrogen's own color, where the earlier fit ran from {{absorption_low_before:.2f}} to {{absorption_high_before:.2f}}.</li>
-        <li><b>One older survey counts more clouds early on.</b> Beyond redshift 4 the fit has only {{early_thick_clouds_low:.1f}} to {{early_thick_clouds_high:.1f}} times its numbers. That survey took the first place where the light drops by a factor of 2.7, so several smaller clouds could pass for one.</li>
+        <li><b>One older survey counts more clouds early on.</b> Beyond redshift 4 the fit has only about {{early_thick_clouds:.1f}} times its numbers. That survey took the first place where the light drops by a factor of 2.7, so several smaller clouds could pass for one.</li>
         <li><b>The hydrogen rate now has the right shape.</b> The errors of the seven squares are linked. Counting that, their χ² was {{shape_chi2_before:.0f}} in an earlier fit and is now {{shape_chi2:.0f}}. Most of the gain comes from the newer absorption data. With the older data the fit with two sizes of clouds still gives {{shape_chi2_older:.0f}}. A third measurement, made with the Keck telescope at {{keck_points}} redshifts, was not used in the fit and sides with DESI (χ² {{keck_desi_chi2:.1f}} against {{keck_older_chi2:.1f}} for the older data).</li>
         <li><b>The curve still runs about {{shape_low_percent:.0f}}% below the squares.</b> That is {{shape_shift_sigma:.1f}} times the error that all seven share.</li>
         <li><b>Helium finishes too early.</b> It is done at redshift {{fit_helium_done_z:.2f}}, {{fit_helium_done_gyr:.1f}} billion years after the start. At redshift {{helium_left_z}} the fit has {{fit_helium_left_percent:.0f}}% of the helium left to finish, where a 2025 study finds {{helium_left_percent:.0f}}%.</li>
         <li><b>Galaxies let out a little less light than measured.</b> At redshift 3 bright galaxies are measured to let out 6% ± 1% of their ionizing light. The fit has {{fit_galaxies_z3_percent:.1f}}%, within two errors. The first fit to DESI's data had {{galaxies_z3_before_percent:.1f}}%.</li>
       </ul>
-      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SMALL_CLOUDS.md">Report: this fit</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/EARLY_CLOUDS.md">Report: clouds through time</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/GAS_CLOUDS.md">Report: gas clouds</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RATE_SHAPE.md">Report: hydrogen rate</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/QUASAR_LIGHT.md">Report: quasar light</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/HELIUM_FIT.md">Report: helium</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SOURCE_FIT.md">Report: first fit</a><a href="early_universe/forest_fit.csv">forest_fit.csv</a><a href="early_universe/light_path_measured.csv">light_path_measured.csv</a><a href="early_universe/gas_clouds_measured.csv">gas_clouds_measured.csv</a><a href="early_universe/cloud_sizes.csv">cloud_sizes.csv</a><a href="early_universe/cloud_sizes_measured.csv">cloud_sizes_measured.csv</a><a href="early_universe/middle_clouds.csv">middle_clouds.csv</a><a href="early_universe/middle_clouds_measured.csv">middle_clouds_measured.csv</a><a href="early_universe/forest_absorption.csv">forest_absorption.csv</a><a href="early_universe/helium_rate_measured.csv">helium_rate_measured.csv</a></p>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/EARLY_PATHS.md">Report: this fit</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SMALL_CLOUDS.md">Report: clouds by size</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/EARLY_CLOUDS.md">Report: clouds through time</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/GAS_CLOUDS.md">Report: gas clouds</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RATE_SHAPE.md">Report: hydrogen rate</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/QUASAR_LIGHT.md">Report: quasar light</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/HELIUM_FIT.md">Report: helium</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SOURCE_FIT.md">Report: first fit</a><a href="early_universe/forest_fit.csv">forest_fit.csv</a><a href="early_universe/light_path_measured.csv">light_path_measured.csv</a><a href="early_universe/gas_clouds_measured.csv">gas_clouds_measured.csv</a><a href="early_universe/cloud_sizes.csv">cloud_sizes.csv</a><a href="early_universe/cloud_sizes_measured.csv">cloud_sizes_measured.csv</a><a href="early_universe/middle_clouds.csv">middle_clouds.csv</a><a href="early_universe/middle_clouds_measured.csv">middle_clouds_measured.csv</a><a href="early_universe/forest_absorption.csv">forest_absorption.csv</a><a href="early_universe/helium_rate_measured.csv">helium_rate_measured.csv</a></p>
     </div>
   </section>
 
@@ -295,7 +298,7 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
       </figure>
       <ul class="verdicts">
         <li><b>The measurements disagree with one another,</b> by up to a factor of two at the same redshift.</li>
-        <li><b>The published background matches two of the five temperature sets</b> and runs 20 to 44% hotter than the other three. The one computed from galaxies and quasars matches one. With those sources fitted, two sets match and a third is strained.</li>
+        <li><b>The published background matches two of the five temperature sets</b> and runs 20 to 44% hotter than the other three. The one computed from galaxies and quasars matches one. With those sources fitted, two sets match.</li>
         <li><b>When the gas was ionized matters.</b> The curves show gas ionized when most of space was. In the fit, gas next to the first galaxies was ionized much earlier and has cooled more: {{fit_T3_early_K:3s}} K at redshift 3 instead of {{fit_T3_late_K:3s}} K.</li>
         <li><b>This is one parcel of gas at average density.</b> The volume replay contains no heating by light, so its gas temperatures should not be used.</li>
       </ul>
@@ -679,7 +682,7 @@ const measured = (name, col, up, down, shapes, extra = {}, x = "z") => {
   const t = T(name);
   return Object.entries(shapes).map(([paper, shape]) => ({
     label: paper, shape, rows: t.paper.map((p, i) => ({ p, i })).filter(r => r.p === paper)
-      .map(({ i }) => ({ x: t[x][i], y: t[col][i], up: t[up][i], down: t[down][i], limit: t.upper_limit && t.upper_limit[i] })), ...(extra[paper] || {})
+      .map(({ i }) => ({ x: t[x][i], y: t[col][i], up: t[up][i], down: t[down][i], limit: t.upper_limit && t.upper_limit[i], shift: (extra[paper] || {}).shift })), ...(extra[paper] || {})
   }));
 };
 const PUB = { label: "Published background", color: C("blue") }, SRC = { label: "Computed from galaxies and quasars", color: C("orange") };
@@ -793,12 +796,12 @@ const BOTH = { label: "Galaxies and quasars, fitted to both gases", color: C("vi
       { "Becker & Bolton 2013": { open: true } })
   });
   chart("c-fit-path", {
-    left: 44, x: zx([5, 2], [5, 4.5, 4, 3.5, 3, 2.5, 2], [5, 4, 3, 2]), heading: when,
-    y: { log: true, domain: [10, 1000], ticks: tens(1, 3), title: "Megaparsecs", format: v => `${sig(v, 2)} Mpc` },
+    left: 44, x: zx([6, 2], [6, 5, 4, 3, 2], [6, 5, 4, 3, 2]), heading: when,
+    y: { log: true, domain: [.3, 1000], ticks: tens(0, 3), title: "Megaparsecs", format: v => `${sig(v, 2)} Mpc` },
     lines: [L(SRC, F, "light_path_published_absorbers_mpc"), L(BOTH, F, "light_path_mpc")],
     points: measured("light_path_measured", "light_path_mpc", "error_up", "error_down",
-      { "Gao et al. 2025": "circle", "Lusso et al. 2018": "square", "O'Meara et al. 2013": "diamond", "Fumagalli et al. 2013": "triangle", "Worseck et al. 2014": "flip" },
-      { "Lusso et al. 2018": { open: true }, "O'Meara et al. 2013": { open: true }, "Fumagalli et al. 2013": { open: true }, "Worseck et al. 2014": { open: true } })
+      { "Gao et al. 2025": "circle", "Lusso et al. 2018": "square", "O'Meara et al. 2013": "diamond", "Fumagalli et al. 2013": "triangle", "Worseck et al. 2014": "flip", "Zhu et al. 2023": "circle", "Gaikwad et al. 2026": "diamond" },
+      { "Zhu et al. 2023": { open: true, shift: 10 }, "Lusso et al. 2018": { open: true }, "O'Meara et al. 2013": { open: true }, "Fumagalli et al. 2013": { open: true }, "Worseck et al. 2014": { open: true } })
   });
   const S = T("cloud_sizes"), A = T("forest_absorption"), OLD = { label: "Published count of clouds", color: C("orange") };
   const blocks = n => percent(at(S.log_atoms, S.light_blocked, n)), atoms = n => `${sig(10 ** n, 2)} atoms per cm²`;
@@ -827,7 +830,7 @@ const BOTH = { label: "Galaxies and quasars, fitted to both gases", color: C("vi
   chart("c-fit-middle", {
     left: 44, x: zx([5.5, 2], [5.5, 5, 4.5, 4, 3.5, 3, 2.5, 2], [5, 4, 3, 2]), heading: when,
     y: { domain: [0, 4], ticks: [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]], title: "Clouds", format: v => sig(v, 2) },
-    lines: [L({ label: "Growing like the published count", color: C("orange") }, M, "growing"), L({ label: "Steady number", color: C("aqua") }, M, "steady"), L({ ...BOTH, label: "Falling, as in the fit" }, M, "free")],
+    lines: [L({ label: "Growing like the published count", color: C("orange") }, M, "growing"), L({ label: "Steady number", color: C("aqua") }, M, "steady"), L(BOTH, F, "half_opaque_clouds")],
     points: measured("middle_clouds_measured", "clouds", "error_up", "error_down", { "O'Meara et al. 2013": "square", "Estimate from light paths": "circle" }, { "O'Meara et al. 2013": { open: true } })
   });
   chart("c-fit-helium", {
