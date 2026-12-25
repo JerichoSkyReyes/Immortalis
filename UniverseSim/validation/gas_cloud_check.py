@@ -388,7 +388,7 @@ def rate_pulls(tau="becker2013", shift=None):
 
 # -- model and pulls ----------------------------------------------------------
 def residuals(base, Y, p, x, *, one_factor=False, ramp=None, tau="becker2013", shift=None,
-              counts=True, thin=True, absorbers="puchwein2019", clouds=None, **kw):
+              counts=True, thin=True, absorbers="puchwein2019", clouds=None, late=None, **kw):
     """Pulls by data set. one_factor uses the thin pair for all absorbers;
     ramp moves the range between thin and thick; clouds replaces the absorber
     evolution that x gives."""
@@ -397,8 +397,8 @@ def residuals(base, Y, p, x, *, one_factor=False, ramp=None, tau="becker2013", s
     if tau != "becker2013" or shift is not None:
         kw["rates"] = rate_pulls(tau, shift)
     clouds = rs.evolution(v) if clouds is None else clouds
-    out = rs.residuals(base, Y, p, v, absorbers=absorbers, clouds=clouds, **kw)
-    n, s, t, _ = cloud_pulls(absorber_distribution(absorbers, evolution=clouds))
+    out = rs.residuals(base, Y, p, v, absorbers=absorbers, clouds=clouds, late=late, **kw)
+    n, s, t, _ = cloud_pulls(absorber_distribution(absorbers, evolution=clouds, late=late))
     if counts:
         out["LLS_counts"], out["SDSS_common_shift"] = n, [s]
     if thin:
@@ -419,13 +419,13 @@ def xs(f):
 HISTORIES = ("first", "overlap")
 
 
-def gas_at(base, Y, rec, x, quasars, history, clouds=rs.evolution):
+def gas_at(base, Y, rec, x, quasars, history, clouds=rs.evolution, late=None):
     """(T0, gamma) at the redshifts of BECKER2011 in the model at x, for gas
     ionized by the first sources or as the volume finishes. clouds gives the
-    absorber evolution at x."""
+    absorber evolution at x, late is the solver's absorber_late."""
     src = rs.sources(base, x, quasars)
     kw = dict(island_radius_cmpc=10.0 ** x[3], helium_island_radius_cmpc=10.0 ** x[I_HE])
-    u = from_sources(src, helium_fraction=Y, absorber_evolution=clouds(x),
+    u = from_sources(src, helium_fraction=Y, absorber_evolution=clouds(x), absorber_late=late,
                      resolution=sf.FIT_RESOLUTION, **(kw if history == "first" else {}))
     rows = thermal_state(base.bg, redshifts=[r[0] for r in BECKER2011], helium_fraction=Y,
                          recombination=rec, uvb=u.uvb_table())["rows"]
@@ -540,14 +540,14 @@ def rate_record(u, shifts):
     return out
 
 
-def full(parameter_set, Y, x, label, quasars, names=NAMES, clouds=rs.evolution):
+def full(parameter_set, Y, x, label, quasars, names=NAMES, clouds=rs.evolution, late=None):
     """Every comparison of rate_shape_check at full resolution, and the new ones."""
     base, p = sf._context(parameter_set)
-    out = rs.full(parameter_set, Y, x, label, quasars, clouds(x))
+    out = rs.full(parameter_set, Y, x, label, quasars, clouds(x), late)
     out["x"] = dict(zip(names, map(float, x)))
     rec = Recombination(base.bg, helium_fraction=Y)
-    gas = {h: gas_at(base, Y, rec, x, quasars, h, clouds) for h in HISTORIES}
-    _, _, u = rs.background(base, Y, x, quasars, clouds=clouds(x), z_min=2.0)
+    gas = {h: gas_at(base, Y, rec, x, quasars, h, clouds, late) for h in HISTORIES}
+    _, _, u = rs.background(base, Y, x, quasars, clouds=clouds(x), z_min=2.0, absorber_late=late)
     out["clouds"] = cloud_record(u.abs)
     out["rates"] = rate_record(u, {h: temperature_shift(g) for h, g in gas.items()})
     out["gas_at_forest"] = {h: [dict(z=r[0], T0=t, gamma=g) for r, (t, g) in zip(BECKER2011, v)]

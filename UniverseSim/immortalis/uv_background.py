@@ -77,8 +77,14 @@ over from the first pair to the second linearly in log N_HI between 10^17 and
 fifth and sixth number put the two ends of that range elsewhere. Triples
 ((log N, dex, slope), ...) give any number of such points, so that the shape
 of the distribution can be fitted too (validation/small_cloud_check.py).
+absorber_late = (z_from, slope) multiplies the result once more, at every
+column, by ((1 + z) / (1 + z_from))^slope above z_from, for a number of
+absorbers that rises faster near the end of reionization; points
+((z, dex), ...) give any other change (validation/early_path_check.py).
 path_at_depth_one() gives the distance at which a quasar's light at 912 A
-has fallen by e, as stacked quasar spectra measure it.
+has fallen by e, as stacked quasar spectra measure it, with or without the
+neutral islands. continuum_depth() is the optical depth between two
+redshifts with the islands counted in.
 
 SOURCES AND RE-EMISSION
 -----------------------
@@ -269,13 +275,32 @@ def _evolution_points(evolution) -> Tuple[Tuple[float, float, float], ...]:
     return ((lo,) + e[:2], (hi,) + e[2:4])
 
 
+def _late_points(late) -> Tuple[Tuple[float, float, float], ...]:
+    """absorber_late in either form as (z, dex, slope above it)."""
+    if not isinstance(late[0], (tuple, list)):
+        z, slope = map(float, late)
+        return ((z, 0.0, slope),)
+    points = [tuple(map(float, p)) for p in late]
+    if any(len(p) != 2 for p in points) or points[0][1] != 0.0:
+        raise ValueError("absorber_late is (z_from, slope) or points (z, dex), the first with dex 0")
+    if any(a[0] >= b[0] for a, b in zip(points, points[1:])):
+        raise ValueError("the points of absorber_late must rise in z")
+    slopes = [(b[1] - a[1]) / math.log10((1.0 + b[0]) / (1.0 + a[0]))
+              for a, b in zip(points, points[1:])]
+    return tuple(p + (s,) for p, s in zip(points, slopes + [0.0]))
+
+
 class _Absorbers:
     """f(N_HI, z) on fixed Gauss-Legendre nodes in ln N_HI."""
 
     def __init__(self, spec, scale: float = 1.0, per_decade: int = 6,
-                 evolution: Optional[Sequence] = None):
+                 evolution: Optional[Sequence] = None, late: Optional[Sequence] = None):
         self.spec = spec
         self.scale = float(scale)
+        self.late = None if late is None else _late_points(late)
+        if late is not None and self.late[0][0] < spec["z_split"][0]:
+            raise ValueError("absorber_late must start above the distribution's lowest "
+                             "redshift split")
         self.points = None if evolution is None else _evolution_points(evolution)
         bounds = set()
         if self.points is not None and len(self.points) > 1:
@@ -319,6 +344,10 @@ class _Absorbers:
                 slope += t * (slope_hi - slope)
             low = self.spec["z_split"][0]
             out += dex + slope * math.log10((1.0 + max(z, low)) / (1.0 + EVOLUTION_PIVOT))
+        if self.late is not None and z > self.late[0][0]:
+            i = bisect.bisect_left(self.late, (z,))
+            (z0, dex, slope) = self.late[i - 1]
+            out += dex + slope * math.log10((1.0 + z) / (1.0 + z0))
         return out
 
     def _log_f0(self, log_n: float, z: float, factor: float) -> Optional[float]:
@@ -373,21 +402,27 @@ class _Absorbers:
     def redshift_at_depth(self, z_emission: float, depth: float = 1.0, steps: int = 24) -> float:
         """The z_912 for which continuum_depth is `depth` (bisection), or 0 if
         the light gets through."""
-        lo, hi = 0.0, z_emission
-        if self.continuum_depth(z_emission, lo, steps) <= depth:
-            return 0.0
-        for _ in range(40):
-            mid = 0.5 * (lo + hi)
-            if self.continuum_depth(z_emission, mid, steps) > depth:
-                lo = mid
-            else:
-                hi = mid
-        return 0.5 * (lo + hi)
+        return _redshift_at_depth(self.continuum_depth, z_emission, depth, steps)
+
+
+def _redshift_at_depth(continuum_depth, z_emission: float, depth: float = 1.0,
+                       steps: int = 24) -> float:
+    lo, hi = 0.0, z_emission
+    if continuum_depth(z_emission, lo, steps) <= depth:
+        return 0.0
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        if continuum_depth(z_emission, mid, steps) > depth:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
 
 
 def absorber_distribution(name: str = "puchwein2019", scale: float = 1.0,
                           per_decade: int = 6,
-                          evolution: Optional[Sequence] = None) -> _Absorbers:
+                          evolution: Optional[Sequence] = None,
+                          late: Optional[Sequence] = None) -> _Absorbers:
     """The column density distribution ABSORBERS[name] times scale, on
     Gauss-Legendre nodes with at least per_decade nodes per decade.
 
@@ -397,12 +432,15 @@ def absorber_distribution(name: str = "puchwein2019", scale: float = 1.0,
     10^18 cm^-2 their own pair, with a transition from 10^17; a fifth and
     sixth number replace the two ends of the transition. Any number of points
     ((log N, dex, slope), ...) can be given instead: the pair changes linearly
-    in log N between them and stays constant outside."""
+    in log N between them and stays constant outside. late = (z_from, slope)
+    multiplies the result by ((1+z)/(1+z_from))^slope above z_from; points
+    ((z, dex), ...) multiply it by 10^dex, linear in log(1+z) between them, 1
+    below the first and constant above the last."""
     if name not in ABSORBERS:
         raise ValueError(f"unknown absorbers {name!r}")
     if per_decade < 1:
         raise ValueError("per_decade must be >= 1")
-    return _Absorbers(ABSORBERS[name], scale, per_decade, evolution)
+    return _Absorbers(ABSORBERS[name], scale, per_decade, evolution, late)
 
 
 def _island_opacity(kappa: float, radius_cm: float) -> float:
@@ -480,7 +518,8 @@ class UVBackground:
                  island_radius_cmpc: Optional[float] = None,
                  helium_island_radius_cmpc: Optional[float] = None,
                  z_min: float = 0.0,
-                 absorber_evolution: Optional[Sequence] = None):
+                 absorber_evolution: Optional[Sequence] = None,
+                 absorber_late: Optional[Sequence] = None):
         self.bg = background if background is not None else Background()
         if not 0.0 < helium_fraction < 0.5:
             raise ValueError("helium mass fraction outside (0, 0.5)")
@@ -499,11 +538,11 @@ class UVBackground:
         self.Y = float(helium_fraction)
         self.absorbers_name = absorbers
         self.abs = absorber_distribution(absorbers, absorber_scale, per_decade,
-                                         absorber_evolution)
+                                         absorber_evolution, absorber_late)
         self.absorber_scale = float(absorber_scale)
-        self.absorber_evolution = (None if absorber_evolution is None else tuple(
-            tuple(map(float, v)) if isinstance(v, (tuple, list)) else float(v)
-            for v in absorber_evolution))
+        self.absorber_evolution, self.absorber_late = (None if e is None else tuple(
+            tuple(map(float, v)) if isinstance(v, (tuple, list)) else float(v) for v in e)
+            for e in (absorber_evolution, absorber_late))
         self.resolution = int(resolution)
         self.z_max = float(z_max)
         self.e_max = float(e_max_ev)
@@ -990,15 +1029,16 @@ class UVBackground:
                 out[name] = math.exp(math.log(a) + t * (math.log(b) - math.log(a)))
         return out
 
-    def path_at_depth_one(self, z: float) -> float:
+    def path_at_depth_one(self, z: float, neutral: bool = False) -> float:
         """Proper Mpc that ionizing light emitted at z travels before the
         absorbers' optical depth at the Lyman continuum reaches one, for light
         that is at 912 A when it gets there. This is what stacked quasar
         spectra measure (Worseck et al. 2014; Gao et al. 2025, Eq. 10).
         mean_free_path gives the local c / (H a) at 912 A instead, which is
         shorter because the light starts above 912 A and the absorbers thin
-        out along the way. Neutral gas between the absorbers is left out."""
-        z9 = self.abs.redshift_at_depth(z)
+        out along the way. Neutral gas between the absorbers is left out,
+        unless neutral is true: then the depth is that of continuum_depth."""
+        z9 = _redshift_at_depth(self.continuum_depth if neutral else self.abs.continuum_depth, z)
         m, h = 32, (z - z9) / 32
         total = 0.0
         for i in range(m + 1):
@@ -1006,6 +1046,32 @@ class UVBackground:
             w = 1.0 if i in (0, m) else (4.0 if i % 2 else 2.0)
             total += w / (self.bg.H(1.0 / (1.0 + t)) * (1.0 + t))
         return _C_CM * total * h / 3.0 / _MPC_CM
+
+    def continuum_depth(self, z_emission: float, z_912: float, steps: int = 24) -> float:
+        """Mean Lyman-continuum optical depth between z_emission and z_912 for
+        light that reaches 912 A at z_912: that of the absorbers, and of the
+        gas that is still neutral as the solver counts it, in islands or as a
+        uniform fog. Absorbers sit in the ionized part of the volume."""
+        if not 0.0 <= z_912 <= z_emission:
+            raise ValueError("needs 0 <= z_912 <= z_emission")
+        if z_912 == z_emission:
+            return 0.0
+        m = 2 * max(1, int(math.ceil(steps / 2)))
+        h = (z_emission - z_912) / m
+        total = 0.0
+        for i in range(m + 1):
+            z = z_912 + i * h
+            zp, e = 1.0 + z, E_HI * max(1.0, (1.0 + z) / (1.0 + z_912))
+            s = cross_section("HI", e)
+            q = self._fill(z)[0]
+            v = q * sum(-f * math.expm1(-n * s) for f, n in zip(self.abs.nf_nodes(z), self.abs.n))
+            if q < 1.0:
+                k = zp ** 3 * (self.n_H0 * s + self.n_He0 * cross_section("HeI", e))
+                if self.island_radius is not None:
+                    k = _island_opacity(k, self.island_radius * _MPC_CM / zp)
+                v += (1.0 - q) * k * _C_CM / (self.bg.H(1.0 / zp) * zp)
+            total += v * (1.0 if i in (0, m) else (4.0 if i % 2 else 2.0))
+        return total * h / 3.0
 
     def spectrum(self, z: float) -> List[Tuple[float, float]]:
         """(E in eV, J_nu in erg/s/cm^2/Hz/sr) at the grid node nearest z."""
@@ -1047,6 +1113,8 @@ class UVBackground:
             out["helium_island_radius_cmpc"] = self.helium_island_radius
         if self.absorber_evolution is not None:
             out["absorber_evolution"] = list(self.absorber_evolution)
+        if self.absorber_late is not None:
+            out["absorber_late"] = list(self.absorber_late)
         if self.z_min > 0.0:
             out["z_min"] = self.z_min
         return out

@@ -155,13 +155,13 @@ def mean_absorption(dist, z, b_kms, lo=12.0, hi=17.0, n=101, width={}):
 
 # -- model and pulls ----------------------------------------------------------
 def residuals(base, Y, p, x, *, at=POINTS, lines=True, floor=0.0, songaila=False,
-              absorbers="puchwein2019", **kw):
+              absorbers="puchwein2019", late=None, **kw):
     """Pulls by data set, as gas_cloud_check.residuals with the clouds of
     clouds(x, at) and the lines counted by size."""
     e = clouds(x, at)
     out = gc.residuals(base, Y, p, tuple(x)[:len(gc.NAMES)], thin=False, absorbers=absorbers,
-                       clouds=e, **kw)
-    dist = absorber_distribution(absorbers, evolution=e)
+                       clouds=e, late=late, **kw)
+    dist = absorber_distribution(absorbers, evolution=e, late=late)
     if lines:
         out.update(line_pulls(dist, floor))
     if songaila:

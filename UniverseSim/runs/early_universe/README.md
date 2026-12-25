@@ -107,7 +107,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [forest_fit.csv](forest_fit.csv)
 
-**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 86 measurements of hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. The last neutral gas sits in clumps. Report: [SMALL_CLOUDS.md](../../SMALL_CLOUDS.md).
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 91 measurements of hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. The last neutral gas sits in clumps. Report: [EARLY_PATHS.md](../../EARLY_PATHS.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -117,10 +117,11 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `gamma_heii` | 1/s | Photoionizations per second per singly ionized helium ion |
 | `free_path_912_mpc` | proper Mpc | Mean free path of photons that just ionize hydrogen (912 A) |
 | `free_path_228_mpc` | proper Mpc | Mean free path of photons that just ionize He II (228 A) |
-| `light_path_mpc` | proper Mpc | How far light from a quasar gets before 1/e of it is left, at 912 A by then; z = 2 to 5 |
-| `light_path_published_absorbers_mpc` | proper Mpc | The same with the absorbers of Puchwein et al. 2019 |
+| `light_path_mpc` | proper Mpc | How far light from a quasar gets before 1/e of it is left, at 912 A by then, with the last neutral gas in its way; z = 2 to 6 |
+| `light_path_published_absorbers_mpc` | proper Mpc | The same with the absorbers of Puchwein et al. 2019, and without neutral gas |
 | `clouds` | per unit redshift | Gas clouds on a line of sight that let less than 1/e^2 of the light at 912 A through; z = 2 to 6 |
 | `clouds_published_absorbers` | per unit redshift | The same with the absorbers of Puchwein et al. 2019 |
+| `half_opaque_clouds` | per unit redshift | Gas clouds that let between 1/e^2 and 1/e^0.5 of it through; z = 2 to 6 |
 | `galaxies` | 1e51 photons/s/Mpc^3 | Ionizing photons that leave galaxies |
 | `quasars` | 1e51 photons/s/Mpc^3 | Ionizing photons that leave quasars |
 | `escape_fraction_galaxies` | fraction | Fitted share of galaxies' ionizing light that escapes |
@@ -129,7 +130,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [cloud_sizes.csv](cloud_sizes.csv)
 
-**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [SMALL_CLOUDS.md](../../SMALL_CLOUDS.md).
+**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [EARLY_PATHS.md](../../EARLY_PATHS.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -157,7 +158,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [comparisons.csv](comparisons.csv)
 
-**Comparisons with measurements**, 105 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
+**Comparisons with measurements**, 104 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -276,7 +277,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [light_path_measured.csv](light_path_measured.csv)
 
-**Measured paths of ionizing light**, 28 rows. How far light from quasars gets before 1/e of it is left, from the average of many quasar spectra. In the authors' cosmology (h = 0.7, matter 0.3). Report: [RATE_SHAPE.md](../../RATE_SHAPE.md).
+**Measured paths of ionizing light**, 32 rows. How far light from quasars gets before 1/e of it is left, from the average of many quasar spectra. In the authors' cosmology: h = 0.7, matter 0.3, or for Gaikwad et al. 2026 h = 0.678, matter 0.308. They and Zhu et al. 2023 measured the same quasars, so only the newer values are in the fit. Report: [EARLY_PATHS.md](../../EARLY_PATHS.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -345,7 +346,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `z` |  | Redshift of the clouds |
 | `growing` | per unit redshift | Growing in number like the published distribution |
 | `steady` | per unit redshift | A steady number for each step of 1 in redshift |
-| `free` | per unit redshift | A free power of 1 + z, as in the fit |
+| `free` | per unit redshift | A free power of 1 + z |
 
 ## [middle_clouds_measured.csv](middle_clouds_measured.csv)
 

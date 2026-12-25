@@ -109,7 +109,7 @@ The fit of [SMALL_CLOUDS.md](SMALL_CLOUDS.md#result), with radiation, reionizati
 | Path at z = 5.31, Zhu et al. 2023: 5.4 (+1.5, −1.4) Mpc | 10.5 (+3.4σ) | 10.5 (+3.5σ) |
 | End of helium reionization | z = 3.08 | z = 3.07 |
 
-The page still draws the fit with the falling number, since it has the lowest χ² of the two. Its middle clouds after z ≈ 3 should be read with the ranges above.
+The page draws a fit with the falling number, since it has the lowest χ² of the two. Since 25 December it is the one of [EARLY_PATHS.md](EARLY_PATHS.md). Its middle clouds after z ≈ 3 should be read with the ranges above.
 
 ## Limits
 
@@ -118,7 +118,7 @@ The page still draws the fit with the falling number, since it has the lowest χ
 - **The simulated sightlines place clouds at random.** Real clouds cluster, which merges more of them. The smooth loss from clouds too thin to draw is added as an average.
 - **"All light" is an upper bound** for what an observer would count, because the smooth part of the loss is not removed.
 - **The hint at z = 4.5 is one of several choices looked at.** It should be tested on new data, not taken as found.
-- After z = 5 only the paths of Worseck et al. 2014 constrain the fit. The model still lets light get 1.3–2.5 times as far as Zhu et al. 2023 measure at z = 5.1–5.9.
+- After z = 5 only the paths of Worseck et al. 2014 constrain the fit. The model still lets light get 1.3–2.5 times as far as Zhu et al. 2023 measure at z = 5.1–5.9. [EARLY_PATHS.md](EARLY_PATHS.md) takes this up.
 - The check ran on Linux. Windows runs are listed in [HANDOFF.md](../HANDOFF.md).
 
 ## What would settle it

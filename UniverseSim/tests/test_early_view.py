@@ -92,7 +92,8 @@ class TestStoredFiles(unittest.TestCase):
         for pair in (("Optical depth", ev.PLANCK), ("Neutral hydrogen, set A", "Quasar and galaxy spectra"),
                      ("Hydrogen ionization rate", "Becker & Bolton 2013"), ("Hydrogen ionization rate", "Gaikwad et al. 2023"),
                      ("Helium ionization rate", "Worseck et al. 2019"), ("Mean free path", "Becker et al. 2021"),
-                     ("Path of quasar light", "Gao et al. 2025"), ("Clouds that block ionizing light", "Crighton et al. 2019"),
+                     ("Path of quasar light", "Gao et al. 2025"), ("Path of quasar light", "Gaikwad et al. 2026"),
+                     ("Path of quasar light", "Zhu et al. 2023"), ("Clouds that block ionizing light", "Crighton et al. 2019"),
                      ("Clouds that block ionizing light", "O'Meara et al. 2013"), ("Small clouds", "Rudie et al. 2013"),
                      ("Small clouds", "Kim et al. 2013"), ("Small clouds", "Kim et al. 2021"),
                      ("Ionizing photons", "Becker & Bolton 2013"), ("Ionizing photons", "Gaikwad et al. 2023")):
@@ -101,7 +102,7 @@ class TestStoredFiles(unittest.TestCase):
     def test_helium_rates_scored_as_in_the_fit(self):
         """The page's chi-squared of the He II rates is the one the checks store."""
         rec = ev.read_records(RUNS)
-        best, start = rec["small_cloud"]["models"][ev.BEST], rec["helium_fit"]["published_sources"]
+        best, start = rec["early_path"]["models"][ev.BEST], rec["helium_fit"]["published_sources"]
         fitted, assumed = "Galaxies and quasars, fitted to both forests", "Galaxies and quasars"
         want = {(assumed, "Worseck et al. 2019"): start["helium"]["worseck2019"], (assumed, "Makan et al. 2022"): start["helium"]["makan2022"],
                 (fitted, "Makan et al. 2022"): best["helium"]["makan2022"], (fitted, "Gaikwad et al. 2025"): best["gaikwad2025"]["Gamma_HeII"]}
@@ -129,16 +130,25 @@ class TestStoredFiles(unittest.TestCase):
         count = lambda model: tuple(got[model].count(v) for v in ("agrees", "strained"))
         self.assertEqual(count("Published background")[0], 2)
         self.assertEqual(count("Galaxies and quasars")[0], 1)
-        self.assertEqual(count("Galaxies and quasars, fitted to both forests"), (2, 1))
+        self.assertEqual(count("Galaxies and quasars, fitted to both forests"), (2, 0))
         rec = ev.read_records(RUNS)
         pahl = rec["source_fit"]["independent"]["pahl2021"]
         self.assertEqual((pahl["z"], pahl["escape_fraction"], pahl["sigma"]), (3.0, 0.06, 0.01))
-        gc, sc = rec["gas_cloud"], rec["small_cloud"]
-        self.assertEqual(sc["fit"]["settings"]["tau"], "desi")                             # "the newer absorption data"
-        x, sizes = sc["fit"]["x"], sc["models"][ev.BEST]["sizes"]
+        gc, sc, ep = rec["gas_cloud"], rec["small_cloud"], rec["early_path"]
+        self.assertEqual(ep["fit"]["settings"]["tau"], "desi")                             # "the newer absorption data"
+        x, sizes = ep["fit"]["x"], ep["models"][ev.BEST]["sizes"]
         self.assertGreater(min(x["absorber_dex"], x["thick_dex"]), 0.0)                    # "more small clouds", "more thick ones"
         self.assertLess(x["near_slope"], -2.0)                                             # "the middle ones are down"
         self.assertLess(sizes["factor_on_published"]["4"]["near"], 1.0)
+        now = ep["models"][ev.BEST]["early"]
+        self.assertTrue(all(abs(q["pull"]) < 1.0 for q in now["paths"]["gaikwad2026"]["rows"]))   # "as far as measured"
+        self.assertEqual(ep["z_late"], 4.5)                                                # "Above redshift 4.5"
+        self.assertEqual(now["neutral"]["spina2024"]["model"], 0.0)                        # "all hydrogen is ionized"
+        self.assertGreater(now["neutral"]["z_end"], 5.6)
+        rule = ep["ladder"]["clouds respond to the light"]                                 # "nothing extra to tune"
+        self.assertEqual(rule["n_free"], ep["fit"]["n_free"] - 1)
+        far = [r["model"] / r["value"] for r in sizes["songaila2010"]["rows"] if r["z"] > 4.0]
+        self.assertLess(max(far) - min(far), 0.1)                                          # "only about 0.6 times"
         early = rec["early_cloud"]                                                         # "does not prove"
         chi2 = {k: f["chi2"] for k, f in early["laws"].items()}
         self.assertLess(chi2["steady per unit redshift"] - chi2["free power law"], 4.0)    # "almost as well"
@@ -185,7 +195,7 @@ class TestStoredFiles(unittest.TestCase):
         for path in (("igm", "default_solution", "summary", "T_peak_helium", "T"), ("igm", "planck2018", "tau"),
                      ("ionizing_sources", "fiducial", "summary", "tau"),
                      ("recombination", "class", "HyRec", "ours_minus_class", "z_star"),
-                     ("small_cloud", "fit", "chi2_total"),
+                     ("early_path", "fit", "chi2_total"),
                      ("early_cloud", "laws", "steady per unit redshift", "chi2")):
             rec = changed(*path)
             new = ev.record_numbers(rec, ev.comparisons(rec))
@@ -194,9 +204,9 @@ class TestStoredFiles(unittest.TestCase):
                      ("bbn", "default_solution", "summary", "D_H"),
                      ("igm", "thermal_state", 0, "gamma"),
                      ("uv_background", "fiducial", "gas", "thermal_state", 0, "gamma"),
-                     ("small_cloud", "models", ev.BEST, "uv_background", "table", 6, "Gamma_HeII"),
-                     ("small_cloud", "models", ev.BEST, "sizes", "factor_on_published", "2.4", "near"),
-                     ("small_cloud", "models", ev.BEST, "gas_with_fog", "thermal_state", 0, "T0")):
+                     ("early_path", "models", ev.BEST, "uv_background", "table", 6, "Gamma_HeII"),
+                     ("early_path", "models", ev.BEST, "sizes", "factor_on_published", "2.4", "near"),
+                     ("early_path", "models", ev.BEST, "gas_with_fog", "thermal_state", 0, "T0")):
             with self.assertRaises(ValueError, msg=str(path)):
                 ev.through_records(self.data["tables"], changed(*path))
 

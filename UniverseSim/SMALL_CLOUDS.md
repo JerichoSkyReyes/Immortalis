@@ -8,6 +8,8 @@
 
 > **Update, 23 December 2026.** [EARLY_CLOUDS.md](EARLY_CLOUDS.md) tests that last point. The middle clouds did not multiply like the others, but they need not have been rarer: a steady number of about one half-opaque cloud per unit redshift fits almost as well (χ² 2.6 higher here). The older survey counts more clouds than the model with any law for the middle ones, so it does not contradict their drop. The other results stay the same.
 
+> **Update, 25 December 2026.** [EARLY_PATHS.md](EARLY_PATHS.md) takes the measured paths after z = 5 into the fit. They fit once the clouds block more light above z = 4.5, as they should when the light gets weaker. The page now draws that fit. The numbers below are those of 22 December.
+
 ## What is new in the fit
 
 The parameters, the data and Becker & Bolton 2013's rates with DESI's absorption are those of [GAS_CLOUDS.md](GAS_CLOUDS.md#what-is-new-in-the-fit). Two things change.
