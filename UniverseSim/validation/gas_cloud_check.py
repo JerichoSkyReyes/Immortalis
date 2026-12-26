@@ -419,14 +419,19 @@ def xs(f):
 HISTORIES = ("first", "overlap")
 
 
-def gas_at(base, Y, rec, x, quasars, history, clouds=rs.evolution, late=None):
+def gas_at(base, Y, rec, x, quasars, history, clouds=rs.evolution, late=None, uv=None):
     """(T0, gamma) at the redshifts of BECKER2011 in the model at x, for gas
     ionized by the first sources or as the volume finishes. clouds gives the
-    absorber evolution at x, late is the solver's absorber_late."""
+    absorber evolution at x, late is the solver's absorber_late and uv holds
+    more of its options."""
     src = rs.sources(base, x, quasars)
     kw = dict(island_radius_cmpc=10.0 ** x[3], helium_island_radius_cmpc=10.0 ** x[I_HE])
-    u = from_sources(src, helium_fraction=Y, absorber_evolution=clouds(x), absorber_late=late,
-                     resolution=sf.FIT_RESOLUTION, **(kw if history == "first" else {}))
+    both = dict(uv or {}, helium_fraction=Y, absorber_evolution=clouds(x), absorber_late=late,
+                resolution=sf.FIT_RESOLUTION)
+    if history != "first" and both.pop("count_photons", False):
+        # the date of the counted photons for the gas ionized as the volume is
+        both["reionization"] = from_sources(src, **both, **kw, count_photons=True).reionization
+    u = from_sources(src, **both, **(kw if history == "first" else {}))
     rows = thermal_state(base.bg, redshifts=[r[0] for r in BECKER2011], helium_fraction=Y,
                          recombination=rec, uvb=u.uvb_table())["rows"]
     return [(r["T0"], r["gamma"]) for r in rows]
@@ -540,14 +545,15 @@ def rate_record(u, shifts):
     return out
 
 
-def full(parameter_set, Y, x, label, quasars, names=NAMES, clouds=rs.evolution, late=None):
+def full(parameter_set, Y, x, label, quasars, names=NAMES, clouds=rs.evolution, late=None, uv=None):
     """Every comparison of rate_shape_check at full resolution, and the new ones."""
     base, p = sf._context(parameter_set)
-    out = rs.full(parameter_set, Y, x, label, quasars, clouds(x), late)
+    out = rs.full(parameter_set, Y, x, label, quasars, clouds(x), late, uv)
     out["x"] = dict(zip(names, map(float, x)))
     rec = Recombination(base.bg, helium_fraction=Y)
-    gas = {h: gas_at(base, Y, rec, x, quasars, h, clouds, late) for h in HISTORIES}
-    _, _, u = rs.background(base, Y, x, quasars, clouds=clouds(x), z_min=2.0, absorber_late=late)
+    gas = {h: gas_at(base, Y, rec, x, quasars, h, clouds, late, uv) for h in HISTORIES}
+    _, _, u = rs.background(base, Y, x, quasars, clouds=clouds(x), z_min=2.0, absorber_late=late,
+                            **(uv or {}))
     out["clouds"] = cloud_record(u.abs)
     out["rates"] = rate_record(u, {h: temperature_shift(g) for h, g in gas.items()})
     out["gas_at_forest"] = {h: [dict(z=r[0], T0=t, gamma=g) for r, (t, g) in zip(BECKER2011, v)]

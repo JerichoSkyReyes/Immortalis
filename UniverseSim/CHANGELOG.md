@@ -1,5 +1,11 @@
 # UniverseSim changes
 
+## 8.5.0-dev · 26 December 2026
+
+- Added [the photon count check](PHOTON_COUNT.md). Neutral hydrogen is ionized only by the photons that it absorbs in the computed background, so the assumed clumping factor of 3 is gone, and the clouds above z = 4.5 respond to the light by the published rule instead of a free slope. χ² is 59.5 for 91 points and eleven parameters (60.6 with twelve before). Hydrogen reionization ends later: 5% of space is neutral at z = 5.52 and the last goes at z = 4.96, against 5.69 before. At z = 5.6 7% is neutral, 1.8σ below Spina et al. 2024. The last percent goes too slowly. Added `validation/photon_count_check.py`, [runs/photon_count_check.json](runs/photon_count_check.json), 25 tests and an offline replay in `verify_release`.
+- `uv_background.py` has three new options: `count_photons`, `absorber_response` (the number of clouds above a redshift follows the light, solved with it at each step) and `island_shrink` (the last islands shrink), and a method `photon_budget`. `SourceReionization` has `with_neutral`. The defaults leave every stored number unchanged.
+- The early-universe page draws the new fit. It has a chart of the last neutral hydrogen, a new file `late_neutral_measured.csv` and a column `neutral_before` in `forest_fit.csv`. It has 107 comparisons (58 agree, 11 strained, 38 disagree). The three new ones compare the neutral share at z = 5.6 with Spina et al. 2024.
+
 ## 8.5.0-dev · 25 December 2026
 
 - Added [the early path check](EARLY_PATHS.md). The paths of ionizing light that Gaikwad et al. 2026 measured at z = 5.08–5.93 and the limits on neutral gas of Davies et al. 2025 join the fit, and the clouds may change faster above z = 4.5. χ² is 60.6 for 91 points and twelve parameters, against 69.4 without that change. Clouds that respond to the fading light by a published rule give 61.0 with no new parameter. A later end of reionization does not shorten the paths at z = 5.1–5.3. Added `validation/early_path_check.py`, [runs/early_path_check.json](runs/early_path_check.json), 22 tests and an offline replay in `verify_release`.

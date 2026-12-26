@@ -86,6 +86,37 @@ has fallen by e, as stacked quasar spectra measure it, with or without the
 neutral islands. continuum_depth() is the optical depth between two
 redshifts with the islands counted in.
 
+absorber_response = (z_from, Gamma_ref, xi) lets the absorbers above z_from
+answer to the light: their number at every column goes as (Gamma_HI /
+Gamma_ref)^-xi, solved together with J at each step. It never falls below the
+number without the response nor rises above 100 times it. After the march
+absorber_late holds the factors found (validation/photon_count_check.py).
+
+COUNTING THE PHOTONS
+--------------------
+Q_HII normally comes from outside, from an equation that assigns the ionized
+gas a clumping factor. count_photons = True solves it here instead: neutral
+gas is ionized by the photons that it absorbs in this model, one for each
+hydrogen and helium atom, and by no others. With x = 1 - Q_HII, A_n x the
+photons that neutral gas absorbs per second and atom and A_o those that go
+into everything else,
+
+    dx/dt = -A_n x = -(A_o + A_n x) x / (x + A_o / A_n),
+
+which each step integrates with the total A_o + A_n x and the ratio A_o / A_n
+averaged over the step, two quantities that change slowly even when x drops
+fast. Recombinations are not assumed: they are the photons that the absorbers
+take. J is then the intensity inside the ionized gas: with sources and
+absorbers there and light that does not get far, eps / Q_HII = J (kappa_abs +
+kappa_islands / Q_HII), which is the solver's eps = J (Q_HII kappa_abs +
+kappa_islands). The last 0.1% (NEUTRAL_END) counts as ionized. photon_budget()
+lists where the photons go.
+
+Islands of a fixed radius thin out ever more slowly at the end, since the last
+ones catch little light. island_shrink = x_s keeps their number instead once x
+falls below x_s, so that all shrink together, R = R_0 (x / x_s)^(1/3), and are
+gone in a finite time.
+
 SOURCES AND RE-EMISSION
 -----------------------
 The emissivity is a sum of power laws eps_912 (nu / nu_912)^-alpha cut at
@@ -165,6 +196,9 @@ VERNER1996 = {
     "HeII": (54.42, 1.720, 1.369e4, 32.88, 2.963, 0.0, 0.0, 0.0),
 }
 E_HI, E_HEI, E_HEII = (VERNER1996[s][0] for s in ("HI", "HeI", "HeII"))
+
+NEUTRAL_END = 1e-3                      # neutral fraction that counts as none (count_photons)
+_RESPONSE_MAX = 2.0                     # largest factor of absorber_response, dex
 
 
 def cross_section(species: str, energy_ev: float) -> float:
@@ -500,11 +534,19 @@ class UVBackground:
         None (default) treats the neutral volume before overlap as a uniform
         fog, as P19 do. A radius gathers it into neutral spheres of that
         comoving radius, which photons can pass between.
+    island_shrink : float, optional
+        Neutral fraction below which the islands keep their number and shrink.
+        None (default) keeps their radius, so that their number falls.
     helium_island_radius_cmpc : float, optional
         The same for the volume where hydrogen is ionized and helium still
         He II, before He III overlap. None (default) is the uniform fog.
     absorber_helium : bool
         False leaves helium out of the absorbers (eta = zeta = 0).
+    count_photons : bool
+        True solves Q_HII from the photons that neutral gas absorbs. filling
+        is still needed for Q_HeIII; its Q_HII is not used.
+    absorber_response : (z_from, Gamma_ref in 1/s, xi), optional
+        Absorbers above z_from whose number goes as (Gamma_HI / Gamma_ref)^-xi.
     """
 
     def __init__(self, emissivity: Callable[[float], Sequence[Component]],
@@ -519,7 +561,10 @@ class UVBackground:
                  helium_island_radius_cmpc: Optional[float] = None,
                  z_min: float = 0.0,
                  absorber_evolution: Optional[Sequence] = None,
-                 absorber_late: Optional[Sequence] = None):
+                 absorber_late: Optional[Sequence] = None,
+                 count_photons: bool = False,
+                 absorber_response: Optional[Sequence[float]] = None,
+                 island_shrink: Optional[float] = None):
         self.bg = background if background is not None else Background()
         if not 0.0 < helium_fraction < 0.5:
             raise ValueError("helium mass fraction outside (0, 0.5)")
@@ -533,6 +578,24 @@ class UVBackground:
             raise ValueError("e_max_ev must be above 2 x 54.42 eV")
         if absorber_scale < 0.0:
             raise ValueError("absorber_scale must be >= 0")
+        if count_photons and filling is None:
+            raise ValueError("count_photons needs filling for the He III fraction")
+        if absorber_response is not None:
+            z0, g0, xi = map(float, absorber_response)
+            if absorber_late is not None:
+                raise ValueError("absorber_response and absorber_late exclude each other")
+            if not (z0 >= ABSORBERS[absorbers]["z_split"][0] and g0 > 0.0 and 0.0 <= xi < 1.0):
+                raise ValueError("absorber_response is (z_from above the distribution's lowest "
+                                 "redshift split, Gamma_ref > 0, 0 <= xi < 1)")
+            absorber_response = (z0, g0, xi)
+        if island_shrink is not None and (island_radius_cmpc is None
+                                          or not NEUTRAL_END < island_shrink <= 1.0):
+            raise ValueError("island_shrink needs an island radius and a fraction in (0.001, 1]")
+        self.island_shrink = None if island_shrink is None else float(island_shrink)
+        self.count_photons = bool(count_photons)
+        self.absorber_response = absorber_response
+        self.x_nodes: Optional[List[Optional[float]]] = None       # set by the march
+        self.z_neutral_end: Optional[float] = None
         self.emissivity = emissivity
         self.filling = filling
         self.Y = float(helium_fraction)
@@ -558,6 +621,7 @@ class UVBackground:
                                      else float(helium_island_radius_cmpc))
         self.max_iter = int(max_iter)
         self.tol = float(tol)
+        self._per_decade = int(per_decade)
 
         p = self.bg.params
         not4 = M_HE4_U / M_H_MEAN_U
@@ -686,6 +750,8 @@ class UVBackground:
         if self.filling is None:
             return 1.0, 1.0
         qh, qhe = self.filling(z)
+        if self.count_photons:
+            qh = 1.0 - self.x_HI(z)
         qh = min(max(qh, 0.0), 1.0)
         qhe = min(max(qhe, 0.0), qh)
         return qh, qhe
@@ -861,8 +927,28 @@ class UVBackground:
     # ------------------------------------------------------------------
     # the march from z_max to 0
     # ------------------------------------------------------------------
-    def _opacity(self, z: float, H: float, q, a_hi_abs, a_abs1) -> List[float]:
-        """a = (1+z) dtau/dz on the frequency grid."""
+    def _island_cm(self, z: float, x: float) -> float:
+        """Proper radius of the islands when the neutral fraction is x (at
+        least NEUTRAL_END, so that they stay opaque to the end)."""
+        R = self.island_radius * _MPC_CM / (1.0 + z)
+        if self.island_shrink is None or x >= self.island_shrink:
+            return R
+        return R * (max(x, NEUTRAL_END) / self.island_shrink) ** (1.0 / 3.0)
+
+    def _neutral_opacity(self, z: float, x: float) -> List[float]:
+        """Opacity per proper cm and per unit of the neutral fraction x."""
+        zp = 1.0 + z
+        n_h, n_he = self.n_H0 * zp ** 3, self.n_He0 * zp ** 3
+        k = [n_h * a + n_he * b for a, b in zip(self.sig["HI"], self.sig["HeI"])]
+        if self.island_radius is None:
+            return k
+        R = self._island_cm(z, x)
+        return [_island_opacity(v, R) for v in k]
+
+    def _opacity(self, z: float, H: float, q, a_hi_abs, a_abs1,
+                 unit: Optional[Sequence[float]] = None) -> List[float]:
+        """a = (1+z) dtau/dz on the frequency grid. unit may hold
+        _neutral_opacity(z, x)."""
         qh, qhe = q
         zp = 1.0 + z
         n_h = self.n_H0 * zp ** 3
@@ -871,17 +957,20 @@ class UVBackground:
         s_h, s_he1, s_he2 = self.sig["HI"], self.sig["HeI"], self.sig["HeII"]
         out = []
         w2, w3 = qh - qhe, 1.0 - qh
-        R = None if self.island_radius is None else self.island_radius * _MPC_CM / zp
+        R = None if self.island_radius is None else self._island_cm(z, w3)
         R2 = (None if self.helium_island_radius is None
               else self.helium_island_radius * _MPC_CM / zp)
         for j in range(self.J_top + 1):
             v = qhe * a_abs1[j] + w2 * a_hi_abs[j]
             v *= zp
-            k_fog = n_h * s_h[j] + n_he * s_he1[j]          # per proper cm, all neutral
-            if R is None or w3 == 0.0:
-                k_neutral = w3 * k_fog
+            if unit is not None:
+                k_neutral = w3 * unit[j]
             else:
-                k_neutral = w3 * _island_opacity(k_fog, R)
+                k_fog = n_h * s_h[j] + n_he * s_he1[j]      # per proper cm, all neutral
+                if R is None or w3 == 0.0:
+                    k_neutral = w3 * k_fog
+                else:
+                    k_neutral = w3 * _island_opacity(k_fog, R)
             if R2 is None or w2 == 0.0 or s_he2[j] == 0.0:
                 k_he2 = w2 * n_he * s_he2[j]
             else:
@@ -900,10 +989,19 @@ class UVBackground:
         self.mfp_nodes: List[Optional[Tuple[float, float]]] = [None] * (K + 1)
         self.iterations: List[int] = [0] * (K + 1)
         self.state_nodes: List[Optional[dict]] = [None] * (K + 1)
+        count, respond = self.count_photons, self.absorber_response
+        photons = _FOUR_PI / _H_ERG
+        w_h = self.w["HI"]
+        self._late_dex: List[Tuple[float, float]] = []             # of absorber_response
+        dex = 0.0
 
         # top of the grid: no radiation yet
         zK = self.z[K]
         H = self.bg.H(1.0 / (1.0 + zK))
+        if count:
+            self.x_nodes = [None] * (K + 1)
+            self.x_nodes[K] = x_prev = 1.0
+            used_prev = (0.0, 0.0, H)                              # total, A_o / A_n, H
         q = self._fill(zK)
         nf = self.abs.nf_nodes(zK)
         a_hi = self._absorber_opacity(nf, None, helium=False)
@@ -919,21 +1017,35 @@ class UVBackground:
         for k in range(K - 1, self.k_min - 1, -1):
             z = self.z[k]
             H = self.bg.H(1.0 / (1.0 + z))
-            q = self._fill(z)
+            if count:
+                x_new = x_prev                                     # first guess
+                q_he = self.filling(z)[1]
+                q = (1.0 - x_new, min(max(q_he, 0.0), 1.0 - x_new))
+            else:
+                unit = None
+                q = self._fill(z)
             nf = self.abs.nf_nodes(z)
             S_src = self._source(z, H)
             a_hi = self._absorber_opacity(nf, None, helium=False)
+            nf_one, a_hi_one = nf, a_hi                            # without absorber_response
+            answers = respond is not None and z > respond[0]
+            tried, rise = None, 0.0
             gam_old = None
             it = 0
             state = None
             while True:
                 it += 1
+                if answers:
+                    f = 10.0 ** dex
+                    nf, a_hi = [f * v for v in nf_one], [f * v for v in a_hi_one]
                 state = self._absorber_state(J_guess, z)
                 if q[1] > 0.0 and self.absorber_helium:
                     a1 = self._absorber_opacity(nf, state, helium=True, base=a_hi)
                 else:
                     a1 = a_hi
-                a = self._opacity(z, H, q, a_hi, a1)
+                if count and (it == 1 or self.island_shrink is not None):
+                    unit = self._neutral_opacity(z, x_new)
+                a = self._opacity(z, H, q, a_hi, a1, unit)
                 S_rec = self._recombination_source(z, nf, state, q[0], q[1])
                 S = [x + y for x, y in zip(S_src, S_rec)]
                 I = [0.0] * nj
@@ -954,12 +1066,46 @@ class UVBackground:
                             + d * (S[j] * (w0 - w1) + s_in * w1))
                 J_new = [v * zp3[k] for v in I]
                 gam = (self._gamma(J_new, "HI"), self._gamma(J_new, "HeII"))
+                if count:
+                    # photons taken per second and atom, by neutral gas and in all
+                    atoms = (self.n_H0 + self.n_He0) * (1.0 + z) ** 3
+                    Jw = [photons / atoms * v * w for v, w in zip(J_new, w_h)]
+                    A_n = sum(map(float.__mul__, Jw, unit))
+                    A = H / _C_CM * sum(map(float.__mul__, Jw, a))
+                    ratio = max(A / A_n - x_new, 0.0) if A_n > 0.0 else 0.0
+                    if self.island_shrink is not None:             # as for the full radius
+                        ratio *= self._island_cm(z, 1.0) / self._island_cm(z, x_new)
+                    dt = 0.5 * d * (1.0 / H + 1.0 / used_prev[2])
+                    used, held = 0.5 * (used_prev[0] + A) * dt, 0.5 * (used_prev[1] + ratio)
+                    x_new = self._neutral_step(x_prev, used, held)
+                    q = (1.0 - x_new, min(max(q_he, 0.0), 1.0 - x_new))
+                    gam += (1.0 + x_new,)
+                if answers and gam[0] > 0.0:
+                    # more absorbers, less light, more absorbers: secant steps
+                    # to the number that the light it leaves calls for
+                    want = -respond[2] * math.log10(gam[0] / respond[1])
+                    want = min(max(want, 0.0), _RESPONSE_MAX)
+                    if tried is not None and abs(dex - tried[0]) > 1e-9:
+                        rise = min(max((want - tried[1]) / (dex - tried[0]), -0.5), 0.9)
+                    tried = (dex, want)
+                    dex += (want - dex) / (1.0 - rise)
+                    gam += (10.0 ** dex,)
                 converged = (gam_old is not None and all(
                     abs(g - go) <= self.tol * max(abs(g), 1e-300) for g, go in zip(gam, gam_old)))
                 J_guess = J_new
-                if converged or it >= self.max_iter or (q[0] == 0.0 and it >= 1):
+                if converged or it >= self.max_iter or (q[0] == 0.0 and it >= 1 and not count):
                     break
                 gam_old = gam
+            if count:
+                used_prev = (A, ratio, H)
+                self.x_nodes[k] = x_new
+                if self.z_neutral_end is None and x_new < NEUTRAL_END:
+                    t = (self._neutral_use(x_prev, held)
+                         - self._neutral_use(NEUTRAL_END, held)) / used
+                    self.z_neutral_end = self.z[k + 1] + min(t, 1.0) * (z - self.z[k + 1])
+                x_prev = x_new if x_new >= NEUTRAL_END else 0.0
+            if answers:
+                self._late_dex.append((z, dex))
             self.iterations[k] = it
             self.J[k] = J_new
             self.rates_nodes[k] = (self._gamma(J_new, "HI"), self._heat(J_new, "HI"),
@@ -977,6 +1123,52 @@ class UVBackground:
                 J_guess = [b * min(max(b / c, 0.5), 2.0) if b > 0.0 and c > 0.0 else b
                            for b, c in zip(J_new, J_older)]
             J_older = J_new
+        if respond is not None:
+            late = ((respond[0], 0.0),) + tuple(reversed(self._late_dex))
+            self.absorber_late = late if len(late) > 1 else None
+            self.abs = absorber_distribution(self.absorbers_name, self.absorber_scale,
+                                             self._per_decade, self.absorber_evolution,
+                                             self.absorber_late)
+
+    def _neutral_use(self, x: float, ratio: float) -> float:
+        """x + ratio ln x, the photons per atom that take the neutral fraction
+        down to x, up to a constant. Below island_shrink the ratio falls with
+        the radius of the islands, as x^(1/3)."""
+        xs = self.island_shrink
+        if xs is None:
+            return x + ratio * math.log(x)
+        return x + ratio * (math.log(x / xs) if x >= xs else 3.0 * ((x / xs) ** (1.0 / 3.0) - 1.0))
+
+    def _neutral_step(self, x: float, used: float, ratio: float) -> float:
+        """The neutral fraction after `used` photons per atom were absorbed,
+        shared between neutral gas and the rest as x to ratio."""
+        if x <= 0.0 or used <= 0.0:
+            return max(x, 0.0)
+        if ratio < 1e-12:
+            return max(x - used, 0.0)
+        c = self._neutral_use(x, ratio) - used
+        lo, hi = -50.0, math.log(x)                                # ln of the result
+        if self._neutral_use(math.exp(lo), ratio) >= c:
+            return 0.0
+        v = hi
+        for _ in range(100):
+            y = math.exp(v)
+            f = self._neutral_use(y, ratio) - c
+            if f > 0.0:
+                hi = v
+            else:
+                lo = v
+            r = ratio
+            if self.island_shrink is not None and y < self.island_shrink:
+                r *= (y / self.island_shrink) ** (1.0 / 3.0)
+            new = v - f / (y + r)
+            if not lo <= new <= hi:
+                new = 0.5 * (lo + hi)
+            if abs(new - v) < 1e-13 * max(1.0, abs(v)):
+                v = new
+                break
+            v = new
+        return math.exp(v)
 
     def _eta_thin(self, state) -> float:
         g_hi, _, g_he2 = state["thin"]
@@ -1002,6 +1194,55 @@ class UVBackground:
         x = math.log1p(z) / self.dx
         k = min(int(x), self.K - 1)
         return k, x - k
+
+    def x_HI(self, z: float) -> float:
+        """Neutral volume fraction at z: that of the march with count_photons
+        (ln x linear in z between nodes, 0 after z_neutral_end), else that of
+        filling."""
+        if not self.count_photons:
+            return 1.0 - self._fill(z)[0]
+        if z >= self.z[-1]:
+            return 1.0
+        if self.z_neutral_end is not None and z <= self.z_neutral_end:
+            return 0.0
+        k = max(min(int(math.log1p(z) / self.dx), self.K - 1), self.k_min)
+        z0, x0, x1 = self.z[k], self.x_nodes[k], self.x_nodes[k + 1]
+        if self.z_neutral_end is not None and z0 <= self.z_neutral_end:
+            z0, x0 = self.z_neutral_end, NEUTRAL_END
+        t = max(z - z0, 0.0) / (self.z[k + 1] - z0)
+        return math.exp(math.log(x0) * (1.0 - t) + math.log(x1) * t)
+
+    def photon_budget(self, z: float) -> Dict[str, float]:
+        """Where the ionizing photons go at the grid node nearest z, each per
+        second and hydrogen atom: emitted by the sources, taken by the
+        absorbers' hydrogen and by their helium, given back by recombinations
+        in them, taken by neutral gas (and by He II between the absorbers),
+        and lost below 13.6 eV to redshifting."""
+        k = min(max(int(round(math.log1p(z) / self.dx)), self.k_min), self.K - 1)
+        z = self.z[k]
+        zp, H, J, w = 1.0 + z, self.bg.H(1.0 / (1.0 + z)), self.J[k], self.w["HI"]
+        q = self._fill(z)
+        nf = self.abs.nf_nodes(z)
+        state = self._absorber_state(J, z)
+        a_hi = self._absorber_opacity(nf, None, helium=False)
+        a1 = (self._absorber_opacity(nf, state, helium=True, base=a_hi)
+              if q[1] > 0.0 and self.absorber_helium else a_hi)
+        n = self.n_H0 * zp ** 3
+        taken = _FOUR_PI / _H_ERG * H / _C_CM / n                  # times J a dln(nu)
+        made = _FOUR_PI / _H_ERG * H / _C_CM / self.n_H0           # times S dln(nu)
+
+        def absorbed(a):
+            return taken * sum(j * v * f for j, v, f in zip(J, a, w))
+        hydrogen = absorbed([q[0] * zp * v for v in a_hi])
+        clouds = absorbed([zp * (q[1] * v + (q[0] - q[1]) * u) for v, u in zip(a1, a_hi)])
+        return dict(
+            z=z, Q_HII=q[0],
+            emitted=made * sum(s * f for s, f in zip(self._source(z, H), w)),
+            clouds_hydrogen=hydrogen, clouds_helium=clouds - hydrogen,
+            returned=made * sum(s * f for s, f in zip(
+                self._recombination_source(z, nf, state, *q), w)),
+            neutral=absorbed(self._opacity(z, H, q, a_hi, a1)) - clouds,
+            redshifted=_FOUR_PI / (_H_ERG * _C_CM) * H * J[0] / n)
 
     def rates(self, z: float) -> Dict[str, float]:
         """Gamma (1/s) and heating (eV/s) per ion at z, interpolated in
@@ -1068,7 +1309,7 @@ class UVBackground:
             if q < 1.0:
                 k = zp ** 3 * (self.n_H0 * s + self.n_He0 * cross_section("HeI", e))
                 if self.island_radius is not None:
-                    k = _island_opacity(k, self.island_radius * _MPC_CM / zp)
+                    k = _island_opacity(k, self._island_cm(z, 1.0 - q))
                 v += (1.0 - q) * k * _C_CM / (self.bg.H(1.0 / zp) * zp)
             total += v * (1.0 if i in (0, m) else (4.0 if i % 2 else 2.0))
         return total * h / 3.0
@@ -1109,12 +1350,18 @@ class UVBackground:
                    max_iterations=max(self.iterations))
         if self.island_radius is not None:
             out["island_radius_cmpc"] = self.island_radius
+        if self.island_shrink is not None:
+            out["island_shrink"] = self.island_shrink
         if self.helium_island_radius is not None:
             out["helium_island_radius_cmpc"] = self.helium_island_radius
         if self.absorber_evolution is not None:
             out["absorber_evolution"] = list(self.absorber_evolution)
         if self.absorber_late is not None:
             out["absorber_late"] = list(self.absorber_late)
+        if self.absorber_response is not None:
+            out["absorber_response"] = list(self.absorber_response)
+        if self.count_photons:
+            out["count_photons"], out["z_neutral_end"] = True, self.z_neutral_end
         if self.z_min > 0.0:
             out["z_min"] = self.z_min
         return out
@@ -1130,7 +1377,9 @@ def from_sources(sources: Optional[IonizingSources] = None, *,
     Galaxies emit N_gal photons per second between 13.6 and 54.42 eV with
     f_nu proportional to nu^-galaxy_alpha; quasars their eps_912 with
     nu^-alpha_euv up to quasar_cut_ev, or with quasar_alpha_high above
-    quasar_break_ev where the sources have a break."""
+    quasar_break_ev where the sources have a break. With count_photons the
+    hydrogen of the reionization given is replaced by the solver's own in the
+    result's .reionization."""
     src = sources if sources is not None else IonizingSources()
     rei = reionization if reionization is not None else SourceReionization(
         src, helium_fraction=helium_fraction)
@@ -1162,6 +1411,7 @@ def from_sources(sources: Optional[IonizingSources] = None, *,
     bg = src.bg
     uvb = UVBackground(emissivity, filling, bg, helium_fraction=helium_fraction, **kwargs)
     uvb.sources = src
-    uvb.reionization = rei
+    uvb.reionization = rei if not uvb.count_photons else rei.with_neutral(
+        uvb.x_HI, uvb.z_neutral_end, z_min=uvb.z[uvb.k_min])
     uvb.galaxy_alpha = ag
     return uvb

@@ -109,7 +109,7 @@ The fit of [SMALL_CLOUDS.md](SMALL_CLOUDS.md#result), with radiation, reionizati
 | Path at z = 5.31, Zhu et al. 2023: 5.4 (+1.5, −1.4) Mpc | 10.5 (+3.4σ) | 10.5 (+3.5σ) |
 | End of helium reionization | z = 3.08 | z = 3.07 |
 
-The page draws a fit with the falling number, since it has the lowest χ² of the two. Since 25 December it is the one of [EARLY_PATHS.md](EARLY_PATHS.md). Its middle clouds after z ≈ 3 should be read with the ranges above.
+The page draws a fit with the falling number, since it has the lowest χ² of the two. Since 26 December it is the one of [PHOTON_COUNT.md](PHOTON_COUNT.md). Its middle clouds after z ≈ 3 should be read with the ranges above.
 
 ## Limits
 
