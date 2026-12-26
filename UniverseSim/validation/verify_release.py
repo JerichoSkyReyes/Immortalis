@@ -18,7 +18,7 @@ from . import igm_check
 from . import ionizing_sources_check, jwst_sources, oblique, hyrec_check
 from . import uv_background_check, early_view, source_fit_check, helium_fit_check
 from . import early_cloud_check, early_path_check, gas_cloud_check, quasar_light_check, rate_shape_check
-from . import small_cloud_check
+from . import photon_count_check, small_cloud_check
 from .ramses.interface import sha
 
 
@@ -121,6 +121,8 @@ def check(out,archives=False):
     print("Recomputed early_cloud_check",flush=True)
     early_path_check.replay(out)
     print("Recomputed early_path_check",flush=True)
+    photon_count_check.replay(out)
+    print("Recomputed photon_count_check",flush=True)
     early_view.replay(out)
     print("Rebuilt the early-universe files and viewer",flush=True)
     if archives:

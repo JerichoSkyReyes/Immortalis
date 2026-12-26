@@ -206,28 +206,29 @@ def evolution(x):
 
 
 def background(base, Y, x, quasars, absorbers="puchwein2019", clouds=None, **kw):
-    """clouds replaces the absorber evolution that evolution(x) gives."""
+    """clouds replaces the absorber evolution that evolution(x) gives. The
+    reionization returned is the solver's own where it counts the photons."""
     src = sources(base, x, quasars)
     rei = SourceReionization(src, helium_fraction=Y)
     u = from_sources(src, reionization=rei, helium_fraction=Y, absorbers=absorbers,
                      absorber_evolution=evolution(x) if clouds is None else clouds,
                      island_radius_cmpc=10.0 ** x[3],
                      helium_island_radius_cmpc=10.0 ** x[I_HE], **kw)
-    return src, rei, u
+    return src, u.reionization, u
 
 
 def residuals(base, Y, p, x, *, quasars="kulkarni2019_m21", absorbers="puchwein2019",
               helium="worseck2019", covariant=True, desi="telfer2002", pahl=False, drop=(),
               gamma2021=False, rates=None, clouds=None, galaxy_alpha=2.0,
-              resolution=sf.FIT_RESOLUTION, z_min=hf.Z_MIN, late=None, extra=None):
+              resolution=sf.FIT_RESOLUTION, z_min=hf.Z_MIN, late=None, extra=None, uv=None):
     """Pulls by data set. desi=None leaves the DESI paths out. rates replaces
     bb13_pulls: a function of log10 (model / Becker & Bolton 2013) at their
     seven redshifts that returns the pulls and the common shift. clouds
     replaces the absorber evolution that evolution(x) gives, late is the
-    solver's absorber_late, and extra(rei, u, out) may change the pulls once
-    the model is solved."""
+    solver's absorber_late, uv holds more of its options, and extra(rei, u,
+    out) may change the pulls once the model is solved."""
     src, rei, u = background(base, Y, x, quasars, absorbers, clouds, galaxy_alpha=galaxy_alpha,
-                             resolution=resolution, z_min=z_min, absorber_late=late)
+                             resolution=resolution, z_min=z_min, absorber_late=late, **(uv or {}))
     out = sf.hydrogen_pulls(rei, u, p, base.bg)
     if covariant:
         r, s = (rates or ql.bb13_pulls)(
@@ -312,16 +313,17 @@ def galaxy_record(src):
                 escape={str(z): src.escape(z) for z in (2.4, 3, 4, 5, 6, 8, 10)})
 
 
-def full(parameter_set, Y, x, label, quasars, clouds=None, late=None):
+def full(parameter_set, Y, x, label, quasars, clouds=None, late=None, uv=None):
     """Every comparison of quasar_light_check at full resolution, and the new
-    ones. clouds and late as in residuals."""
+    ones. clouds, late and uv as in residuals."""
+    uv = uv or {}
     clouds = evolution(x) if clouds is None else clouds
     base, p = sf._context(parameter_set)
     b = base.replace(quasars=quasars, escape_curvature=float(x[I_CURVE]))
     out = hf.full_record(b, Y, p, Recombination(base.bg, helium_fraction=Y),
                          Reionization(base.bg, helium_fraction=Y), x, label,
-                         absorber_evolution=clouds, absorber_late=late)
-    src, rei, u = background(base, Y, x, quasars, clouds=clouds, z_min=2.0, absorber_late=late)
+                         absorber_evolution=clouds, absorber_late=late, **uv)
+    src, rei, u = background(base, Y, x, quasars, clouds=clouds, z_min=2.0, absorber_late=late, **uv)
     g = 1e12 * u.rates(ql.SHAW2026["z"])["Gamma_HI"]
     out.update(label=label, quasars=quasars, x=dict(zip(NAMES, map(float, x))),
                gaikwad2025=ql.helium_2025(src, rei, u, base.bg),

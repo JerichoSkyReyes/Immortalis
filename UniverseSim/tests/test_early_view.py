@@ -102,7 +102,7 @@ class TestStoredFiles(unittest.TestCase):
     def test_helium_rates_scored_as_in_the_fit(self):
         """The page's chi-squared of the He II rates is the one the checks store."""
         rec = ev.read_records(RUNS)
-        best, start = rec["early_path"]["models"][ev.BEST], rec["helium_fit"]["published_sources"]
+        best, start = rec[ev.FITTED]["models"][ev.BEST], rec["helium_fit"]["published_sources"]
         fitted, assumed = "Galaxies and quasars, fitted to both forests", "Galaxies and quasars"
         want = {(assumed, "Worseck et al. 2019"): start["helium"]["worseck2019"], (assumed, "Makan et al. 2022"): start["helium"]["makan2022"],
                 (fitted, "Makan et al. 2022"): best["helium"]["makan2022"], (fitted, "Gaikwad et al. 2025"): best["gaikwad2025"]["Gamma_HeII"]}
@@ -134,7 +134,7 @@ class TestStoredFiles(unittest.TestCase):
         rec = ev.read_records(RUNS)
         pahl = rec["source_fit"]["independent"]["pahl2021"]
         self.assertEqual((pahl["z"], pahl["escape_fraction"], pahl["sigma"]), (3.0, 0.06, 0.01))
-        gc, sc, ep = rec["gas_cloud"], rec["small_cloud"], rec["early_path"]
+        gc, sc, ep = rec["gas_cloud"], rec["small_cloud"], rec[ev.FITTED]
         self.assertEqual(ep["fit"]["settings"]["tau"], "desi")                             # "the newer absorption data"
         x, sizes = ep["fit"]["x"], ep["models"][ev.BEST]["sizes"]
         self.assertGreater(min(x["absorber_dex"], x["thick_dex"]), 0.0)                    # "more small clouds", "more thick ones"
@@ -143,11 +143,18 @@ class TestStoredFiles(unittest.TestCase):
         now = ep["models"][ev.BEST]["early"]
         self.assertTrue(all(abs(q["pull"]) < 1.0 for q in now["paths"]["gaikwad2026"]["rows"]))   # "as far as measured"
         self.assertEqual(ep["z_late"], 4.5)                                                # "Above redshift 4.5"
-        self.assertEqual(now["neutral"]["spina2024"]["model"], 0.0)                        # "all hydrogen is ionized"
-        self.assertGreater(now["neutral"]["z_end"], 5.6)
-        rule = ep["ladder"]["clouds respond to the light"]                                 # "nothing extra to tune"
-        self.assertEqual(rule["n_free"], ep["fit"]["n_free"] - 1)
-        far = [r["model"] / r["value"] for r in sizes["songaila2010"]["rows"] if r["z"] > 4.0]
+        before = rec["early_path"]["models"]["early paths"]["early"]["neutral"]
+        self.assertEqual(before["spina2024"]["model"], 0.0)                                # "the fit before had none"
+        self.assertTrue(4.5 < ep["models"][ev.BEST]["dates"]["0.001"] < before["z_end"] - 0.3)   # "goes later"
+        self.assertTrue(-2.0 < now["neutral"]["spina2024"]["pull"] < -1.0)                 # "closer, not equal"
+        self.assertGreater(ep["ladder"]["the last islands shrink"]["when"]["dates"]["0.001"],
+                           ep["models"][ev.BEST]["dates"]["0.001"] + 0.05)                 # "whether the last clumps shrink"
+        free = ep["ladder"]["photons counted, clouds free"]                                # "does not fit better"
+        self.assertEqual(free["n_free"], ep["fit"]["n_free"] + 1)                          # "nothing extra to tune"
+        self.assertGreater(free["chi2_total"], ep["fit"]["chi2_total"])
+        far = [r["model"] / r["value"] for r in sizes["songaila2010"]["rows"] if 4.0 < r["z"] < 5.0]
+        self.assertGreater(sizes["songaila2010"]["rows"][-1]["z"], 5.0)                    # "after redshift 5 the two agree"
+        self.assertLess(abs(sizes["songaila2010"]["rows"][-1]["pull"]), 1.0)
         self.assertLess(max(far) - min(far), 0.1)                                          # "only about 0.6 times"
         early = rec["early_cloud"]                                                         # "does not prove"
         chi2 = {k: f["chi2"] for k, f in early["laws"].items()}
@@ -160,9 +167,9 @@ class TestStoredFiles(unittest.TestCase):
         half = ev.blocked(17.0)                                                            # "stop about half of the light"
         self.assertTrue(0.4 < half < 0.6)
         self.assertLess(abs(sizes["half_opaque"]["pull"]), 1.0)                            # "two tests came out well"
-        share, before = (k["mean_absorption"]["models"][ev.WIDTH] for k in (sizes, sc["previous_absorbers"]))
+        share, earlier = (k["mean_absorption"]["models"][ev.WIDTH] for k in (sizes, sc["previous_absorbers"]))
         self.assertTrue(0.8 < share["lowest_ratio"] < share["highest_ratio"] < 1.2)
-        self.assertGreater(before["highest_ratio"], 1.5)
+        self.assertGreater(earlier["highest_ratio"], 1.5)
         third = gc["third_optical_depth"]["chi2"]                                          # "sides with DESI"
         self.assertLess(3 * third["turner2024"], third["becker2013"])
         shape = rec["rate_shape"]
@@ -171,7 +178,7 @@ class TestStoredFiles(unittest.TestCase):
     def test_small_changes_are_caught(self):
         """A one percent error in any numeric column fails the comparison, however small the numbers."""
         for name in ("uv_background", "uv_background_measured", "nucleosynthesis", "light_elements", "gas_temperature",
-                     "forest_fit", "helium_rate_measured", "gas_clouds_measured", "cloud_sizes", "cloud_sizes_measured",
+                     "forest_fit", "late_neutral_measured", "helium_rate_measured", "gas_clouds_measured", "cloud_sizes", "cloud_sizes_measured",
                      "forest_absorption", "middle_clouds", "middle_clouds_measured"):
             good = self.data["tables"][name]
             for key, col in good["values"].items():
@@ -195,7 +202,7 @@ class TestStoredFiles(unittest.TestCase):
         for path in (("igm", "default_solution", "summary", "T_peak_helium", "T"), ("igm", "planck2018", "tau"),
                      ("ionizing_sources", "fiducial", "summary", "tau"),
                      ("recombination", "class", "HyRec", "ours_minus_class", "z_star"),
-                     ("early_path", "fit", "chi2_total"),
+                     (ev.FITTED, "fit", "chi2_total"),
                      ("early_cloud", "laws", "steady per unit redshift", "chi2")):
             rec = changed(*path)
             new = ev.record_numbers(rec, ev.comparisons(rec))
@@ -204,9 +211,9 @@ class TestStoredFiles(unittest.TestCase):
                      ("bbn", "default_solution", "summary", "D_H"),
                      ("igm", "thermal_state", 0, "gamma"),
                      ("uv_background", "fiducial", "gas", "thermal_state", 0, "gamma"),
-                     ("early_path", "models", ev.BEST, "uv_background", "table", 6, "Gamma_HeII"),
-                     ("early_path", "models", ev.BEST, "sizes", "factor_on_published", "2.4", "near"),
-                     ("early_path", "models", ev.BEST, "gas_with_fog", "thermal_state", 0, "T0")):
+                     (ev.FITTED, "models", ev.BEST, "uv_background", "table", 6, "Gamma_HeII"),
+                     (ev.FITTED, "models", ev.BEST, "sizes", "factor_on_published", "2.4", "near"),
+                     (ev.FITTED, "models", ev.BEST, "gas_with_fog", "thermal_state", 0, "T0")):
             with self.assertRaises(ValueError, msg=str(path)):
                 ev.through_records(self.data["tables"], changed(*path))
 
