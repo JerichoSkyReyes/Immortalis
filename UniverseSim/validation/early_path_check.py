@@ -116,7 +116,7 @@ def path_as_measured(u, z, points=9, steps=12):
     opacity per proper length, as Becker et al. 2021 and Zhu et al. 2023 do.
     Their free normalization would add 1%."""
     lam = np.linspace(*BAND, points)
-    y = np.array([math.exp(-u.continuum_depth(z, (1.0 + z) * v / BAND[1] - 1.0, steps))
+    y = np.array([math.exp(-u.continuum_depth(z, min(z, (1.0 + z) * v / BAND[1] - 1.0), steps))
                   for v in lam])
     g = rs.gao_shape(z, lam)
     i = int(np.argmin(np.abs(y[:-1] - 0.4)))         # start from the point nearest e^-1
@@ -175,10 +175,11 @@ def response(base, Y, x, xi, quasars="kulkarni2019_m21", at=sc.POINTS, rounds=4,
 
 # -- model and pulls -----------------------------------------------------------
 def residuals(base, Y, p, x, *, paths="gaikwad2026", neutral="davies2025", z_late=Z_LATE,
-              xi=None, **kw):
+              xi=None, late=None, **kw):
     """Pulls by data set, as small_cloud_check.residuals with the early paths and
     the newer limits on neutral gas. paths and neutral None keep the older data.
-    With xi the clouds respond to the light and the late slope is not used."""
+    With xi the clouds respond to the light and the late slope is not used, nor
+    is it where late gives the solver's absorber_late."""
     x = tuple(map(float, x))
     y = x[:len(sc.NAMES)]
 
@@ -189,8 +190,9 @@ def residuals(base, Y, p, x, *, paths="gaikwad2026", neutral="davies2025", z_lat
         if neutral is not None:
             older = sum(r["z"] < 6.5 for r in sf.NEUTRAL_A)
             out["neutral_A"] = neutral_pulls(rei.x_HI, neutral) + out["neutral_A"][older:]
-    late = (z_late, x[I_LATE]) if xi is None else response(
-        base, Y, y, xi, kw.get("quasars", "kulkarni2019_m21"), resolution=sf.FIT_RESOLUTION)[0]
+    if late is None:
+        late = (z_late, x[I_LATE]) if xi is None else response(
+            base, Y, y, xi, kw.get("quasars", "kulkarni2019_m21"), resolution=sf.FIT_RESOLUTION)[0]
     return sc.residuals(base, Y, p, y, late=late, extra=extra, **kw)
 
 
@@ -205,10 +207,13 @@ def _run(task):
 
 
 # -- comparisons ---------------------------------------------------------------
-def early_record(base, Y, x, quasars, late):
-    """Every measurement after z = 4.5 beside the model at x."""
+def early_record(base, Y, x, quasars, late, uv=None):
+    """Every measurement after z = 4.5 beside the model at x. uv holds more of
+    the solver's options. Where it counts the photons, its rate is already that
+    of the ionized gas."""
     clouds = sc.clouds(x[:len(sc.NAMES)])
-    src, rei, u = rs.background(base, Y, x, quasars, clouds=clouds, z_min=2.35, absorber_late=late)
+    src, rei, u = rs.background(base, Y, x, quasars, clouds=clouds, z_min=2.35, absorber_late=late,
+                                **(uv or {}))
     out = dict(paths={})
     for name, (_, _, source) in PATHS.items():
         rows = path_rows(u, base.bg, name)
@@ -230,7 +235,7 @@ def early_record(base, Y, x, quasars, late):
         z_end=rei.summary()["z_HII_full"])
     # clouds: the fitted factor beside the one that the fading light calls for
     zs = [round(4.4 + 0.1 * i, 6) for i in range(19)]
-    gamma = [u.rates(z)["Gamma_HI"] / rei.Q_HII(z) for z in zs]
+    gamma = [u.rates(z)["Gamma_HI"] / (1.0 if u.count_photons else rei.Q_HII(z)) for z in zs]
     g0 = u.rates(Z_LATE)["Gamma_HI"]
     plain = absorber_distribution(evolution=clouds)
     n = rei.n_H_per_mpc3
@@ -462,7 +467,10 @@ def report(res):
               iv["lower"]["closed"], iv["upper"]["closed"])
     for k, v in res["variants"].items():
         line(k, v)
-    m = res["models"]["early paths"]
+    report_model(res["models"]["early paths"])
+
+
+def report_model(m):
     e, s = m["early"], m["reionization"]["summary"]
     print("tau %.4f" % s["tau"], "H %.2f He half %.2f full %.2f" % (
         s["z_HII_full"], s["z_HeIII_half"], s["z_HeIII_full"]))

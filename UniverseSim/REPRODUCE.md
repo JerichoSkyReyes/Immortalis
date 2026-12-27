@@ -71,6 +71,7 @@ Run the sections in order and stop on an unexpected error. The reducer records t
     python -m validation.small_cloud_check --cache ../scratch/small_cloud.jsonl
     python -m validation.early_cloud_check --cache ../scratch/early_cloud.jsonl
     python -m validation.early_path_check --cache ../scratch/early_path.jsonl
+    python -m validation.photon_count_check --cache ../scratch/photon_count.jsonl
     python -m validation.jwst_sources
     python -m validation.hyrec_check
     python -m validation.early_view

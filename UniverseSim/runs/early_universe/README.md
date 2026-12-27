@@ -107,7 +107,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [forest_fit.csv](forest_fit.csv)
 
-**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 91 measurements of hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. The last neutral gas sits in clumps. Report: [EARLY_PATHS.md](../../EARLY_PATHS.md).
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 91 measurements of hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. Neutral gas sits in clumps and is ionized by the light that it absorbs. Report: [PHOTON_COUNT.md](../../PHOTON_COUNT.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -126,11 +126,12 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `quasars` | 1e51 photons/s/Mpc^3 | Ionizing photons that leave quasars |
 | `escape_fraction_galaxies` | fraction | Fitted share of galaxies' ionizing light that escapes |
 | `neutral` | fraction | Volume not yet ionized |
+| `neutral_before` | fraction | The same in the fit before (EARLY_PATHS.md), where ionized gas is assumed to recombine three times as fast as gas of average density |
 | `helium_doubly_ionized` | fraction | Volume in which helium has lost both electrons |
 
 ## [cloud_sizes.csv](cloud_sizes.csv)
 
-**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [EARLY_PATHS.md](../../EARLY_PATHS.md).
+**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [PHOTON_COUNT.md](../../PHOTON_COUNT.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -158,7 +159,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [comparisons.csv](comparisons.csv)
 
-**Comparisons with measurements**, 104 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
+**Comparisons with measurements**, 107 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -285,6 +286,21 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `light_path_mpc` | proper Mpc | Path at 912 A |
 | `error_up` | same | One sigma upward |
 | `error_down` | same | One sigma downward |
+| `fitted` |  | True for the points the fit was tuned to |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
+## [late_neutral_measured.csv](late_neutral_measured.csv)
+
+**The last neutral gas**, 6 rows. Share of space that is still neutral near the end of hydrogen reionization, from dark stretches in the spectra of quasars and from the light missing next to them. Report: [PHOTON_COUNT.md](../../PHOTON_COUNT.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `neutral` | fraction | Share of space that is neutral |
+| `error_up` | fraction | One sigma upward; blank for a limit that has none |
+| `error_down` | fraction | One sigma downward; blank for limits |
+| `upper_limit` |  | True for an upper limit |
 | `fitted` |  | True for the points the fit was tuned to |
 | `paper` |  | Short name |
 | `source` |  | Reference |

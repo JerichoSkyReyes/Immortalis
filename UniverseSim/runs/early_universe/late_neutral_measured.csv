@@ -1,0 +1,7 @@
+z,neutral,error_up,error_down,upper_limit,fitted,paper,source
+5.481,0.03,0.048,,true,true,Davies et al. 2025,"Davies, Bosman, D'Odorico et al. 2025, doi:10.1093/mnras/staf1862, arXiv:2510.25829, Table 3"
+5.654,0.095,0.037,,true,true,Davies et al. 2025,"Davies, Bosman, D'Odorico et al. 2025, doi:10.1093/mnras/staf1862, arXiv:2510.25829, Table 3"
+5.831,0.191,0.056,,true,true,Davies et al. 2025,"Davies, Bosman, D'Odorico et al. 2025, doi:10.1093/mnras/staf1862, arXiv:2510.25829, Table 3"
+6.043,0.199,0.087,,true,true,Davies et al. 2025,"Davies, Bosman, D'Odorico et al. 2025, doi:10.1093/mnras/staf1862, arXiv:2510.25829, Table 3"
+5.6,0.19,0.07,0.07,false,false,Spina et al. 2024,"Spina, Bosman, Davies et al. 2024, doi:10.1051/0004-6361/202450798, arXiv:2405.12273, abstract"
+5.9,0.44,,,true,false,Spina et al. 2024,"Spina, Bosman, Davies et al. 2024, doi:10.1051/0004-6361/202450798, arXiv:2405.12273, abstract"

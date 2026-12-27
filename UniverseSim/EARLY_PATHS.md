@@ -6,6 +6,8 @@ About a billion years after the Big Bang, light that can ionize hydrogen got onl
 
 **In short.** In the last fit light got 1.3, 1.8 and 2.0 times as far as the newest measurements say at z = 5.08, 5.31 and 5.65, which is 2.0–2.6σ each. It now gets as far as measured at all four redshifts, within 0.6σ. For that the gas clouds must block more light above z = 4.5 than their later trend gives: 1.5 times as much at z = 5.3, with a 68% range of 1.3–1.7. Leaving that change out costs χ² 8.8 for one parameter, about 3σ. The change can be explained. The light fades toward earlier times, and gas in weaker light is more opaque. A published rule for this, put into the fit without any new parameter, does almost as well (χ² 0.4 higher). Neutral gas that survives longer does not help at z = 5.1–5.3. The results for galaxies, quasars and helium barely change. What stays open is when hydrogen reionization ended: at z = 5.69 in the fit, later according to other studies.
 
+> **Update, 26 December 2026.** [PHOTON_COUNT.md](PHOTON_COUNT.md) takes up that last point. It lets neutral gas be ionized only by the photons that it absorbs, and the clouds follow the published rule instead of a free slope. χ² is 59.5 with one parameter fewer, 5% of space is neutral at z = 5.52 and the last goes at z = 4.96. The page now draws that fit. The numbers below are those of 25 December.
+
 ## What is new in the fit
 
 The other data and parameters are those of [SMALL_CLOUDS.md](SMALL_CLOUDS.md#what-is-new-in-the-fit).

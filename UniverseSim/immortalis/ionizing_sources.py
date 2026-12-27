@@ -94,8 +94,9 @@ Pure standard library, like cosmology.py.
 from __future__ import annotations
 
 import bisect
+import copy
 import math
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from . import constants as K
 from .cosmology import Background, _gauss_legendre
@@ -596,6 +597,18 @@ class SourceReionization:
         self._z = [t[0] for t in nodes]
         self._qH = [t[1] for t in nodes]
         self._qHe = [t[2] for t in nodes]
+
+    def with_neutral(self, x_HI: Callable[[float], float], z_full: Optional[float],
+                     z_min: float = 0.0) -> "SourceReionization":
+        """A copy whose hydrogen follows the neutral fraction x_HI(z), solved
+        elsewhere (uv_background, count_photons), down to z_min; below z_min it
+        keeps the value there. z_full is where the last of it was ionized.
+        Helium is unchanged."""
+        out = copy.copy(self)
+        out._qH = [1.0 - x_HI(max(z, z_min)) for z in self._z]
+        out.events = dict(self.events, HII_full=[] if z_full is None else [z_full], HII_released=[])
+        out.clumping = "photons counted"
+        return out
 
     # ------------------------------------------------------------------
     def _interp(self, z: float, arr: Sequence[float]) -> float:

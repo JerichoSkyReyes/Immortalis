@@ -48,11 +48,13 @@ FOLDER = "early_universe"
 REPORTS = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/"
 RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background",
            "source_fit", "helium_fit", "quasar_light", "rate_shape", "gas_cloud", "small_cloud", "early_cloud",
-           "early_path")
-BEST = "early paths"                                  # the fit drawn, in early_path_check.json
-REPORT = "EARLY_PATHS.md"                             # and its report
+           "early_path", "photon_count")
+FITTED = "photon_count"                               # the record of the fit drawn,
+BEST = "photons counted"                              # its full solution there
+REPORT = "PHOTON_COUNT.md"                            # and its report
 SIZES = "SMALL_CLOUDS.md"                             # the clouds by size
 EARLY = "EARLY_CLOUDS.md"                             # the middle-sized clouds through time
+PATHS = "EARLY_PATHS.md"                              # the fit before
 ESTIMATE = "Estimate from light paths"                # their name in the chart
 SIZE_Z = 2.4                                          # where the clouds are drawn by size
 WIDTH = "24"                                          # their line width in the mean absorption, km/s
@@ -161,17 +163,25 @@ class Models:
         self.sources, self.joint = (SourceReionization(x, **kw) for x in (base, joint))
         self.uv, self.uv_joint = (from_sources(r.src, reionization=r, **kw)
                                   for r in (self.sources, self.joint))
-        # both forests fitted, with the measured properties of quasars
+        # both forests fitted, with the measured properties of quasars. before is
+        # the fit whose recombinations were assumed.
         from .early_path_check import NAMES
         from .rate_shape_check import sources
         from .small_cloud_check import clouds
-        fit = rec["early_path"]["fit"]
-        x = [fit["x"][k] for k in NAMES]
-        self.forest = SourceReionization(sources(base, x, fit["settings"]["quasars"]), **kw)
-        kw.update(absorber_evolution=clouds(x[:-1]), absorber_late=(rec["early_path"]["z_late"], x[-1]))
+
+        def fitted(name):
+            fit = rec[name]["fit"]
+            x = [fit["x"][k] for k in NAMES]
+            return fit, x, SourceReionization(sources(base, x, fit["settings"]["quasars"]), **kw)
+        self.before = fitted("early_path")[2]
+        fit, x, assumed = fitted(FITTED)
+        # the clouds that answer to the light, as solved for the record
+        late = rec[FITTED]["models"][BEST]["uv_background"]["summary"]["absorber_late"]
+        kw.update(absorber_evolution=clouds(x[:-1]), absorber_late=tuple(map(tuple, late)))
         self.uv_forest = from_sources(
-            self.forest.src, reionization=self.forest, island_radius_cmpc=fit["island_radius_cmpc"],
-            helium_island_radius_cmpc=fit["helium_island_radius_cmpc"], **kw)
+            assumed.src, reionization=assumed, island_radius_cmpc=fit["island_radius_cmpc"],
+            helium_island_radius_cmpc=fit["helium_island_radius_cmpc"], count_photons=True, **kw)
+        self.forest = self.uv_forest.reionization      # hydrogen from the photons it absorbed
         # For the gas temperature, as in the check: rates averaged over all space,
         # so that the parcel is ionized when most of the volume is.
         self.uv_forest_fog = from_sources(self.forest.src, reionization=self.forest, **kw)
@@ -334,13 +344,13 @@ def forest_fit(m, zs):
                      m.uv.path_at_depth_one(z) if 2.0 <= z <= PATH_Z else None,
                      *(lyman_limit_systems(u.abs, z) if 2.0 <= z <= 6.0 else None for u in (m.uv_forest, m.uv)),
                      half(z), src.n_dot_galaxies(z) / 1e51, src.n_dot_quasars(z) / 1e51, src.escape(z),
-                     m.forest.x_HI(z), m.forest.Q_HeIII(z)])
+                     m.forest.x_HI(z), m.before.x_HI(z), m.forest.Q_HeIII(z)])
     unit = "1e51 photons/s/Mpc^3"
     return table(
         "Galaxies and quasars fitted to both forests",
         "The measured galaxies and quasars with less of their light escaping, fitted to 91 measurements of "
-        "hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. The last "
-        "neutral gas sits in clumps.",
+        "hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. Neutral gas "
+        "sits in clumps and is ionized by the light that it absorbs.",
         [("z", "", "Redshift"), ("age_gyr", "Gyr", "Age of the universe in billions of years"),
          ("gamma_hi", "1/s", "Photoionizations per second per neutral hydrogen atom"),
          ("gamma_heii", "1/s", "Photoionizations per second per singly ionized helium ion"),
@@ -357,6 +367,8 @@ def forest_fit(m, zs):
          ("galaxies", unit, "Ionizing photons that leave galaxies"), ("quasars", unit, "Ionizing photons that leave quasars"),
          ("escape_fraction_galaxies", "fraction", "Fitted share of galaxies' ionizing light that escapes"),
          ("neutral", "fraction", "Volume not yet ionized"),
+         ("neutral_before", "fraction", "The same in the fit before (EARLY_PATHS.md), where ionized gas is assumed to "
+          "recombine three times as fast as gas of average density"),
          ("helium_doubly_ionized", "fraction", "Volume in which helium has lost both electrons")],
         rows, REPORT)
 
@@ -542,7 +554,19 @@ def measurements(rec):
                "spectra. In the authors' cosmology: h = 0.7, matter 0.3, or for Gaikwad et al. 2026 h = 0.678, matter "
                "0.308. They and Zhu et al. 2023 measured the same quasars, so only the newer values are in the fit.",
                [("z", "", "Redshift of the quasars"), ("light_path_mpc", "proper Mpc", "Path at 912 A")] + err[:2]
-               + [("fitted", "", "True for the points the fit was tuned to")] + err[2:], lp, REPORT)
+               + [("fitted", "", "True for the points the fit was tuned to")] + err[2:], lp, PATHS)
+    last = [[z, v, s, None, True, True, short(DAVIES2025), DAVIES2025] for z, v, s in rec["early_path"]["data"]["neutral"]]
+    spina = rec[FITTED]["models"][BEST]["early"]["neutral"]["spina2024"]
+    last += [[spina["z"], spina["value"], spina["sigma"], spina["sigma"], False, False, short(SPINA), SPINA],
+             [spina["z_limit"], spina["below"], None, None, True, False, short(SPINA), SPINA]]
+    last = table("The last neutral gas",
+                 "Share of space that is still neutral near the end of hydrogen reionization, from dark stretches in "
+                 "the spectra of quasars and from the light missing next to them.",
+                 [("z", "", "Redshift"), ("neutral", "fraction", "Share of space that is neutral"),
+                  ("error_up", "fraction", "One sigma upward; blank for a limit that has none"),
+                  ("error_down", "fraction", "One sigma downward; blank for limits"),
+                  ("upper_limit", "", "True for an upper limit"),
+                  ("fitted", "", "True for the points the fit was tuned to")] + err[2:], last, REPORT)
     cl = [[z, v, up, down, True, short(CLOUD_SOURCES[who]), CLOUD_SOURCES[who]]
           for z, v, up, down, who in rec["gas_cloud"]["data"]["counts"]]
     cl += [[z, v, up, down, False, short(source), source] for z, v, up, down in rec["gas_cloud"]["data"]["low_counts"]
@@ -572,7 +596,7 @@ def measurements(rec):
                    ("error_down", "", "One sigma downward, for times_published"),
                    ("paper", "", "Short name"), ("source", "", "Reference")], sorted(sizes), SIZES)
     every = [rec["small_cloud"][k]["mean_absorption"] for k in ("published_absorbers", "previous_absorbers")]
-    every.append(rec["early_path"]["models"][BEST]["sizes"]["mean_absorption"])
+    every.append(rec[FITTED]["models"][BEST]["sizes"]["mean_absorption"])
     share = lambda tau: -math.expm1(-tau)
     lost = [[z, share(t), share(t + e) - share(t), share(t) - share(t - e), *map(share, m), "Turner et al. 2024", TURNER]
             for z, t, e, *m in zip(every[0]["z"], every[0]["measured"], every[0]["sigma"],
@@ -586,7 +610,7 @@ def measurements(rec):
                   ("two_groups", "fraction", "Computed with the clouds of the earlier fit in GAS_CLOUDS.md"),
                   ("fitted", "fraction", "Computed with the clouds of the fit"),
                   ("paper", "", "Short name"), ("source", "", "Reference")], lost, SIZES)
-    early, half = rec["early_cloud"], rec["early_path"]["models"][BEST]["sizes"]["half_opaque"]
+    early, half = rec["early_cloud"], rec[FITTED]["models"][BEST]["sizes"]["half_opaque"]
     drawn = early["drawn"]["half_opaque"]
     about = "Clouds with an optical depth between 0.5 and 2 at 912 A, which stop 39 to 86% of that light. "
     middle = table("Half-opaque clouds through time, three laws",
@@ -622,7 +646,7 @@ def measurements(rec):
                te, "IGM.md")
     return dict(light_elements=light, planck_scales=scales, neutral_fraction_measured=neutral, ionizing_photons_measured=ph,
                 uv_background_measured=ga, helium_rate_measured=he, free_path_measured=fp,
-                light_path_measured=lp, gas_clouds_measured=cl, cloud_sizes_measured=sizes, forest_absorption=lost,
+                light_path_measured=lp, late_neutral_measured=last, gas_clouds_measured=cl, cloud_sizes_measured=sizes, forest_absorption=lost,
                 middle_clouds=middle, middle_clouds_measured=mid, gas_temperature_measured=te)
 
 
@@ -652,7 +676,7 @@ def rederived_rates(rec):
     """Becker & Bolton's rates with DESI's optical depths, as gas_cloud_check
     fits them. The change of the error follows from the two covariances."""
     published = rec["uv_background"]["fiducial"]["data"]["Gamma_HI"]["BeckerBolton2013"]["rows"]
-    r, e = rec["early_path"]["models"][BEST]["rates"], rec["gas_cloud"]["data"]["rate_errors"]
+    r, e = rec[FITTED]["models"][BEST]["rates"], rec["gas_cloud"]["data"]["rate_errors"]
     out = []
     for row, lg, old, new in zip(published, r["desi"]["log10_measured"], e["becker2013"], e["desi"], strict=True):
         z, (up, down) = row["z"], (math.sqrt(row[s] ** 2 + new * new - old * old) for s in ("plus", "minus"))
@@ -688,6 +712,8 @@ def rate_pulls(models, rates, systematic):
 
 GAO = "Gao, Prochaska, Cai et al. 2025, doi:10.3847/2041-8213/adb48f, arXiv:2411.15838"
 GAIKWAD2026 = "Gaikwad, Haehnelt, Bolton et al. 2026, arXiv:2612.02601"
+DAVIES2025 = "Davies, Bosman, D'Odorico et al. 2025, doi:10.1093/mnras/staf1862, arXiv:2510.25829, Table 3"
+SPINA = "Spina, Bosman, Davies et al. 2024, doi:10.1051/0004-6361/202450798, arXiv:2405.12273, abstract"
 ZHU = "Zhu, Becker, Christenson et al. 2023, doi:10.3847/1538-4357/aceef4, arXiv:2308.04614"
 PLANCK = "Planck 2018 VI, Table 2"
 SCALES = dict(z_star="Redshift of last scattering", r_star_Mpc="Sound horizon at last scattering",
@@ -748,7 +774,7 @@ def comparisons(rec):
     pub, src, smooth = "Published background", "Galaxies and quasars", "Planck's smooth curve"
     fit = "Galaxies and quasars, escape fitted"
     both = "Galaxies and quasars, fitted to both forests"
-    best, start = rec["early_path"]["models"][BEST], rec["helium_fit"]["published_sources"]
+    best, start = rec[FITTED]["models"][BEST], rec["helium_fit"]["published_sources"]
     for s in ("A", "B"):
         what = f"Neutral hydrogen, set {s}"
         v = ig["neutral_fraction"]["chi2"][s]
@@ -761,6 +787,13 @@ def comparisons(rec):
     add(reio, "Neutral hydrogen, set B", fit, "Quasar and galaxy spectra", "IONIZING_SOURCES.md", chi2=v["model"], n=v["n"])
     v = best["reionization"]["neutral_fraction"]["chi2"]["B"]          # so was this one
     add(reio, "Neutral hydrogen, set B", both, "Quasar and galaxy spectra", REPORT, chi2=v["model"], n=v["n"])
+    late = best["early"]["neutral"]["spina2024"]
+    if min(so["summary"]["z_HII_full"], so_fit["summary"]["z_HII_full"]) < late["z"]:
+        raise ValueError("The assumed sources leave neutral hydrogen; compare its share")
+    for model, left, rep in ((src, 0.0, "IONIZING_SOURCES.md"), (fit, 0.0, "IONIZING_SOURCES.md"),
+                             (both, late["model"], REPORT)):
+        add(reio, f"Neutral hydrogen, z = {late['z']}", model, short(SPINA), rep, pull=(left - late["value"]) / late["sigma"],
+            detail=f"{100 * left:.0f}% where {100 * late['value']:.0f}% is measured")
     he = best["gaikwad2025"]["HeII_volume"]
     source = short(helium_rates(rec)["gaikwad2025"][1])
     if start["reionization"]["summary"]["z_HeIII_full"] < he["z"]:
@@ -782,7 +815,7 @@ def comparisons(rec):
     add(phot, "Ionizing photons", both, short(so["emissivity"]["Becker2021"]["source"]), REPORT,
         chi2=s["chi2"], n=s["n"])
     pahl = rec["source_fit"]["independent"]["pahl2021"]
-    left = rec["early_path"]["fit"]["escape_fraction_at"][f"{pahl['z']:g}"]
+    left = rec[FITTED]["fit"]["escape_fraction_at"][f"{pahl['z']:g}"]
     add(phot, f"Share of light leaving galaxies, z = {pahl['z']:g}", both, "Pahl et al. 2021", REPORT,
         pull=(left - pahl["escape_fraction"]) / pahl["sigma"],
         detail=f"{100 * left:.1f}% where {100 * pahl['escape_fraction']:.0f}% is measured in bright galaxies")
@@ -897,9 +930,9 @@ def record_numbers(rec, compared):
     before = [math.log(q) for z, q in late.items() if z < 6]
     ql = rec["quasar_light"]
     rs, gc, sc = rec["rate_shape"], rec["gas_cloud"], rec["small_cloud"]
-    ep = rec["early_path"]
-    best, bf = ep["models"][BEST], ep["fit"]
-    share, error = bf["x"]["log10_quasar_scale"], ep["parabolic_errors"]["log10_quasar_scale"]
+    ep, pc = rec["early_path"], rec[FITTED]
+    best, bf = pc["models"][BEST], pc["fit"]
+    share, error = bf["x"]["log10_quasar_scale"], pc["parabolic_errors"]["log10_quasar_scale"]
     paths = rs["paths_alone"]["puchwein2019"]["published"]["model_over_measured"]
     rates = lambda f: f["chi2"]["BeckerBolton2013"] + f["chi2"]["BB13_common_shift"]
     ratios = best["rates"]["desi"]["model_over_measured"]
@@ -907,7 +940,7 @@ def record_numbers(rec, compared):
     thin, before_thin = (k["lines"]["kim2021"]["rows"][0] for k in (best["sizes"], sc["previous_absorbers"]))
     half, before_half = (k["half_opaque"] for k in (best["sizes"], sc["previous_absorbers"]))
     lost, before_lost = (k["mean_absorption"]["models"][WIDTH] for k in (best["sizes"], sc["previous_absorbers"]))
-    far = [r for r in best["sizes"]["songaila2010"]["rows"] if r["z"] > 4.0]
+    far = [r for r in best["sizes"]["songaila2010"]["rows"] if 4.0 < r["z"] < 5.0]
     laws = rec["early_cloud"]["laws"]
     third = gc["third_optical_depth"]
     he = best["gaikwad2025"]["HeII_volume"]
@@ -968,8 +1001,11 @@ def record_numbers(rec, compared):
         early_path_from=far_path["value"] - far_path["minus"], early_path_to=far_path["value"] + far_path["plus"],
         early_path_before=older_path["model"],
         early_clouds_factor=early["table"]["cloud_factor"][at],
-        early_clouds_expected=early["table"]["response"][f"{ep['xi']:g}"][at],
-        early_response_rise=ep["ladder"]["clouds respond to the light"]["chi2_total"] - bf["chi2_total"],
+        neutral_end_z=best["dates"]["0.001"], neutral_end_before_z=ep["models"]["early paths"]["early"]["neutral"]["z_end"],
+        neutral_late_percent=100 * early["neutral"]["spina2024"]["model"],
+        neutral_end_simulated_z=pc["published"]["Hashemi et al. 2026"]["end"],
+        neutral_end_shrinking_z=pc["ladder"]["the last islands shrink"]["when"]["dates"]["0.001"],
+        clouds_free_rise=pc["ladder"]["photons counted, clouds free"]["chi2_total"] - bf["chi2_total"],
         early_neutral_measured_percent=100 * early["neutral"]["spina2024"]["value"],
         early_neutral_error_percent=100 * early["neutral"]["spina2024"]["sigma"],
         fit_T3_late_K=best["gas_with_fog"]["T0"]["3.0"], fit_T3_early_K=best["uv_background"]["gas"]["T0"]["3.0"],
@@ -1223,7 +1259,7 @@ def through_records(tables, rec):
     for row in rec["ionizing_sources"]["fiducial"]["table"]:
         same("ionizing_photons", "galaxies", row["z"], row["n_dot_galaxies"] / 1e51)
         same("ionizing_photons", "quasars", row["z"], row["n_dot_quasars"] / 1e51)
-    best = rec["early_path"]["models"][BEST]
+    best = rec[FITTED]["models"][BEST]
     for row in best["uv_background"]["table"]:
         for key, name in (("gamma_hi", "Gamma_HI"), ("gamma_heii", "Gamma_HeII"),
                           ("free_path_912_mpc", "mfp912_pmpc"), ("free_path_228_mpc", "mfp228_pmpc"),
@@ -1236,7 +1272,7 @@ def through_records(tables, rec):
         v = tables["cloud_sizes"]["values"]
         close(v["times_published"][v["log_atoms"].index(log_n)],
               best["sizes"]["factor_on_published"][f"{SIZE_Z:g}"][group], f"cloud_sizes/{group}")
-    for z, share in rec["early_path"]["fit"]["escape_fraction_at"].items():
+    for z, share in rec[FITTED]["fit"]["escape_fraction_at"].items():
         same("forest_fit", "escape_fraction_galaxies", int(z), share)
     for row in rec["reionization"]["neutral_fraction"]["rows"]:
         same("reionization", "neutral_tanh", row["z"], row["model"])

@@ -380,6 +380,8 @@ def full_record(base, Y, p, rec, tanh, x, label, *, islands=True, **uv):
     kw = dict(island_radius_cmpc=10.0 ** x[3] if x[3] is not None else None,
               helium_island_radius_cmpc=10.0 ** x[5] if x[5] is not None else None)
     u, record = model_record(src, Y, p, rec, label, **kw, **uv)
+    if uv.pop("count_photons", False):             # the fogs then take the same history
+        rei = uv["reionization"] = u.reionization
     out = dict(
         uv_background=record,
         helium={k: helium_table(rei, u, k) for k in HELIUM_DATA},
