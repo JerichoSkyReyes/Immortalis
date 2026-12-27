@@ -1,5 +1,11 @@
 # UniverseSim changes
 
+## 8.5.0-dev · 27 December 2026
+
+- Added [the island size check](ISLAND_SIZES.md). A box of gas 300 comoving Mpc wide, in which the light of the fitted sources ionizes the gas cell by cell, gives the sizes of the last neutral islands, their density and the share of ionized gas that is open to the light. The model takes these in place of one fitted radius. χ² is 60.6 for 91 points and ten parameters (59.5 with eleven before). The last neutral hydrogen goes at z = 5.11, against 4.96 before. Added `validation/island_box.py`, `validation/island_size_check.py`, [runs/island_size_check.json](runs/island_size_check.json), 28 tests and an offline replay in `verify_release`.
+- `uv_background.py` has a new option `island_history`, which gives the radius, the atoms and the open share at each neutral share of space. The defaults leave every stored number unchanged.
+- The early-universe page draws the new fit. It shows four slices of the box, with a new file `neutral_islands.csv`, and the limits of Zhu et al. 2022 and 2024 in the chart of the last neutral hydrogen, with a column `lower_limit` in `late_neutral_measured.csv`. The column `neutral_before` in `forest_fit.csv` now holds the fit of 26 December. The 107 comparisons keep their verdicts (58 agree, 11 strained, 38 disagree).
+
 ## 8.5.0-dev · 26 December 2026
 
 - Added [the photon count check](PHOTON_COUNT.md). Neutral hydrogen is ionized only by the photons that it absorbs in the computed background, so the assumed clumping factor of 3 is gone, and the clouds above z = 4.5 respond to the light by the published rule instead of a free slope. χ² is 59.5 for 91 points and eleven parameters (60.6 with twelve before). Hydrogen reionization ends later: 5% of space is neutral at z = 5.52 and the last goes at z = 4.96, against 5.69 before. At z = 5.6 7% is neutral, 1.8σ below Spina et al. 2024. The last percent goes too slowly. Added `validation/photon_count_check.py`, [runs/photon_count_check.json](runs/photon_count_check.json), 25 tests and an offline replay in `verify_release`.
