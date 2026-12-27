@@ -143,15 +143,22 @@ class TestStoredFiles(unittest.TestCase):
         now = ep["models"][ev.BEST]["early"]
         self.assertTrue(all(abs(q["pull"]) < 1.0 for q in now["paths"]["gaikwad2026"]["rows"]))   # "as far as measured"
         self.assertEqual(ep["z_late"], 4.5)                                                # "Above redshift 4.5"
-        before = rec["early_path"]["models"]["early paths"]["early"]["neutral"]
-        self.assertEqual(before["spina2024"]["model"], 0.0)                                # "the fit before had none"
-        self.assertTrue(4.5 < ep["models"][ev.BEST]["dates"]["0.001"] < before["z_end"] - 0.3)   # "goes later"
-        self.assertTrue(-2.0 < now["neutral"]["spina2024"]["pull"] < -1.0)                 # "closer, not equal"
-        self.assertGreater(ep["ladder"]["the last islands shrink"]["when"]["dates"]["0.001"],
-                           ep["models"][ev.BEST]["dates"]["0.001"] + 0.05)                 # "whether the last clumps shrink"
-        free = ep["ladder"]["photons counted, clouds free"]                                # "does not fit better"
-        self.assertEqual(free["n_free"], ep["fit"]["n_free"] + 1)                          # "nothing extra to tune"
-        self.assertGreater(free["chi2_total"], ep["fit"]["chi2_total"])
+        before = rec[ev.BEFORE[0]]["models"][ev.BEFORE[1]]                                 # the fit with one size for all patches
+        self.assertTrue(before["dates"]["0.001"] + 0.1 < ep["models"][ev.BEST]["dates"]["0.001"])    # "the last of them lingered"
+        self.assertEqual(ep["fit"]["n_free"], rec[ev.BEFORE[0]]["fit"]["n_free"] - 1)      # "no longer tuned"
+        self.assertTrue(-3.0 < now["neutral"]["spina2024"]["pull"] < -1.0)                 # "better than the amount just before it"
+        patches = [r[1] for r in ep["histories"]["box"]["history"] if r[0] <= 0.5]
+        self.assertTrue(all(a < b for a, b in zip(patches, patches[1:])))                  # "shrink as they go"
+        self.assertLess(ep["fit"]["f6"], rec[ev.BEFORE[0]]["fit"]["f6"])                   # "gives early galaxies less of it"
+        same = ep["steps"]["and the light kept in small bubbles"]                          # "too bright and reach too far"
+        self.assertGreater(same["chi2_total"], ep["fit"]["chi2_total"] + 3.0)
+        for q in ep["limits"]:                                                             # "all agree with the fit"
+            off = (q["model"] - q["value"]) / q["sigma"] * {"at most": 1, "at least": -1}.get(q["kind"], 0)
+            self.assertLess(off, 1.0, (q["source"], q["z"]))
+        final = ep["box"]["rounds"][-1]["sizes"]["density_neutral"]
+        self.assertTrue(all(d < 0.9 for x, d in zip(ep["size_levels"], final) if x <= 0.5))    # "hold thin gas"
+        ladder = rec[ev.BEFORE[0]]["ladder"]                                               # "did not fit better"
+        self.assertGreater(ladder["photons counted, clouds free"]["chi2_total"], rec[ev.BEFORE[0]]["fit"]["chi2_total"])
         far = [r["model"] / r["value"] for r in sizes["songaila2010"]["rows"] if 4.0 < r["z"] < 5.0]
         self.assertGreater(sizes["songaila2010"]["rows"][-1]["z"], 5.0)                    # "after redshift 5 the two agree"
         self.assertLess(abs(sizes["songaila2010"]["rows"][-1]["pull"]), 1.0)
@@ -178,7 +185,7 @@ class TestStoredFiles(unittest.TestCase):
     def test_small_changes_are_caught(self):
         """A one percent error in any numeric column fails the comparison, however small the numbers."""
         for name in ("uv_background", "uv_background_measured", "nucleosynthesis", "light_elements", "gas_temperature",
-                     "forest_fit", "late_neutral_measured", "helium_rate_measured", "gas_clouds_measured", "cloud_sizes", "cloud_sizes_measured",
+                     "forest_fit", "late_neutral_measured", "neutral_islands", "helium_rate_measured", "gas_clouds_measured", "cloud_sizes", "cloud_sizes_measured",
                      "forest_absorption", "middle_clouds", "middle_clouds_measured"):
             good = self.data["tables"][name]
             for key, col in good["values"].items():

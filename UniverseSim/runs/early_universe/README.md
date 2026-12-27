@@ -107,7 +107,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [forest_fit.csv](forest_fit.csv)
 
-**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 91 measurements of hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. Neutral gas sits in clumps and is ionized by the light that it absorbs. Report: [PHOTON_COUNT.md](../../PHOTON_COUNT.md).
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 91 measurements of hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. Neutral gas sits in patches with the sizes of a simulated box and is ionized by the light that it absorbs. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -126,12 +126,12 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `quasars` | 1e51 photons/s/Mpc^3 | Ionizing photons that leave quasars |
 | `escape_fraction_galaxies` | fraction | Fitted share of galaxies' ionizing light that escapes |
 | `neutral` | fraction | Volume not yet ionized |
-| `neutral_before` | fraction | The same in the fit before (EARLY_PATHS.md), where ionized gas is assumed to recombine three times as fast as gas of average density |
+| `neutral_before` | fraction | The same in the fit before (PHOTON_COUNT.md), where all patches of neutral gas have one size |
 | `helium_doubly_ionized` | fraction | Volume in which helium has lost both electrons |
 
 ## [cloud_sizes.csv](cloud_sizes.csv)
 
-**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [PHOTON_COUNT.md](../../PHOTON_COUNT.md).
+**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -292,18 +292,31 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [late_neutral_measured.csv](late_neutral_measured.csv)
 
-**The last neutral gas**, 6 rows. Share of space that is still neutral near the end of hydrogen reionization, from dark stretches in the spectra of quasars and from the light missing next to them. Report: [PHOTON_COUNT.md](../../PHOTON_COUNT.md).
+**The last neutral gas**, 10 rows. Share of space that is still neutral near the end of hydrogen reionization, from dark stretches in the spectra of quasars and from the light missing next to them. The studies share many quasars. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
 | `z` |  | Redshift |
 | `neutral` | fraction | Share of space that is neutral |
 | `error_up` | fraction | One sigma upward; blank for a limit that has none |
-| `error_down` | fraction | One sigma downward; blank for limits |
+| `error_down` | fraction | One sigma downward; blank for upper limits |
 | `upper_limit` |  | True for an upper limit |
+| `lower_limit` |  | True for a lower limit |
 | `fitted` |  | True for the points the fit was tuned to |
 | `paper` |  | Short name |
 | `source` |  | Reference |
+
+## [neutral_islands.csv](neutral_islands.csv)
+
+**Where the last neutral gas is**, 5209 rows. One plane through a simulated box of 300 Mpc at four times. It is one cell thick, and a cell is 1.5625 Mpc wide. Each row is a run of neutral cells in it. An example with the fitted sources, not a map of the real sky. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `neutral_percent` | % | Neutral share of space in the box |
+| `z` |  | Redshift |
+| `row` | cells | Row of the plane |
+| `from_cell` | cells | Where the neutral gas starts |
+| `to_cell` | cells | Where it ends |
 
 ## [gas_clouds_measured.csv](gas_clouds_measured.csv)
 

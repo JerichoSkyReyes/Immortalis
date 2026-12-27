@@ -117,6 +117,18 @@ ones catch little light. island_shrink = x_s keeps their number instead once x
 falls below x_s, so that all shrink together, R = R_0 (x / x_s)^(1/3), and are
 gone in a finite time.
 
+island_history = ((x, r, m, w), ...) takes them from a calculation of the real
+shapes (validation/island_box.py): when the neutral share of space is x, the
+islands absorb as spheres of radius r island_radius_cmpc and hold the share m
+of all atoms. The light that ionizes them then takes m, not x, to zero. The
+share w of the ionized gas lies open to the light that crosses space, and
+absorbers count there. The rest is in small bubbles, where the light of the
+sources reaches neutral gas at once. Between the points ln r, ln m and ln w are
+linear in ln x, and w is 1 once no neutral gas is left. Light on its way then
+fills the open gas only, so that the march follows w Q_HII J with the opacity
+kappa_abs + kappa_islands / (w Q_HII), which is also what light from a quasar
+meets.
+
 SOURCES AND RE-EMISSION
 -----------------------
 The emissivity is a sum of power laws eps_912 (nu / nu_912)^-alpha cut at
@@ -537,6 +549,10 @@ class UVBackground:
     island_shrink : float, optional
         Neutral fraction below which the islands keep their number and shrink.
         None (default) keeps their radius, so that their number falls.
+    island_history : ((x, r, m, w), ...), optional
+        Radius of the islands in units of island_radius_cmpc, their share of
+        the atoms and the open share of the ionized gas, for rising neutral
+        shares of space x up to (1, r, 1, w).
     helium_island_radius_cmpc : float, optional
         The same for the volume where hydrogen is ionized and helium still
         He II, before He III overlap. None (default) is the uniform fog.
@@ -564,7 +580,8 @@ class UVBackground:
                  absorber_late: Optional[Sequence] = None,
                  count_photons: bool = False,
                  absorber_response: Optional[Sequence[float]] = None,
-                 island_shrink: Optional[float] = None):
+                 island_shrink: Optional[float] = None,
+                 island_history: Optional[Sequence[Sequence[float]]] = None):
         self.bg = background if background is not None else Background()
         if not 0.0 < helium_fraction < 0.5:
             raise ValueError("helium mass fraction outside (0, 0.5)")
@@ -592,6 +609,13 @@ class UVBackground:
                                           or not NEUTRAL_END < island_shrink <= 1.0):
             raise ValueError("island_shrink needs an island radius and a fraction in (0.001, 1]")
         self.island_shrink = None if island_shrink is None else float(island_shrink)
+        if island_history is not None:
+            island_history = tuple(tuple(map(float, p)) for p in island_history)
+            if island_shrink is not None or island_radius_cmpc is None or not count_photons:
+                raise ValueError("island_history needs count_photons and an island radius, "
+                                 "and excludes island_shrink")
+            self._history_table(island_history)
+        self.island_history = island_history
         self.count_photons = bool(count_photons)
         self.absorber_response = absorber_response
         self.x_nodes: Optional[List[Optional[float]]] = None       # set by the march
@@ -931,6 +955,8 @@ class UVBackground:
         """Proper radius of the islands when the neutral fraction is x (at
         least NEUTRAL_END, so that they stay opaque to the end)."""
         R = self.island_radius * _MPC_CM / (1.0 + z)
+        if self.island_history is not None:
+            return R * self._history(max(x, NEUTRAL_END))[0]
         if self.island_shrink is None or x >= self.island_shrink:
             return R
         return R * (max(x, NEUTRAL_END) / self.island_shrink) ** (1.0 / 3.0)
@@ -957,12 +983,13 @@ class UVBackground:
         s_h, s_he1, s_he2 = self.sig["HI"], self.sig["HeI"], self.sig["HeII"]
         out = []
         w2, w3 = qh - qhe, 1.0 - qh
+        seen = zp * self._open(w3)
         R = None if self.island_radius is None else self._island_cm(z, w3)
         R2 = (None if self.helium_island_radius is None
               else self.helium_island_radius * _MPC_CM / zp)
         for j in range(self.J_top + 1):
             v = qhe * a_abs1[j] + w2 * a_hi_abs[j]
-            v *= zp
+            v *= seen
             if unit is not None:
                 k_neutral = w3 * unit[j]
             else:
@@ -990,6 +1017,7 @@ class UVBackground:
         self.iterations: List[int] = [0] * (K + 1)
         self.state_nodes: List[Optional[dict]] = [None] * (K + 1)
         count, respond = self.count_photons, self.absorber_response
+        changing = self.island_shrink is not None or self.island_history is not None
         photons = _FOUR_PI / _H_ERG
         w_h = self.w["HI"]
         self._late_dex: List[Tuple[float, float]] = []             # of absorber_response
@@ -1043,10 +1071,14 @@ class UVBackground:
                     a1 = self._absorber_opacity(nf, state, helium=True, base=a_hi)
                 else:
                     a1 = a_hi
-                if count and (it == 1 or self.island_shrink is not None):
+                if count and (it == 1 or changing):
                     unit = self._neutral_opacity(z, x_new)
                 a = self._opacity(z, H, q, a_hi, a1, unit)
-                S_rec = self._recombination_source(z, nf, state, q[0], q[1])
+                seen = self._open(1.0 - q[0])
+                lit = 1.0 if self.island_history is None else max(seen * q[0], 1e-6)
+                if lit != 1.0:
+                    a = [v / lit for v in a]                       # of lit J from here on
+                S_rec = self._recombination_source(z, nf, state, seen * q[0], seen * q[1])
                 S = [x + y for x, y in zip(S_src, S_rec)]
                 I = [0.0] * nj
                 for j in range(nj):
@@ -1064,16 +1096,16 @@ class UVBackground:
                         w1 = (1.0 - (1.0 + T) * e) / (T * T)
                     I[j] = (i_in * math.exp(-0.5 * d * (a[j] + a_in))
                             + d * (S[j] * (w0 - w1) + s_in * w1))
-                J_new = [v * zp3[k] for v in I]
+                J_new = [v * zp3[k] for v in I] if lit == 1.0 else [v * zp3[k] / lit for v in I]
                 gam = (self._gamma(J_new, "HI"), self._gamma(J_new, "HeII"))
                 if count:
                     # photons taken per second and atom, by neutral gas and in all
                     atoms = (self.n_H0 + self.n_He0) * (1.0 + z) ** 3
                     Jw = [photons / atoms * v * w for v, w in zip(J_new, w_h)]
                     A_n = sum(map(float.__mul__, Jw, unit))
-                    A = H / _C_CM * sum(map(float.__mul__, Jw, a))
+                    A = H / _C_CM * lit * sum(map(float.__mul__, Jw, a))
                     ratio = max(A / A_n - x_new, 0.0) if A_n > 0.0 else 0.0
-                    if self.island_shrink is not None:             # as for the full radius
+                    if changing:                                   # as for the full radius
                         ratio *= self._island_cm(z, 1.0) / self._island_cm(z, x_new)
                     dt = 0.5 * d * (1.0 / H + 1.0 / used_prev[2])
                     used, held = 0.5 * (used_prev[0] + A) * dt, 0.5 * (used_prev[1] + ratio)
@@ -1130,10 +1162,64 @@ class UVBackground:
                                              self._per_decade, self.absorber_evolution,
                                              self.absorber_late)
 
+    def _history_table(self, points) -> None:
+        """island_history as power laws r = r_i (x / x_i)^p, m = m_i (x / x_i)^s
+        between its points, and the integral of (r / r(1)) dm / x up to each."""
+        if len(points) < 2 or any(len(p) != 4 for p in points):
+            raise ValueError("island_history is ((x, r, m, w), ...) with two points or more")
+        if points[-1][0] != 1.0 or points[-1][2] != 1.0 or not points[0][0] > 0.0:
+            raise ValueError("island_history runs from x > 0 to x = 1, where m = 1")
+        if any(not (a[0] < b[0] and 0.0 < a[2] < b[2]) for a, b in zip(points, points[1:])) or any(
+                not (p[1] > 0.0 and 0.0 < p[3] <= 1.0) for p in points):
+            raise ValueError("x and m of island_history must rise, r be positive and "
+                             "w lie in (0, 1]")
+        r1, total, table = points[-1][1], 0.0, []
+        for (xa, ra, ma, _), (xb, rb, mb, _) in zip(points, points[1:]):
+            ln = math.log(xb / xa)
+            p, s = math.log(rb / ra) / ln, math.log(mb / ma) / ln
+            table.append((xa, ra, ma, p, s, total))
+            total += self._history_integral(xb / xa, ra, ma / xa, p, s) / r1
+        self._history_points = table
+
+    @staticmethod
+    def _history_integral(t: float, r: float, density: float, p: float, s: float) -> float:
+        """Integral of r (x) dm / x over a power-law piece, from its lower end
+        to t times that."""
+        e = s + p - 1.0
+        return s * density * r * (math.log(t) if abs(e) < 1e-9 else math.expm1(e * math.log(t)) / e)
+
+    def _history(self, x: float) -> Tuple[float, float, float, float]:
+        """(r, m, d ln m / d ln x, integral of (r / r(1)) dm / x) at x."""
+        table = self._history_points
+        i = 0
+        while i + 1 < len(table) and x >= table[i + 1][0]:
+            i += 1
+        xa, ra, ma, p, s, total = table[i]
+        t = x / xa
+        return (ra * t ** p, ma * t ** s, s, total + self._history_integral(
+            t, ra, ma / xa, p, s) / self.island_history[-1][1])
+
+    def _open(self, x: float) -> float:
+        """Share of the ionized gas that lies open to the light."""
+        pts = self.island_history
+        if pts is None or x <= 0.0:
+            return 1.0
+        if x <= pts[0][0]:
+            return pts[0][3]
+        i = 1
+        while i + 1 < len(pts) and x > pts[i][0]:
+            i += 1
+        (xa, _, _, wa), (xb, _, _, wb) = pts[i - 1], pts[i]
+        t = math.log(x / xa) / math.log(xb / xa)
+        return wa * (wb / wa) ** min(t, 1.0)
+
     def _neutral_use(self, x: float, ratio: float) -> float:
         """x + ratio ln x, the photons per atom that take the neutral fraction
         down to x, up to a constant. Below island_shrink the ratio falls with
         the radius of the islands, as x^(1/3)."""
+        if self.island_history is not None:
+            _, m, _, integral = self._history(x)
+            return m + ratio * integral
         xs = self.island_shrink
         if xs is None:
             return x + ratio * math.log(x)
@@ -1144,7 +1230,7 @@ class UVBackground:
         shared between neutral gas and the rest as x to ratio."""
         if x <= 0.0 or used <= 0.0:
             return max(x, 0.0)
-        if ratio < 1e-12:
+        if ratio < 1e-12 and self.island_history is None:
             return max(x - used, 0.0)
         c = self._neutral_use(x, ratio) - used
         lo, hi = -50.0, math.log(x)                                # ln of the result
@@ -1158,10 +1244,15 @@ class UVBackground:
                 hi = v
             else:
                 lo = v
-            r = ratio
-            if self.island_shrink is not None and y < self.island_shrink:
-                r *= (y / self.island_shrink) ** (1.0 / 3.0)
-            new = v - f / (y + r)
+            if self.island_history is not None:
+                r, m, s, _ = self._history(y)
+                slope = s * m * (1.0 + ratio * r / self.island_history[-1][1] / y)
+            else:
+                r = ratio
+                if self.island_shrink is not None and y < self.island_shrink:
+                    r *= (y / self.island_shrink) ** (1.0 / 3.0)
+                slope = y + r
+            new = v - f / slope
             if not lo <= new <= hi:
                 new = 0.5 * (lo + hi)
             if abs(new - v) < 1e-13 * max(1.0, abs(v)):
@@ -1233,16 +1324,18 @@ class UVBackground:
 
         def absorbed(a):
             return taken * sum(j * v * f for j, v, f in zip(J, a, w))
-        hydrogen = absorbed([q[0] * zp * v for v in a_hi])
-        clouds = absorbed([zp * (q[1] * v + (q[0] - q[1]) * u) for v, u in zip(a1, a_hi)])
+        seen = self._open(1.0 - q[0])
+        hydrogen = absorbed([seen * q[0] * zp * v for v in a_hi])
+        clouds = absorbed([seen * zp * (q[1] * v + (q[0] - q[1]) * u) for v, u in zip(a1, a_hi)])
         return dict(
             z=z, Q_HII=q[0],
             emitted=made * sum(s * f for s, f in zip(self._source(z, H), w)),
             clouds_hydrogen=hydrogen, clouds_helium=clouds - hydrogen,
             returned=made * sum(s * f for s, f in zip(
-                self._recombination_source(z, nf, state, *q), w)),
+                self._recombination_source(z, nf, state, seen * q[0], seen * q[1]), w)),
             neutral=absorbed(self._opacity(z, H, q, a_hi, a1)) - clouds,
-            redshifted=_FOUR_PI / (_H_ERG * _C_CM) * H * J[0] / n)
+            redshifted=_FOUR_PI / (_H_ERG * _C_CM) * H * J[0] / n
+            * (1.0 if self.island_history is None else seen * q[0]))
 
     def rates(self, z: float) -> Dict[str, float]:
         """Gamma (1/s) and heating (eV/s) per ion at z, interpolated in
@@ -1292,7 +1385,9 @@ class UVBackground:
         """Mean Lyman-continuum optical depth between z_emission and z_912 for
         light that reaches 912 A at z_912: that of the absorbers, and of the
         gas that is still neutral as the solver counts it, in islands or as a
-        uniform fog. Absorbers sit in the ionized part of the volume."""
+        uniform fog. Absorbers sit in the ionized part of the volume. With
+        island_history the light starts in open gas and counts until it meets
+        an island, so all of its way leads through open gas."""
         if not 0.0 <= z_912 <= z_emission:
             raise ValueError("needs 0 <= z_912 <= z_emission")
         if z_912 == z_emission:
@@ -1305,12 +1400,16 @@ class UVBackground:
             zp, e = 1.0 + z, E_HI * max(1.0, (1.0 + z) / (1.0 + z_912))
             s = cross_section("HI", e)
             q = self._fill(z)[0]
-            v = q * sum(-f * math.expm1(-n * s) for f, n in zip(self.abs.nf_nodes(z), self.abs.n))
+            v = v_abs = q * sum(-f * math.expm1(-n * s)
+                                for f, n in zip(self.abs.nf_nodes(z), self.abs.n))
             if q < 1.0:
                 k = zp ** 3 * (self.n_H0 * s + self.n_He0 * cross_section("HeI", e))
                 if self.island_radius is not None:
                     k = _island_opacity(k, self._island_cm(z, 1.0 - q))
                 v += (1.0 - q) * k * _C_CM / (self.bg.H(1.0 / zp) * zp)
+                if self.island_history is not None:
+                    seen = self._open(1.0 - q)
+                    v = (v + (seen - 1.0) * v_abs) / max(seen * q, 1e-6)
             total += v * (1.0 if i in (0, m) else (4.0 if i % 2 else 2.0))
         return total * h / 3.0
 
@@ -1352,6 +1451,8 @@ class UVBackground:
             out["island_radius_cmpc"] = self.island_radius
         if self.island_shrink is not None:
             out["island_shrink"] = self.island_shrink
+        if self.island_history is not None:
+            out["island_history"] = [list(p) for p in self.island_history]
         if self.helium_island_radius is not None:
             out["helium_island_radius_cmpc"] = self.helium_island_radius
         if self.absorber_evolution is not None:

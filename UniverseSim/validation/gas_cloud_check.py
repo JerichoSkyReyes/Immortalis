@@ -431,6 +431,8 @@ def gas_at(base, Y, rec, x, quasars, history, clouds=rs.evolution, late=None, uv
     if history != "first" and both.pop("count_photons", False):
         # the date of the counted photons for the gas ionized as the volume is
         both["reionization"] = from_sources(src, **both, **kw, count_photons=True).reionization
+        for k in ("island_shrink", "island_history"):              # they need an island radius
+            both.pop(k, None)
     u = from_sources(src, **both, **(kw if history == "first" else {}))
     rows = thermal_state(base.bg, redshifts=[r[0] for r in BECKER2011], helium_fraction=Y,
                          recombination=rec, uvb=u.uvb_table())["rows"]

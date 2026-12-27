@@ -394,7 +394,8 @@ def full_record(base, Y, p, rec, tanh, x, label, *, islands=True, **uv):
                             quasars_above_54eV=src.n_dot_quasars(2.4, "He")))
     if islands:
         # gas ionized only as the volume finishes, as in source_fit_check
-        _, fog = model_record(src, Y, p, rec, label + ", uniform fogs", **uv)
+        plain = {k: v for k, v in uv.items() if k not in ("island_shrink", "island_history")}
+        _, fog = model_record(src, Y, p, rec, label + ", uniform fogs", **plain)
         out["gas_with_fog"] = _gas(fog)
     return out
 
