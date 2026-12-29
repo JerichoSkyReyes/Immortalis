@@ -10,20 +10,20 @@ Reionization,"Neutral hydrogen, set B",Planck's smooth curve,Quasar and galaxy s
 Reionization,"Neutral hydrogen, set B",Published background,Quasar and galaxy spectra,,8.55943,6,1.2818,agrees,,IGM.md
 Reionization,"Neutral hydrogen, set B",Galaxies and quasars,Quasar and galaxy spectra,,8.91888,6,1.34634,agrees,,IONIZING_SOURCES.md
 Reionization,"Neutral hydrogen, set B","Galaxies and quasars, escape fitted",Quasar and galaxy spectra,,8.08851,6,1.19602,agrees,,IONIZING_SOURCES.md
-Reionization,"Neutral hydrogen, set B","Galaxies and quasars, fitted to both forests",Quasar and galaxy spectra,,14.1285,6,2.19402,strained,,RATE_GAP.md
+Reionization,"Neutral hydrogen, set B","Galaxies and quasars, fitted to both forests",Quasar and galaxy spectra,,9.35985,6,1.42441,agrees,,RATE_TEMPERATURE.md
 Reionization,"Neutral hydrogen, z = 5.6",Galaxies and quasars,Spina et al. 2024,-2.71429,,1,2.71429,strained,0% where 19% is measured,IONIZING_SOURCES.md
 Reionization,"Neutral hydrogen, z = 5.6","Galaxies and quasars, escape fitted",Spina et al. 2024,-2.71429,,1,2.71429,strained,0% where 19% is measured,IONIZING_SOURCES.md
-Reionization,"Neutral hydrogen, z = 5.6","Galaxies and quasars, fitted to both forests",Spina et al. 2024,-1.68766,,1,1.68766,agrees,7% where 19% is measured,RATE_GAP.md
+Reionization,"Neutral hydrogen, z = 5.6","Galaxies and quasars, fitted to both forests",Spina et al. 2024,-2.23098,,1,2.23098,strained,3% where 19% is measured,RATE_TEMPERATURE.md
 Reionization,"Helium still singly ionized, z = 3.16",Galaxies and quasars,Gaikwad et al. 2025,-3.44342,,1,3.44342,disagrees,0% where 60% is measured,SOURCE_FIT.md
-Reionization,"Helium still singly ionized, z = 3.16","Galaxies and quasars, fitted to both forests",Gaikwad et al. 2025,-2.88475,,1,2.88475,strained,10% where 60% is measured,RATE_GAP.md
+Reionization,"Helium still singly ionized, z = 3.16","Galaxies and quasars, fitted to both forests",Gaikwad et al. 2025,-3.10701,,1,3.10701,disagrees,6% where 60% is measured,RATE_TEMPERATURE.md
 Reionization,Optical depth,Published background,"Planck 2018 VI, Table 2",0.9303,,1,0.9303,agrees,,IGM.md
 Reionization,Optical depth,Galaxies and quasars,"Planck 2018 VI, Table 2",-0.602621,,1,0.602621,agrees,,IONIZING_SOURCES.md
 Ionizing photons,Ionizing photons,Galaxies and quasars,Becker & Bolton 2013,,4.12382,4,0.86051,agrees,2.59 times the measured value on average,IONIZING_SOURCES.md
 Ionizing photons,Ionizing photons,Galaxies and quasars,Becker et al. 2021,,4.38585,2,1.59109,agrees,0.50 times the measured value on average,IONIZING_SOURCES.md
 Ionizing photons,Ionizing photons,Galaxies and quasars,Gaikwad et al. 2023,,11.2031,12,0.656351,agrees,1.55 times the measured value on average,IONIZING_SOURCES.md
 Ionizing photons,Ionizing photons,"Galaxies and quasars, escape fitted",Gaikwad et al. 2023,,4.49594,12,0.0341753,agrees,1.30 times the measured value on average,IONIZING_SOURCES.md
-Ionizing photons,Ionizing photons,"Galaxies and quasars, fitted to both forests",Becker et al. 2021,,8.74126,2,2.49366,strained,,RATE_GAP.md
-Ionizing photons,"Share of light leaving galaxies, z = 3","Galaxies and quasars, fitted to both forests",Pahl et al. 2021,-0.800264,,1,0.800264,agrees,5.2% where 6% is measured in bright galaxies,RATE_GAP.md
+Ionizing photons,Ionizing photons,"Galaxies and quasars, fitted to both forests",Becker et al. 2021,,6.83878,2,2.13535,strained,,RATE_TEMPERATURE.md
+Ionizing photons,"Share of light leaving galaxies, z = 3","Galaxies and quasars, fitted to both forests",Pahl et al. 2021,0.434005,,1,0.434005,agrees,6.4% where 6% is measured in bright galaxies,RATE_TEMPERATURE.md
 Ultraviolet background,Hydrogen ionization rate,Galaxies and quasars,Becker & Bolton 2013,,115.179,7,9.60366,disagrees,3.21 times the measured value on average,UV_BACKGROUND.md
 Ultraviolet background,Hydrogen ionization rate,Galaxies and quasars,Gaikwad et al. 2023,,74.0295,12,6.55396,disagrees,2.01 times the measured value on average,UV_BACKGROUND.md
 Ultraviolet background,Hydrogen ionization rate,"Galaxies and quasars, escape fitted",Becker & Bolton 2013,,71.5374,7,7.17519,disagrees,2.45 times the measured value on average,UV_BACKGROUND.md
@@ -34,18 +34,18 @@ Ultraviolet background,Mean free path,Galaxies and quasars,Gaikwad et al. 2023,,
 Ultraviolet background,Mean free path,"Galaxies and quasars, escape fitted",Prochaska et al. 2009,,10.9692,7,1.47591,agrees,0.88 times the measured value on average,UV_BACKGROUND.md
 Ultraviolet background,Mean free path,"Galaxies and quasars, escape fitted",Becker et al. 2021,,6.58248,2,2.08348,strained,0.18 times the measured value on average,UV_BACKGROUND.md
 Ultraviolet background,Mean free path,"Galaxies and quasars, escape fitted",Gaikwad et al. 2023,,21.5227,12,2.02148,strained,1.00 times the measured value on average,UV_BACKGROUND.md
-Ultraviolet background,Mean free path,"Galaxies and quasars, fitted to both forests",Prochaska et al. 2009,,46.6174,7,5.40097,disagrees,0.74 times the measured value on average,RATE_GAP.md
-Ultraviolet background,Mean free path,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2023,,2.58586,12,0.00272169,agrees,0.87 times the measured value on average,RATE_GAP.md
+Ultraviolet background,Mean free path,"Galaxies and quasars, fitted to both forests",Prochaska et al. 2009,,47.9425,7,5.50681,disagrees,0.74 times the measured value on average,RATE_TEMPERATURE.md
+Ultraviolet background,Mean free path,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2023,,1.35232,12,9.35172e-05,agrees,0.95 times the measured value on average,RATE_TEMPERATURE.md
 Ultraviolet background,Path of quasar light,Galaxies and quasars,Gao et al. 2025,,67.5535,17,5.42909,disagrees,1.28 times the measured value on average,RATE_SHAPE.md
 Ultraviolet background,Path of quasar light,Galaxies and quasars,Lusso et al. 2018,,477.461,2,21.6991,disagrees,3.61 times the measured value on average,RATE_SHAPE.md
 Ultraviolet background,Path of quasar light,Galaxies and quasars,O'Meara et al. 2013,6.39462,,1,6.39462,disagrees,2.09 times the measured value on average,RATE_SHAPE.md
 Ultraviolet background,Path of quasar light,Galaxies and quasars,Fumagalli et al. 2013,1.10398,,1,1.10398,agrees,1.34 times the measured value on average,RATE_SHAPE.md
 Ultraviolet background,Path of quasar light,Galaxies and quasars,Worseck et al. 2014,,1.45359,3,0.394755,agrees,1.07 times the measured value on average,RATE_SHAPE.md
 Ultraviolet background,Path of quasar light,Galaxies and quasars,Zhu et al. 2023,,17.3445,4,3.14575,disagrees,1.85 times the measured value on average,RATE_SHAPE.md
-Ultraviolet background,Path of quasar light,"Galaxies and quasars, fitted to both forests",Lusso et al. 2018,,1.90822,2,0.868439,agrees,0.91 times the measured value on average,RATE_GAP.md
-Ultraviolet background,Path of quasar light,"Galaxies and quasars, fitted to both forests",O'Meara et al. 2013,-2.00012,,1,2.00012,strained,0.66 times the measured value on average,RATE_GAP.md
-Ultraviolet background,Path of quasar light,"Galaxies and quasars, fitted to both forests",Fumagalli et al. 2013,-0.786295,,1,0.786295,agrees,0.76 times the measured value on average,RATE_GAP.md
-Ultraviolet background,Path of quasar light,"Galaxies and quasars, fitted to both forests",Worseck et al. 2014,,1.7943,3,0.501278,agrees,0.91 times the measured value on average,RATE_GAP.md
+Ultraviolet background,Path of quasar light,"Galaxies and quasars, fitted to both forests",Lusso et al. 2018,,1.86937,2,0.854713,agrees,0.92 times the measured value on average,RATE_TEMPERATURE.md
+Ultraviolet background,Path of quasar light,"Galaxies and quasars, fitted to both forests",O'Meara et al. 2013,-1.99138,,1,1.99138,agrees,0.66 times the measured value on average,RATE_TEMPERATURE.md
+Ultraviolet background,Path of quasar light,"Galaxies and quasars, fitted to both forests",Fumagalli et al. 2013,-0.791663,,1,0.791663,agrees,0.76 times the measured value on average,RATE_TEMPERATURE.md
+Ultraviolet background,Path of quasar light,"Galaxies and quasars, fitted to both forests",Worseck et al. 2014,,1.9552,3,0.550819,agrees,0.92 times the measured value on average,RATE_TEMPERATURE.md
 Ultraviolet background,Clouds that block ionizing light,Galaxies and quasars,O'Meara et al. 2013,,0.89918,1,0.948251,agrees,0.81 times the measured value on average,SMALL_CLOUDS.md
 Ultraviolet background,Clouds that block ionizing light,Galaxies and quasars,Fumagalli et al. 2013,,0.651402,1,0.807095,agrees,0.81 times the measured value on average,SMALL_CLOUDS.md
 Ultraviolet background,Clouds that block ionizing light,Galaxies and quasars,Prochaska et al. 2010,,8.15243,6,1.20774,agrees,0.67 times the measured value on average,SMALL_CLOUDS.md
@@ -57,15 +57,15 @@ Ultraviolet background,Clouds that dim ionizing light to 14–61%,Galaxies and q
 Ultraviolet background,Small clouds,Galaxies and quasars,Rudie et al. 2013,,57.0093,10,5.68248,disagrees,0.70 times the measured value on average,SMALL_CLOUDS.md
 Ultraviolet background,Small clouds,Galaxies and quasars,Kim et al. 2013,,36.5866,6,4.74166,disagrees,0.63 times the measured value on average,SMALL_CLOUDS.md
 Ultraviolet background,Small clouds,Galaxies and quasars,Kim et al. 2021,,19.5194,4,3.4222,disagrees,0.84 times the measured value on average,SMALL_CLOUDS.md
-Ultraviolet background,"Clouds that block ionizing light, z < 1.6","Galaxies and quasars, fitted to both forests",Ribaudo et al. 2011,,20.7688,2,4.16664,disagrees,1.80 times the measured value on average,RATE_GAP.md
-Ultraviolet background,"Clouds that block ionizing light, z = 1.8","Galaxies and quasars, fitted to both forests",O'Meara et al. 2013,,2.03711,1,1.42727,agrees,1.31 times the measured value on average,RATE_GAP.md
-Ultraviolet background,Clouds that dim ionizing light to 37% or less,"Galaxies and quasars, fitted to both forests",Songaila & Cowie 2010,,15.341,5,2.61203,strained,0.70 times the measured value on average,RATE_GAP.md
-Ultraviolet background,Clouds that dim ionizing light to 14–61%,"Galaxies and quasars, fitted to both forests",O'Meara et al. 2013,,0.0216038,1,0.146982,agrees,1.04 times the measured value on average,RATE_GAP.md
+Ultraviolet background,"Clouds that block ionizing light, z < 1.6","Galaxies and quasars, fitted to both forests",Ribaudo et al. 2011,,21.7346,2,4.27549,disagrees,1.82 times the measured value on average,RATE_TEMPERATURE.md
+Ultraviolet background,"Clouds that block ionizing light, z = 1.8","Galaxies and quasars, fitted to both forests",O'Meara et al. 2013,,2.20213,1,1.48396,agrees,1.32 times the measured value on average,RATE_TEMPERATURE.md
+Ultraviolet background,Clouds that dim ionizing light to 37% or less,"Galaxies and quasars, fitted to both forests",Songaila & Cowie 2010,,15.4423,5,2.62635,strained,0.69 times the measured value on average,RATE_TEMPERATURE.md
+Ultraviolet background,Clouds that dim ionizing light to 14–61%,"Galaxies and quasars, fitted to both forests",O'Meara et al. 2013,,0.0111397,1,0.105545,agrees,1.03 times the measured value on average,RATE_TEMPERATURE.md
 Ultraviolet background,Helium ionization rate,Galaxies and quasars,Worseck et al. 2019,,25.0326,6,3.58526,disagrees,1.57 times the measured value on average,HELIUM_FIT.md
 Ultraviolet background,Helium ionization rate,Galaxies and quasars,Makan et al. 2022,,26.5247,5,3.97433,disagrees,1.74 times the measured value on average,HELIUM_FIT.md
 Ultraviolet background,Helium ionization rate,Galaxies and quasars,Gaikwad et al. 2025,,24.5847,5,3.76348,disagrees,2.96 times the measured value on average,HELIUM_FIT.md
-Ultraviolet background,Helium ionization rate,"Galaxies and quasars, fitted to both forests",Makan et al. 2022,,1.93472,5,0.178791,agrees,0.93 times the measured value on average,RATE_GAP.md
-Ultraviolet background,Helium ionization rate,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2025,,5.20369,5,0.856845,agrees,1.59 times the measured value on average,RATE_GAP.md
+Ultraviolet background,Helium ionization rate,"Galaxies and quasars, fitted to both forests",Makan et al. 2022,,1.36313,5,0.089979,agrees,0.90 times the measured value on average,RATE_TEMPERATURE.md
+Ultraviolet background,Helium ionization rate,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2025,,4.20419,5,0.642716,agrees,1.54 times the measured value on average,RATE_TEMPERATURE.md
 Gas temperature,Temperature,Published background,Hiss et al. 2018,,11.667,8,1.38292,agrees,0.97 times the measured value on average,IGM.md
 Gas temperature,Temperature,Published background,Walther et al. 2019,,169.51,16,10.9081,disagrees,1.44 times the measured value on average,IGM.md
 Gas temperature,Temperature,Published background,Gaikwad et al. 2021,,43.7478,10,4.63019,disagrees,1.20 times the measured value on average,IGM.md
@@ -96,13 +96,13 @@ Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Walther
 Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Gaikwad et al. 2021,,12.9694,10,1.21232,agrees,,UV_BACKGROUND.md
 Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Boera et al. 2019,,0.341228,3,0.0600737,agrees,,UV_BACKGROUND.md
 Gas temperature,Slope with density,"Galaxies and quasars, escape fitted",Gaikwad et al. 2020,,1.19381,3,0.312726,agrees,,UV_BACKGROUND.md
-Gas temperature,Temperature,"Galaxies and quasars, fitted to both forests",Hiss et al. 2018,,13.8585,8,1.71947,agrees,1.07 times the measured value on average,RATE_GAP.md
-Gas temperature,Temperature,"Galaxies and quasars, fitted to both forests",Walther et al. 2019,,266.639,16,14.4665,disagrees,1.59 times the measured value on average,RATE_GAP.md
-Gas temperature,Temperature,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2021,,103.286,10,8.55328,disagrees,1.32 times the measured value on average,RATE_GAP.md
-Gas temperature,Temperature,"Galaxies and quasars, fitted to both forests",Boera et al. 2019,,20.468,3,3.81578,disagrees,1.50 times the measured value on average,RATE_GAP.md
-Gas temperature,Temperature,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2020,,1.50335,3,0.410419,agrees,1.10 times the measured value on average,RATE_GAP.md
-Gas temperature,Slope with density,"Galaxies and quasars, fitted to both forests",Hiss et al. 2018,,8.8841,8,0.930393,agrees,,RATE_GAP.md
-Gas temperature,Slope with density,"Galaxies and quasars, fitted to both forests",Walther et al. 2019,,128.596,16,9.06894,disagrees,,RATE_GAP.md
-Gas temperature,Slope with density,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2021,,9.17567,10,0.650272,agrees,,RATE_GAP.md
-Gas temperature,Slope with density,"Galaxies and quasars, fitted to both forests",Boera et al. 2019,,0.379847,3,0.0697742,agrees,,RATE_GAP.md
-Gas temperature,Slope with density,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2020,,2.13023,3,0.604033,agrees,,RATE_GAP.md
+Gas temperature,Temperature,"Galaxies and quasars, fitted to both forests",Hiss et al. 2018,,13.6149,8,1.68302,agrees,1.06 times the measured value on average,RATE_TEMPERATURE.md
+Gas temperature,Temperature,"Galaxies and quasars, fitted to both forests",Walther et al. 2019,,246.918,16,13.81,disagrees,1.57 times the measured value on average,RATE_TEMPERATURE.md
+Gas temperature,Temperature,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2021,,96.4591,10,8.18253,disagrees,1.30 times the measured value on average,RATE_TEMPERATURE.md
+Gas temperature,Temperature,"Galaxies and quasars, fitted to both forests",Boera et al. 2019,,16.697,3,3.3474,disagrees,1.45 times the measured value on average,RATE_TEMPERATURE.md
+Gas temperature,Temperature,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2020,,1.20393,3,0.315921,agrees,1.10 times the measured value on average,RATE_TEMPERATURE.md
+Gas temperature,Slope with density,"Galaxies and quasars, fitted to both forests",Hiss et al. 2018,,8.64011,8,0.889826,agrees,,RATE_TEMPERATURE.md
+Gas temperature,Slope with density,"Galaxies and quasars, fitted to both forests",Walther et al. 2019,,125.476,16,8.91611,disagrees,,RATE_TEMPERATURE.md
+Gas temperature,Slope with density,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2021,,8.7667,10,0.591211,agrees,,RATE_TEMPERATURE.md
+Gas temperature,Slope with density,"Galaxies and quasars, fitted to both forests",Boera et al. 2019,,0.263941,3,0.0417964,agrees,,RATE_TEMPERATURE.md
+Gas temperature,Slope with density,"Galaxies and quasars, fitted to both forests",Gaikwad et al. 2020,,1.18794,3,0.310871,agrees,,RATE_TEMPERATURE.md

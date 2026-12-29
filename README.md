@@ -45,6 +45,7 @@ The long-term goal is to connect these scales through a tested physical history.
 | When did the last neutral hydrogen between galaxies disappear? | [Counting the photons that ionize it](UniverseSim/PHOTON_COUNT.md) |
 | How do the last patches of neutral hydrogen disappear? | [A simulated box in which light eats into them](UniverseSim/ISLAND_SIZES.md) |
 | Why did the model have too little ionizing light? | [The measured rates taken apart, and newer spectra in the fit](UniverseSim/RATE_GAP.md) |
+| Why do two studies of the same quasars find different light? | [They assume different gas temperatures, and what that changes](UniverseSim/RATE_TEMPERATURE.md) |
 | How hot did reionization make the gas between galaxies? | [Gas temperature against Lyman-alpha forest measurements](UniverseSim/IGM.md) |
 | How much does the gravity grid change the result? | [Force comparison against RAMSES](UniverseSim/FORCE_STUDY.md) |
 | Does gas pressure drift without gravity? | [Controlled transport tests](UniverseSim/TRANSPORT.md) and [waves crossing two grid directions](UniverseSim/OBLIQUE.md) |
