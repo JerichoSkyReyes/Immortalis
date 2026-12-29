@@ -48,11 +48,13 @@ FOLDER = "early_universe"
 REPORTS = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/"
 RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background",
            "source_fit", "helium_fit", "quasar_light", "rate_shape", "gas_cloud", "small_cloud", "early_cloud",
-           "early_path", "photon_count", "island_size")
-FITTED = "island_size"                                # the record of the fit drawn,
-BEST = "sizes of the box"                             # its full solution there
-REPORT = "ISLAND_SIZES.md"                            # and its report
-BEFORE = "photon_count", "photons counted"            # the fit before and its solution
+           "early_path", "photon_count", "island_size", "rate_gap")
+FITTED = "rate_gap"                                   # the record of the fit drawn,
+BEST = "newer absorption"                             # its full solution there
+REPORT = "RATE_GAP.md"                                # and its report
+ISLANDS = "island_size"                               # the fit that took the sizes of the last neutral
+PATCHES = "ISLAND_SIZES.md"                           # patches from a box, and its report
+BEFORE = "photon_count", "photons counted"            # an earlier fit, with one size of patch, and its solution
 SIZES = "SMALL_CLOUDS.md"                             # the clouds by size
 EARLY = "EARLY_CLOUDS.md"                             # the middle-sized clouds through time
 PATHS = "EARLY_PATHS.md"                              # the paths of early light
@@ -374,7 +376,7 @@ def forest_fit(m, zs):
          ("galaxies", unit, "Ionizing photons that leave galaxies"), ("quasars", unit, "Ionizing photons that leave quasars"),
          ("escape_fraction_galaxies", "fraction", "Fitted share of galaxies' ionizing light that escapes"),
          ("neutral", "fraction", "Volume not yet ionized"),
-         ("neutral_before", "fraction", "The same in the fit before (PHOTON_COUNT.md), where all patches of neutral "
+         ("neutral_before", "fraction", "The same in the fit of PHOTON_COUNT.md, where all patches of neutral "
           "gas have one size"),
          ("helium_doubly_ionized", "fraction", "Volume in which helium has lost both electrons")],
         rows, REPORT)
@@ -579,7 +581,7 @@ def measurements(rec):
                   ("error_up", "fraction", "One sigma upward; blank for a limit that has none"),
                   ("error_down", "fraction", "One sigma downward; blank for upper limits"),
                   ("upper_limit", "", "True for an upper limit"), ("lower_limit", "", "True for a lower limit"),
-                  ("fitted", "", "True for the points the fit was tuned to")] + err[2:], last, REPORT)
+                  ("fitted", "", "True for the points the fit was tuned to")] + err[2:], last, PATCHES)
     drawn = rec[FITTED]["box"]["planes"]
     spans = []
     for q in drawn["planes"]:
@@ -594,7 +596,7 @@ def measurements(rec):
                   "fitted sources, not a map of the real sky.",
                   [("neutral_percent", "%", "Neutral share of space in the box"), ("z", "", "Redshift"),
                    ("row", "cells", "Row of the plane"), ("from_cell", "cells", "Where the neutral gas starts"),
-                   ("to_cell", "cells", "Where it ends")], spans, REPORT)
+                   ("to_cell", "cells", "Where it ends")], spans, PATCHES)
     cl = [[z, v, up, down, True, short(CLOUD_SOURCES[who]), CLOUD_SOURCES[who]]
           for z, v, up, down, who in rec["gas_cloud"]["data"]["counts"]]
     cl += [[z, v, up, down, False, short(source), source] for z, v, up, down in rec["gas_cloud"]["data"]["low_counts"]
@@ -692,7 +694,9 @@ KIM2013 = ("Kim, Partl, Carswell & M\u00fcller 2013, doi:10.1051/0004-6361/20122
            "Prochaska et al. 2014, arXiv:1310.0052, Table 1")
 TURNER = "Turner et al. 2024, doi:10.3847/1538-4357/ad8239, Table 3"
 SONGAILA = "Songaila & Cowie 2010, doi:10.1088/0004-637X/721/2/1448, arXiv:1007.3262, Table 3"
-REDERIVED = "Becker & Bolton 2013, with DESI's absorption"
+REDERIVED = "Becker & Bolton 2013, with newer absorption"
+LATER = ("Becker et al. 2015, doi:10.1093/mnras/stu2646, Table 2, and Bosman et al. 2022, "
+         "doi:10.1093/mnras/stac1046, Table 4")
 
 
 def blocked(log_n):
@@ -701,17 +705,17 @@ def blocked(log_n):
 
 
 def rederived_rates(rec):
-    """Becker & Bolton's rates with DESI's optical depths, as gas_cloud_check
-    fits them. The change of the error follows from the two covariances."""
+    """Becker & Bolton's rates with newer optical depths, as rate_gap_check fits
+    them. The change of the error follows from the two covariances."""
     published = rec["uv_background"]["fiducial"]["data"]["Gamma_HI"]["BeckerBolton2013"]["rows"]
-    r, e = rec[FITTED]["models"][BEST]["rates"], rec["gas_cloud"]["data"]["rate_errors"]
+    r, e = rec[FITTED]["gap"]["after"]["sets"][BEST], rec["gas_cloud"]["data"]["rate_errors"]
     out = []
-    for row, lg, old, new in zip(published, r["desi"]["log10_measured"], e["becker2013"], e["desi"], strict=True):
+    for row, v, old, new in zip(published, r["measured"], e["becker2013"], r["sigma_dex"], strict=True):
         z, (up, down) = row["z"], (math.sqrt(row[s] ** 2 + new * new - old * old) for s in ("plus", "minus"))
-        v = 1e-12 * 10 ** lg
+        v *= 1e-12
         out.append([z, v, v * (10 ** up - 1), v * (1 - 10 ** -down), REDERIVED,
                     "Becker & Bolton 2013, doi:10.1093/mnras/stt1610, Tables 1 and 2, with the optical depths of "
-                    + TURNER])
+                    + (TURNER if z < 4.2 else LATER + ", above redshift 4.5")])
     return out
 
 
@@ -961,14 +965,18 @@ def record_numbers(rec, compared):
     before = [math.log(q) for z, q in late.items() if z < 6]
     ql = rec["quasar_light"]
     rs, gc, sc = rec["rate_shape"], rec["gas_cloud"], rec["small_cloud"]
-    ep, one, pc = rec["early_path"], rec[BEFORE[0]], rec[FITTED]
-    box, heavy = pc["box"], "sources in halos above 1e10 suns"
+    ep, one, pc, isl = rec["early_path"], rec[BEFORE[0]], rec[FITTED], rec[ISLANDS]
+    planes, variants, heavy = pc["box"]["planes"], isl["box"]["variants"], "sources in halos above 1e10 suns"
     patch = lambda x: next(bf["island_radius_cmpc"] * r[1] for r in pc["histories"]["box"]["history"] if r[0] == x)
     best, bf = pc["models"][BEST], pc["fit"]
     share, error = bf["x"]["log10_quasar_scale"], pc["parabolic_errors"]["log10_quasar_scale"]
     paths = rs["paths_alone"]["puchwein2019"]["published"]["model_over_measured"]
     rates = lambda f: f["chi2"]["BeckerBolton2013"] + f["chi2"]["BB13_common_shift"]
-    ratios = best["rates"]["desi"]["model_over_measured"]
+    now, last = pc["gap"]["after"]["sets"][BEST], pc["gap"]["before"]["sets"]["as before"]
+    others = [r["ratio"] for n, rows in pc["simulations"].items() if not n.startswith("Gaikwad") for r in rows]
+    fast = [r["ratio"] for r in pc["simulations"]["Gaikwad et al. 2023"]]
+    gas = pc["gap"]["after"]["sets"]["newer absorption and measured gas"]
+    simulated = pc["variants"]["Bosman et al. 2022's rates at z = 5"]["gap"]["sets"][BEST]
     factor = best["sizes"]["factor_on_published"]
     thin, before_thin = (k["lines"]["kim2021"]["rows"][0] for k in (best["sizes"], sc["previous_absorbers"]))
     half, before_half = (k["half_opaque"] for k in (best["sizes"], sc["previous_absorbers"]))
@@ -1009,13 +1017,13 @@ def record_numbers(rec, compared):
         fit_quasar_percent=100 * bf["quasar_scale"],
         fit_quasar_low_percent=100 * 10 ** (share - error), fit_quasar_high_percent=100 * 10 ** (share + error),
         fit_galaxies_z6_percent=100 * bf["f6"], fit_galaxies_z3_percent=100 * bf["escape_fraction_at"]["3"],
-        box_mpc=box["planes"]["size"], box_cell_mpc=box["planes"]["size"] / box["planes"]["cells"],
+        box_mpc=planes["size"], box_cell_mpc=planes["size"] / planes["cells"],
         patch_mpc=bf["island_radius_cmpc"], patch_early_mpc=patch(0.5), patch_late_mpc=patch(0.01),
         patch_neutral_percent=100 * X_REFERENCE,
-        patch_same_end_z=pc["steps"]["and the light kept in small bubbles"]["dates"]["0.001"],
-        patch_heavy_mpc=box["variants"][heavy]["radius_cmpc"] / box["variants"][heavy]["reference"]["radius_cmpc"]
+        patch_same_end_z=isl["steps"]["and the light kept in small bubbles"]["dates"]["0.001"],
+        patch_heavy_mpc=variants[heavy]["radius_cmpc"] / variants[heavy]["reference"]["radius_cmpc"]
         * bf["island_radius_cmpc"],
-        patch_heavy_end_z=pc["variants"][heavy]["when"]["dates"]["0.001"],
+        patch_heavy_end_z=isl["variants"][heavy]["when"]["dates"]["0.001"],
         small_percent=100 * (factor[f"{SIZE_Z:g}"]["small"] - 1.0), near_factor=factor[f"{SIZE_Z:g}"]["near"],
         thick_percent=100 * (factor[f"{SIZE_Z:g}"]["thick"] - 1.0), near_z4_factor=factor["4"]["near"],
         galaxies_z3_before_percent=100 * rs["fit"]["escape_fraction_at"]["3"],
@@ -1033,8 +1041,16 @@ def record_numbers(rec, compared):
         fit_helium_done_z=best["reionization"]["summary"]["z_HeIII_full"],
         fit_helium_left_percent=100 * he["model"], helium_left_percent=100 * he["value"], helium_left_z=he["z"],
         shape_chi2_before=rates(rs["fit"]), shape_chi2_older=rates(gc["ladder"]["two factors"]),
-        shape_low_percent=100 * (1 - math.exp(sum(map(math.log, ratios)) / len(ratios))),
-        shape_chi2=rates(bf), shape_shift_sigma=abs(best["rates"]["desi"]["common_shift"]),
+        shape_low_percent=100 * (1 - now["mean_ratio"]), shape_low_before_percent=100 * (1 - last["mean_ratio"]),
+        shape_low_gas_percent=100 * (1 - gas["mean_ratio"]),
+        shape_chi2=rates(bf), shape_shift_sigma=abs(now["common_shift"]),
+        last_rate_z=pc["gap"]["after"]["z"][-1], last_rate_low_before_percent=100 * (1 - last["model_over_measured"][-1]),
+        last_rate_low_percent=100 * (1 - now["model_over_measured"][-1]),
+        last_rate_down_percent=100 * (1 - now["measured"][-1] / last["measured"][-1]),
+        simulated_rate_low=min(others), simulated_rate_high=max(others),
+        other_rate_low_percent=100 * (1 - sum(fast) / len(fast)),
+        early_rates=sum(len(bf["pulls"][k]) for k in ("Gaikwad2023", "Gaikwad2023_late")),
+        shape_low_simulated_percent=100 * (1 - simulated["mean_ratio"]),
         path_published_low=min(paths), path_published_high=max(paths),
         early_path_z=far_path["z"], early_path_mpc=far_path["model"], early_path_measured=far_path["value"],
         early_path_from=far_path["value"] - far_path["minus"], early_path_to=far_path["value"] + far_path["plus"],
@@ -1042,7 +1058,7 @@ def record_numbers(rec, compared):
         early_clouds_factor=early["table"]["cloud_factor"][at],
         neutral_end_z=best["dates"]["0.001"], neutral_end_before_z=one["models"][BEFORE[1]]["dates"]["0.001"],
         neutral_late_percent=100 * early["neutral"]["spina2024"]["model"],
-        neutral_end_simulated_z=pc["published"]["Hashemi et al. 2026"]["end"],
+        neutral_end_simulated_z=isl["published"]["Hashemi et al. 2026"]["end"],
         clouds_free_rise=one["ladder"]["photons counted, clouds free"]["chi2_total"] - one["fit"]["chi2_total"],
         early_neutral_measured_percent=100 * early["neutral"]["spina2024"]["value"],
         early_neutral_error_percent=100 * early["neutral"]["spina2024"]["sigma"],

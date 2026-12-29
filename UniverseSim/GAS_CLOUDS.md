@@ -8,6 +8,8 @@
 
 **Update, 22 December 2026.** [SMALL_CLOUDS.md](SMALL_CLOUDS.md) goes further. With a third group for clouds of about 10¹⁷ cm⁻² the small clouds fit their counts, too, and the results for the sources hardly change. The early-universe page now draws that fit. The results below are unchanged.
 
+**Update, 29 December 2026.** Below, the rates at z = 4.4 and 4.75 still rest on Becker et al. 2013's absorption, because DESI's ends at z = 4.2. [RATE_GAP.md](RATE_GAP.md) replaces it above z = 4.5 and lowers the measured rate at z = 4.75 by 22%.
+
 ## What is new in the fit
 
 The parameters and data are those of [RATE_SHAPE.md](RATE_SHAPE.md#what-is-new-in-the-fit), without the bend in the escape fraction. Three things change.

@@ -1,5 +1,10 @@
 # UniverseSim changes
 
+## 8.5.0-dev · 29 December 2026
+
+- Added [the rate gap check](RATE_GAP.md). It tests the absorption, the gas temperature and the simulation behind Becker & Bolton 2013's H I rates one by one. Above z = 4.5 the absorption of Becker et al. 2013 is replaced by that of Becker et al. 2015 and Bosman et al. 2022, which lowers the measured rate at z = 4.75 by 22%. χ² is 58.1 for 91 points and ten parameters (60.6 before), and the model lies 10% below the rates on average (16% before) and 13% at z = 4.75 (32%). Added `validation/rate_gap_check.py`, [runs/rate_gap_check.json](runs/rate_gap_check.json), 22 tests and an offline replay in `verify_release`. No solver changed.
+- The early-universe page draws the new fit. In `uv_background_measured.csv` the paper "Becker & Bolton 2013, with DESI's absorption" is now "Becker & Bolton 2013, with newer absorption", with new values at z = 4.4 and 4.75. One of the 107 comparisons changes its verdict: the alternative set B of neutral fractions goes from 2.0σ (agrees) to 2.2σ (strained). It is now 57 agree, 12 strained, 38 disagree.
+
 ## 8.5.0-dev · 27 December 2026
 
 - Added [the island size check](ISLAND_SIZES.md). A box of gas 300 comoving Mpc wide, in which the light of the fitted sources ionizes the gas cell by cell, gives the sizes of the last neutral islands, their density and the share of ionized gas that is open to the light. The model takes these in place of one fitted radius. χ² is 60.6 for 91 points and ten parameters (59.5 with eleven before). The last neutral hydrogen goes at z = 5.11, against 4.96 before. Added `validation/island_box.py`, `validation/island_size_check.py`, [runs/island_size_check.json](runs/island_size_check.json), 28 tests and an offline replay in `verify_release`.
