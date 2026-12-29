@@ -175,11 +175,12 @@ def response(base, Y, x, xi, quasars="kulkarni2019_m21", at=sc.POINTS, rounds=4,
 
 # -- model and pulls -----------------------------------------------------------
 def residuals(base, Y, p, x, *, paths="gaikwad2026", neutral="davies2025", z_late=Z_LATE,
-              xi=None, late=None, **kw):
+              xi=None, late=None, more=None, **kw):
     """Pulls by data set, as small_cloud_check.residuals with the early paths and
     the newer limits on neutral gas. paths and neutral None keep the older data.
     With xi the clouds respond to the light and the late slope is not used, nor
-    is it where late gives the solver's absorber_late."""
+    is it where late gives the solver's absorber_late. more(rei, u, out) may
+    change the pulls at the end."""
     x = tuple(map(float, x))
     y = x[:len(sc.NAMES)]
 
@@ -190,6 +191,8 @@ def residuals(base, Y, p, x, *, paths="gaikwad2026", neutral="davies2025", z_lat
         if neutral is not None:
             older = sum(r["z"] < 6.5 for r in sf.NEUTRAL_A)
             out["neutral_A"] = neutral_pulls(rei.x_HI, neutral) + out["neutral_A"][older:]
+        if more is not None:
+            more(rei, u, out)
     if late is None:
         late = (z_late, x[I_LATE]) if xi is None else response(
             base, Y, y, xi, kw.get("quasars", "kulkarni2019_m21"), resolution=sf.FIT_RESOLUTION)[0]

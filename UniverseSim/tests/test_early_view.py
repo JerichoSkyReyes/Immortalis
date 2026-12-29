@@ -77,7 +77,7 @@ class TestStoredFiles(unittest.TestCase):
         self.assertIn(("Small clouds", src, "Rudie et al. 2013"), failed)
         share = next(r["pull"] for r in ev.rows_of(self.data["tables"]["comparisons"])
                      if (r["quantity"], r["model"]) == ("Share of light leaving galaxies, z = 3", both))
-        self.assertTrue(-2.0 < share < -1.0)              # "a little less light", "within two errors"
+        self.assertTrue(-1.0 < share < 0.0)               # "about as much light as measured"
 
     def test_fitted_models_are_not_scored_on_their_own_data(self):
         rows = ev.rows_of(self.data["tables"]["comparisons"])
@@ -134,29 +134,35 @@ class TestStoredFiles(unittest.TestCase):
         rec = ev.read_records(RUNS)
         pahl = rec["source_fit"]["independent"]["pahl2021"]
         self.assertEqual((pahl["z"], pahl["escape_fraction"], pahl["sigma"]), (3.0, 0.06, 0.01))
-        gc, sc, ep = rec["gas_cloud"], rec["small_cloud"], rec[ev.FITTED]
-        self.assertEqual(ep["fit"]["settings"]["tau"], "desi")                             # "the newer absorption data"
+        gc, sc, ep, isl = rec["gas_cloud"], rec["small_cloud"], rec[ev.FITTED], rec[ev.ISLANDS]
+        self.assertEqual(ep["fit"]["settings"]["absorption"], "new")                       # "the squares" are the newer ones
         x, sizes = ep["fit"]["x"], ep["models"][ev.BEST]["sizes"]
         self.assertGreater(min(x["absorber_dex"], x["thick_dex"]), 0.0)                    # "more small clouds", "more thick ones"
         self.assertLess(x["near_slope"], -2.0)                                             # "the middle ones are down"
         self.assertLess(sizes["factor_on_published"]["4"]["near"], 1.0)
         now = ep["models"][ev.BEST]["early"]
         self.assertTrue(all(abs(q["pull"]) < 1.0 for q in now["paths"]["gaikwad2026"]["rows"]))   # "as far as measured"
-        self.assertEqual(ep["z_late"], 4.5)                                                # "Above redshift 4.5"
+        self.assertEqual(isl["z_late"], 4.5)                                               # "Above redshift 4.5"
         before = rec[ev.BEFORE[0]]["models"][ev.BEFORE[1]]                                 # the fit with one size for all patches
-        self.assertTrue(before["dates"]["0.001"] + 0.1 < ep["models"][ev.BEST]["dates"]["0.001"])    # "the last of them lingered"
+        self.assertTrue(before["dates"]["0.001"] + 0.1 < ep["models"][ev.BEST]["dates"]["0.001"])    # "the last ones lingered"
         self.assertEqual(ep["fit"]["n_free"], rec[ev.BEFORE[0]]["fit"]["n_free"] - 1)      # "no longer tuned"
         self.assertTrue(-3.0 < now["neutral"]["spina2024"]["pull"] < -1.0)                 # "better than the amount just before it"
         patches = [r[1] for r in ep["histories"]["box"]["history"] if r[0] <= 0.5]
         self.assertTrue(all(a < b for a, b in zip(patches, patches[1:])))                  # "shrink as they go"
         self.assertLess(ep["fit"]["f6"], rec[ev.BEFORE[0]]["fit"]["f6"])                   # "gives early galaxies less of it"
-        same = ep["steps"]["and the light kept in small bubbles"]                          # "too bright and reach too far"
-        self.assertGreater(same["chi2_total"], ep["fit"]["chi2_total"] + 3.0)
+        same = isl["steps"]["and the light kept in small bubbles"]                         # "too bright and reach too far"
+        self.assertGreater(same["chi2_total"], isl["fit"]["chi2_total"] + 3.0)
         for q in ep["limits"]:                                                             # "all agree with the fit"
             off = (q["model"] - q["value"]) / q["sigma"] * {"at most": 1, "at least": -1}.get(q["kind"], 0)
             self.assertLess(off, 1.0, (q["source"], q["z"]))
-        final = ep["box"]["rounds"][-1]["sizes"]["density_neutral"]
-        self.assertTrue(all(d < 0.9 for x, d in zip(ep["size_levels"], final) if x <= 0.5))    # "hold thin gas"
+        final = isl["box"]["rounds"][-1]["sizes"]["density_neutral"]
+        self.assertTrue(all(d < 0.9 for x, d in zip(isl["size_levels"], final) if x <= 0.5))   # "hold thin gas"
+        gap = ep["gap"]["after"]                                                           # "agree with each other"
+        self.assertEqual(ep["absorption"]["z_new"], 4.5)                                   # "beyond redshift 4.5"
+        self.assertLess(ep["absorption"]["line"]["chi2"], 9.5)                             # 4 degrees of freedom, 5%
+        self.assertLess(gap["sets"][ev.BEST]["chi2"], gap["sets"]["as before"]["chi2"])
+        others = [r["ratio"] for n, q in ep["simulations"].items() if not n.startswith("Gaikwad") for r in q]
+        self.assertTrue(0.7 < min(others) and max(others) < 1.2)
         ladder = rec[ev.BEFORE[0]]["ladder"]                                               # "did not fit better"
         self.assertGreater(ladder["photons counted, clouds free"]["chi2_total"], rec[ev.BEFORE[0]]["fit"]["chi2_total"])
         far = [r["model"] / r["value"] for r in sizes["songaila2010"]["rows"] if 4.0 < r["z"] < 5.0]

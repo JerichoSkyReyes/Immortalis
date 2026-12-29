@@ -18,7 +18,7 @@ from . import igm_check
 from . import ionizing_sources_check, jwst_sources, oblique, hyrec_check
 from . import uv_background_check, early_view, source_fit_check, helium_fit_check
 from . import early_cloud_check, early_path_check, gas_cloud_check, quasar_light_check, rate_shape_check
-from . import island_size_check, photon_count_check, small_cloud_check
+from . import island_size_check, photon_count_check, rate_gap_check, small_cloud_check
 from .ramses.interface import sha
 
 
@@ -125,6 +125,8 @@ def check(out,archives=False):
     print("Recomputed photon_count_check",flush=True)
     island_size_check.replay(out)
     print("Recomputed island_size_check",flush=True)
+    rate_gap_check.replay(out)
+    print("Recomputed rate_gap_check",flush=True)
     early_view.replay(out)
     print("Rebuilt the early-universe files and viewer",flush=True)
     if archives:
