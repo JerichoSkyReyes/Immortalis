@@ -74,6 +74,7 @@ Run the sections in order and stop on an unexpected error. The reducer records t
     python -m validation.photon_count_check --cache ../scratch/photon_count.jsonl
     python -m validation.island_size_check --cache ../scratch/island_size.jsonl
     python -m validation.rate_gap_check --cache ../scratch/rate_gap.jsonl
+    python -m validation.rate_temperature_check --cache ../scratch/rate_temperature.jsonl
     python -m validation.jwst_sources
     python -m validation.hyrec_check
     python -m validation.early_view

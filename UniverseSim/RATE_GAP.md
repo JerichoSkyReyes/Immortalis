@@ -6,6 +6,8 @@ In [ISLAND_SIZES.md](ISLAND_SIZES.md) the model ionizes a hydrogen atom 16% less
 
 **In short.** Part of the gap was in the measurement. Above z = 4.5 the measured rates rested on older absorption data that make the gas look too clear. Two later sets of spectra agree with each other and lower the rate at z = 4.75 by 22%. With them the model fits better (χ² 58.1 for 91 points and ten free numbers, 60.6 before), and the gap falls from 16% to 10% on average and from 32% to 13% at z = 4.75. What is left is 0.4 times the error that all seven rates share, so the data do not demand more light. The search also found what holds the model down. It is fitted to a second set of rates, Gaikwad et al. 2023's at z = 4.9–6, and near z = 5 they lie about 28% below what other simulations give for the same spectra. With Bosman et al. 2022's rates at z = 5 in their place the gap shrinks to 1%, and the last neutral hydrogen goes at z = 5.22 instead of 5.12, closer to other studies. Which of the two is right is open, so the fit keeps Gaikwad et al.'s. Newer gas temperatures are not the cause. At z = 4.4 the model stays 17% low.
 
+> **Later on 29 December 2026.** [RATE_TEMPERATURE.md](RATE_TEMPERATURE.md) finds why the two studies differ: they assume different gas temperatures. That also corrects two statements here. The temperature does matter for the gap, because the rates at z = 4.4 and 4.75 were worked out for cooler gas than Gaikwad et al.'s at z = 4.9–6, and this fit mixed the two. And the light that varies from place to place, which Gaikwad et al. include, is not the reason for their lower rates. With one gas temperature behind every rate, and measured temperatures in the fit, the model lies 9% above the rates at z = 2.4–4.75 instead of 10% below, and the last neutral hydrogen goes at z = 5.25. The page now draws that fit. The numbers below are those of the fit described here.
+
 ## How such a rate is measured
 
 Nobody sees the rate directly. BB13 take three steps:
@@ -60,7 +62,7 @@ Twelve rates from five other papers, each compared with what BB13's simulation g
 | Gaikwad et al. 2023 | 5.0, 5.1 | 0.76, 0.68 |
 
 - **Nine of the ten rates outside the last row agree with BB13's within 9%**, so nothing is changed here.
-- **Gaikwad et al. 2023 find about 28% less light for the same spectra as Bosman et al. 2022.** They let the light vary from place to place. Their errors are −39 and +68%, so this is no contradiction. But the model is fitted to both studies, and it cannot sit on both where they meet.
+- **Gaikwad et al. 2023 find about 28% less light for the same spectra as Bosman et al. 2022.** They let the light vary from place to place, but [the reason is their warmer gas](RATE_TEMPERATURE.md). Their errors are −39 and +68%, so this is no contradiction. But the model is fitted to both studies, and it cannot sit on both where they meet.
 
 BB13's rates are already corrected for the size of their box and for their cosmology. Light that varies from place to place would raise a measured rate by 5–10% at z = 4.8–5.8 (D'Aloisio et al. 2018), so leaving it out does not explain the gap either.
 
@@ -166,7 +168,7 @@ What is still wrong:
 
 ## What would settle it
 
-- **The rate at z = 5.** Gaikwad et al. 2023 and Bosman et al. 2022 start from the same spectra and differ by a factor of 1.3–1.5. A comparison of the two on one simulated set of spectra would show where the difference comes from. In this project it decides between a gap of 9% and one of 1%, and between an end of hydrogen reionization at z = 5.1 and 5.2.
+- **The rate at z = 5.** Gaikwad et al. 2023 and Bosman et al. 2022 start from the same spectra and differ by a factor of 1.3–1.5. In this project it decides between a gap of 9% and one of 1%, and between an end of hydrogen reionization at z = 5.1 and 5.2. [RATE_TEMPERATURE.md](RATE_TEMPERATURE.md) has since found the reason in the gas temperatures that they assume.
 - **The absorption between z = 4.3 and 5** from one larger set of deep spectra.
 - **One temperature scale** for the gas between z = 2 and 5.
 

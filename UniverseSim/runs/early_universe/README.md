@@ -107,7 +107,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [forest_fit.csv](forest_fit.csv)
 
-**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 91 measurements of hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. Neutral gas sits in patches with the sizes of a simulated box and is ionized by the light that it absorbs. Report: [RATE_GAP.md](../../RATE_GAP.md).
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 91 measurements of hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. Neutral gas sits in patches with the sizes of a simulated box and is ionized by the light that it absorbs. Report: [RATE_TEMPERATURE.md](../../RATE_TEMPERATURE.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -131,7 +131,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [cloud_sizes.csv](cloud_sizes.csv)
 
-**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [RATE_GAP.md](../../RATE_GAP.md).
+**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [RATE_TEMPERATURE.md](../../RATE_TEMPERATURE.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -236,7 +236,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [uv_background_measured.csv](uv_background_measured.csv)
 
-**Measured photoionization rates**, 26 rows. From the Lyman-alpha forest. The seven rates of Becker & Bolton 2013 are given twice: as published, and worked out again here with the newer absorption measurements of DESI below z = 4.2. Report: [UV_BACKGROUND.md](../../UV_BACKGROUND.md).
+**Measured photoionization rates**, 38 rows. From the Lyman-alpha forest. The seven rates of Becker & Bolton 2013 are given twice: as published, and worked out again here with newer absorption measurements. Those of Davies et al. 2024 and the last two of the seven are for the gas temperature of the fit, which the published ones are not. Report: [UV_BACKGROUND.md](../../UV_BACKGROUND.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -308,7 +308,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [neutral_islands.csv](neutral_islands.csv)
 
-**Where the last neutral gas is**, 5300 rows. One plane through a simulated box of 300 Mpc at four times. It is one cell thick, and a cell is 1.5625 Mpc wide. Each row is a run of neutral cells in it. An example with the fitted sources, not a map of the real sky. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
+**Where the last neutral gas is**, 5283 rows. One plane through a simulated box of 300 Mpc at four times. It is one cell thick, and a cell is 1.5625 Mpc wide. Each row is a run of neutral cells in it. An example with the fitted sources, not a map of the real sky. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
 
 | Column | Unit | Meaning |
 |---|---|---|

@@ -48,10 +48,11 @@ FOLDER = "early_universe"
 REPORTS = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/"
 RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background",
            "source_fit", "helium_fit", "quasar_light", "rate_shape", "gas_cloud", "small_cloud", "early_cloud",
-           "early_path", "photon_count", "island_size", "rate_gap")
-FITTED = "rate_gap"                                   # the record of the fit drawn,
-BEST = "newer absorption"                             # its full solution there
-REPORT = "RATE_GAP.md"                                # and its report
+           "early_path", "photon_count", "island_size", "rate_gap", "rate_temperature")
+FITTED = "rate_temperature"                           # the record of the fit drawn,
+BEST = "one gas"                                      # its full solution there
+REPORT = "RATE_TEMPERATURE.md"                        # and its report
+LAST = "rate_gap", "newer absorption"                 # the fit before it, and its solution
 ISLANDS = "island_size"                               # the fit that took the sizes of the last neutral
 PATCHES = "ISLAND_SIZES.md"                           # patches from a box, and its report
 BEFORE = "photon_count", "photons counted"            # an earlier fit, with one size of patch, and its solution
@@ -533,7 +534,8 @@ def measurements(rec):
                        short(s["source"]), s["source"]])
     ga = table("Measured photoionization rates",
                "From the Lyman-alpha forest. The seven rates of Becker & Bolton 2013 are given twice: as published, "
-               "and worked out again here with the newer absorption measurements of DESI below z = 4.2.",
+               "and worked out again here with newer absorption measurements. Those of Davies et al. 2024 and the "
+               "last two of the seven are for the gas temperature of the fit, which the published ones are not.",
                [("z", "", "Redshift"), ("gamma_hi", "1/s", "Photoionizations per second per hydrogen atom")] + err,
                ga, "UV_BACKGROUND.md")
     he = []
@@ -695,6 +697,8 @@ KIM2013 = ("Kim, Partl, Carswell & M\u00fcller 2013, doi:10.1051/0004-6361/20122
 TURNER = "Turner et al. 2024, doi:10.3847/1538-4357/ad8239, Table 3"
 SONGAILA = "Songaila & Cowie 2010, doi:10.1088/0004-637X/721/2/1448, arXiv:1007.3262, Table 3"
 REDERIVED = "Becker & Bolton 2013, with newer absorption"
+SAME_GAS = "Davies et al. 2024, for the fitted gas"
+DAVIES2024 = "Davies, Bosman, Gaikwad et al. 2024, doi:10.3847/1538-4357/ad1d5d, arXiv:2312.08464, Fig. 6"
 LATER = ("Becker et al. 2015, doi:10.1093/mnras/stu2646, Table 2, and Bosman et al. 2022, "
          "doi:10.1093/mnras/stac1046, Table 4")
 
@@ -705,17 +709,23 @@ def blocked(log_n):
 
 
 def rederived_rates(rec):
-    """Becker & Bolton's rates with newer optical depths, as rate_gap_check fits
-    them. The change of the error follows from the two covariances."""
-    published = rec["uv_background"]["fiducial"]["data"]["Gamma_HI"]["BeckerBolton2013"]["rows"]
-    r, e = rec[FITTED]["gap"]["after"]["sets"][BEST], rec["gas_cloud"]["data"]["rate_errors"]
-    out = []
-    for row, v, old, new in zip(published, r["measured"], e["becker2013"], r["sigma_dex"], strict=True):
-        z, (up, down) = row["z"], (math.sqrt(row[s] ** 2 + new * new - old * old) for s in ("plus", "minus"))
+    """The measured rates as rate_temperature_check fits them: Becker & Bolton's
+    with newer optical depths, and those of Davies et al., both with the fitted
+    gas above redshift 4.3."""
+    r, out = rec[FITTED]["rates"], []
+
+    def add(z, v, up, down, name, source):
         v *= 1e-12
-        out.append([z, v, v * (10 ** up - 1), v * (1 - 10 ** -down), REDERIVED,
-                    "Becker & Bolton 2013, doi:10.1093/mnras/stt1610, Tables 1 and 2, with the optical depths of "
-                    + (TURNER if z < 4.2 else LATER + ", above redshift 4.5")])
+        out.append([z, v, v * (10 ** up - 1), v * (1 - 10 ** -down), name, source])
+
+    for z, v, s, plus, minus in zip(r["z"], r["measured"], r["sigma_dex"], r["shared_dex"]["plus"],
+                                    r["shared_dex"]["minus"], strict=True):
+        add(z, v, math.hypot(s, plus), math.hypot(s, minus), REDERIVED,
+            "Becker & Bolton 2013, doi:10.1093/mnras/stt1610, Tables 1 and 2, with the optical depths of "
+            + (TURNER if z < 4.2 else LATER + ", above redshift 4.5, and the fitted gas temperature"))
+    e = r["early"]["davies2024"]
+    for z, v, s in zip(e["z"], e["measured"], e["sigma_dex"], strict=True):
+        add(z, v, s, s, SAME_GAS, DAVIES2024 + ", for the fitted gas temperature")
     return out
 
 
@@ -972,11 +982,12 @@ def record_numbers(rec, compared):
     share, error = bf["x"]["log10_quasar_scale"], pc["parabolic_errors"]["log10_quasar_scale"]
     paths = rs["paths_alone"]["puchwein2019"]["published"]["model_over_measured"]
     rates = lambda f: f["chi2"]["BeckerBolton2013"] + f["chi2"]["BB13_common_shift"]
-    now, last = pc["gap"]["after"]["sets"][BEST], pc["gap"]["before"]["sets"]["as before"]
-    others = [r["ratio"] for n, rows in pc["simulations"].items() if not n.startswith("Gaikwad") for r in rows]
-    fast = [r["ratio"] for r in pc["simulations"]["Gaikwad et al. 2023"]]
-    gas = pc["gap"]["after"]["sets"]["newer absorption and measured gas"]
-    simulated = pc["variants"]["Bosman et al. 2022's rates at z = 5"]["gap"]["sets"][BEST]
+    low, older = (rec[LAST[0]]["gap"][k]["sets"] for k in ("after", "before"))
+    low, older = low[LAST[1]], older["as before"]
+    now, spread = pc["rates"], [v for k, v in pc["studies"]["spread"].items() if k.startswith("same spectra")]
+    seen = {q["study"]: q for q in pc["studies"]["rows"] if q["z"] == 5.0}
+    cool, warm = (seen[n] for n in ("Bosman et al. 2022, Sherwood", "Gaikwad et al. 2023"))
+    held = {k: pc["held"][z] for k, z in (("warm", "6.5"), ("cool", "11"))}
     factor = best["sizes"]["factor_on_published"]
     thin, before_thin = (k["lines"]["kim2021"]["rows"][0] for k in (best["sizes"], sc["previous_absorbers"]))
     half, before_half = (k["half_opaque"] for k in (best["sizes"], sc["previous_absorbers"]))
@@ -1020,9 +1031,8 @@ def record_numbers(rec, compared):
         box_mpc=planes["size"], box_cell_mpc=planes["size"] / planes["cells"],
         patch_mpc=bf["island_radius_cmpc"], patch_early_mpc=patch(0.5), patch_late_mpc=patch(0.01),
         patch_neutral_percent=100 * X_REFERENCE,
-        patch_same_end_z=isl["steps"]["and the light kept in small bubbles"]["dates"]["0.001"],
-        patch_heavy_mpc=variants[heavy]["radius_cmpc"] / variants[heavy]["reference"]["radius_cmpc"]
-        * bf["island_radius_cmpc"],
+        patch_heavy_percent=100 * (variants[heavy]["radius_cmpc"] / variants[heavy]["reference"]["radius_cmpc"] - 1),
+        patch_all_end_z=isl["ladder"]["sizes of the box"]["when"]["dates"]["0.001"],
         patch_heavy_end_z=isl["variants"][heavy]["when"]["dates"]["0.001"],
         small_percent=100 * (factor[f"{SIZE_Z:g}"]["small"] - 1.0), near_factor=factor[f"{SIZE_Z:g}"]["near"],
         thick_percent=100 * (factor[f"{SIZE_Z:g}"]["thick"] - 1.0), near_z4_factor=factor["4"]["near"],
@@ -1041,16 +1051,15 @@ def record_numbers(rec, compared):
         fit_helium_done_z=best["reionization"]["summary"]["z_HeIII_full"],
         fit_helium_left_percent=100 * he["model"], helium_left_percent=100 * he["value"], helium_left_z=he["z"],
         shape_chi2_before=rates(rs["fit"]), shape_chi2_older=rates(gc["ladder"]["two factors"]),
-        shape_low_percent=100 * (1 - now["mean_ratio"]), shape_low_before_percent=100 * (1 - last["mean_ratio"]),
-        shape_low_gas_percent=100 * (1 - gas["mean_ratio"]),
-        shape_chi2=rates(bf), shape_shift_sigma=abs(now["common_shift"]),
-        last_rate_z=pc["gap"]["after"]["z"][-1], last_rate_low_before_percent=100 * (1 - last["model_over_measured"][-1]),
-        last_rate_low_percent=100 * (1 - now["model_over_measured"][-1]),
-        last_rate_down_percent=100 * (1 - now["measured"][-1] / last["measured"][-1]),
-        simulated_rate_low=min(others), simulated_rate_high=max(others),
-        other_rate_low_percent=100 * (1 - sum(fast) / len(fast)),
-        early_rates=sum(len(bf["pulls"][k]) for k in ("Gaikwad2023", "Gaikwad2023_late")),
-        shape_low_simulated_percent=100 * (1 - simulated["mean_ratio"]),
+        shape_low_percent=100 * (1 - low["mean_ratio"]), shape_chi2=rates(bf), shape_shift_sigma=abs(now["common_shift"]),
+        rate_high_percent=100 * (now["mean_ratio"] - 1),
+        last_rate_z=now["z"][-1], last_rate_down_percent=100 * (1 - low["measured"][-1] / older["measured"][-1]),
+        studies_apart=max(v["rate"]["largest_over_smallest"] for v in spread),
+        studies_apart_one_gas_percent=100 * (max(v["on_common"]["largest_over_smallest"] for v in spread) - 1),
+        study_cool_K=cool["T0"], study_warm_K=warm["T0"], study_cool_rate=cool["rate"], study_warm_rate=warm["rate"],
+        fitted_gas_K=pc["fitted_gas"]["T0"]["5"], own_gas_K=pc["own_gas"]["T0"]["5"],
+        **{f"{k}_gas_K": f["gas"]["T0"]["5"] for k, f in held.items()},
+        **{f"{k}_gas_end_z": f["when"]["dates"]["0.001"] for k, f in held.items()},
         path_published_low=min(paths), path_published_high=max(paths),
         early_path_z=far_path["z"], early_path_mpc=far_path["model"], early_path_measured=far_path["value"],
         early_path_from=far_path["value"] - far_path["minus"], early_path_to=far_path["value"] + far_path["plus"],
