@@ -27,6 +27,10 @@ paths() turns runs into the helium_paths of uv_background: for each share v of
 space outside the bubbles the path l = light x path / photons that He II takes,
 and g. uneven() gives the light that a typical spectrum of the helium forest
 sees over the mean light in the bubbles. validation/helium_end_check.py runs it.
+
+helium_spectra_check.py runs it with quasars that together give off exactly the photons
+of the model (level), among them those that helium gives off again when it recombines
+(model_rows with again), and hands every step to helium_spectra.Lines (follow).
 """
 import math
 
@@ -98,8 +102,11 @@ class Model:
         return {k: float(np.exp(np.interp(z, self.z, v))) for k, v in self.values.items()}
 
 
-def model_rows(u):
-    """The rows of Model from a solved background with count_helium."""
+def model_rows(u, again=False):
+    """The rows of Model from a solved background with count_helium. again: made holds all
+    photons that the bubbles take in the model. That adds the light that clouds in the bubbles
+    give off when He III in them catches an electron, and leaves out what redshift
+    takes below 54.4 eV."""
     out = []
     for k in range(u.k_min, u.K):
         z = u.z[k]
@@ -107,7 +114,8 @@ def model_rows(u):
             break
         H = u.bg.H(1.0 / (1.0 + z))
         made = sum(s * w for s, w in list(zip(u._source(z, H), u.w["HI"]))[u.j_he2:u.j_split])
-        out.append(dict(z=z, H=H, made=4.0 * math.pi / uv._H_ERG * H / uv._C_CM / u.n_He0 * made,
+        out.append(dict(z=z, H=H, made=(u.light_nodes[k]["taken"] if again else
+                                        4.0 * math.pi / uv._H_ERG * H / uv._C_CM / u.n_He0 * made),
                         clouds=u.light_nodes[k]["clouds"], he2=u.he2_nodes[k]))
     return out
 
@@ -192,9 +200,10 @@ def look(where, photons, dark, clouds, cell, stretch, rng, points=POINTS):
         w.append(np.full(len(i), math.exp(-clouds * t * cell)))
         if not len(i):
             break
-    fly_to, w = np.concatenate(fly_to), np.concatenate(w)
+    fly_to, w, steps = np.concatenate(fly_to), np.concatenate(w), 10
+    if not len(w):                                                        # no quasar has lit its surroundings yet
+        return 1.0, np.zeros((points // steps, steps))
     met = flux(fly_to[rng.choice(len(fly_to), points // 2, p=w / w.sum())], where, photons, dark, clouds, cell)
-    steps = 10
     lines = rng.random((points // steps, 3)) * n
     way = rng.standard_normal((len(lines), 3))
     way /= np.sqrt((way ** 2).sum(axis=1))[:, None]
@@ -211,14 +220,25 @@ def look(where, photons, dark, clouds, cell, stretch, rng, points=POINTS):
 
 
 def run(model, matter, size, *, seed=1, lifetime=LIFETIME, bias=BIAS, faint=FAINT, packet=PACKET,
-        steps=STEPS, stride=STRIDE, z_last=2.0, v_last=5e-4, brightness=1.0, g=None, looks=LOOKS, watch=None):
+        steps=STEPS, stride=STRIDE, z_last=2.0, v_last=5e-4, brightness=1.0, g=None, looks=LOOKS, watch=None,
+        follow=None, until=math.inf, level=False):
     """March the box from Z_START until almost no He II is left, and through the looks
-    AFTER that. brightness > 1 gives each quasar more light and lowers their number.
-    g holds the clouds' share, otherwise the looks find it. Each row holds the state
-    at z and what the light did in the step that starts there."""
+    AFTER that, at least to the redshift until. brightness > 1 gives each quasar more light and
+    lowers their number. g holds the clouds' share, otherwise the looks find it. Each row holds
+    the state at z and what the light did in the step that starts there.
+
+    level: the quasars of each step together give off exactly the photons of the model, and
+    a seed has the same quasars whatever their light does. Without it the light
+    of a box is a matter of chance, since a few bright quasars give most of it (24% at
+    z = 4 and 11% at z = 3 from box to box).
+
+    follow gets the end of each step: z, its time dt [s], places and photons of the quasars,
+    the He II shares of the cells, and what weakens the light [1/comoving Mpc]:
+    clouds, and He II on average."""
     density = matter.density.astype(float)
     n = density.shape[0]
     cell, rng = size / n, np.random.default_rng(seed + 5000)
+    dice = np.random.default_rng(seed + 9000) if level else rng                    # for the packets and looks
     need, quasars, thin = density.copy(), Quasars(faint), 1.0 / density
     place = np.exp(bias * matter.linear.astype(float) * (1.0 + ib.Z_FIELD) / (1.0 + Z_DENSITY))
     place = np.cumsum(place.ravel())
@@ -226,6 +246,7 @@ def run(model, matter, size, *, seed=1, lifetime=LIFETIME, bias=BIAS, faint=FAIN
     where, light, age = np.zeros((0, 3)), np.zeros(0), np.zeros(0)
     rows, seen, z, he2, dt = [], [], Z_START, 1.0, lifetime * MYR / steps
     to_look, after, share, first, end = list(looks), list(AFTER), 0.35 if g is None else g, True, None
+    owed = 0.0                                                                     # photons that no quasar has given off yet
     while z > z_last:
         a = model.at(z)
         dz = dt * (1.0 + z) * a["H"]
@@ -248,23 +269,29 @@ def run(model, matter, size, *, seed=1, lifetime=LIFETIME, bias=BIAS, faint=FAIN
         age = np.concatenate([age, rng.integers(0, steps, k) if first else np.zeros(k)])
         first = False
         photons = light * a["made"] * dt * n ** 3 / (all_light * size ** 3)       # in atoms of a mean cell
+        if level:
+            owed += a["made"] * dt * n ** 3
+            photons, owed = (light * owed / light.sum(), 0.0) if len(light) else (photons, owed)
         due = (to_look and v < to_look[0]) if end is None else (after and z < end - after[0])
         if due and len(light) > 1:
             (to_look if end is None else after).pop(0)
             now, j = look(where, photons, need * thin / he2 > 0.5, a["clouds"] * share, cell,
-                          STRETCH * ib.C_MPC / a["H"], rng)
+                          STRETCH * ib.C_MPC / a["H"], dice)
             seen.append(dict(z=z, v=v, clouds=a["clouds"], g=now, light=j))
             share = now if g is None else share
         row = dict(z=z, v=v, m=m, quasars=len(light), made=float(photons.sum()) / n ** 3)
         if end is None:
             c = np.maximum(np.round(photons / packet), 12).astype(int)
-            way = rng.standard_normal((int(c.sum()), 3))
+            way = dice.standard_normal((int(c.sum()), 3))
             way /= np.sqrt((way ** 2).sum(axis=1))[:, None]
             path, taken, lost = fly(np.repeat(where, c, axis=0), way, np.repeat(photons / c, c), need,
-                                    a["clouds"] * share, stride, cell, rng)
+                                    a["clouds"] * share, stride, cell, dice)
             row.update(path=path / n ** 3, taken=taken / n ** 3, clouds=lost / n ** 3, g=share)
         rows.append(row)
-        if end is not None and not after:
+        if follow:
+            follow(z - dz, dt, where, photons, need * thin / he2, a["clouds"] * share,
+                   row["taken"] / row["path"] if row.get("path") else 0.0)
+        if end is not None and not after and z - dz < until:
             break
         age = age + 1
         on = age < steps
@@ -325,12 +352,14 @@ def shares(records):
     return best[1:]
 
 
-def paths(records, even=False):
+def paths(records, even=False, mass=False):
     """helium_paths of uv_background from the records of runs: the geometric mean
-    of their paths, and g from shares(), or 1 if even."""
+    of their paths, and g from shares(), or 1 if even. mass: by the share of helium outside the
+    bubbles, which is what photons count, and not by the share of space."""
     a, b, c = (1.0, 0.0, 1.0) if even else shares(records)
     ell = np.exp(np.mean([np.log(r["path"]) for r in records], axis=0))
-    return tuple((v, float(l), a - b * v ** c) for v, l in zip(LEVELS + (1.0,), ell))
+    heavy = np.mean([r["by_mass"] for r in records], axis=0) if mass else np.ones(len(LEVELS))
+    return tuple((v * float(m), float(l), a - b * v ** c) for v, m, l in zip(LEVELS + (1.0,), [*heavy, 1.0], ell))
 
 
 def uneven(records):

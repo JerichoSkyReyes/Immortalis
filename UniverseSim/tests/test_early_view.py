@@ -178,11 +178,17 @@ class TestStoredFiles(unittest.TestCase):
         self.assertLess(ep["sets"]["Hiss2018"]["mean_ratio_T0"], 0.9)                      # "cooler than", "hotter than"
         self.assertGreater(ep["sets"]["Walther2019"]["mean_ratio_T0"], 1.1)
         self.assertLess(abs(ep["sets"]["Gaikwad2021"]["mean_ratio_T0"] - 1.0), 0.05)       # "no longer gets too hot"
-        self.assertGreater(ep["ladder"]["last study"]["temperatures"]["Gaikwad2021"]["mean_ratio_T0"], 1.25)
-        left = {q["z"]: q for q in ep["final"]["left"]}                          # "finishes too gradually"
-        self.assertTrue(-3.0 < left[3.16]["pull"] < -1.0 < 1.0 < left[2.88]["pull"] < 3.0)
+        first = rec[ev.END]["ladder"]["last study"]                                        # before the helium was counted
+        self.assertGreater(first["temperatures"]["Gaikwad2021"]["mean_ratio_T0"], 1.25)
+        left, wide = ({q["z"]: q for q in rows} for rows in (ep["final"]["left"], ep["scan"]["allowed"]["past"]))
+        read = {z: q["as_given"] for z, q in wide.items()}
+        self.assertLess(read[3.16]["3.84"][1], left[3.16]["value"])                        # "the spectra do not say so"
+        self.assertTrue(read[3.16]["1"][0] < left[3.16]["model"] < read[3.16]["1"][1])
+        self.assertTrue(0.0 < left[2.88]["model"] - read[2.88]["1"][1] < 0.03)             # "slightly too much"
+        self.assertLess(left[2.88]["model"], read[2.88]["3.84"][1] + 0.005)
+        self.assertTrue(wide[3.16]["1"][1] < left[3.16]["value"] and wide[3.16]["off"] > 4.0)      # "suits them clearly less"
         self.assertTrue(all(q["model"] < q["above"] for q in left.values() if "above" in q))
-        need = [q["photons_per_helium"]["end"] for q in (ep["ladder"]["last study"], ep["final"])]
+        need = [q["photons_per_helium"]["end"] for q in (first, ep["final"])]
         self.assertTrue(1.4 < need[0] < 1.8 < 2.3 < need[1] < 3.0)                         # "have to give off"
         self.assertTrue(1.6 < own["spread"]["5.4"][2] / own["spread"]["5.4"][0] < 2.4)     # "differ by a factor of two"
         fade = [own["spread"][z][2] / own["spread"][z][0] for z in ("5.4", "5", "4.6", "4.2")]
@@ -216,7 +222,8 @@ class TestStoredFiles(unittest.TestCase):
         """A one percent error in any numeric column fails the comparison, however small the numbers."""
         for name in ("uv_background", "uv_background_measured", "nucleosynthesis", "light_elements", "gas_temperature",
                      "forest_fit", "late_neutral_measured", "neutral_islands", "quasar_bubbles", "helium_rate_measured",
-                     "helium_left_measured", "gas_clouds_measured", "cloud_sizes", "cloud_sizes_measured",
+                     "helium_left_measured", "helium_light_measured", "helium_light", "helium_reading",
+                     "gas_clouds_measured", "cloud_sizes", "cloud_sizes_measured",
                      "forest_absorption", "middle_clouds", "middle_clouds_measured", "gas_by_patch"):
             good = self.data["tables"][name]
             for key, col in good["values"].items():
