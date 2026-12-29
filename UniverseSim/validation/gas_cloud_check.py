@@ -424,15 +424,17 @@ def gas_at(base, Y, rec, x, quasars, history, clouds=rs.evolution, late=None, uv
     ionized by the first sources or as the volume finishes. clouds gives the
     absorber evolution at x, late is the solver's absorber_late and uv holds
     more of its options."""
-    src = rs.sources(base, x, quasars)
-    kw = dict(island_radius_cmpc=10.0 ** x[3], helium_island_radius_cmpc=10.0 ** x[I_HE])
     both = dict(uv or {}, helium_fraction=Y, absorber_evolution=clouds(x), absorber_late=late,
                 resolution=sf.FIT_RESOLUTION)
+    src = rs.sources(base, x, quasars).replace(**(both.pop("spectrum", None) or {}))
+    kw = dict(island_radius_cmpc=10.0 ** x[3])
+    if not both.get("count_helium"):
+        kw["helium_island_radius_cmpc"] = 10.0 ** x[I_HE]
     if history != "first" and both.pop("count_photons", False):
         # the date of the counted photons for the gas ionized as the volume is
         both["reionization"] = from_sources(src, **both, **kw, count_photons=True).reionization
-        for k in ("island_shrink", "island_history"):              # they need an island radius
-            both.pop(k, None)
+        for k in ("island_shrink", "island_history", "count_helium", "helium_paths", "helium_split_ev"):
+            both.pop(k, None)                                      # they need the photons counted
     u = from_sources(src, **both, **(kw if history == "first" else {}))
     rows = thermal_state(base.bg, redshifts=[r[0] for r in BECKER2011], helium_fraction=Y,
                          recombination=rec, uvb=u.uvb_table())["rows"]

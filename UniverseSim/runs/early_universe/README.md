@@ -107,16 +107,18 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [forest_fit.csv](forest_fit.csv)
 
-**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 105 measurements of hydrogen, helium, the optical depth, quasars, the gas temperature and the clouds that absorb their light. Neutral gas sits in patches with the sizes of a simulated box and is ionized by the light that it absorbs. Report: [GAS_MIX.md](../../GAS_MIX.md).
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 116 measurements of hydrogen, helium, the optical depth, quasars, the gas temperature and the clouds that absorb their light. Hydrogen and helium are ionized by the light that they absorb, in patches and bubbles with the sizes of simulated boxes. Report: [HELIUM_END.md](../../HELIUM_END.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
 | `z` |  | Redshift |
 | `age_gyr` | Gyr | Age of the universe in billions of years |
 | `gamma_hi` | 1/s | Photoionizations per second per neutral hydrogen atom |
-| `gamma_heii` | 1/s | Photoionizations per second per singly ionized helium ion |
+| `gamma_heii` | 1/s | Photoionizations per second per singly ionized helium ion, on average in the bubbles that quasars have made |
+| `gamma_heii_average` | 1/s | The same averaged over all space, with none where no quasar's light has reached; z = 2.2 to 4 |
+| `gamma_heii_typical` | 1/s | The same for the light that a typical line of sight sees, from z = 2.2 on; blank where it meets none |
 | `free_path_912_mpc` | proper Mpc | Mean free path of photons that just ionize hydrogen (912 A) |
-| `free_path_228_mpc` | proper Mpc | Mean free path of photons that just ionize He II (228 A) |
+| `free_path_228_mpc` | proper Mpc | Mean free path of photons that just ionize He II (228 A), in the bubbles |
 | `light_path_mpc` | proper Mpc | How far light from a quasar gets before 1/e of it is left, at 912 A by then, with the last neutral gas in its way; z = 2 to 6 |
 | `light_path_published_absorbers_mpc` | proper Mpc | The same with the absorbers of Puchwein et al. 2019, and without neutral gas |
 | `clouds` | per unit redshift | Gas clouds on a line of sight that let less than 1/e^2 of the light at 912 A through; z = 2 to 6 |
@@ -127,11 +129,12 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `escape_fraction_galaxies` | fraction | Fitted share of galaxies' ionizing light that escapes |
 | `neutral` | fraction | Volume not yet ionized |
 | `neutral_before` | fraction | The same in the fit of PHOTON_COUNT.md, where all patches of neutral gas have one size |
-| `helium_doubly_ionized` | fraction | Volume in which helium has lost both electrons |
+| `helium_doubly_ionized` | fraction | Share of helium that has lost both electrons |
+| `helium_before` | fraction | The same in the fit of GAS_MIX.md, which gave helium the light that gas clouds take |
 
 ## [cloud_sizes.csv](cloud_sizes.csv)
 
-**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [GAS_MIX.md](../../GAS_MIX.md).
+**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [HELIUM_END.md](../../HELIUM_END.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -249,7 +252,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [helium_rate_measured.csv](helium_rate_measured.csv)
 
-**Measured helium photoionization rates**, 23 rows. From the helium Lyman-alpha forest. The errors are statistical. Worseck et al. 2019 put the error from the unknown gas temperature at +0.1 and -0.2 in the logarithm. Report: [HELIUM_FIT.md](../../HELIUM_FIT.md).
+**Measured helium photoionization rates**, 46 rows. From the helium Lyman-alpha forest. The errors are statistical. Worseck et al. 2019 put the error from the unknown gas temperature at +0.1 and -0.2 in the logarithm. Each study is given twice: as published, and for the gas temperature of the fit. Report: [HELIUM_FIT.md](../../HELIUM_FIT.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -260,6 +263,20 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `error_up` | 1/s | One sigma upward; blank for limits |
 | `error_down` | 1/s | One sigma downward; blank for limits |
 | `upper_limit` |  | True for an upper limit |
+| `paper` |  | Short name |
+| `source` |  | Reference |
+
+## [helium_left_measured.csv](helium_left_measured.csv)
+
+**Measured share of helium that quasars have not finished**, 7 rows. Share of helium that still has one electron, from the helium Lyman-alpha forest. Report: [HELIUM_END.md](../../HELIUM_END.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `left` | fraction | Helium with one electron left |
+| `error_up` | fraction | One sigma upward; blank for limits |
+| `error_down` | fraction | One sigma downward; blank for limits |
+| `lower_limit` |  | True for a lower limit |
 | `paper` |  | Short name |
 | `source` |  | Reference |
 
@@ -308,7 +325,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [neutral_islands.csv](neutral_islands.csv)
 
-**Where the last neutral gas is**, 5207 rows. One plane through a simulated box of 300 Mpc at four times. It is one cell thick, and a cell is 1.5625 Mpc wide. Each row is a run of neutral cells in it. An example with the fitted sources, not a map of the real sky. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
+**Where the last neutral gas is**, 5111 rows. One plane through a simulated box of 300 Mpc at four times. It is one cell thick, and a cell is 1.5625 Mpc wide. Each row is a run of neutral cells in it. An example with the fitted sources, not a map of the real sky. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -316,6 +333,18 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `z` |  | Redshift |
 | `row` | cells | Row of the plane |
 | `from_cell` | cells | Where the neutral gas starts |
+| `to_cell` | cells | Where it ends |
+
+## [quasar_bubbles.csv](quasar_bubbles.csv)
+
+**Where helium still waits for a quasar**, 1688 rows. One plane through a simulated box of 400 Mpc at four times. It is one cell thick, and a cell is 4.17 Mpc wide. Each row is a run of cells in it that no quasar's light between 54.4 and 150 eV has reached. An example with quasars like those of the fit, not a map of the real sky. Report: [HELIUM_END.md](../../HELIUM_END.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `waiting_percent` | % | Share of space in the box that this light has not reached |
+| `z` |  | Redshift |
+| `row` | cells | Row of the plane |
+| `from_cell` | cells | Where the run starts |
 | `to_cell` | cells | Where it ends |
 
 ## [gas_clouds_measured.csv](gas_clouds_measured.csv)
@@ -410,7 +439,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [gas_by_patch.csv](gas_by_patch.csv)
 
-**Gas temperature, patch by patch**, 29 rows. Gas at average density in the fit. Every patch of space is heated when the fit ionizes it and cools from then on. In between only photons above 150 eV reach its helium, until a quasar's own bubble does. Report: [GAS_MIX.md](../../GAS_MIX.md).
+**Gas temperature, patch by patch**, 41 rows. Gas at average density in the fit. Every patch of space is heated when the fit ionizes it and cools from then on. In between only photons above 150 eV reach its helium, until a quasar's own bubble does. Report: [HELIUM_END.md](../../HELIUM_END.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -422,7 +451,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [gas_map.csv](gas_map.csv)
 
-**Where the gas is still warm**, 4783 rows. The middle plane of a simulated box of 300 Mpc. A cell is 3.125 Mpc wide. Each row is a run of cells whose gas, taken at average density, lies in the same range of temperature at two times. The ranges start at 0 and at 8000, 10000, 12000, 14000 and 16000 K. An example with the sources of the fit before, not a map of the real sky. Report: [GAS_MIX.md](../../GAS_MIX.md).
+**Where the gas is still warm**, 4982 rows. The middle plane of a simulated box of 300 Mpc. A cell is 3.125 Mpc wide. Each row is a run of cells whose gas, taken at average density, lies in the same range of temperature at two times. The ranges start at 0 and at 8000, 10000, 12000, 14000 and 16000 K. An example with the sources of an earlier fit, not a map of the real sky. Report: [GAS_MIX.md](../../GAS_MIX.md).
 
 | Column | Unit | Meaning |
 |---|---|---|

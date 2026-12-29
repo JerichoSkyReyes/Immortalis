@@ -129,6 +129,27 @@ fills the open gas only, so that the march follows w Q_HII J with the opacity
 kappa_abs + kappa_islands / (w Q_HII), which is also what light from a quasar
 meets.
 
+count_helium = True counts the photons of He II as well, in two bands. Light from
+54.42 eV up to helium_split_ev meets He II within a few Mpc, so it stays in the He III
+bubbles that quasars have made (V is the share of space outside them). The
+absorbers there take it, or it gets to the edge of a bubble and ionizes one ion
+per photon there. Harder light crosses the He II and ionizes all of it evenly, down to
+a share h of the helium outside:
+
+    dV/dt = -(photons at the edge) / h,    dh/dt = -Gamma_hard h.
+
+helium_paths = ((v, l, g), ...) says how light meets the edge, from a box of quasars
+(validation/helium_box.py): when V = v it goes l comoving Mpc on average before
+it does. Light is strongest near quasars, where the absorbers hold less He II than
+they would in even light, so that it meets g times their opacity. Between the
+points ln l and ln g are linear in ln v. The absorbers and the edge share the light as
+g kappa_abs to 1 / l, and a step integrates
+
+    (1 + g kappa_abs l) dV = -(photons taken in the bubbles) dt / h,
+
+whose right-hand side changes slowly even at the end. J between the two energies
+is the intensity in the bubbles. The last 0.1% counts as done here too.
+
 SOURCES AND RE-EMISSION
 -----------------------
 The emissivity is a sum of power laws eps_912 (nu / nu_912)^-alpha cut at
@@ -210,6 +231,8 @@ VERNER1996 = {
 E_HI, E_HEI, E_HEII = (VERNER1996[s][0] for s in ("HI", "HeI", "HeII"))
 
 NEUTRAL_END = 1e-3                      # neutral fraction that counts as none (count_photons)
+FIRST_BUBBLES = 1e-4                    # smaller shares of space in He III bubbles leave out the He II of
+                                        # absorbers in them (count_helium)
 _RESPONSE_MAX = 2.0                     # largest factor of absorber_response, dex
 
 
@@ -505,8 +528,8 @@ def _island_opacity(kappa: float, radius_cm: float) -> float:
     return 0.75 / radius_cm * mean_abs
 
 
-# (eps_912 per comoving Mpc^3, alpha, E_cut [eV]) and, for a spectrum with a
-# break, (E_break [eV], alpha above it) after them
+# (eps_912 per comoving Mpc^3, alpha, E_cut [eV]) and, for each break of the
+# spectrum, (E_break [eV], alpha above it) after them
 Component = Tuple[float, ...]
 
 
@@ -519,7 +542,7 @@ class UVBackground:
         Power-law components of the comoving emissivity: eps_912 in erg/s/Hz
         per comoving Mpc^3 at 13.6 eV, f_nu proportional to nu^-alpha up to
         e_cut_ev. Two more numbers, e_break_ev and alpha_high, change the
-        index to alpha_high above e_break_ev.
+        index to alpha_high above e_break_ev, and any further pairs again.
     filling : callable z -> (Q_HII, Q_HeIII), optional
         Ionized volume fractions. None means fully ionized at all times
         (absorbers only, as in HM12 without its reionization).
@@ -563,6 +586,15 @@ class UVBackground:
         is still needed for Q_HeIII; its Q_HII is not used.
     absorber_response : (z_from, Gamma_ref in 1/s, xi), optional
         Absorbers above z_from whose number goes as (Gamma_HI / Gamma_ref)^-xi.
+    count_helium : bool
+        True solves Q_HeIII too, from the photons that He II absorbs. It needs
+        count_photons and helium_paths, and no filling.
+    helium_paths : ((v, l, g), ...), optional
+        For rising shares v of space outside the He III bubbles, up to 1: the comoving Mpc
+        that light goes before it meets He II, and the share of the absorbers'
+        opacity that it meets.
+    helium_split_ev : float
+        Photons above this energy ionize the He II outside the bubbles evenly.
     """
 
     def __init__(self, emissivity: Callable[[float], Sequence[Component]],
@@ -581,7 +613,10 @@ class UVBackground:
                  count_photons: bool = False,
                  absorber_response: Optional[Sequence[float]] = None,
                  island_shrink: Optional[float] = None,
-                 island_history: Optional[Sequence[Sequence[float]]] = None):
+                 island_history: Optional[Sequence[Sequence[float]]] = None,
+                 count_helium: bool = False,
+                 helium_paths: Optional[Sequence[Sequence[float]]] = None,
+                 helium_split_ev: float = 150.0):
         self.bg = background if background is not None else Background()
         if not 0.0 < helium_fraction < 0.5:
             raise ValueError("helium mass fraction outside (0, 0.5)")
@@ -595,7 +630,7 @@ class UVBackground:
             raise ValueError("e_max_ev must be above 2 x 54.42 eV")
         if absorber_scale < 0.0:
             raise ValueError("absorber_scale must be >= 0")
-        if count_photons and filling is None:
+        if count_photons and filling is None and not count_helium:
             raise ValueError("count_photons needs filling for the He III fraction")
         if absorber_response is not None:
             z0, g0, xi = map(float, absorber_response)
@@ -616,10 +651,26 @@ class UVBackground:
                                  "and excludes island_shrink")
             self._history_table(island_history)
         self.island_history = island_history
+        self.count_helium = bool(count_helium)
+        if self.count_helium:
+            if not count_photons or helium_paths is None or helium_island_radius_cmpc is not None:
+                raise ValueError("count_helium needs count_photons and helium_paths, and "
+                                 "excludes helium_island_radius_cmpc")
+            if not E_HEII < helium_split_ev < e_max_ev:
+                raise ValueError("helium_split_ev must lie between 54.42 eV and e_max_ev")
+            helium_paths = tuple(tuple(map(float, p)) for p in helium_paths)
+            self._helium_table(helium_paths)
+        elif helium_paths is not None:
+            raise ValueError("helium_paths needs count_helium")
+        self.helium_paths = helium_paths
+        self.helium_split = float(helium_split_ev)
         self.count_photons = bool(count_photons)
         self.absorber_response = absorber_response
         self.x_nodes: Optional[List[Optional[float]]] = None       # set by the march
         self.z_neutral_end: Optional[float] = None
+        self.outside_nodes: Optional[List[Optional[float]]] = None
+        self.he2_nodes: Optional[List[Optional[float]]] = None
+        self.z_helium_end: Optional[float] = None
         self.emissivity = emissivity
         self.filling = filling
         self.Y = float(helium_fraction)
@@ -664,6 +715,8 @@ class UVBackground:
         self.J_top = int(math.floor(math.log(self.e_max / E_HI) / d + 1e-9))
         self.E = [E_HI * math.exp(j * d) for j in range(self.J_top + 1)]
         self.j_he2 = self.resolution
+        # nodes from j_he2 to here hold the light that stops at He II (count_helium)
+        self.j_split = min(int(math.ceil(math.log(self.helium_split / E_HI) / d - 1e-9)), self.J_top)
         self.sig = {s: [cross_section(s, e) for e in self.E] for s in VERNER1996}
         # cross sections exactly at the thresholds (He II and H I are on nodes)
         self.sig912 = cross_section("HI", E_HI)
@@ -726,31 +779,33 @@ class UVBackground:
         self.j_th = {s: int(math.ceil(math.log(e / E_HI) / d - 1e-9))
                      for s, e in (("HI", E_HI), ("HeI", E_HEI), ("HeII", E_HEII))}
 
-    def _shape(self, alpha: float, e_cut: float, e_break: Optional[float] = None,
-               alpha_high: float = 0.0) -> List[float]:
+    def _shape(self, alpha: float, e_cut: float, *breaks: float) -> List[float]:
         """(E/E_HI)^-alpha below e_cut on the grid, scaled so that the grid
-        holds the photon number of the continuous power law. With e_break the
-        index is alpha_high above it."""
-        key = (alpha, e_cut) if e_break is None else (alpha, e_cut, e_break, alpha_high)
+        holds the photon number of the continuous power law. breaks are pairs of
+        an energy and the index above it."""
+        key = (alpha, e_cut) + breaks
         hit = self._shapes.get(key)
         if hit is not None:
             return hit
         cut = min(e_cut, self.e_max * (1.0 + 1e-12))
         vals = [(e / E_HI) ** (-alpha) if e < cut * (1.0 - 1e-12) else 0.0 for e in self.E]
-        rb = None if e_break is None else e_break / E_HI
-        if rb is not None:
-            if not 1.0 < rb < cut / E_HI:
+        a, low = alpha, 1.0
+        for e_break, alpha_high in zip(breaks[::2], breaks[1::2]):
+            if not low < e_break / E_HI < cut / E_HI:
                 raise ValueError("the break must lie between 13.6 eV and the upper energy")
-            vals = [v * (e / e_break) ** (alpha - alpha_high) if e > e_break else v
+            vals = [v * (e / e_break) ** (a - alpha_high) if e > e_break else v
                     for v, e in zip(vals, self.E)]
+            a, low = alpha_high, e_break / E_HI
         w = self.w["HI"]
         grid_photons = sum(v * wj for v, wj in zip(vals, w))      # sum eps/(h) dln nu, per eps_912/h
 
         def photons(a, r):                                       # from 1 to r, in E / E_HI
             return math.log(r) if a == 0.0 else (1.0 - r ** (-a)) / a
-        r = cut / E_HI
-        exact = photons(alpha, r) if rb is None else (
-            photons(alpha, rb) + rb ** (-alpha) * photons(alpha_high, r / rb))
+        exact, level, low, a = 0.0, 1.0, 1.0, alpha              # f_nu at low, of index a above it
+        for top, up in zip(tuple(breaks[::2]) + (cut,), tuple(breaks[1::2]) + (0.0,)):
+            r = top / E_HI
+            exact += level * photons(a, r / low)
+            level, low, a = level * (r / low) ** (-a), r, up
         scale = exact / grid_photons
         out = [v * scale for v in vals]
         self._shapes[key] = out
@@ -771,6 +826,8 @@ class UVBackground:
         return s
 
     def _fill(self, z: float) -> Tuple[float, float]:
+        if self.count_helium:
+            return 1.0 - self.x_HI(z), 1.0 - self.outside(z)
         if self.filling is None:
             return 1.0, 1.0
         qh, qhe = self.filling(z)
@@ -972,9 +1029,12 @@ class UVBackground:
         return [_island_opacity(v, R) for v in k]
 
     def _opacity(self, z: float, H: float, q, a_hi_abs, a_abs1,
-                 unit: Optional[Sequence[float]] = None) -> List[float]:
+                 unit: Optional[Sequence[float]] = None,
+                 he2: Optional[Tuple[float, float]] = None) -> List[float]:
         """a = (1+z) dtau/dz on the frequency grid. unit may hold
-        _neutral_opacity(z, x)."""
+        _neutral_opacity(z, x). With count_helium he2 = (V, h) is the space outside
+        the He III bubbles and the share of its helium that is He II. Light
+        between j_he2 and j_split then stays in the bubbles."""
         qh, qhe = q
         zp = 1.0 + z
         n_h = self.n_H0 * zp ** 3
@@ -1002,9 +1062,22 @@ class UVBackground:
                 k_he2 = w2 * n_he * s_he2[j]
             else:
                 k_he2 = w2 * _island_opacity(n_he * s_he2[j], R2)
+            if he2 is not None:
+                k_he2 *= he2[1]
             v += cH * (k_he2 + k_neutral)
             out.append(v)
+        if he2 is not None:
+            jm, js = self.j_he2, self.j_split
+            out[jm:js] = [qhe * v for v in self._bubble_opacity(z, H, he2[0], a_abs1)]
         return out
+
+    def _bubble_opacity(self, z: float, H: float, v: float, a_abs1) -> List[float]:
+        """(1+z) dtau/dz inside the He III bubbles for light that stops at He II:
+        the absorbers there and the edge of the bubbles."""
+        path, share = self._helium_path(v)
+        edge = 0.0 if v <= 0.0 else _C_CM / H * (1.0 + z) / (path * _MPC_CM)
+        share *= 1.0 + z
+        return [share * u + edge for u in a_abs1[self.j_he2:self.j_split]]
 
     def _solve(self) -> None:
         d = self.dx
@@ -1022,6 +1095,14 @@ class UVBackground:
         w_h = self.w["HI"]
         self._late_dex: List[Tuple[float, float]] = []             # of absorber_response
         dex = 0.0
+        helium = self.count_helium
+        he2, first = None, FIRST_BUBBLES if helium else 0.0
+        if helium:
+            jm, js = self.j_he2, self.j_split
+            self.outside_nodes, self.he2_nodes = [None] * (K + 1), [None] * (K + 1)
+            self.light_nodes: List[Optional[dict]] = [None] * (K + 1)
+            self.outside_nodes[K] = self.he2_nodes[K] = v_prev = h_prev = 1.0
+            he2, he_prev = (1.0, 1.0), None
 
         # top of the grid: no radiation yet
         zK = self.z[K]
@@ -1034,7 +1115,7 @@ class UVBackground:
         nf = self.abs.nf_nodes(zK)
         a_hi = self._absorber_opacity(nf, None, helium=False)
         I_prev = [0.0] * nj
-        a_prev = self._opacity(zK, H, q, a_hi, a_hi)
+        a_prev = self._opacity(zK, H, q, a_hi, a_hi, he2=he2)
         S_prev = self._source(zK, H)
         self.J[K] = [0.0] * nj
         self.rates_nodes[K] = (0.0,) * 6
@@ -1047,7 +1128,9 @@ class UVBackground:
             H = self.bg.H(1.0 / (1.0 + z))
             if count:
                 x_new = x_prev                                     # first guess
-                q_he = self.filling(z)[1]
+                if helium:
+                    he2 = v_prev, h_prev
+                q_he = 1.0 - v_prev if helium else self.filling(z)[1]
                 q = (1.0 - x_new, min(max(q_he, 0.0), 1.0 - x_new))
             else:
                 unit = None
@@ -1067,17 +1150,19 @@ class UVBackground:
                     f = 10.0 ** dex
                     nf, a_hi = [f * v for v in nf_one], [f * v for v in a_hi_one]
                 state = self._absorber_state(J_guess, z)
-                if q[1] > 0.0 and self.absorber_helium:
+                if q[1] > first and self.absorber_helium:
                     a1 = self._absorber_opacity(nf, state, helium=True, base=a_hi)
                 else:
                     a1 = a_hi
                 if count and (it == 1 or changing):
                     unit = self._neutral_opacity(z, x_new)
-                a = self._opacity(z, H, q, a_hi, a1, unit)
+                a = self._opacity(z, H, q, a_hi, a1, unit, he2)
                 seen = self._open(1.0 - q[0])
                 lit = 1.0 if self.island_history is None else max(seen * q[0], 1e-6)
                 if lit != 1.0:
                     a = [v / lit for v in a]                       # of lit J from here on
+                if helium:                                         # and in the bubbles
+                    a[jm:js] = self._bubble_opacity(z, H, he2[0], a1)
                 S_rec = self._recombination_source(z, nf, state, seen * q[0], seen * q[1])
                 S = [x + y for x, y in zip(S_src, S_rec)]
                 I = [0.0] * nj
@@ -1097,11 +1182,15 @@ class UVBackground:
                     I[j] = (i_in * math.exp(-0.5 * d * (a[j] + a_in))
                             + d * (S[j] * (w0 - w1) + s_in * w1))
                 J_new = [v * zp3[k] for v in I] if lit == 1.0 else [v * zp3[k] / lit for v in I]
+                if helium:
+                    J_new[jm:js] = [v * zp3[k] / max(q[1], 1e-6) for v in I[jm:js]]
                 gam = (self._gamma(J_new, "HI"), self._gamma(J_new, "HeII"))
                 if count:
                     # photons taken per second and atom, by neutral gas and in all
                     atoms = (self.n_H0 + self.n_He0) * (1.0 + z) ** 3
                     Jw = [photons / atoms * v * w for v, w in zip(J_new, w_h)]
+                    if helium:                                     # He II stops these before
+                        Jw[jm:js] = [0.0] * (js - jm)
                     A_n = sum(map(float.__mul__, Jw, unit))
                     A = H / _C_CM * lit * sum(map(float.__mul__, Jw, a))
                     ratio = max(A / A_n - x_new, 0.0) if A_n > 0.0 else 0.0
@@ -1110,6 +1199,15 @@ class UVBackground:
                     dt = 0.5 * d * (1.0 / H + 1.0 / used_prev[2])
                     used, held = 0.5 * (used_prev[0] + A) * dt, 0.5 * (used_prev[1] + ratio)
                     x_new = self._neutral_step(x_prev, used, held)
+                    if helium:
+                        now = self._helium_rates(z, H, I, J_new, a1, he2)
+                        was = he_prev or now
+                        he_used = 0.5 * (was["taken"] / h_prev + now["taken"] / he2[1]) * dt
+                        he_held = 0.5 * (was["clouds"] + now["clouds"])
+                        he2 = (max(self._helium_step(v_prev, he_used, he_held), x_new if v_prev > 0.0 else 0.0),
+                               h_prev * math.exp(-0.5 * (was["Gamma"] + now["Gamma"]) * dt))
+                        q_he = 1.0 - he2[0]
+                        gam += (1.0 + he2[0], 1.0 + he2[1])
                     q = (1.0 - x_new, min(max(q_he, 0.0), 1.0 - x_new))
                     gam += (1.0 + x_new,)
                 if answers and gam[0] > 0.0:
@@ -1136,6 +1234,14 @@ class UVBackground:
                          - self._neutral_use(NEUTRAL_END, held)) / used
                     self.z_neutral_end = self.z[k + 1] + min(t, 1.0) * (z - self.z[k + 1])
                 x_prev = x_new if x_new >= NEUTRAL_END else 0.0
+            if helium:
+                self.outside_nodes[k], self.he2_nodes[k] = v_new, h_new = he2
+                self.light_nodes[k] = he_prev = now
+                if self.z_helium_end is None and v_new < NEUTRAL_END:
+                    t = (self._helium_use(v_prev, he_held)
+                         - self._helium_use(NEUTRAL_END, he_held)) / he_used
+                    self.z_helium_end = self.z[k + 1] + min(t, 1.0) * (z - self.z[k + 1])
+                v_prev, h_prev = v_new if v_new >= NEUTRAL_END else 0.0, h_new
             if answers:
                 self._late_dex.append((z, dex))
             self.iterations[k] = it
@@ -1198,6 +1304,98 @@ class UVBackground:
         t = x / xa
         return (ra * t ** p, ma * t ** s, s, total + self._history_integral(
             t, ra, ma / xa, p, s) / self.island_history[-1][1])
+
+    def _helium_table(self, points) -> None:
+        """helium_paths as power laws of v between its points, l = l_i (v / v_i)^p and
+        g = g_i (v / v_i)^s, and the integral of g l dv up to each."""
+        if len(points) < 2 or any(len(p) != 3 for p in points):
+            raise ValueError("helium_paths is ((v, l, g), ...) with two points or more")
+        if points[-1][0] != 1.0 or not points[0][0] > 0.0:
+            raise ValueError("helium_paths runs from v > 0 to v = 1")
+        if (any(not a[0] < b[0] for a, b in zip(points, points[1:]))
+                or any(not (p[1] > 0.0 and p[2] > 0.0) for p in points)):
+            raise ValueError("v of helium_paths must rise, l and g be positive")
+        total, table = 0.0, []
+        for (va, la, ga), (vb, lb, gb) in zip(points, points[1:]):
+            t = math.log(vb / va)
+            p, s = math.log(lb / la) / t, math.log(gb / ga) / t
+            table.append((va, la, p, ga, s, total))
+            total += self._helium_integral(vb / va, va * la * ga, p + s)
+        self._helium_points = table
+
+    @staticmethod
+    def _helium_integral(t: float, scale: float, p: float) -> float:
+        """Integral of scale t^p dt / t over a power-law piece, from its lower end to t
+        times that."""
+        e = p + 1.0
+        return scale * (math.log(t) if abs(e) < 1e-9 else math.expm1(e * math.log(t)) / e)
+
+    def _helium_piece(self, v: float):
+        table, i = self._helium_points, 0
+        while i + 1 < len(table) and v >= table[i + 1][0]:
+            i += 1
+        return table[i]
+
+    def _helium_path(self, v: float) -> Tuple[float, float]:
+        """(l, g) of helium_paths when v of space lies outside the bubbles, and those of
+        NEUTRAL_END below it."""
+        v = max(v, NEUTRAL_END)
+        va, la, p, ga, s, _ = self._helium_piece(v)
+        return la * (v / va) ** p, ga * (v / va) ** s
+
+    def _helium_use(self, v: float, clouds: float) -> float:
+        """Photons per atom that bring the space outside the bubbles down to v, up to a
+        constant: one for each atom, and those that absorbers of the opacity clouds
+        [1 / comoving Mpc] take on the way."""
+        va, la, p, ga, s, total = self._helium_piece(v)
+        return v + clouds * (total + self._helium_integral(v / va, va * la * ga, p + s))
+
+    def _helium_step(self, v: float, used: float, clouds: float) -> float:
+        """The space outside the bubbles after `used` photons per atom were absorbed."""
+        if v <= 0.0 or used <= 0.0:
+            return max(v, 0.0)
+        c = self._helium_use(v, clouds) - used
+        lo, hi = -50.0, math.log(v)
+        if self._helium_use(math.exp(lo), clouds) >= c:
+            return 0.0
+        w = hi
+        for _ in range(100):
+            y = math.exp(w)
+            f = self._helium_use(y, clouds) - c
+            if f > 0.0:
+                hi = w
+            else:
+                lo = w
+            path, share = self._helium_path(y)
+            new = w - f / (y * (1.0 + clouds * share * path))
+            if not lo <= new <= hi:
+                new = 0.5 * (lo + hi)
+            if abs(new - w) < 1e-13 * max(1.0, abs(w)):
+                w = new
+                break
+            w = new
+        return math.exp(w)
+
+    def _helium_rates(self, z: float, H: float, I, J, a1, he2) -> Dict[str, float]:
+        """What the light above 54.42 eV does: photons below helium_split_ev taken in
+        the bubbles and at their edge, per second and helium atom; the opacity of
+        the absorbers in the mean light for them [1 / comoving Mpc]; their energy
+        above 54.42 eV at the edge [eV]; and the rate and heating [1/s, eV/s] of the
+        He II outside by the photons above helium_split_ev."""
+        jm, js = self.j_he2, self.j_split
+        zp, w, sig = 1.0 + z, self.w["HI"], self.sig["HeII"]
+        soft = [_FOUR_PI / _H_ERG / self.n_He0 * v * f for v, f in zip(I[jm:js], w[jm:js])]
+        flux = sum(soft)
+        if flux <= 0.0:
+            return dict(taken=0.0, edge=0.0, clouds=0.0, excess=0.0, Gamma=0.0, heat=0.0)
+        k_abs = [zp * u * H / _C_CM * _MPC_CM / zp for u in a1[jm:js]]
+        clouds = sum(map(float.__mul__, soft, k_abs)) / flux
+        path, share = self._helium_path(he2[0])
+        edge = 0.0 if he2[0] <= 0.0 else 1.0 / path
+        hard = [_FOUR_PI / _H_ERG * J[j] * sig[j] * w[j] for j in range(js, len(J))]
+        return dict(taken=flux * (share * clouds + edge) * zp / _MPC_CM, edge=flux * edge * zp / _MPC_CM, clouds=clouds,
+                    excess=sum(v * (e - E_HEII) for v, e in zip(soft, self.E[jm:js])) / flux,
+                    Gamma=sum(hard), heat=sum(v * (e - E_HEII) for v, e in zip(hard, self.E[js:])))
 
     def _open(self, x: float) -> float:
         """Share of the ionized gas that lies open to the light."""
@@ -1303,6 +1501,35 @@ class UVBackground:
         t = max(z - z0, 0.0) / (self.z[k + 1] - z0)
         return math.exp(math.log(x0) * (1.0 - t) + math.log(x1) * t)
 
+    def outside(self, z: float) -> float:
+        """Share of space outside the He III bubbles (count_helium): ln of it linear in
+        z between nodes, 0 after z_helium_end."""
+        if not self.count_helium:
+            return 1.0 - self._fill(z)[1]
+        if z >= self.z[-1]:
+            return 1.0
+        if self.z_helium_end is not None and z <= self.z_helium_end:
+            return 0.0
+        k = max(min(int(math.log1p(z) / self.dx), self.K - 1), self.k_min)
+        z0, v0, v1 = self.z[k], self.outside_nodes[k], self.outside_nodes[k + 1]
+        if self.z_helium_end is not None and z0 <= self.z_helium_end:
+            z0, v0 = self.z_helium_end, NEUTRAL_END
+        t = max(z - z0, 0.0) / (self.z[k + 1] - z0)
+        return math.exp(math.log(v0) * (1.0 - t) + math.log(v1) * t)
+
+    def he2_outside(self, z: float) -> float:
+        """Share of the helium outside the bubbles that is not fully ionized."""
+        if not self.count_helium or z >= self.z[-1]:
+            return 1.0
+        k = max(min(int(math.log1p(z) / self.dx), self.K - 1), self.k_min)
+        t = max(z - self.z[k], 0.0) / (self.z[k + 1] - self.z[k])
+        return self.he2_nodes[k] * (1.0 - t) + self.he2_nodes[k + 1] * t
+
+    def Q_HeIII(self, z: float) -> float:
+        """Share of all helium that is fully ionized, in the bubbles and outside."""
+        q, qhe = self._fill(z)
+        return qhe + max(q - qhe, 0.0) * (1.0 - self.he2_outside(z))
+
     def photon_budget(self, z: float) -> Dict[str, float]:
         """Where the ionizing photons go at the grid node nearest z, each per
         second and hydrogen atom: emitted by the sources, taken by the
@@ -1325,15 +1552,22 @@ class UVBackground:
         def absorbed(a):
             return taken * sum(j * v * f for j, v, f in zip(J, a, w))
         seen = self._open(1.0 - q[0])
-        hydrogen = absorbed([seen * q[0] * zp * v for v in a_hi])
-        clouds = absorbed([seen * zp * (q[1] * v + (q[0] - q[1]) * u) for v, u in zip(a1, a_hi)])
+        by_hydrogen = [seen * q[0] * zp * v for v in a_hi]
+        by_clouds = [seen * zp * (q[1] * v + (q[0] - q[1]) * u) for v, u in zip(a1, a_hi)]
+        he2 = None
+        if self.count_helium:                                      # J of these is that in the bubbles
+            jm, js, he2 = self.j_he2, self.j_split, (self.outside_nodes[k], self.he2_nodes[k])
+            share = self._helium_path(he2[0])[1]
+            for part, v in ((by_hydrogen, a_hi), (by_clouds, a1)):
+                part[jm:js] = [share * q[1] * zp * u for u in v[jm:js]]
+        hydrogen, clouds = absorbed(by_hydrogen), absorbed(by_clouds)
         return dict(
             z=z, Q_HII=q[0],
             emitted=made * sum(s * f for s, f in zip(self._source(z, H), w)),
             clouds_hydrogen=hydrogen, clouds_helium=clouds - hydrogen,
             returned=made * sum(s * f for s, f in zip(
                 self._recombination_source(z, nf, state, seen * q[0], seen * q[1]), w)),
-            neutral=absorbed(self._opacity(z, H, q, a_hi, a1)) - clouds,
+            neutral=absorbed(self._opacity(z, H, q, a_hi, a1, he2=he2)) - clouds,
             redshifted=_FOUR_PI / (_H_ERG * _C_CM) * H * J[0] / n
             * (1.0 if self.island_history is None else seen * q[0]))
 
@@ -1463,6 +1697,10 @@ class UVBackground:
             out["absorber_response"] = list(self.absorber_response)
         if self.count_photons:
             out["count_photons"], out["z_neutral_end"] = True, self.z_neutral_end
+        if self.count_helium:
+            out["count_helium"], out["z_helium_end"] = True, self.z_helium_end
+            out["helium_split_ev"] = self.helium_split
+            out["helium_paths"] = [list(p) for p in self.helium_paths]
         if self.z_min > 0.0:
             out["z_min"] = self.z_min
         return out
@@ -1492,7 +1730,9 @@ def from_sources(sources: Optional[IonizingSources] = None, *,
     qa = src.quasar_alpha
     qcut = float(quasar_cut_ev)
     eb, qh = src.quasar_break_ev, src.quasar_alpha_high
-    if eb is not None and not eb < qcut:
+    breaks = () if eb is None else ((eb, qh) if not isinstance(eb, tuple)
+                                    else tuple(v for pair in zip(eb, qh) for v in pair))
+    if breaks and not breaks[-2] < qcut:
         raise ValueError("quasar_break_ev must be below quasar_cut_ev")
 
     def emissivity(z: float) -> List[Component]:
@@ -1502,7 +1742,7 @@ def from_sources(sources: Optional[IonizingSources] = None, *,
             comps.append((ng * gal_norm, ag, E_HEII))
         eq = src.epsilon_912(z)
         if eq > 0.0:
-            comps.append((eq, qa, qcut) if eb is None else (eq, qa, qcut, eb, qh))
+            comps.append((eq, qa, qcut) + breaks)
         return comps
 
     def filling(z: float) -> Tuple[float, float]:
@@ -1514,5 +1754,8 @@ def from_sources(sources: Optional[IonizingSources] = None, *,
     uvb.sources = src
     uvb.reionization = rei if not uvb.count_photons else rei.with_neutral(
         uvb.x_HI, uvb.z_neutral_end, z_min=uvb.z[uvb.k_min])
+    if uvb.count_helium:
+        uvb.reionization = uvb.reionization.with_helium(uvb.Q_HeIII, uvb.z_helium_end,
+                                                        z_min=uvb.z[uvb.k_min])
     uvb.galaxy_alpha = ag
     return uvb

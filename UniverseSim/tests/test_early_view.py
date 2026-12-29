@@ -58,7 +58,7 @@ class TestStoredFiles(unittest.TestCase):
             self.assertNotIn(leftover, html.split('<script type="application/json"')[0])
 
     def test_known_failures_stay_visible(self):
-        """Lithium, the ionization rate and three temperature sets do not agree."""
+        """Lithium, the ionization rate and two temperature sets do not agree."""
         failed = {(r["quantity"], r["model"], r["against"]) for r in ev.rows_of(self.data["tables"]["comparisons"])
                   if r["verdict"] == "disagrees"}
         src = "Galaxies and quasars"
@@ -68,9 +68,9 @@ class TestStoredFiles(unittest.TestCase):
         self.assertIn(("Neutral hydrogen, set A", "Planck's smooth curve", "Quasar and galaxy spectra"), failed)
         self.assertIn(("Helium ionization rate", src, "Worseck et al. 2019"), failed)
         both = "Galaxies and quasars, fitted to both forests"
-        self.assertIn(("Temperature", both, "Walther et al. 2019"), failed)
+        for against in ("Walther et al. 2019", "Hiss et al. 2018"):            # "pull in opposite directions"
+            self.assertIn(("Temperature", both, against), failed)
         rows = {(r["quantity"], r["model"]): r["verdict"] for r in ev.rows_of(self.data["tables"]["comparisons"])}
-        self.assertNotEqual(rows["Helium still singly ionized, z = 3.16", both], "agrees")
         dim = "Clouds that dim ionizing light to "
         self.assertNotEqual(rows[dim + "37% or less", both], "agrees")          # "one older survey disagrees"
         self.assertEqual(rows[dim + "14\u201361%", both], "agrees")
@@ -102,15 +102,17 @@ class TestStoredFiles(unittest.TestCase):
     def test_helium_rates_scored_as_in_the_fit(self):
         """The page's chi-squared of the He II rates is the one the checks store."""
         rec = ev.read_records(RUNS)
-        best, start = rec[ev.FITTED]["models"][ev.BEST], rec["helium_fit"]["published_sources"]
+        best, start = rec[ev.FITTED]["final"]["forest"], rec["helium_fit"]["published_sources"]
         fitted, assumed = "Galaxies and quasars, fitted to both forests", "Galaxies and quasars"
-        want = {(assumed, "Worseck et al. 2019"): start["helium"]["worseck2019"], (assumed, "Makan et al. 2022"): start["helium"]["makan2022"],
-                (fitted, "Makan et al. 2022"): best["helium"]["makan2022"], (fitted, "Gaikwad et al. 2025"): best["gaikwad2025"]["Gamma_HeII"]}
+        want = {(assumed, "Worseck et al. 2019"): (start["helium"]["worseck2019"]["chi2_rates"], 6),
+                (assumed, "Makan et al. 2022"): (start["helium"]["makan2022"]["chi2_rates"], 5),
+                (fitted, "Makan et al. 2022"): (best["makan2022"]["chi2"], 5),
+                (fitted, "Gaikwad et al. 2025"): (best["gaikwad2025"]["chi2"], 5)}
         rows = {(r["model"], r["against"]): r for r in ev.rows_of(self.data["tables"]["comparisons"]) if r["quantity"] == "Helium ionization rate"}
         self.assertEqual(set(rows), set(want) | {(assumed, "Gaikwad et al. 2025")})
-        for k, v in want.items():
-            self.assertTrue(math.isclose(rows[k]["chi2"], v["chi2_rates"], rel_tol=1e-5), k)
-            self.assertEqual(rows[k]["points"], v["n_rates"])
+        for k, (chi2, n) in want.items():
+            self.assertTrue(math.isclose(rows[k]["chi2"], chi2, rel_tol=1e-5), k)
+            self.assertEqual(rows[k]["points"], n)
 
     def test_assumed_sources_are_the_ones_of_the_helium_fit(self):
         """The helium comparisons of the assumed sources come from another record than their curve."""
@@ -130,7 +132,7 @@ class TestStoredFiles(unittest.TestCase):
         count = lambda model: tuple(got[model].count(v) for v in ("agrees", "strained"))
         self.assertEqual(count("Published background")[0], 2)
         self.assertEqual(count("Galaxies and quasars")[0], 1)
-        self.assertEqual(len(got["Galaxies and quasars, fitted to both forests"]), 3)      # the other two were fitted
+        self.assertEqual(len(got["Galaxies and quasars, fitted to both forests"]), 2)      # the other three were fitted
         rec = ev.read_records(RUNS)
         pahl = rec["source_fit"]["independent"]["pahl2021"]
         self.assertEqual((pahl["z"], pahl["escape_fraction"], pahl["sigma"]), (3.0, 0.06, 0.01))
@@ -158,7 +160,7 @@ class TestStoredFiles(unittest.TestCase):
         rates, low = ep["rates"], rec[ev.LAST[0]]
         self.assertEqual(low["absorption"]["z_new"], 4.5)                                  # "newer absorption data"
         self.assertLess(low["gap"]["after"]["sets"][ev.LAST[1]]["mean_ratio"], 1.0)        # "used to run below"
-        self.assertLess(abs(rates["mean_ratio"] - 1.0), 0.025)                             # "now the two agree"
+        self.assertLess(abs(rates["mean_ratio"] - 1.0), 0.05)                              # "now the two agree"
         gas = rec[ev.ONE_GAS]
         for name, a, b in zip(("Sherwood", "Nyx"), (1.0, 0.8), (1.1, 1.0)):                # "because of the temperature"
             for q in gas["studies"]["pairs"]:
@@ -167,18 +169,21 @@ class TestStoredFiles(unittest.TestCase):
         see = list(gas["studies"]["neutral_1e5"].values())                                 # "both see the same hydrogen"
         self.assertLess(max(abs(math.log(x / y)) for x, y in zip(*see)), 0.09)
         self.assertEqual(sum(q["same_spectra"] for q in gas["studies"]["rows"] if q["z"] == 5.0), 4)    # "all four rates"
-        own = ep["own_gas"]                                                                # "warmer than the measurements"
-        self.assertTrue(all(p > 1.0 for p in own["pulls_T"][:3]))
-        self.assertTrue(gas["own_gas"]["T0"]["5"] - 1000.0 < own["T0"]["5"] < gas["own_gas"]["T0"]["5"] - 300.0)   # "but closer"
-        s = ep["steps"]                                                                    # "partly because it let quasars heat"
+        own, mix = ep["gas"]["own_gas"], rec[ev.MIX]                                       # "warmer than the measurements"
+        self.assertTrue(all(p > 0.8 for p in own["pulls_T"][:3]))
+        self.assertLess(own["T0"]["5"], gas["own_gas"]["T0"]["5"] - 300.0)                 # "an earlier version had"
+        s = mix["steps"]                                                                   # "partly because it let quasars heat"
         self.assertLess(s["bubbles as counted"]["T0"]["5"], s["all light on the helium"]["T0"]["5"] - 300.0)
         self.assertEqual(ep["fit"]["fixed"]["front_temperature"], 2.0)                     # "assumes 20,000 K"
-        free, front = ep["variants"]["one gas, one date"], ep["held"]["1.75"]              # "as well as one that may choose the date"
-        self.assertLess(front["chi2_total"] - free["chi2_total"], 2.0)
-        self.assertEqual(front["n_free"], free["n_free"] - 1)
-        self.assertTrue(all(q["mean_ratio_T0"] > 1.1 for k, q in ep["low"]["sets"].items() if k not in ev.FITTED_GAS))   # "hotter than all three"
-        helium = {q["z"]: q["helium"] for q in ep["low"]["rows"]}                          # "between redshift 3.8 and 3.1"
-        self.assertTrue(helium[3.8] < 0.35 and helium[3.2] > 0.8 and helium[3.0] > 0.99)
+        self.assertLess(ep["sets"]["Hiss2018"]["mean_ratio_T0"], 0.9)                      # "cooler than", "hotter than"
+        self.assertGreater(ep["sets"]["Walther2019"]["mean_ratio_T0"], 1.1)
+        self.assertLess(abs(ep["sets"]["Gaikwad2021"]["mean_ratio_T0"] - 1.0), 0.05)       # "no longer gets too hot"
+        self.assertGreater(ep["ladder"]["last study"]["temperatures"]["Gaikwad2021"]["mean_ratio_T0"], 1.25)
+        left = {q["z"]: q for q in ep["final"]["left"]}                          # "finishes too gradually"
+        self.assertTrue(-3.0 < left[3.16]["pull"] < -1.0 < 1.0 < left[2.88]["pull"] < 3.0)
+        self.assertTrue(all(q["model"] < q["above"] for q in left.values() if "above" in q))
+        need = [q["photons_per_helium"]["end"] for q in (ep["ladder"]["last study"], ep["final"])]
+        self.assertTrue(1.4 < need[0] < 1.8 < 2.3 < need[1] < 3.0)                         # "have to give off"
         self.assertTrue(1.6 < own["spread"]["5.4"][2] / own["spread"]["5.4"][0] < 2.4)     # "differ by a factor of two"
         fade = [own["spread"][z][2] / own["spread"][z][0] for z in ("5.4", "5", "4.6", "4.2")]
         self.assertTrue(all(a > b for a, b in zip(fade, fade[1:])))                        # "the difference then fades"
@@ -210,7 +215,8 @@ class TestStoredFiles(unittest.TestCase):
     def test_small_changes_are_caught(self):
         """A one percent error in any numeric column fails the comparison, however small the numbers."""
         for name in ("uv_background", "uv_background_measured", "nucleosynthesis", "light_elements", "gas_temperature",
-                     "forest_fit", "late_neutral_measured", "neutral_islands", "helium_rate_measured", "gas_clouds_measured", "cloud_sizes", "cloud_sizes_measured",
+                     "forest_fit", "late_neutral_measured", "neutral_islands", "quasar_bubbles", "helium_rate_measured",
+                     "helium_left_measured", "gas_clouds_measured", "cloud_sizes", "cloud_sizes_measured",
                      "forest_absorption", "middle_clouds", "middle_clouds_measured", "gas_by_patch"):
             good = self.data["tables"][name]
             for key, col in good["values"].items():

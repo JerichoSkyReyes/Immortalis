@@ -4,6 +4,8 @@
 
 [RATE_TEMPERATURE.md](RATE_TEMPERATURE.md) left a conflict. Its fit wanted gas of 8,780 K at z = 5, but the model ionizes hydrogen so late that its own gas would have had 10,800 K there. The fit used one parcel of gas with a free date instead. Since 29 December 2026 [validation/gas_mix_check.py](validation/gas_mix_check.py) follows gas patch by patch, each heated when the model ionizes it, and puts that gas into the fit. The results are recorded in [runs/gas_mix_check.json](runs/gas_mix_check.json).
 
+> **Later on 29 December 2026.** [HELIUM_END.md](HELIUM_END.md) finds why the gas is too hot at z = 2–3.8 and why helium finishes too early here. They have two causes. The quasars of this fit gave off 2.3 times the X-rays that telescopes measure, and the helium got photons that gas clouds had already taken. With both put right the helium is done at z = 2.62 instead of 3.11, the gas is 2% above Gaikwad et al. 2021 instead of 35%, and at z = 5 it has 9,980 K instead of 10,280 K. The results for hydrogen stand. The page draws that fit. The numbers below are those of the fit described here.
+
 **In short.** Counted in χ², about half of the conflict is gone, and what is left depends on how hot the passing light makes the gas. The last study had heated the helium with light that had not reached most of it yet. With that put right, the fit can use the model's own gas and needs one free number less: χ² 83.5 for 105 points and 10 free numbers. Tying the gas to the model's own history now costs 6.8 in χ², where it cost 12.6. The gas has 10,280 K at z = 5 on average, and two thirds of it lies between 7,500 and 13,700 K. With this gas the model agrees with the measured hydrogen rates at z = 2.4–4.75 within 1% on average (9% above before), and the last neutral hydrogen goes at z = 5.20 (5.25 before, 5.19–5.28 in 14 versions of the fit). The gas is still 1.7–2.1σ warmer than the coldest set of measurements. The fit assumes that light heats the gas to 20,000 K as it passes. At 17,500 K, inside the calculated range of 17,000–22,000 K, the model's own gas fits as well as gas with a free date. A new problem shows up later: at z = 2–3.8, where quasars heat the helium, the same gas is 35% hotter than Gaikwad et al. 2021 measure.
 
 ## What was wrong before
@@ -144,7 +146,7 @@ The mix can be followed to later times that were not fitted. There quasars ioniz
 | Gaikwad et al. 2021, z = 2.0–3.8 | 1.35 | 126.7 (10) | 96.5 |
 | Walther et al. 2019, z = 1.8–5.4 | 1.58 | 276.0 (16) | 246.9 |
 
-**Following the patches makes this worse, not better.** The model ionizes most helium within a short time, late enough that the gas cannot cool before z = 3. Two things are known to be wrong with helium in this model: it finishes at z = 3.11, earlier than Gaikwad et al. 2025's 60% that is left at z = 3.16 allows, and its gas is too hot afterwards. They may have one cause. How much heat each helium atom gets, and how evenly, is the next thing to test.
+**Following the patches makes this worse, not better.** The model ionizes most helium within a short time, late enough that the gas cannot cool before z = 3. Two things are known to be wrong with helium in this model: it finishes at z = 3.11, earlier than Gaikwad et al. 2025's 60% that is left at z = 3.16 allows, and its gas is too hot afterwards. They have two causes, as [HELIUM_END.md](HELIUM_END.md) shows.
 
 ## Against data that were not fitted
 
@@ -183,7 +185,7 @@ The mix can be followed to later times that were not fitted. There quasars ioniz
 
 ## What would settle it
 
-- **The heat of helium reionization**: what share of space the quasars' bubbles fill and how much heat each photon leaves, tested against the temperatures at z = 2–3.8. That is the next step here and needs no new data.
+- **The heat of helium reionization**: what share of space the quasars' bubbles fill and how much heat each photon leaves, tested against the temperatures at z = 2–3.8. [HELIUM_END.md](HELIUM_END.md) does this.
 - **Fronts that heat gas by their speed**, from a box with finer cells, instead of one number.
 - **Simulated spectra of the patchy gas**, compared with Boera et al.'s power spectrum itself. That would tell whether the gas is too hot or the published temperatures are too low.
 

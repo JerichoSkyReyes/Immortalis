@@ -8,6 +8,8 @@
 
 **Update, 22 December 2026.** [QUASAR_LIGHT.md](QUASAR_LIGHT.md) finds two explanations for the missing light, and the forests cannot choose between them. Either 30% of the ionizing light escapes from quasars, as Iwata et al. 2021 measure, or there are fewer quasars, as Shen et al. 2020 count. Kulkarni et al. assume that all of it escapes. In both cases the quasars have the spectrum of the composites, with an index of 1.5–1.6.
 
+**Update, 29 December 2026.** This fit let helium absorb nearly every photon above 54.4 eV and compared the measured He II rates as published. [HELIUM_END.md](HELIUM_END.md) counts the photons that gas clouds take first, ties the quasars' X-rays to measured ones and works out the rates for the model's own gas. The last helium then goes at z = 2.62.
+
 ## What is fitted
 
 Six parameters. The first four are those of [SOURCE_FIT.md](SOURCE_FIT.md#what-is-fitted):
