@@ -374,11 +374,13 @@ def quasar_light(base, res):
 
 def full_record(base, Y, p, rec, tanh, x, label, *, islands=True, **uv):
     """Every comparison at full resolution. islands=False gives the uniform
-    fogs, for the earlier models. uv goes to from_sources."""
-    src = sf.sources(base, x).replace(quasar_alpha=float(x[4]))
+    fogs, for the earlier models. uv goes to from_sources, but for its spectrum,
+    fields of the sources."""
+    src = sf.sources(base, x).replace(quasar_alpha=float(x[4]), **(uv.pop("spectrum", None) or {}))
     rei = SourceReionization(src, helium_fraction=Y)
-    kw = dict(island_radius_cmpc=10.0 ** x[3] if x[3] is not None else None,
-              helium_island_radius_cmpc=10.0 ** x[5] if x[5] is not None else None)
+    kw = dict(island_radius_cmpc=10.0 ** x[3] if x[3] is not None else None)
+    if not uv.get("count_helium"):
+        kw["helium_island_radius_cmpc"] = 10.0 ** x[5] if x[5] is not None else None
     u, record = model_record(src, Y, p, rec, label, **kw, **uv)
     if uv.pop("count_photons", False):             # the fogs then take the same history
         rei = uv["reionization"] = u.reionization
@@ -394,7 +396,8 @@ def full_record(base, Y, p, rec, tanh, x, label, *, islands=True, **uv):
                             quasars_above_54eV=src.n_dot_quasars(2.4, "He")))
     if islands:
         # gas ionized only as the volume finishes, as in source_fit_check
-        plain = {k: v for k, v in uv.items() if k not in ("island_shrink", "island_history")}
+        plain = {k: v for k, v in uv.items() if k not in ("island_shrink", "island_history", "count_helium",
+                                                          "helium_paths", "helium_split_ev")}
         _, fog = model_record(src, Y, p, rec, label + ", uniform fogs", **plain)
         out["gas_with_fog"] = _gas(fog)
     return out

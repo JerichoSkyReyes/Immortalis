@@ -71,7 +71,7 @@ def _uv(kw):
         out["island_shrink"] = kw["shrink"]
     if kw.get("history") is not None:                              # of island_size_check
         out["island_history"] = tuple(map(tuple, kw["history"]))
-    return out
+    return dict(out, **(kw.get("options") or {}))                  # of rate_shape_check.background
 
 
 def answer(base, Y, x, xi, quasars="kulkarni2019_m21", uv=None, tol=1e-4, **kw):
@@ -94,12 +94,13 @@ def answer(base, Y, x, xi, quasars="kulkarni2019_m21", uv=None, tol=1e-4, **kw):
 
 
 def residuals(base, Y, p, x, *, xi=None, count=True, shrink=None, history=None,
-              resolution=sf.FIT_RESOLUTION, **kw):
+              resolution=sf.FIT_RESOLUTION, options=None, **kw):
     """Pulls by data set, as early_path_check.residuals with counted photons
     and, with xi, clouds that answer to the light. shrink and history are the
-    solver's island_shrink and island_history."""
+    solver's island_shrink and island_history, options holds others of
+    rate_shape_check.background."""
     x = tuple(map(float, x))
-    uv = _uv(dict(count=count, shrink=shrink, history=history))
+    uv = _uv(dict(count=count, shrink=shrink, history=history, options=options))
     late = None if xi is None else answer(
         base, Y, x, xi, kw.get("quasars", "kulkarni2019_m21"), uv, resolution=resolution,
         galaxy_alpha=kw.get("galaxy_alpha", 2.0))[0]

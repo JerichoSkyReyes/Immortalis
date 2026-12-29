@@ -205,15 +205,17 @@ def evolution(x):
     return None if not any(e) else e
 
 
-def background(base, Y, x, quasars, absorbers="puchwein2019", clouds=None, **kw):
-    """clouds replaces the absorber evolution that evolution(x) gives. The
-    reionization returned is the solver's own where it counts the photons."""
-    src = sources(base, x, quasars)
+def background(base, Y, x, quasars, absorbers="puchwein2019", clouds=None, spectrum=None, **kw):
+    """clouds replaces the absorber evolution that evolution(x) gives, and spectrum
+    fields of the sources. The reionization returned is the solver's own where it
+    counts the photons. Where it counts those of helium too, x[I_HE] is not used."""
+    src = sources(base, x, quasars).replace(**(spectrum or {}))
     rei = SourceReionization(src, helium_fraction=Y)
+    if not kw.get("count_helium"):
+        kw["helium_island_radius_cmpc"] = 10.0 ** x[I_HE]
     u = from_sources(src, reionization=rei, helium_fraction=Y, absorbers=absorbers,
                      absorber_evolution=evolution(x) if clouds is None else clouds,
-                     island_radius_cmpc=10.0 ** x[3],
-                     helium_island_radius_cmpc=10.0 ** x[I_HE], **kw)
+                     island_radius_cmpc=10.0 ** x[3], **kw)
     return src, u.reionization, u
 
 

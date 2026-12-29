@@ -216,7 +216,8 @@ class IonizingSources:
         published with the emissivity).
     quasar_break_ev, quasar_alpha_high : float, optional
         A break: index quasar_alpha below quasar_break_ev and quasar_alpha_high
-        above it. Give both or neither.
+        above it. Give both or neither. Rising energies (e1, e2, ...) with the
+        index above each make several breaks.
     """
 
     def __init__(self, background: Optional[Background] = None, *,
@@ -252,11 +253,17 @@ class IonizingSources:
                                   else q.get("alpha_euv", 1.70))
         if (quasar_break_ev is None) != (quasar_alpha_high is None):
             raise ValueError("give both quasar_break_ev and quasar_alpha_high, or neither")
-        if quasar_break_ev is not None and not (quasar_break_ev > _E_HI_EV
-                                                and quasar_alpha_high > 0.0):
-            raise ValueError("quasar_break_ev must be above 13.6 eV and quasar_alpha_high positive")
-        self.quasar_break_ev = None if quasar_break_ev is None else float(quasar_break_ev)
-        self.quasar_alpha_high = None if quasar_alpha_high is None else float(quasar_alpha_high)
+        if isinstance(quasar_break_ev, (tuple, list)):
+            es, ups = tuple(map(float, quasar_break_ev)), tuple(map(float, quasar_alpha_high))
+            if len(es) != len(ups) or not es or any(b <= a for a, b in zip((_E_HI_EV,) + es, es)) or min(ups) <= 0.0:
+                raise ValueError("several breaks need rising energies above 13.6 eV and a positive index for each")
+            self.quasar_break_ev, self.quasar_alpha_high = es, ups
+        else:
+            if quasar_break_ev is not None and not (quasar_break_ev > _E_HI_EV
+                                                    and quasar_alpha_high > 0.0):
+                raise ValueError("quasar_break_ev must be above 13.6 eV and quasar_alpha_high positive")
+            self.quasar_break_ev = None if quasar_break_ev is None else float(quasar_break_ev)
+            self.quasar_alpha_high = None if quasar_alpha_high is None else float(quasar_alpha_high)
         self._dc_cache: Dict[Tuple[float, ...], List[Tuple[float, float]]] = {}
         self._rho_cache: Dict[float, float] = {}
 
@@ -384,6 +391,17 @@ class IonizingSources:
         if self.quasar_break_ev is None:
             total = e / (_H_ERG * a)
             above = total * 4.0 ** (-a)
+        elif isinstance(self.quasar_break_ev, tuple):
+            def photons(r):
+                n, level, low, b = 0.0, 1.0, 1.0, a           # level: f_nu at low, of index b above it
+                for top, up in zip(self.quasar_break_ev + (math.inf,), self.quasar_alpha_high + (1.0,)):
+                    top /= _E_HI_EV
+                    if top > r:
+                        x = max(r, low)
+                        n += level * ((x / low) ** -b - (top / low) ** -b) / b
+                    level, low, b = level * (top / low) ** -b, top, up
+                return n
+            total, above = (e / _H_ERG * photons(r) for r in (1.0, 4.0))
         else:
             def photons(r):       # above r Ry, in units of e / h
                 if r < rb:
@@ -608,6 +626,16 @@ class SourceReionization:
         out._qH = [1.0 - x_HI(max(z, z_min)) for z in self._z]
         out.events = dict(self.events, HII_full=[] if z_full is None else [z_full], HII_released=[])
         out.clumping = "photons counted"
+        return out
+
+    def with_helium(self, Q_HeIII: Callable[[float], float], z_full: Optional[float],
+                    z_min: float = 0.0) -> "SourceReionization":
+        """The same for the share of helium that is fully ionized (uv_background,
+        count_helium). z_full is where the last space outside the bubbles was
+        ionized. Hydrogen is unchanged."""
+        out = copy.copy(self)
+        out._qHe = [Q_HeIII(max(z, z_min)) for z in self._z]
+        out.events = dict(self.events, HeIII_full=[] if z_full is None else [z_full], HeIII_released=[])
         return out
 
     # ------------------------------------------------------------------

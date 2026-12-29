@@ -48,10 +48,13 @@ FOLDER = "early_universe"
 REPORTS = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/"
 RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background",
            "source_fit", "helium_fit", "quasar_light", "rate_shape", "gas_cloud", "small_cloud", "early_cloud",
-           "early_path", "photon_count", "island_size", "rate_gap", "rate_temperature", "gas_mix")
-FITTED = "gas_mix"                                    # the record of the fit drawn,
-BEST = "own mix"                                      # its full solution there
-REPORT = "GAS_MIX.md"                                 # and its report
+           "early_path", "photon_count", "island_size", "rate_gap", "rate_temperature", "gas_mix",
+           "helium_end")
+FITTED = "helium_end"                                 # the record of the fit drawn,
+BEST = "both"                                         # its full solution there
+REPORT = "HELIUM_END.md"                              # and its report
+MIX, MIX_BEST = "gas_mix", "own mix"                  # the fit before it, whose box holds the dates of the
+MIX_REPORT = "GAS_MIX.md"                             # gas, its solution and its report
 ONE_GAS = "rate_temperature"                          # the fit before it, with one gas behind all rates
 LAST = "rate_gap", "newer absorption"                 # the one before that, and its solution
 ISLANDS = "island_size"                               # the fit that took the sizes of the last neutral
@@ -172,14 +175,19 @@ class Models:
         # both forests fitted, with the measured properties of quasars. before is
         # the fit in which all neutral patches had one size.
         from .early_path_check import NAMES
+        from .helium_end_check import helium_options
         from .rate_shape_check import sources
         from .small_cloud_check import clouds
 
         def fitted(name, best):
-            """(sources, background, its options) of a fit, solved again."""
+            """(background, its options) of a fit, solved again. The options leave out
+            those that need the photons of hydrogen or helium counted."""
             fit = rec[name]["fit"]
             x = [fit["x"][k] for k in NAMES]
-            assumed = SourceReionization(sources(base, x, fit["settings"]["quasars"]), **kw)
+            helium = helium_options(rec[name]) if name == FITTED else dict(
+                helium_island_radius_cmpc=fit["helium_island_radius_cmpc"])
+            src = sources(base, x, fit["settings"]["quasars"]).replace(**helium.pop("spectrum", {}))
+            assumed = SourceReionization(src, **kw)
             # the clouds that answer to the light, as solved for the record
             late = rec[name]["models"][best]["uv_background"]["summary"]["absorber_late"]
             more = dict(kw, absorber_evolution=clouds(x[:-1]), absorber_late=tuple(map(tuple, late)))
@@ -187,10 +195,12 @@ class Models:
             if history:
                 history = tuple(map(tuple, rec[name]["histories"][history]["history"]))
             uv = from_sources(assumed.src, reionization=assumed, island_radius_cmpc=fit["island_radius_cmpc"],
-                              helium_island_radius_cmpc=fit["helium_island_radius_cmpc"], count_photons=True,
-                              island_history=history, **more)
+                              count_photons=True, island_history=history, **helium, **more)
             return uv, more
         self.before = fitted(*BEFORE)[0].reionization  # hydrogen from the photons it absorbed
+        self.helium_before = fitted(MIX, MIX_BEST)[0].reionization
+        self.light = {q["z"]: (q["mean"] * (1.0 - q["outside"]), seen(q)) for q in rec[FITTED]["light"]}
+        self.points = rec[FITTED]["fit"]["n_data"]
         self.uv_forest, kw = fitted(FITTED, BEST)
         self.forest = self.uv_forest.reionization
         # For the gas temperature, as in the check: rates averaged over all space,
@@ -350,23 +360,29 @@ def forest_fit(m, zs):
     rows = []
     for z in zs:
         r, path = m.uv_forest.rates(z), m.uv_forest.mean_free_path(z)
-        rows.append([z, m.age(z) / (1e9 * YEAR_S), r["Gamma_HI"], r["Gamma_HeII"], path["912"], path["228"],
+        rows.append([z, m.age(z) / (1e9 * YEAR_S), r["Gamma_HI"], r["Gamma_HeII"], *m.light.get(z, (None, None)),
+                     path["912"], path["228"],
                      m.uv_forest.path_at_depth_one(z, neutral=True) if 2.0 <= z <= PATH_Z else None,
                      m.uv.path_at_depth_one(z) if 2.0 <= z <= PATH_Z else None,
                      *(lyman_limit_systems(u.abs, z) if 2.0 <= z <= 6.0 else None for u in (m.uv_forest, m.uv)),
                      half(z), src.n_dot_galaxies(z) / 1e51, src.n_dot_quasars(z) / 1e51, src.escape(z),
-                     m.forest.x_HI(z), m.before.x_HI(z), m.forest.Q_HeIII(z)])
+                     m.forest.x_HI(z), m.before.x_HI(z), m.forest.Q_HeIII(z), m.helium_before.Q_HeIII(z)])
     unit = "1e51 photons/s/Mpc^3"
     return table(
         "Galaxies and quasars fitted to both forests",
-        "The measured galaxies and quasars with less of their light escaping, fitted to 105 measurements of "
-        "hydrogen, helium, the optical depth, quasars, the gas temperature and the clouds that absorb their light. Neutral gas "
-        "sits in patches with the sizes of a simulated box and is ionized by the light that it absorbs.",
+        f"The measured galaxies and quasars with less of their light escaping, fitted to {m.points} measurements of "
+        "hydrogen, helium, the optical depth, quasars, the gas temperature and the clouds that absorb their light. Hydrogen "
+        "and helium are ionized by the light that they absorb, in patches and bubbles with the sizes of simulated boxes.",
         [("z", "", "Redshift"), ("age_gyr", "Gyr", "Age of the universe in billions of years"),
          ("gamma_hi", "1/s", "Photoionizations per second per neutral hydrogen atom"),
-         ("gamma_heii", "1/s", "Photoionizations per second per singly ionized helium ion"),
+         ("gamma_heii", "1/s", "Photoionizations per second per singly ionized helium ion, on average in the bubbles "
+          "that quasars have made"),
+         ("gamma_heii_average", "1/s", "The same averaged over all space, with none where no quasar's light has "
+          "reached; z = 2.2 to 4"),
+         ("gamma_heii_typical", "1/s", "The same for the light that a typical line of sight sees, from z = 2.2 on; "
+          "blank where it meets none"),
          ("free_path_912_mpc", "proper Mpc", "Mean free path of photons that just ionize hydrogen (912 A)"),
-         ("free_path_228_mpc", "proper Mpc", "Mean free path of photons that just ionize He II (228 A)"),
+         ("free_path_228_mpc", "proper Mpc", "Mean free path of photons that just ionize He II (228 A), in the bubbles"),
          ("light_path_mpc", "proper Mpc", "How far light from a quasar gets before 1/e of it is left, at 912 A by then, "
           "with the last neutral gas in its way; z = 2 to 6"),
          ("light_path_published_absorbers_mpc", "proper Mpc", "The same with the absorbers of Puchwein et al. 2019, "
@@ -380,7 +396,9 @@ def forest_fit(m, zs):
          ("neutral", "fraction", "Volume not yet ionized"),
          ("neutral_before", "fraction", "The same in the fit of PHOTON_COUNT.md, where all patches of neutral "
           "gas have one size"),
-         ("helium_doubly_ionized", "fraction", "Volume in which helium has lost both electrons")],
+         ("helium_doubly_ionized", "fraction", "Share of helium that has lost both electrons"),
+         ("helium_before", "fraction", "The same in the fit of GAS_MIX.md, which gave helium the light that gas "
+          "clouds take")],
         rows, REPORT)
 
 
@@ -470,6 +488,22 @@ def short(source):
     return f"{two[1]} & {two[2]} {m[3]}" if two else f"{m[1]} et al. {m[3]}"
 
 
+def seen(q):
+    """The rate of He II in the light of a typical line of sight, None where it meets none. The
+    fit gives it 3% of the mean light then."""
+    return q["typical"] if q["typical"] > 0.0301 * q["mean"] else None
+
+
+def slices(drawn, share):
+    """Rows (percent, z, row, first cell, end) of the marked cells in the planes of a box."""
+    out = []
+    for q in drawn["planes"]:
+        for i, row in enumerate(q["rows"]):
+            cells = format(int(row, 16), f"0{drawn['cells']}b")
+            out += [[round(100 * q[share], 1), round(q["z"], 1), i, r.start(), r.end()] for r in re.finditer("1+", cells)]
+    return out
+
+
 def measurements(rec):
     light = []
     d = rec["bbn"]["data"]
@@ -545,15 +579,32 @@ def measurements(rec):
             he.append([0.5 * (z0 + z1), z0, z1, v * 1e-15, up * 1e-15, down * 1e-15, False, short(source), source])
         for z0, z1, v in d["limits"]:
             he.append([0.5 * (z0 + z1), z0, z1, v * 1e-15, None, None, True, short(source), source])
+        moved = rec[FITTED]["final"]["forest"][name]["rows"]
+        for r, (z0, z1, *_) in zip(moved, [*d["rates"], *d["limits"]], strict=True):
+            f, limit = 1e-15 * 10 ** r["move"], r["kind"] == "limits"
+            up, down = (None, None) if limit else (e * f for e in r["errors"])
+            he.append([0.5 * (z0 + z1), z0, z1, r["published"] * f, up, down, limit, short(source) + FOR_GAS,
+                       source + FOR_GAS + ", as in " + REPORT])
     he = table("Measured helium photoionization rates",
                "From the helium Lyman-alpha forest. The errors are statistical. Worseck et al. 2019 put the error "
-               "from the unknown gas temperature at +0.1 and -0.2 in the logarithm.",
+               "from the unknown gas temperature at +0.1 and -0.2 in the logarithm. Each study is given twice: as "
+               "published, and for the gas temperature of the fit.",
                [("z", "", "Redshift, middle of the bin"), ("z_low", "", "Start of the bin"), ("z_high", "", "End of the bin"),
                 ("gamma_heii", "1/s", "Photoionizations per second per singly ionized helium ion"),
                 ("error_up", "1/s", "One sigma upward; blank for limits"),
                 ("error_down", "1/s", "One sigma downward; blank for limits"),
                 ("upper_limit", "", "True for an upper limit"), ("paper", "", "Short name"), ("source", "", "Reference")],
                he, "HELIUM_FIT.md")
+    left, source = [], helium_rates(rec)["gaikwad2025"][1]
+    for r in rec[FITTED]["final"]["left"]:
+        limit = "above" in r
+        left.append([r["z"], r["above" if limit else "value"], r.get("plus"), r.get("minus"), limit, short(source), source])
+    left = table("Measured share of helium that quasars have not finished",
+                 "Share of helium that still has one electron, from the helium Lyman-alpha forest.",
+                 [("z", "", "Redshift"), ("left", "fraction", "Helium with one electron left"),
+                  ("error_up", "fraction", "One sigma upward; blank for limits"),
+                  ("error_down", "fraction", "One sigma downward; blank for limits"),
+                  ("lower_limit", "", "True for a lower limit")] + err[2:], left, REPORT)
     fp = table("Measured mean free paths", "Scaled to this project's expansion rate.",
                [("z", "", "Redshift"), ("free_path_912_mpc", "proper Mpc", "Mean free path at 912 A")] + err,
                fp, "UV_BACKGROUND.md")
@@ -586,12 +637,6 @@ def measurements(rec):
                   ("upper_limit", "", "True for an upper limit"), ("lower_limit", "", "True for a lower limit"),
                   ("fitted", "", "True for the points the fit was tuned to")] + err[2:], last, PATCHES)
     drawn = rec[FITTED]["box"]["planes"]
-    spans = []
-    for q in drawn["planes"]:
-        for i, row in enumerate(q["rows"]):
-            cells = format(int(row, 16), f"0{drawn['cells']}b")
-            spans += [[round(100 * q["neutral"], 1), round(q["z"], 1), i, r.start(), r.end()]
-                      for r in re.finditer("1+", cells)]
     width = drawn["size"] / drawn["cells"]
     spans = table("Where the last neutral gas is",
                   f"One plane through a simulated box of {drawn['size']:g} Mpc at four times. It is one cell thick, "
@@ -599,7 +644,17 @@ def measurements(rec):
                   "fitted sources, not a map of the real sky.",
                   [("neutral_percent", "%", "Neutral share of space in the box"), ("z", "", "Redshift"),
                    ("row", "cells", "Row of the plane"), ("from_cell", "cells", "Where the neutral gas starts"),
-                   ("to_cell", "cells", "Where it ends")], spans, PATCHES)
+                   ("to_cell", "cells", "Where it ends")], slices(drawn, "neutral"), PATCHES)
+    drawn = rec[FITTED]["planes"]
+    width = drawn["size"] / drawn["cells"]
+    bubbles = table("Where helium still waits for a quasar",
+                    f"One plane through a simulated box of {drawn['size']:g} Mpc at four times. It is one cell thick, "
+                    f"and a cell is {width:.3g} Mpc wide. Each row is a run of cells in it that no quasar's light "
+                    "between 54.4 and 150 eV has reached. An example with quasars like those of the fit, not a map of "
+                    "the real sky.",
+                    [("waiting_percent", "%", "Share of space in the box that this light has not reached"),
+                     ("z", "", "Redshift"), ("row", "cells", "Row of the plane"), ("from_cell", "cells", "Where the run starts"),
+                     ("to_cell", "cells", "Where it ends")], slices(drawn, "outside"), REPORT)
     cl = [[z, v, up, down, True, short(CLOUD_SOURCES[who]), CLOUD_SOURCES[who]]
           for z, v, up, down, who in rec["gas_cloud"]["data"]["counts"]]
     cl += [[z, v, up, down, False, short(source), source] for z, v, up, down in rec["gas_cloud"]["data"]["low_counts"]
@@ -678,9 +733,10 @@ def measurements(rec):
                 ("paper", "", "Short name"), ("method", "", "How it was measured"), ("source", "", "Reference")],
                te, "IGM.md")
     return dict(light_elements=light, planck_scales=scales, neutral_fraction_measured=neutral, ionizing_photons_measured=ph,
-                uv_background_measured=ga, helium_rate_measured=he, free_path_measured=fp,
-                light_path_measured=lp, late_neutral_measured=last, neutral_islands=spans, gas_clouds_measured=cl, cloud_sizes_measured=sizes, forest_absorption=lost,
-                middle_clouds=middle, middle_clouds_measured=mid, gas_temperature_measured=te, **gas_patches(rec))
+                uv_background_measured=ga, helium_rate_measured=he, helium_left_measured=left, free_path_measured=fp,
+                light_path_measured=lp, late_neutral_measured=last, neutral_islands=spans, quasar_bubbles=bubbles,
+                gas_clouds_measured=cl, cloud_sizes_measured=sizes, forest_absorption=lost, middle_clouds=middle,
+                middle_clouds_measured=mid, gas_temperature_measured=te, **gas_patches(rec))
 
 
 HOTTER = (8000, 10000, 12000, 14000, 16000)           # K, where the map of the gas changes color
@@ -689,18 +745,15 @@ HOTTER = (8000, 10000, 12000, 14000, 16000)           # K, where the map of the 
 def gas_patches(rec):
     """The gas of the fit, patch by patch: its temperature through time, and
     where the box of the dates has it warm."""
-    r = rec[FITTED]
-    own, rows = r["own_gas"], [[q["z"], q["T0"], q["spread"][0], q["spread"][2], q["gamma"]] for q in r["low"]["rows"]]
-    top = max(q[0] for q in rows)
-    rows += [[float(z), t, own["spread"][z][0], own["spread"][z][2], own["gamma"][z]]
-             for z, t in own["T0"].items() if float(z) > top]
+    gas = rec[FITTED]["gas"]
+    rows = [[q["z"], q["T0"], q["spread"][0], q["spread"][2], q["gamma"]] for q in gas["rows"]]
     curve = table("Gas temperature, patch by patch",
                   "Gas at average density in the fit. Every patch of space is heated when the fit ionizes it and cools "
                   "from then on. In between only photons above 150 eV reach its helium, until a quasar's own bubble does.",
                   [("z", "", "Redshift"), ("t0_K", "K", "Temperature, the mean of its logarithm over space"),
                    ("t0_low_K", "K", "16% of the gas is cooler"), ("t0_high_K", "K", "16% of the gas is hotter"),
                    ("gamma", "", "Slope of temperature against density")], sorted(rows), REPORT)
-    plane, left, runs = r["dates_box"]["main"]["plane"], r["by_date"], []
+    plane, left, runs = rec[MIX]["dates_box"]["main"]["plane"], gas["by_date"], []
     n = len(plane["rows"])
 
     def floor(date, z):
@@ -720,10 +773,10 @@ def gas_patches(rec):
                   f"The middle plane of a simulated box of {plane['size']:g} Mpc. A cell is {plane['size'] / n:g} Mpc "
                   "wide. Each row is a run of cells whose gas, taken at average density, lies in the same range of "
                   f"temperature at two times. The ranges start at 0 and at {', '.join(map(str, HOTTER[:-1]))} and "
-                  f"{HOTTER[-1]} K. An example with the sources of the fit before, not a map of the real sky.",
+                  f"{HOTTER[-1]} K. An example with the sources of an earlier fit, not a map of the real sky.",
                   [("row", "cells", "Row of the plane"), ("from_cell", "cells", "Where the run starts"),
                    ("to_cell", "cells", "Where it ends"), ("above_z5_K", "K", "Start of the range at redshift 5"),
-                   ("above_z4p2_K", "K", "Start of the range at redshift 4.2")], runs, REPORT)
+                   ("above_z4p2_K", "K", "Start of the range at redshift 4.2")], runs, MIX_REPORT)
     return dict(gas_by_patch=curve, gas_map=where)
 
 
@@ -742,7 +795,8 @@ KIM2013 = ("Kim, Partl, Carswell & M\u00fcller 2013, doi:10.1051/0004-6361/20122
 TURNER = "Turner et al. 2024, doi:10.3847/1538-4357/ad8239, Table 3"
 SONGAILA = "Songaila & Cowie 2010, doi:10.1088/0004-637X/721/2/1448, arXiv:1007.3262, Table 3"
 REDERIVED = "Becker & Bolton 2013, with newer absorption"
-SAME_GAS = "Davies et al. 2024, for the fitted gas"
+FOR_GAS = ", for the fitted gas"
+SAME_GAS = "Davies et al. 2024" + FOR_GAS
 DAVIES2024 = "Davies, Bosman, Gaikwad et al. 2024, doi:10.3847/1538-4357/ad1d5d, arXiv:2312.08464, Fig. 6"
 LATER = ("Becker et al. 2015, doi:10.1093/mnras/stu2646, Table 2, and Bosman et al. 2022, "
          "doi:10.1093/mnras/stac1046, Table 4")
@@ -808,7 +862,8 @@ ZHU = "Zhu, Becker, Christenson et al. 2023, doi:10.3847/1538-4357/aceef4, arXiv
 PLANCK = "Planck 2018 VI, Table 2"
 SCALES = dict(z_star="Redshift of last scattering", r_star_Mpc="Sound horizon at last scattering",
               theta_star_100="Acoustic angle", z_drag="Redshift of baryon drag", r_drag_Mpc="Sound horizon at drag")
-FITTED_GAS = ("Boera2019", "Gaikwad2020")             # sets of temperatures that the fit used
+FITTED_GAS = ("Boera2019", "Gaikwad2020")             # sets of temperatures that the fit used, with their
+FITTED_LATER = "Gaikwad2021"                          # slopes, and the set of which it used no slopes
 TOPICS = ("First minutes", "Reionization", "Ionizing photons",
           "Ultraviolet background", "Gas temperature")
 
@@ -826,8 +881,10 @@ def comparisons(rec):
     density from deuterium, the optical depths fitted to the neutral
     fractions, and for the sources fitted to the forests the photon numbers
     that Becker & Bolton 2013 and Gaikwad et al. 2023 derive from the rates in
-    the fit, the temperatures of Boera et al. 2019 and Gaikwad et al. 2020, and the paths of Becker et al. 2021 and Zhu et al. 2023, whose
-    quasars are among those of the fitted paths of Gaikwad et al. 2026."""
+    the fit, the temperatures of Boera et al. 2019 and Gaikwad et al. 2020 and
+    2021 (but not the slopes of the last), and the paths of Becker et al. 2021
+    and Zhu et al. 2023, whose quasars are among those of the fitted paths of
+    Gaikwad et al. 2026."""
     rows = []
 
     def add(topic, what, model, against, report, *, pull=None, chi2=None, n=1, limit=None, detail=""):
@@ -893,6 +950,10 @@ def comparisons(rec):
         add(reio, f"Helium still singly ionized, z = {he['z']}", model, source, rep,
             pull=(left - he["value"]) / (he["plus"] if left > he["value"] else he["minus"]),
             detail=f"{100 * left:.0f}% where {100 * he['value']:.0f}% is measured")
+    few = [r for r in rec[FITTED]["final"]["left"] if "value" in r and r["z"] < 3.0]
+    add(reio, f"Helium still singly ionized, z = {few[0]['z']:g} to {few[-1]['z']:g}", both, source, REPORT,
+        chi2=sum(r["pull"] ** 2 for r in few), n=len(few),
+        detail=f"{100 * few[-1]['model']:.0f}% at the start where {100 * few[-1]['value']:.0f}% is measured")
     add(reio, "Optical depth", pub, PLANCK, "IGM.md", pull=ig["planck2018"]["pull"])
     add(reio, "Optical depth", src, PLANCK, "IONIZING_SOURCES.md", pull=so["summary"]["planck_pull"])
     for s in so["emissivity"].values():
@@ -974,15 +1035,19 @@ def comparisons(rec):
     stored = [r for t in start["helium"].values() for r in t["rows"]]
     for name in ("worseck2019", "makan2022", "gaikwad2025"):
         helium_row(src, stored, name, "HELIUM_FIT.md")
-    helium_row(both, best["helium"]["makan2022"]["rows"], "makan2022", REPORT)
-    helium_row(both, best["gaikwad2025"]["Gamma_HeII"]["rows"], "gaikwad2025", REPORT)
+    for name in ("makan2022", "gaikwad2025"):            # moved to the gas of the fit
+        s = rec[FITTED]["final"]["forest"][name]
+        off = [math.log(r["model"] / r["published"]) - r["move"] * math.log(10.0) for r in s["rows"] if r["kind"] == "rates"]
+        add(uvb, "Helium ionization rate", both, short(helium_rates(rec)[name][1]), REPORT, chi2=s["chi2"], n=s["n"],
+            detail=times(math.exp(sum(off) / len(off))))
     for model, data, rep in ((pub, ig["temperature_data"], "IGM.md"),
                              (src, uv["gas"]["temperature_data"], "UV_BACKGROUND.md"),
                              (fit, uv_fit["gas"]["temperature_data"], "UV_BACKGROUND.md"),
-                             (both, {k: s for k, s in rec[FITTED]["low"]["sets"].items() if k not in FITTED_GAS}, REPORT)):
+                             (both, {k: s for k, s in rec[FITTED]["sets"].items() if k not in FITTED_GAS}, REPORT)):
         for k, s in data.items():
-            add(gast, "Temperature", model, short(ig["temperature_data"][k]["source"]), rep, chi2=s["chi2_T0"],
-                n=s["n"], detail=times(s["mean_ratio_T0"]))
+            if model != both or k != FITTED_LATER:
+                add(gast, "Temperature", model, short(ig["temperature_data"][k]["source"]), rep, chi2=s["chi2_T0"],
+                    n=s["n"], detail=times(s["mean_ratio_T0"]))
         for k, s in data.items():
             add(gast, "Slope with density", model, short(ig["temperature_data"][k]["source"]), rep,
                 chi2=s["chi2_gamma"], n=s["n"])
@@ -1004,6 +1069,7 @@ def record_numbers(rec, compared):
     r = rec["recombination"]["planck2018"][rec["recombination"]["parameter_set"]]["values"]
     hyrec = rec["recombination"]["class"]["HyRec"]["ours_minus_class"]["z_star"]
     ig, so = rec["igm"]["default_solution"]["summary"], rec["ionizing_sources"]["fiducial"]["summary"]
+    ig_data = rec["igm"]["temperature_data"]
     ug = rec["uv_background"]["fiducial"]["gas"]["summary"]
     joint = rec["uv_background"]["fit_evolving_joint"]
     d = rec["bbn"]["data"]
@@ -1034,9 +1100,10 @@ def record_numbers(rec, compared):
     now, spread = pc["rates"], [v for k, v in gas["studies"]["spread"].items() if k.startswith("same spectra")]
     seen = {q["study"]: q for q in gas["studies"]["rows"] if q["z"] == 5.0}
     cool, warm = (seen[n] for n in ("Bosman et al. 2022, Sherwood", "Gaikwad et al. 2023"))
-    still = lambda z: pc["by_date"]["T0"]["5"][pc["by_date"]["date"].index(z)]
-    ends = [f["when"]["dates"]["0.001"] for f in [pc["ladder"][BEST], *pc["variants"].values(), *pc["held"].values()]]
-    hot = [q["mean_ratio_T0"] for k, q in pc["low"]["sets"].items() if k not in FITTED_GAS]
+    own, dated = pc["gas"]["own_gas"], pc["gas"]["by_date"]
+    still = lambda z: dated["T0"]["5"][dated["date"].index(z)]
+    versions = [pc["ladder"][BEST], *pc["variants"].values()]
+    ends, helium_ends = ([f["when"]["dates"]["0.001"] for f in versions], [f["done"] for f in versions])
     factor = best["sizes"]["factor_on_published"]
     thin, before_thin = (k["lines"]["kim2021"]["rows"][0] for k in (best["sizes"], sc["previous_absorbers"]))
     half, before_half = (k["half_opaque"] for k in (best["sizes"], sc["previous_absorbers"]))
@@ -1044,7 +1111,15 @@ def record_numbers(rec, compared):
     far = [r for r in best["sizes"]["songaila2010"]["rows"] if 4.0 < r["z"] < 5.0]
     laws = rec["early_cloud"]["laws"]
     third = gc["third_optical_depth"]
-    he = best["gaikwad2025"]["HeII_volume"]
+    left = {f"{q['z']:g}": q for q in pc["final"]["left"]}
+    he, tail, wait = left["3.16"], left["2.88"], [q for q in left.values() if "above" in q]
+    mix = rec[MIX]
+    old = mix["fit"]["x"]
+    # light at 2 keV over the measured one, had the earlier spectrum gone on so far
+    xray = old["log10_quasar_scale"] - old["quasar_index"] * math.log10(2000.0 / E_HI) - pc["xray"]["used"][0]
+    hot, hot_before = (max((r for r in q["rows"] if r["z"] < 4.5), key=lambda r: r["T0"]) for q in (pc["gas"], mix["low"]))
+    seen_hot = max(ig_data["Gaikwad2021"]["rows"], key=lambda q: q["T0"])
+    off = {k: 100 * (pc["sets"][k]["mean_ratio_T0"] - 1) for k in ("Hiss2018", "Walther2019", FITTED_LATER)}
     early = best["early"]
     far_path = next(r for r in early["paths"]["gaikwad2026"]["rows"] if r["z"] == 5.31)
     older_path = next(r for r in ep["previous_fit"]["early"]["paths"] if r["z"] == far_path["z"])
@@ -1098,7 +1173,16 @@ def record_numbers(rec, compared):
         early_thick_clouds=math.exp(sum(math.log(r["model"] / r["value"]) for r in far) / len(far)),
         keck_points=third["n"], keck_older_chi2=third["chi2"]["becker2013"], keck_desi_chi2=third["chi2"]["turner2024"],
         fit_helium_done_z=best["reionization"]["summary"]["z_HeIII_full"],
+        helium_done_before_z=mix["models"][MIX_BEST]["reionization"]["summary"]["z_HeIII_full"],
         fit_helium_left_percent=100 * he["model"], helium_left_percent=100 * he["value"], helium_left_z=he["z"],
+        helium_left_from_percent=100 * (he["value"] - he["minus"]), helium_left_to_percent=100 * (he["value"] + he["plus"]),
+        fit_helium_tail_percent=100 * tail["model"], helium_tail_percent=100 * tail["value"], helium_tail_z=tail["z"],
+        helium_tail_to_percent=100 * (tail["value"] + tail["plus"]),
+        helium_photons=pc["final"]["photons_per_helium"]["end"],
+        helium_photons_before=pc["ladder"]["last study"]["photons_per_helium"]["end"],
+        fit_helium_wait_percent=100 * wait[-1]["model"], helium_wait_percent=100 * wait[-1]["above"], helium_wait_z=wait[-1]["z"],
+        bubble_box_mpc=pc["planes"]["size"], bubble_cell_mpc=pc["planes"]["size"] / pc["planes"]["cells"],
+        xray_before_times=10 ** xray,
         shape_chi2_before=rates(rs["fit"]), shape_chi2_older=rates(gc["ladder"]["two factors"]),
         shape_low_percent=100 * (1 - low["mean_ratio"]), shape_chi2=rates(bf),
         rate_gap_percent=100 * abs(now["mean_ratio"] - 1),
@@ -1107,13 +1191,16 @@ def record_numbers(rec, compared):
         studies_apart=max(v["rate"]["largest_over_smallest"] for v in spread),
         studies_apart_one_gas_percent=100 * (max(v["on_common"]["largest_over_smallest"] for v in spread) - 1),
         study_cool_K=cool["T0"], study_warm_K=warm["T0"], study_cool_rate=cool["rate"], study_warm_rate=warm["rate"],
-        own_gas_K=pc["own_gas"]["T0"]["5"], own_gas_low_K=pc["own_gas"]["spread"]["5"][0],
-        own_gas_high_K=pc["own_gas"]["spread"]["5"][2], own_gas_before_K=gas["own_gas"]["T0"]["5"],
+        own_gas_K=own["T0"]["5"], own_gas_low_K=own["spread"]["5"][0], own_gas_high_K=own["spread"]["5"][2],
+        own_gas_before_K=gas["own_gas"]["T0"]["5"],
         gas_from_z6_K=still(6.0), gas_from_z8_K=still(8.0),
         front_best_K=1e4 * pc["variants"]["front temperature free"]["x"]["front_temperature"],
         variant_fits=len(ends), end_low_z=min(ends), end_high_z=max(ends),
-        late_hot_low_percent=100 * (min(hot) - 1), late_hot_high_percent=100 * (max(hot) - 1),
-        late_peak_K=next(q["T0"] for q in pc["low"]["rows"] if q["z"] == 3.0),
+        helium_end_low_z=min(helium_ends), helium_end_high_z=max(helium_ends),
+        late_peak_K=hot["T0"], late_peak_z=hot["z"], late_peak_before_K=hot_before["T0"], late_peak_before_z=hot_before["z"],
+        late_peak_measured_K=seen_hot["T0"], late_peak_measured_z=seen_hot["z"],
+        late_cooler_percent=-off["Hiss2018"], late_hotter_percent=off["Walther2019"],
+        late_fitted_percent=abs(off[FITTED_LATER]),
         path_published_low=min(paths), path_published_high=max(paths),
         early_path_z=far_path["z"], early_path_mpc=far_path["model"], early_path_measured=far_path["value"],
         early_path_from=far_path["value"] - far_path["minus"], early_path_to=far_path["value"] + far_path["plus"],
@@ -1175,8 +1262,10 @@ def _solve(f, lo, hi):
 # build
 # ---------------------------------------------------------------------------
 def compute(out):
+    from .fast_solver import fast
     rec = read_records(out)
-    m = Models(rec)
+    with fast():
+        m = Models(rec)
     fine = steps((0, 16, 0.05))
     zt = steps((0, 14, 0.05))
     a, b, c = m.gas(zt), m.gas(zt, m.uv.uvb_table()), m.gas(zt, m.uv_forest_fog.uvb_table())
@@ -1382,6 +1471,12 @@ def through_records(tables, rec):
                           ("helium_doubly_ionized", "Q_HeIII")):
             same("forest_fit", key, row["z"], row[name])
         same("forest_fit", "neutral", row["z"], 1.0 - row["Q_HII"])
+    for row in rec[FITTED]["light"]:
+        same("forest_fit", "gamma_heii", row["z"], row["mean"])
+        if seen(row) is not None:
+            same("forest_fit", "gamma_heii_typical", row["z"], row["typical"])
+    for row in rec[MIX]["models"][MIX_BEST]["uv_background"]["table"]:
+        same("forest_fit", "helium_before", row["z"], row["Q_HeIII"])
     for key, c in (("clouds", best["clouds"]), ("clouds_published_absorbers", rec["gas_cloud"]["published_absorbers"])):
         same("forest_fit", key, 3.0, c["crighton_fit"]["at_z3"])
     for log_n, group in ((15.0, "small"), (17.0, "near"), (19.0, "thick")):
