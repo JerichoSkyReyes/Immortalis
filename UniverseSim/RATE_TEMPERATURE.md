@@ -6,6 +6,8 @@ Gaikwad et al. 2023 and Bosman et al. 2022 look at the same quasar spectra. At z
 
 **In short.** The two studies agree on the hydrogen and disagree on the heat. Both find nearly the same number of neutral atoms. But Gaikwad et al. take gas of about 10,000 K, guided by measured temperatures, and Bosman et al. use the 6,900–7,500 K that came with their simulations. Hot gas recombines more slowly and needs less light to look the same. On one gas temperature the factor of 1.41–1.49 between the highest and the lowest of four rates from these spectra shrinks to 1.15–1.18, and a third study that ran one simulation with five temperatures finds the same effect. The model's fit had made this mistake too: it mixed rates for cool gas at z = 4.4–4.75 with rates for warm gas at z = 4.9–6. With one gas temperature behind all of them, and the measured temperatures as data, everything fits together (χ² 80.7 for 105 points and 11 free numbers). The gas then has 8,780 K at z = 5 (8,390–9,180), the model lies 9% above the rates at z = 2.4–4.75 instead of 10% below, 0.2 times their shared error, and the last neutral hydrogen goes at z = 5.25 instead of 5.10, where other studies put it. What could change this is the temperature: with 7,600 K the end moves to z = 5.4, with 12,100 K to 5.1. One conflict is left. The model ionizes hydrogen so late that its own gas would still have 10,800 K.
 
+> **Later on 29 December 2026.** [GAS_MIX.md](GAS_MIX.md) follows gas that was ionized at different times and takes up that conflict. It also corrects the parcels used here. They saw the average light of all space, which stripped 15–45% of their helium at z = 5.0–4.2, where the model's quasars had reached only 3–15%. That made the gas too warm. With the helium counted right, the fit with one gas has χ² 76.7 instead of 80.7 and 8,580 K at z = 5.0 instead of 8,780 K, the model's own gas has 10,200–10,300 K instead of 10,800 K, and tying the two together costs 6.8 in χ² instead of 12.6. The coldest gas that the family can have at z = 5.0 is 6,900 K, not 7,500 K. The comparison of the two studies does not depend on this. The page draws the fit of GAS_MIX.md. The numbers below are those of the fit described here.
+
 ## Why they differ
 
 Nobody sees the ionization rate directly. The spectra show how much light the hydrogen absorbs, which gives the number of neutral atoms. How much light it takes to keep that number so low depends on the gas. Hot gas recombines more slowly, so it needs less light to look the same.
@@ -194,7 +196,7 @@ What is still wrong:
 
 - **The gas temperature at z = 5 to 5%**, from one method applied to one large set of deep spectra between z = 4.2 and 5.8. A result near 7,500 K would confirm the higher rates and an early start of reionization. One near 11,000 K would confirm the lower rates and fit the model's late one.
 - **One analysis with all differences switched on and off**: the same mock spectra through both methods, with the same gas and at a finer resolution.
-- **Gas ionized at different times** in this project's own model, instead of one parcel. That is the next step here, because it tests the conflict of point 3 without new data.
+- **Gas ionized at different times** in this project's own model, instead of one parcel. [GAS_MIX.md](GAS_MIX.md) does this.
 
 ## Reproduce
 
