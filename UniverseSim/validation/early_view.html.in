@@ -53,6 +53,7 @@ h2 { font: 400 clamp(1.55rem, 3vw, 2.1rem)/1.2 var(--title); letter-spacing: -.0
 .maps svg { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6px }
 .maps p { margin-top: 6px; font-size: .86rem; line-height: 1.4 }
 .maps b { display: block; font-weight: 600 }
+.maps.two { grid-template-columns: repeat(2, minmax(0, 22rem)) }
 h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.35 }
 figcaption p { color: var(--sub); font-size: .9rem; line-height: 1.5; margin-top: 3px; max-width: 44rem }
 .legend { display: flex; flex-wrap: wrap; gap: 5px 18px; margin: 12px 0 2px; padding: 0; list-style: none; font-size: .84rem; line-height: 1.4; color: var(--sub) }
@@ -100,7 +101,7 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
   .when b { display: inline }
   .pair { grid-template-columns: minmax(0, 1fr) }
   .eras { grid-template-columns: repeat(2, 1fr) }
-  .maps { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .maps, .maps.two { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   dl { grid-template-columns: minmax(0, 1fr); gap: 2px }
   dd { margin-bottom: 12px }
 }
@@ -282,7 +283,7 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
       <ul class="verdicts">
         <li><b>Overall, the {{fit_points}} measurements fit</b> (χ² {{fit_chi2:.1f}}). About {{fit_quasar_percent:.0f}}% of quasars' ionizing light escapes, with a range of {{fit_quasar_low_percent:.0f}} to {{fit_quasar_high_percent:.0f}}%. For galaxies it is {{fit_galaxies_z6_percent:.0f}}% at redshift 6 and {{fit_galaxies_z3_percent:.0f}}% at redshift 3.</li>
         <li><b>The last neutral hydrogen goes at redshift {{neutral_end_z:.1f}},</b> not {{neutral_end_before_z:.1f}} as in an earlier fit. That one gave all neutral patches one size, so the last ones lingered. Now a simulated box shows how light eats into them. They shrink as they go and hold thin gas, which takes fewer photons to ionize.</li>
-        <li><b>That is about when other studies see the end.</b> In the best of four simulations of a 2026 study it comes at redshift {{neutral_end_simulated_z:.1f}}, and a 2022 study sees no need for neutral patches after 5.2. The date moves with the temperature of the gas (see below).</li>
+        <li><b>That is about when other studies see the end.</b> In the best of four simulations of a 2026 study it comes at redshift {{neutral_end_simulated_z:.1f}}, and a 2022 study sees no need for neutral patches after 5.2. In {{variant_fits}} versions of the fit it stays between {{end_low_z:.2f}} and {{end_high_z:.2f}}.</li>
         <li><b>Just before the end the fit now has too little neutral gas.</b> At redshift 5.6 it has {{neutral_late_percent:.0f}}% of space neutral, where a 2024 study finds {{early_neutral_measured_percent:.0f}} ± {{early_neutral_error_percent:.0f}}%. The limits that two other studies drew from dark gaps in the spectra all agree with the fit.</li>
         <li><b>The size of the patches is no longer tuned.</b> In the box they catch as much light as balls with a radius of {{patch_early_mpc:.0f}} megaparsecs when half of space is neutral, {{patch_mpc:.0f}} at {{patch_neutral_percent:.0f}}% and {{patch_late_mpc:.0f}} at 1%, in today's units. In a test where only larger galaxies gave light, the patches were {{patch_heavy_percent:.0f}}% larger, and the end moved from redshift {{patch_all_end_z:.2f}} to {{patch_heavy_end_z:.2f}}.</li>
         <li><b>Weaker light makes gas clouds more opaque.</b> With fewer ionizing photons around, each cloud keeps more neutral atoms and blocks more. The fit follows a published rule for this above redshift 4.5, where the clouds are not counted well, with nothing extra to tune. At redshift 5.3 they block {{early_clouds_factor:.1f}} times as much as their later trend would give. In an earlier fit, letting them change by a free power of 1 + z instead did not fit better (χ² {{clouds_free_rise:.1f}} higher).</li>
@@ -293,14 +294,14 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
         <li><b>Two tests came out well.</b> Hubble counted {{half_opaque_measured:.1f}} ± {{half_opaque_error:.1f}} half-opaque clouds per step of 1 in redshift, and the fit predicts {{half_opaque:.1f}} (before: {{half_opaque_before:.1f}}). The clouds also absorb {{absorption_low:.2f}} to {{absorption_high:.2f}} times what DESI measured at hydrogen's own color, where the earlier fit ran from {{absorption_low_before:.2f}} to {{absorption_high_before:.2f}}.</li>
         <li><b>One older survey counts more clouds early on.</b> Between redshift 4 and 5 the fit has only about {{early_thick_clouds:.1f}} times its numbers. After redshift 5 the two agree within the wide error. That survey took the first place where the light drops by a factor of 2.7, so several smaller clouds could pass for one.</li>
         <li><b>The hydrogen rate now has the right shape.</b> The errors of the seven squares are linked. Counting that, their χ² was {{shape_chi2_before:.0f}} in an earlier fit and is now {{shape_chi2:.0f}}. Most of the gain comes from DESI's absorption data. With the older data the fit with two sizes of clouds still gives {{shape_chi2_older:.0f}}. A third measurement, made with the Keck telescope at {{keck_points}} redshifts, was not used in the fit and sides with DESI (χ² {{keck_desi_chi2:.1f}} against {{keck_older_chi2:.1f}} for the older data).</li>
-        <li><b>The curve used to run {{shape_low_percent:.0f}}% below the squares. Now it runs {{rate_high_percent:.0f}}% above them,</b> which is {{shape_shift_sigma:.1f}} times the error that all seven share. Nobody sees this rate directly. It is worked out from how much of a quasar's light the hydrogen absorbs and from how warm the gas is. The filled points use newer absorption data, which lower the rate at redshift {{last_rate_z:.2f}} by {{last_rate_down_percent:.0f}}%, and beyond redshift 4.3 one gas temperature for all.</li>
+        <li><b>The curve used to run {{shape_low_percent:.0f}}% below the squares. Now the two agree within {{rate_gap_percent:.0f}}% on average,</b> and within {{rate_worst_percent:.0f}}% at each redshift. Nobody sees this rate directly. It is worked out from how much of a quasar's light the hydrogen absorbs and from how warm the gas is. The filled points use newer absorption data, which lower the rate at redshift {{last_rate_z:.2f}} by {{last_rate_down_percent:.0f}}%, and beyond redshift 4.3 the temperature of the fit's own gas.</li>
         <li><b>Two studies of the same quasars differed by up to {{studies_apart:.1f}} times, because of the temperature they assumed.</b> Both see the same hydrogen. But at redshift 5 one takes gas of {{study_cool_K:3s}} K and gets a rate of {{study_cool_rate:.2f}}, the other {{study_warm_K:3s}} K and gets {{study_warm_rate:.2f}}, in units of 10⁻¹² per second. Hot gas recombines more slowly, so it needs less light to look the same. Put on one temperature, all four rates from these spectra lie within {{studies_apart_one_gas_percent:.0f}}% of one another.</li>
-        <li><b>So the gas temperature decides how much light there was.</b> The fit, with three sets of measured temperatures in it, puts the gas at {{fitted_gas_K:3s}} K at redshift 5. If it was {{cool_gas_K:3s}} K, the fit needs more light, and the last neutral hydrogen goes at redshift {{cool_gas_end_z:.1f}}. If it was {{warm_gas_K:3s}} K, less light is enough, and the end comes at {{warm_gas_end_z:.1f}}.</li>
-        <li><b>One loose end remains.</b> In this fit hydrogen is ionized late, and gas heated that late would still have {{own_gas_K:3s}} K at redshift 5, more than the measured temperatures together suggest.</li>
+        <li><b>So the gas temperature decides how much light there was, and the fit now works it out itself.</b> Light heats the gas when it ionizes it, and the gas cools from then on. Every place gets its own date from the fit. At redshift 5 gas ionized at redshift 6 still has {{gas_from_z6_K:3s}} K, and gas ionized at redshift 8 has {{gas_from_z8_K:3s}} K. On average it is {{own_gas_K:3s}} K, and two thirds of the gas lies between {{own_gas_low_K:3s}} and {{own_gas_high_K:3s}} K.</li>
+        <li><b>That is still warmer than the measurements suggest, but closer.</b> An earlier version had {{own_gas_before_K:3s}} K, partly because it let quasars heat the helium in places that their light had not reached yet. The rest depends on how hot the passing light makes the gas. The fit assumes 20,000 K and would like {{front_best_K:3s}} K best. Calculations give 17,000 to 22,000 K for most of the time and more near the end. With 17,500 K the fit does as well as one that may choose the date of the gas freely.</li>
         <li><b>Helium finishes too early.</b> It is done at redshift {{fit_helium_done_z:.2f}}, {{fit_helium_done_gyr:.1f}} billion years after the start. At redshift {{helium_left_z}} the fit has {{fit_helium_left_percent:.0f}}% of the helium left to finish, where a 2025 study finds {{helium_left_percent:.0f}}%.</li>
         <li><b>Galaxies let out about as much light as measured.</b> At redshift 3 bright galaxies are measured to let out 6% ± 1% of their ionizing light. The fit has {{fit_galaxies_z3_percent:.1f}}%. The first fit to DESI's data had {{galaxies_z3_before_percent:.1f}}%.</li>
       </ul>
-      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RATE_TEMPERATURE.md">Report: this fit</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RATE_GAP.md">Report: newer absorption</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/ISLAND_SIZES.md">Report: last neutral gas</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/PHOTON_COUNT.md">Report: counted photons</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/EARLY_PATHS.md">Report: early light</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SMALL_CLOUDS.md">Report: clouds by size</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/EARLY_CLOUDS.md">Report: clouds through time</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/GAS_CLOUDS.md">Report: gas clouds</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RATE_SHAPE.md">Report: hydrogen rate</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/QUASAR_LIGHT.md">Report: quasar light</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/HELIUM_FIT.md">Report: helium</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SOURCE_FIT.md">Report: first fit</a><a href="early_universe/forest_fit.csv">forest_fit.csv</a><a href="early_universe/light_path_measured.csv">light_path_measured.csv</a><a href="early_universe/late_neutral_measured.csv">late_neutral_measured.csv</a><a href="early_universe/neutral_islands.csv">neutral_islands.csv</a><a href="early_universe/gas_clouds_measured.csv">gas_clouds_measured.csv</a><a href="early_universe/cloud_sizes.csv">cloud_sizes.csv</a><a href="early_universe/cloud_sizes_measured.csv">cloud_sizes_measured.csv</a><a href="early_universe/middle_clouds.csv">middle_clouds.csv</a><a href="early_universe/middle_clouds_measured.csv">middle_clouds_measured.csv</a><a href="early_universe/forest_absorption.csv">forest_absorption.csv</a><a href="early_universe/helium_rate_measured.csv">helium_rate_measured.csv</a></p>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/GAS_MIX.md">Report: this fit</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RATE_TEMPERATURE.md">Report: gas temperature</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RATE_GAP.md">Report: newer absorption</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/ISLAND_SIZES.md">Report: last neutral gas</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/PHOTON_COUNT.md">Report: counted photons</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/EARLY_PATHS.md">Report: early light</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SMALL_CLOUDS.md">Report: clouds by size</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/EARLY_CLOUDS.md">Report: clouds through time</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/GAS_CLOUDS.md">Report: gas clouds</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/RATE_SHAPE.md">Report: hydrogen rate</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/QUASAR_LIGHT.md">Report: quasar light</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/HELIUM_FIT.md">Report: helium</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SOURCE_FIT.md">Report: first fit</a><a href="early_universe/forest_fit.csv">forest_fit.csv</a><a href="early_universe/light_path_measured.csv">light_path_measured.csv</a><a href="early_universe/late_neutral_measured.csv">late_neutral_measured.csv</a><a href="early_universe/neutral_islands.csv">neutral_islands.csv</a><a href="early_universe/gas_clouds_measured.csv">gas_clouds_measured.csv</a><a href="early_universe/cloud_sizes.csv">cloud_sizes.csv</a><a href="early_universe/cloud_sizes_measured.csv">cloud_sizes_measured.csv</a><a href="early_universe/middle_clouds.csv">middle_clouds.csv</a><a href="early_universe/middle_clouds_measured.csv">middle_clouds_measured.csv</a><a href="early_universe/forest_absorption.csv">forest_absorption.csv</a><a href="early_universe/helium_rate_measured.csv">helium_rate_measured.csv</a></p>
     </div>
   </section>
 
@@ -310,18 +311,22 @@ code { font: .9em var(--mono); overflow-wrap: anywhere }
       <h2>The gas between galaxies is heated twice</h2>
       <p class="lead">Ionizing an atom also warms the gas. With the published ultraviolet background, the gas reaches {{peak_hydrogen_K:3s}} K as hydrogen finishes ionizing. It reaches {{peak_helium_K:3s}} K at {{peak_helium_gyr:.1f}} billion years, when quasars strip helium's second electron. Expansion has since cooled it to {{gas_today_K:3s}} K.</p>
       <figure class="chart" id="c-temperature">
-        <figcaption><h3>Temperature of gas at average density</h3><p>Three calculations that differ only in the ultraviolet background that heats the gas, and five sets of measurements.</p></figcaption>
+        <figcaption><h3>Temperature of gas at average density</h3><p>The blue and orange curves follow one parcel of gas under two ultraviolet backgrounds. The violet one follows every patch of the fit from the time it was ionized. The points are five sets of measurements. The fit was tuned to two of them, Boera et al. and Gaikwad et al. 2020.</p></figcaption>
+      </figure>
+      <figure class="chart" id="c-gas-map">
+        <figcaption><h3>Gas remembers when it was ionized</h3><p>The same slice through a simulated box at two times. Strongly colored places were ionized last and are still warm. By redshift 4.2 much of the difference has faded. An example, not a map of the real sky.</p></figcaption>
       </figure>
       <figure class="chart" id="c-slope">
         <figcaption><h3>How much hotter denser gas is</h3><p>The slope γ. At 1 all gas has the same temperature. At 1.6 gas twice as dense is about 1.5 times as hot.</p></figcaption>
       </figure>
       <ul class="verdicts">
         <li><b>The measurements disagree with one another,</b> by up to a factor of two at the same redshift.</li>
-        <li><b>The published background matches two of the five temperature sets</b> and runs 20 to 44% hotter than the other three. The one computed from galaxies and quasars matches one. With those sources fitted, two sets match.</li>
-        <li><b>When the gas was ionized matters.</b> The curves show gas ionized when most of space was. In the fit, gas next to the first galaxies was ionized much earlier and has cooled more: {{fit_T3_early_K:3s}} K at redshift 3 instead of {{fit_T3_late_K:3s}} K.</li>
-        <li><b>This is one parcel of gas at average density.</b> The volume replay contains no heating by light, so its gas temperatures should not be used.</li>
+        <li><b>The published background matches two of the five temperature sets</b> and runs 20 to 44% hotter than the other three. The one computed from galaxies and quasars matches one.</li>
+        <li><b>The fit is hotter than all three sets that it was not tuned to,</b> by {{late_hot_low_percent:.0f}} to {{late_hot_high_percent:.0f}}%. Most of that comes from quasars. In the fit they strip most of the helium between redshift 3.8 and 3.1, and the gas warms to {{late_peak_K:3s}} K at redshift 3. Why the measured gas stays cooler is open.</li>
+        <li><b>Gas remembers when it was ionized.</b> Late in reionization neighbouring places can differ by a factor of two. The difference then fades as the gas cools toward the temperature that the light itself keeps up.</li>
+        <li><b>All curves are for gas at average density.</b> The volume replay contains no heating by light, so its gas temperatures should not be used.</li>
       </ul>
-      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/IGM.md">Full report</a><a href="early_universe/gas_temperature.csv">gas_temperature.csv</a><a href="early_universe/gas_temperature_measured.csv">gas_temperature_measured.csv</a></p>
+      <p class="more"><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/IGM.md">Full report</a><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/GAS_MIX.md">Report: patch by patch</a><a href="early_universe/gas_temperature.csv">gas_temperature.csv</a><a href="early_universe/gas_by_patch.csv">gas_by_patch.csv</a><a href="early_universe/gas_map.csv">gas_map.csv</a><a href="early_universe/gas_temperature_measured.csv">gas_temperature_measured.csv</a></p>
     </div>
   </section>
 
@@ -880,19 +885,42 @@ const BOTH = { label: "Galaxies and quasars, fitted to both gases", color: C("vi
     points: measured("helium_rate_measured", "gamma_heii", "error_up", "error_down", { "Worseck et al. 2019": "circle", "Makan et al. 2022": "circle", "Gaikwad et al. 2025": "square" },
       { "Makan et al. 2022": { open: true }, "Gaikwad et al. 2025": { open: true } })
   });
+  const G = T("gas_by_patch"), PATCH = { ...BOTH, label: "The fit, patch by patch, and the middle two thirds of the gas" };
   const sets = { "Hiss et al. 2018": "circle", "Walther et al. 2019": "square", "Gaikwad et al. 2021": "triangle", "Boera et al. 2019": "diamond", "Gaikwad et al. 2020": "flip" };
   chart("c-temperature", {
     height: 420, left: 50, x: zx([8, 0], [8, 7, 6, 5, 4, 3, 2, 1, 0], [8, 6, 4, 3, 2, 0]), heading: when,
-    y: { domain: [0, 24000], ticks: [[0, "0"], [5000, "5,000"], [10000, "10,000"], [15000, "15,000"], [20000, "20,000"]], title: "Temperature, K", format: kelvin },
-    lines: [L(PUB, Z, "t0_published_uv_K"), L(SRC, Z, "t0_sources_uv_K"), L(BOTH, Z, "t0_forest_fit_uv_K")],
+    y: { domain: [0, 25000], ticks: [[0, "0"], [5000, "5,000"], [10000, "10,000"], [15000, "15,000"], [20000, "20,000"], [25000, "25,000"]], title: "Temperature, K", format: kelvin },
+    bands: [{ x: G.z, lo: G.t0_low_K, hi: G.t0_high_K }],
+    lines: [L(PUB, Z, "t0_published_uv_K"), L(SRC, Z, "t0_sources_uv_K"), { ...L(PATCH, G, "t0_K"), band: true, range: [G.t0_low_K, G.t0_high_K] }],
     points: measured("gas_temperature_measured", "t0_K", "t0_error_up_K", "t0_error_down_K", sets)
   });
   chart("c-slope", {
     height: 320, left: 36, x: zx([8, 0], [8, 7, 6, 5, 4, 3, 2, 1, 0], [8, 6, 4, 3, 2, 0]), heading: when,
     y: { domain: [.8, 2.4], ticks: [[1, "1"], [1.5, "1.5"], [2, "2"]], title: "", format: v => v.toFixed(2) },
-    lines: [L(PUB, Z, "gamma_published_uv"), L(SRC, Z, "gamma_sources_uv"), L(BOTH, Z, "gamma_forest_fit_uv")],
+    lines: [L(PUB, Z, "gamma_published_uv"), L(SRC, Z, "gamma_sources_uv"), L({ ...PATCH, label: "The fit, patch by patch" }, G, "gamma")],
     points: measured("gas_temperature_measured", "gamma", "gamma_error_up", "gamma_error_down", sets)
   });
+}
+
+// ---- the gas at average density in a slice of the box ----
+{
+  const I = T("gas_map"), fig = document.getElementById("c-gas-map"), size = 1 + Math.max(...I.row), panels = [[5, I.above_z5_K], [4.2, I.above_z4p2_K]];
+  const low = [...new Set([...I.above_z5_K, ...I.above_z4p2_K])].sort((a, b) => a - b), shade = ["8%", "26%", "46%", "68%", "90%"].map(p => `color-mix(in oklab, ${C("orange")} ${p}, ${C("surface")})`);
+  shade.push(`color-mix(in oklab, ${C("orange")} 62%, ${C("ink")})`);
+  const ul = html("ul", "legend", fig);
+  low.forEach((v, i) => {
+    const li = html("li", "", ul), s = make("svg", { width: 18, height: 14, viewBox: "0 0 18 14", "aria-hidden": "true" }, li);
+    make("rect", { x: .5, y: .5, width: 17, height: 13, rx: 3, fill: shade[i], stroke: C("axis") }, s);
+    li.append(i === 0 ? `Below ${kelvin(low[1])}` : i === low.length - 1 ? `Above ${kelvin(v)}` : `${group(v)} to ${kelvin(low[i + 1])}`);
+  });
+  const box = html("div", "maps two", fig);
+  for (const [z, above] of panels) {
+    const panel = html("div", "", box), svg = make("svg", { role: "img", viewBox: `0 0 ${size} ${size}`, "shape-rendering": "crispEdges" }, panel), text = html("p", "", panel);
+    html("b", "", text, `Redshift ${z.toFixed(1)}`);
+    text.append(ageText(z));
+    svg.setAttribute("aria-label", `Slice at redshift ${z.toFixed(1)}, colored by the temperature of the gas`);
+    low.forEach((v, i) => make("path", { fill: shade[i], d: I.row.map((r, k) => above[k] === v ? `M${I.from_cell[k]} ${size - r - 1}H${I.to_cell[k]}v1H${I.from_cell[k]}z` : "").join("") }, svg));
+  }
 }
 
 // ---- filter for the comparison table ----

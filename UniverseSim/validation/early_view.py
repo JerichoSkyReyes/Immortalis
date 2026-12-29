@@ -48,11 +48,12 @@ FOLDER = "early_universe"
 REPORTS = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/"
 RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background",
            "source_fit", "helium_fit", "quasar_light", "rate_shape", "gas_cloud", "small_cloud", "early_cloud",
-           "early_path", "photon_count", "island_size", "rate_gap", "rate_temperature")
-FITTED = "rate_temperature"                           # the record of the fit drawn,
-BEST = "one gas"                                      # its full solution there
-REPORT = "RATE_TEMPERATURE.md"                        # and its report
-LAST = "rate_gap", "newer absorption"                 # the fit before it, and its solution
+           "early_path", "photon_count", "island_size", "rate_gap", "rate_temperature", "gas_mix")
+FITTED = "gas_mix"                                    # the record of the fit drawn,
+BEST = "own mix"                                      # its full solution there
+REPORT = "GAS_MIX.md"                                 # and its report
+ONE_GAS = "rate_temperature"                          # the fit before it, with one gas behind all rates
+LAST = "rate_gap", "newer absorption"                 # the one before that, and its solution
 ISLANDS = "island_size"                               # the fit that took the sizes of the last neutral
 PATCHES = "ISLAND_SIZES.md"                           # patches from a box, and its report
 BEFORE = "photon_count", "photons counted"            # an earlier fit, with one size of patch, and its solution
@@ -358,8 +359,8 @@ def forest_fit(m, zs):
     unit = "1e51 photons/s/Mpc^3"
     return table(
         "Galaxies and quasars fitted to both forests",
-        "The measured galaxies and quasars with less of their light escaping, fitted to 91 measurements of "
-        "hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. Neutral gas "
+        "The measured galaxies and quasars with less of their light escaping, fitted to 105 measurements of "
+        "hydrogen, helium, the optical depth, quasars, the gas temperature and the clouds that absorb their light. Neutral gas "
         "sits in patches with the sizes of a simulated box and is ionized by the light that it absorbs.",
         [("z", "", "Redshift"), ("age_gyr", "Gyr", "Age of the universe in billions of years"),
          ("gamma_hi", "1/s", "Photoionizations per second per neutral hydrogen atom"),
@@ -679,7 +680,51 @@ def measurements(rec):
     return dict(light_elements=light, planck_scales=scales, neutral_fraction_measured=neutral, ionizing_photons_measured=ph,
                 uv_background_measured=ga, helium_rate_measured=he, free_path_measured=fp,
                 light_path_measured=lp, late_neutral_measured=last, neutral_islands=spans, gas_clouds_measured=cl, cloud_sizes_measured=sizes, forest_absorption=lost,
-                middle_clouds=middle, middle_clouds_measured=mid, gas_temperature_measured=te)
+                middle_clouds=middle, middle_clouds_measured=mid, gas_temperature_measured=te, **gas_patches(rec))
+
+
+HOTTER = (8000, 10000, 12000, 14000, 16000)           # K, where the map of the gas changes color
+
+
+def gas_patches(rec):
+    """The gas of the fit, patch by patch: its temperature through time, and
+    where the box of the dates has it warm."""
+    r = rec[FITTED]
+    own, rows = r["own_gas"], [[q["z"], q["T0"], q["spread"][0], q["spread"][2], q["gamma"]] for q in r["low"]["rows"]]
+    top = max(q[0] for q in rows)
+    rows += [[float(z), t, own["spread"][z][0], own["spread"][z][2], own["gamma"][z]]
+             for z, t in own["T0"].items() if float(z) > top]
+    curve = table("Gas temperature, patch by patch",
+                  "Gas at average density in the fit. Every patch of space is heated when the fit ionizes it and cools "
+                  "from then on. In between only photons above 150 eV reach its helium, until a quasar's own bubble does.",
+                  [("z", "", "Redshift"), ("t0_K", "K", "Temperature, the mean of its logarithm over space"),
+                   ("t0_low_K", "K", "16% of the gas is cooler"), ("t0_high_K", "K", "16% of the gas is hotter"),
+                   ("gamma", "", "Slope of temperature against density")], sorted(rows), REPORT)
+    plane, left, runs = r["dates_box"]["main"]["plane"], r["by_date"], []
+    n = len(plane["rows"])
+
+    def floor(date, z):
+        """The largest of HOTTER that gas ionized at that date still exceeds at z."""
+        d, T = left["date"], left["T0"][z]
+        i = min(max(sum(v <= date for v in d) - 1, 0), len(d) - 2)
+        w = min(max((date - d[i]) / (d[i + 1] - d[i]), 0.0), 1.0)
+        return max([0] + [h for h in HOTTER if T[i] + w * (T[i + 1] - T[i]) >= h])
+    for i, row in enumerate(plane["rows"]):
+        cells = [plane["z0"] + plane["step"] * int(row[k:k + 2], 16) for k in range(0, 2 * n, 2)]
+        cells, start = [(floor(q, "5"), floor(q, "4.2")) for q in cells], 0
+        for k in range(1, n + 1):
+            if k == n or cells[k] != cells[start]:
+                runs.append([i, start, k, *cells[start]])
+                start = k
+    where = table("Where the gas is still warm",
+                  f"The middle plane of a simulated box of {plane['size']:g} Mpc. A cell is {plane['size'] / n:g} Mpc "
+                  "wide. Each row is a run of cells whose gas, taken at average density, lies in the same range of "
+                  f"temperature at two times. The ranges start at 0 and at {', '.join(map(str, HOTTER[:-1]))} and "
+                  f"{HOTTER[-1]} K. An example with the sources of the fit before, not a map of the real sky.",
+                  [("row", "cells", "Row of the plane"), ("from_cell", "cells", "Where the run starts"),
+                   ("to_cell", "cells", "Where it ends"), ("above_z5_K", "K", "Start of the range at redshift 5"),
+                   ("above_z4p2_K", "K", "Start of the range at redshift 4.2")], runs, REPORT)
+    return dict(gas_by_patch=curve, gas_map=where)
 
 
 CLOUD_SOURCES = {
@@ -709,7 +754,7 @@ def blocked(log_n):
 
 
 def rederived_rates(rec):
-    """The measured rates as rate_temperature_check fits them: Becker & Bolton's
+    """The measured rates as gas_mix_check fits them: Becker & Bolton's
     with newer optical depths, and those of Davies et al., both with the fitted
     gas above redshift 4.3."""
     r, out = rec[FITTED]["rates"], []
@@ -763,6 +808,7 @@ ZHU = "Zhu, Becker, Christenson et al. 2023, doi:10.3847/1538-4357/aceef4, arXiv
 PLANCK = "Planck 2018 VI, Table 2"
 SCALES = dict(z_star="Redshift of last scattering", r_star_Mpc="Sound horizon at last scattering",
               theta_star_100="Acoustic angle", z_drag="Redshift of baryon drag", r_drag_Mpc="Sound horizon at drag")
+FITTED_GAS = ("Boera2019", "Gaikwad2020")             # sets of temperatures that the fit used
 TOPICS = ("First minutes", "Reionization", "Ionizing photons",
           "Ultraviolet background", "Gas temperature")
 
@@ -780,7 +826,7 @@ def comparisons(rec):
     density from deuterium, the optical depths fitted to the neutral
     fractions, and for the sources fitted to the forests the photon numbers
     that Becker & Bolton 2013 and Gaikwad et al. 2023 derive from the rates in
-    the fit, and the paths of Becker et al. 2021 and Zhu et al. 2023, whose
+    the fit, the temperatures of Boera et al. 2019 and Gaikwad et al. 2020, and the paths of Becker et al. 2021 and Zhu et al. 2023, whose
     quasars are among those of the fitted paths of Gaikwad et al. 2026."""
     rows = []
 
@@ -933,7 +979,7 @@ def comparisons(rec):
     for model, data, rep in ((pub, ig["temperature_data"], "IGM.md"),
                              (src, uv["gas"]["temperature_data"], "UV_BACKGROUND.md"),
                              (fit, uv_fit["gas"]["temperature_data"], "UV_BACKGROUND.md"),
-                             (both, best["gas_with_fog"]["temperature_data"], REPORT)):
+                             (both, {k: s for k, s in rec[FITTED]["low"]["sets"].items() if k not in FITTED_GAS}, REPORT)):
         for k, s in data.items():
             add(gast, "Temperature", model, short(ig["temperature_data"][k]["source"]), rep, chi2=s["chi2_T0"],
                 n=s["n"], detail=times(s["mean_ratio_T0"]))
@@ -984,10 +1030,13 @@ def record_numbers(rec, compared):
     rates = lambda f: f["chi2"]["BeckerBolton2013"] + f["chi2"]["BB13_common_shift"]
     low, older = (rec[LAST[0]]["gap"][k]["sets"] for k in ("after", "before"))
     low, older = low[LAST[1]], older["as before"]
-    now, spread = pc["rates"], [v for k, v in pc["studies"]["spread"].items() if k.startswith("same spectra")]
-    seen = {q["study"]: q for q in pc["studies"]["rows"] if q["z"] == 5.0}
+    gas = rec[ONE_GAS]
+    now, spread = pc["rates"], [v for k, v in gas["studies"]["spread"].items() if k.startswith("same spectra")]
+    seen = {q["study"]: q for q in gas["studies"]["rows"] if q["z"] == 5.0}
     cool, warm = (seen[n] for n in ("Bosman et al. 2022, Sherwood", "Gaikwad et al. 2023"))
-    held = {k: pc["held"][z] for k, z in (("warm", "6.5"), ("cool", "11"))}
+    still = lambda z: pc["by_date"]["T0"]["5"][pc["by_date"]["date"].index(z)]
+    ends = [f["when"]["dates"]["0.001"] for f in [pc["ladder"][BEST], *pc["variants"].values(), *pc["held"].values()]]
+    hot = [q["mean_ratio_T0"] for k, q in pc["low"]["sets"].items() if k not in FITTED_GAS]
     factor = best["sizes"]["factor_on_published"]
     thin, before_thin = (k["lines"]["kim2021"]["rows"][0] for k in (best["sizes"], sc["previous_absorbers"]))
     half, before_half = (k["half_opaque"] for k in (best["sizes"], sc["previous_absorbers"]))
@@ -1051,15 +1100,20 @@ def record_numbers(rec, compared):
         fit_helium_done_z=best["reionization"]["summary"]["z_HeIII_full"],
         fit_helium_left_percent=100 * he["model"], helium_left_percent=100 * he["value"], helium_left_z=he["z"],
         shape_chi2_before=rates(rs["fit"]), shape_chi2_older=rates(gc["ladder"]["two factors"]),
-        shape_low_percent=100 * (1 - low["mean_ratio"]), shape_chi2=rates(bf), shape_shift_sigma=abs(now["common_shift"]),
-        rate_high_percent=100 * (now["mean_ratio"] - 1),
+        shape_low_percent=100 * (1 - low["mean_ratio"]), shape_chi2=rates(bf),
+        rate_gap_percent=100 * abs(now["mean_ratio"] - 1),
+        rate_worst_percent=100 * max(abs(q - 1) for q in now["model_over_measured"]),
         last_rate_z=now["z"][-1], last_rate_down_percent=100 * (1 - low["measured"][-1] / older["measured"][-1]),
         studies_apart=max(v["rate"]["largest_over_smallest"] for v in spread),
         studies_apart_one_gas_percent=100 * (max(v["on_common"]["largest_over_smallest"] for v in spread) - 1),
         study_cool_K=cool["T0"], study_warm_K=warm["T0"], study_cool_rate=cool["rate"], study_warm_rate=warm["rate"],
-        fitted_gas_K=pc["fitted_gas"]["T0"]["5"], own_gas_K=pc["own_gas"]["T0"]["5"],
-        **{f"{k}_gas_K": f["gas"]["T0"]["5"] for k, f in held.items()},
-        **{f"{k}_gas_end_z": f["when"]["dates"]["0.001"] for k, f in held.items()},
+        own_gas_K=pc["own_gas"]["T0"]["5"], own_gas_low_K=pc["own_gas"]["spread"]["5"][0],
+        own_gas_high_K=pc["own_gas"]["spread"]["5"][2], own_gas_before_K=gas["own_gas"]["T0"]["5"],
+        gas_from_z6_K=still(6.0), gas_from_z8_K=still(8.0),
+        front_best_K=1e4 * pc["variants"]["front temperature free"]["x"]["front_temperature"],
+        variant_fits=len(ends), end_low_z=min(ends), end_high_z=max(ends),
+        late_hot_low_percent=100 * (min(hot) - 1), late_hot_high_percent=100 * (max(hot) - 1),
+        late_peak_K=next(q["T0"] for q in pc["low"]["rows"] if q["z"] == 3.0),
         path_published_low=min(paths), path_published_high=max(paths),
         early_path_z=far_path["z"], early_path_mpc=far_path["model"], early_path_measured=far_path["value"],
         early_path_from=far_path["value"] - far_path["minus"], early_path_to=far_path["value"] + far_path["plus"],
@@ -1071,7 +1125,6 @@ def record_numbers(rec, compared):
         clouds_free_rise=one["ladder"]["photons counted, clouds free"]["chi2_total"] - one["fit"]["chi2_total"],
         early_neutral_measured_percent=100 * early["neutral"]["spina2024"]["value"],
         early_neutral_error_percent=100 * early["neutral"]["spina2024"]["sigma"],
-        fit_T3_late_K=best["gas_with_fog"]["T0"]["3.0"], fit_T3_early_K=best["uv_background"]["gas"]["T0"]["3.0"],
         agree=v.count("agrees"), strained=v.count("strained"), disagree=v.count("disagrees"), compared=len(v))
     return {k: rnd(x) for k, x in num.items()}
 

@@ -107,7 +107,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [forest_fit.csv](forest_fit.csv)
 
-**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 91 measurements of hydrogen, helium, the optical depth, quasars and the gas clouds that absorb their light. Neutral gas sits in patches with the sizes of a simulated box and is ionized by the light that it absorbs. Report: [RATE_TEMPERATURE.md](../../RATE_TEMPERATURE.md).
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 105 measurements of hydrogen, helium, the optical depth, quasars, the gas temperature and the clouds that absorb their light. Neutral gas sits in patches with the sizes of a simulated box and is ionized by the light that it absorbs. Report: [GAS_MIX.md](../../GAS_MIX.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -131,7 +131,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [cloud_sizes.csv](cloud_sizes.csv)
 
-**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [RATE_TEMPERATURE.md](../../RATE_TEMPERATURE.md).
+**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [GAS_MIX.md](../../GAS_MIX.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -159,7 +159,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [comparisons.csv](comparisons.csv)
 
-**Comparisons with measurements**, 107 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
+**Comparisons with measurements**, 103 rows. The page's calculations against the measurements on it that they were not fitted to, on one scale. A chi-squared over n points becomes the number of sigma with the same probability, treating the points as independent. Within 2 sigma counts as agreement, 2 to 3 as strained, above 3 as disagreement. The scales in planck_scales.csv are left out because they are computed at Planck's own fitted parameters. Report: [README.md](../../README.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -308,7 +308,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [neutral_islands.csv](neutral_islands.csv)
 
-**Where the last neutral gas is**, 5283 rows. One plane through a simulated box of 300 Mpc at four times. It is one cell thick, and a cell is 1.5625 Mpc wide. Each row is a run of neutral cells in it. An example with the fitted sources, not a map of the real sky. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
+**Where the last neutral gas is**, 5207 rows. One plane through a simulated box of 300 Mpc at four times. It is one cell thick, and a cell is 1.5625 Mpc wide. Each row is a run of neutral cells in it. An example with the fitted sources, not a map of the real sky. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -407,3 +407,27 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `paper` |  | Short name |
 | `method` |  | How it was measured |
 | `source` |  | Reference |
+
+## [gas_by_patch.csv](gas_by_patch.csv)
+
+**Gas temperature, patch by patch**, 29 rows. Gas at average density in the fit. Every patch of space is heated when the fit ionizes it and cools from then on. In between only photons above 150 eV reach its helium, until a quasar's own bubble does. Report: [GAS_MIX.md](../../GAS_MIX.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `t0_K` | K | Temperature, the mean of its logarithm over space |
+| `t0_low_K` | K | 16% of the gas is cooler |
+| `t0_high_K` | K | 16% of the gas is hotter |
+| `gamma` |  | Slope of temperature against density |
+
+## [gas_map.csv](gas_map.csv)
+
+**Where the gas is still warm**, 4783 rows. The middle plane of a simulated box of 300 Mpc. A cell is 3.125 Mpc wide. Each row is a run of cells whose gas, taken at average density, lies in the same range of temperature at two times. The ranges start at 0 and at 8000, 10000, 12000, 14000 and 16000 K. An example with the sources of the fit before, not a map of the real sky. Report: [GAS_MIX.md](../../GAS_MIX.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `row` | cells | Row of the plane |
+| `from_cell` | cells | Where the run starts |
+| `to_cell` | cells | Where it ends |
+| `above_z5_K` | K | Start of the range at redshift 5 |
+| `above_z4p2_K` | K | Start of the range at redshift 4.2 |
