@@ -49,10 +49,11 @@ REPORTS = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/"
 RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background",
            "source_fit", "helium_fit", "quasar_light", "rate_shape", "gas_cloud", "small_cloud", "early_cloud",
            "early_path", "photon_count", "island_size", "rate_gap", "rate_temperature", "gas_mix",
-           "helium_end")
-FITTED = "helium_end"                                 # the record of the fit drawn,
+           "helium_end", "helium_spectra")
+FITTED = "helium_spectra"                             # the record of the fit drawn,
 BEST = "both"                                         # its full solution there
-REPORT = "HELIUM_END.md"                              # and its report
+REPORT = "HELIUM_SPECTRA.md"                          # and its report
+END, END_REPORT = "helium_end", "HELIUM_END.md"       # the fit before, which counts the photons of helium
 MIX, MIX_BEST = "gas_mix", "own mix"                  # the fit before it, whose box holds the dates of the
 MIX_REPORT = "GAS_MIX.md"                             # gas, its solution and its report
 ONE_GAS = "rate_temperature"                          # the fit before it, with one gas behind all rates
@@ -584,7 +585,7 @@ def measurements(rec):
             f, limit = 1e-15 * 10 ** r["move"], r["kind"] == "limits"
             up, down = (None, None) if limit else (e * f for e in r["errors"])
             he.append([0.5 * (z0 + z1), z0, z1, r["published"] * f, up, down, limit, short(source) + FOR_GAS,
-                       source + FOR_GAS + ", as in " + REPORT])
+                       source + FOR_GAS + ", as in " + END_REPORT])
     he = table("Measured helium photoionization rates",
                "From the helium Lyman-alpha forest. The errors are statistical. Worseck et al. 2019 put the error "
                "from the unknown gas temperature at +0.1 and -0.2 in the logarithm. Each study is given twice: as "
@@ -599,8 +600,16 @@ def measurements(rec):
     for r in rec[FITTED]["final"]["left"]:
         limit = "above" in r
         left.append([r["z"], r["above" if limit else "value"], r.get("plus"), r.get("minus"), limit, short(source), source])
+    for r in rec[FITTED]["scan"]["allowed"]["past"]:
+        r = dict(r["as_given"], z=r["z"])
+        lo, hi, beyond = r["1"][:3]                      # beyond: with less light than in any box, even more may be left
+        left.append([r["z"], *((lo, None, None) if beyond else (r["best"], hi - r["best"], r["best"] - lo)), beyond, READ_AGAIN,
+                     READ_AGAIN + ", validation/helium_spectra_check.py"])
     left = table("Measured share of helium that quasars have not finished",
-                 "Share of helium that still has one electron, from the helium Lyman-alpha forest.",
+                 "Share of helium that still has one electron, from the helium Lyman-alpha forest. The same spectra are read "
+                 "twice: by a published study, whose light comes from many steady sources, and by this project, whose light comes from "
+                 "few bright quasars in bubbles and is as strong as these give it. The study gives a share of space and this project a "
+                 "share of the atoms.",
                  [("z", "", "Redshift"), ("left", "fraction", "Helium with one electron left"),
                   ("error_up", "fraction", "One sigma upward; blank for limits"),
                   ("error_down", "fraction", "One sigma downward; blank for limits"),
@@ -736,7 +745,53 @@ def measurements(rec):
                 uv_background_measured=ga, helium_rate_measured=he, helium_left_measured=left, free_path_measured=fp,
                 light_path_measured=lp, late_neutral_measured=last, neutral_islands=spans, quasar_bubbles=bubbles,
                 gas_clouds_measured=cl, cloud_sizes_measured=sizes, forest_absorption=lost, middle_clouds=middle,
-                middle_clouds_measured=mid, gas_temperature_measured=te, **gas_patches(rec))
+                middle_clouds_measured=mid, gas_temperature_measured=te, **gas_patches(rec), **helium_light(rec))
+
+
+READ_AGAIN = "Same spectra, read with quasar bubbles"
+PRINTED = "paths longer in dense gas"                 # of the record's stand-ins, the one with the sign that the study prints
+HUBBLE = {2016: "Worseck, Prochaska, Hennawi & McQuinn 2016, ApJ 825, 144, arXiv:1405.7405, table of measured depths",
+          2019: "Worseck, Davies, Hennawi & Prochaska 2019, doi:10.3847/1538-4357/ab0fa1, arXiv:1808.05247, table of measured depths"}
+
+
+def helium_light(rec):
+    """The light that gets through the helium, measured and in the box of the fit, and what the
+    published way to read it makes of light whose helium is known."""
+    r, rows = rec[FITTED], []
+    for q in sorted(r["depths"], key=lambda q: (q["z"], q["quasar"])):
+        v, limit = math.exp(-q["depth"]), q["up"] is None
+        rows.append([q["z"], v, None if limit else math.exp(q["down"] - q["depth"]) - v,
+                     None if limit else v - math.exp(-q["up"] - q["depth"]), limit, q["quasar"],
+                     short(HUBBLE[q["paper"]]), HUBBLE[q["paper"]]])
+    measured = table("Measured light that gets through the helium",
+                     "Share of a quasar's light that passes helium with one electron at 304 A, on average over steps of 0.04 in "
+                     "redshift, one by one from the spectra that Hubble took of 24 quasars.",
+                     [("z", "", "Redshift of the helium"), ("through", "fraction", "Share of the light that gets through"),
+                      ("error_up", "fraction", "One sigma upward; blank for limits"),
+                      ("error_down", "fraction", "One sigma downward; blank for limits"),
+                      ("upper_limit", "", "True where the spectrum shows no light. The share is then one sigma of its noise"),
+                      ("quasar", "", "Name of the quasar"), ("paper", "", "Short name"), ("source", "", "Reference")], rows, REPORT)
+    drawn = table("Light that gets through the helium in the fit",
+                  "The same share for lines through simulated boxes with the quasars of the fit, before any noise. Two thirds of "
+                  "the lines lie between low and high.",
+                  [("z", "", "Redshift of the helium"), ("lowest", "fraction", "2.5% of the lines have less"),
+                   ("low", "fraction", "16% of the lines have less"), ("middle", "fraction", "Half of the lines have less"),
+                   ("high", "fraction", "16% of the lines have more"), ("highest", "fraction", "2.5% of the lines have more")],
+                  [[q["z"], *q["below"]] for q in r["through"]], REPORT)
+    known = table("What the published way to read the helium makes of spectra whose answer is known",
+                  "Mock spectra from the simulated boxes of the fit, with the noise and the number of the measured ones, read by a "
+                  "stand-in for the model of Gaikwad et al. 2025. Its light comes from many steady sources. It reads them twice: "
+                  "with light that gets less far in dense gas (read), and with light that gets farther there, as the paper prints it "
+                  "(printed). Two thirds of the readings lie between low and high.",
+                  [("z", "", "Redshift, middle of the bin"), ("left", "fraction", "Helium with one electron left in the boxes"),
+                   *((f"{name}_{k}", "fraction", text) for name in ("read", "printed") for k, text in (
+                       ("low", "16% of the readings are lower"), ("middle", "Half of the readings are lower"),
+                       ("high", "16% of the readings are higher"), ("measured", "What it reads from the measured spectra"))),
+                   ("published", "fraction", "What Gaikwad et al. 2025 give, or their lower limit")],
+                  [[q["z"], q["truth"], *(v for k in (q, w) for v in (*k["best"], k["measured"]["left"][0])), p.get("value", p.get("above"))]
+                   for q, w, p in zip(r["study"]["study"], r["study"][PRINTED], sorted(r["final"]["left"], key=lambda q: q["z"]),
+                                      strict=True)], REPORT)
+    return dict(helium_light_measured=measured, helium_light=drawn, helium_reading=known)
 
 
 HOTTER = (8000, 10000, 12000, 14000, 16000)           # K, where the map of the gas changes color
@@ -882,9 +937,12 @@ def comparisons(rec):
     fractions, and for the sources fitted to the forests the photon numbers
     that Becker & Bolton 2013 and Gaikwad et al. 2023 derive from the rates in
     the fit, the temperatures of Boera et al. 2019 and Gaikwad et al. 2020 and
-    2021 (but not the slopes of the last), and the paths of Becker et al. 2021
+    2021 (but not the slopes of the last), the paths of Becker et al. 2021
     and Zhu et al. 2023, whose quasars are among those of the fitted paths of
-    Gaikwad et al. 2026."""
+    Gaikwad et al. 2026, and the helium rates of Worseck et al. 2019, whose
+    spectra are fitted directly. The helium rates and shares of Makan et al. 2022
+    and Gaikwad et al. 2025 stay in: they come in part from the same spectra but
+    read them in another way."""
     rows = []
 
     def add(topic, what, model, against, report, *, pull=None, chi2=None, n=1, limit=None, detail=""):
@@ -1113,6 +1171,8 @@ def record_numbers(rec, compared):
     third = gc["third_optical_depth"]
     left = {f"{q['z']:g}": q for q in pc["final"]["left"]}
     he, tail, wait = left["3.16"], left["2.88"], [q for q in left.values() if "above" in q]
+    again, again_tail, known, printed = (next(q for q in rows if q["z"] == r["z"]) for rows, r in (
+        (pc["scan"]["allowed"]["past"], he), (pc["scan"]["allowed"]["past"], tail), (pc["study"]["study"], he), (pc["study"][PRINTED], he)))
     mix = rec[MIX]
     old = mix["fit"]["x"]
     # light at 2 keV over the measured one, had the earlier spectrum gone on so far
@@ -1179,8 +1239,17 @@ def record_numbers(rec, compared):
         fit_helium_tail_percent=100 * tail["model"], helium_tail_percent=100 * tail["value"], helium_tail_z=tail["z"],
         helium_tail_to_percent=100 * (tail["value"] + tail["plus"]),
         helium_photons=pc["final"]["photons_per_helium"]["end"],
-        helium_photons_before=pc["ladder"]["last study"]["photons_per_helium"]["end"],
+        helium_photons_before=rec[END]["ladder"]["last study"]["photons_per_helium"]["end"],
         fit_helium_wait_percent=100 * wait[-1]["model"], helium_wait_percent=100 * wait[-1]["above"], helium_wait_z=wait[-1]["z"],
+        spectra_places=len(pc["depths"]), spectra_quasars=len({q["quasar"] for q in pc["depths"]}),
+        reading_sets=known["mocks"], known_left_percent=100 * known["truth"],
+        known_read_low_percent=100 * known["best"][0], known_read_high_percent=100 * known["best"][2],
+        known_printed_low_percent=100 * printed["best"][0], known_printed_high_percent=100 * printed["best"][2],
+        real_read_percent=100 * known["measured"]["left"][0], real_printed_percent=100 * printed["measured"]["left"][0],
+        **{f"{name}{k}_percent": 100 * v for name, q in (("again_left", again["as_given"]), ("again_tail", again_tail["as_given"]))
+           for k, v in (("", q["best"]), ("_from", q["1"][0]), ("_to", q["1"][1]))},
+        any_light_from_percent=100 * again["1"][0], any_light_to_percent=100 * again["1"][1],
+        dark_from_percent=100 * next(q["share"] for q in pc["dark_from"] if q["z"] == he["z"]),
         bubble_box_mpc=pc["planes"]["size"], bubble_cell_mpc=pc["planes"]["size"] / pc["planes"]["cells"],
         xray_before_times=10 ** xray,
         shape_chi2_before=rates(rs["fit"]), shape_chi2_older=rates(gc["ladder"]["two factors"]),

@@ -4,6 +4,8 @@
 
 [GAS_MIX.md](GAS_MIX.md) left two problems with helium. It had lost its last electron by z = 3.11, although Gaikwad et al. 2025 still find 60% of it waiting at z = 3.16. And the gas afterwards was 35% hotter than measured. Both could have had one cause. Since 29 December 2026 [validation/helium_end_check.py](validation/helium_end_check.py) looks for it, changes how the model ionizes helium and fits the model again. The results are recorded in [runs/helium_end_check.json](runs/helium_end_check.json).
 
+> **Later on 29 December 2026.** [HELIUM_SPECTRA.md](HELIUM_SPECTRA.md) takes up the one thing that is still off here, the helium that runs out too gradually. It is mostly the step from spectra to a share of helium. Read with quasar bubbles instead of steady sources, the spectra mean 33% (26–39%) of the helium at z = 3.16, not 60%. The boxes below also lacked the light that helium gives off when it recombines, up to 14%. With that put right and the spectra themselves in the fit, the last helium goes at z = 2.63 instead of 2.62, and 7% is left at z = 2.88 instead of 9%. The other results stand. The page draws that fit. The numbers below are those of the fit described here.
+
 **In short.** There are two causes, not one. The gas was too hot because the model's quasars gave off 2.3 times the X-rays that telescopes measure, and X-rays heat gas everywhere. The helium finished too early because the model gave it nearly every photon above 54.4 eV. In a box of quasars the helium gets two thirds of them at z = 4 and one in seven at z = 2.8. Gas clouds inside the quasars' bubbles catch most of the others. With both put right, and with the measured helium rates worked out for the model's own gas, the last helium goes at z = 2.62 (2.44–2.76 in 22 versions of the fit). The gas peaks at 14,030 K, where 14,750 K is measured. χ² is 88.6 for 116 points and 11 free numbers, while the last study's sources give 211.7. One thing is still off: the helium runs out too gradually. The model has 30% left at z = 3.16, where Gaikwad et al. 2025 find 60% (42–72%), and 9% at z = 2.88, where they find 2% (1–8%). The last neutral hydrogen goes at z = 5.19 (5.20 before), so the earlier results for hydrogen stand.
 
 ## What was wrong before
@@ -154,7 +156,7 @@ Each row is one fit with one choice changed, at the resolution of the fits. In a
 | **This fit** | **0.4%** | **1.3%** | **3.6%** | **8.7%** | **30%** | **51%** | **63%** |
 | Last study | 0.3% | 0.4% | 0.5% | 0.6% | 9% | 43% | 59% |
 
-The five values give χ² 5.2 (14.1 for the last study). But the measured drop from 60% to 2% takes 0.28 in redshift, and in the model it takes about 0.8. The authors call the end late and rapid. The model has it late, but not rapid. Basu et al. 2024 name this as one possible reason why the gas in their simulation does not cool below z = 3.
+The five values give χ² 5.2 (14.1 for the last study). But the measured drop from 60% to 2% takes 0.28 in redshift, and in the model it takes about 0.8. The authors call the end late and rapid. The model has it late, but not rapid. [HELIUM_SPECTRA.md](HELIUM_SPECTRA.md) finds that the spectra do not need it to be. Basu et al. 2024 name this as one possible reason why the gas in their simulation does not cool below z = 3.
 
 **Other sets of helium rates and temperatures:**
 
@@ -190,7 +192,7 @@ The two temperature sets pull in opposite directions. At z = 2.8 one finds 20,00
 - Two starts end at χ² 88.60 and 88.64. No profile point is lower.
 - With 70, 140 and 210 steps per factor of four in 1 + z and in photon energy, helium is done at z = 2.63, 2.62 and 2.61, hydrogen at 5.21, 5.19 and 5.18, T0 at z = 3 is 13,730, 13,800 and 13,820 K, and χ² is 88.6, 90.7 and 91.4. The fits use 70. The best fit is given at 140, apart from χ² and the tables of steps and versions.
 - The paths came from a box with the sources of an early trial. The box with the sources of the best fit gives paths within 10% of them. A fit with those ends at z = 2.62 with χ² 87.9.
-- The boxes themselves end at z = 2.56–2.60, a little after the solver that uses their paths.
+- The boxes themselves end at z = 2.56–2.60, a little after the solver that uses their paths. [HELIUM_SPECTRA.md](HELIUM_SPECTRA.md#what-was-put-right-in-the-boxes) finds why.
 - The neutral islands of hydrogen keep the sizes of [ISLAND_SIZES.md](ISLAND_SIZES.md)'s box. Run with the new sources, it gives a radius of 8.71 comoving Mpc at 10% neutral. The fit uses 8.62.
 - The patches of gas agree with the parcels of [igm.py](immortalis/igm.py) within 2% (a test).
 - The fits and the page solve the background with [a numpy version](validation/fast_solver.py) of its three costliest steps, which gives the same numbers to eight digits (a test). `python -m validation.verify_release` recomputes the pulls at the stored best fit without it (relative tolerance 10⁻⁶), the paths from the stored runs, and the X-ray light. It does not run the fits or boxes again.
@@ -210,7 +212,7 @@ The two temperature sets pull in opposite directions. At z = 2.8 one finds 20,00
 
 ## What would settle it
 
-- **Why helium runs out so abruptly in the spectra.** Mock spectra drawn through the box and measured as Gaikwad et al. 2025 do would tell whether the model or the step from spectra to helium is off. That needs no new data.
+- **Why helium runs out so abruptly in the spectra.** Mock spectra drawn through the box and measured as Gaikwad et al. 2025 do would tell whether the model or the step from spectra to helium is off. [HELIUM_SPECTRA.md](HELIUM_SPECTRA.md) does this.
 - **Fronts that heat gas by their speed**, from a box with finer cells. The fit would like the light of hydrogen's end to heat less than assumed.
 - **Quasar spectra between 54 and 200 eV**, from nearby quasars or from the average of many. They would replace the guess above.
 
