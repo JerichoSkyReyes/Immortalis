@@ -110,6 +110,17 @@ The primary run starts at redshift 19 with an artificial 400 km/s sound speed an
 
 The sensitivity command reuses the existing archived matched run. Including `matched` in the rerun would replace its 64³ record without the array hashes. Keep the archive and corresponding metadata together.
 
+## Run the box on to today
+
+[The run to today](TODAY.md) moves 256³ particles under gravity from redshift 19 to the present, with twelve smaller runs beside it. It needs the native library, a second small library that finds halos, the RAMSES executable from above and 10 GB of memory, and takes about three hours with four threads. `--store` keeps every finished part, and the state of a running box every 20 steps, so that a stopped run goes on from there. The last command builds [the page](runs/Today.html) and [its files](runs/today/README.md) with the maps from that folder. Without `--maps` it takes them from the page that is there.
+
+    $halos = '../scratch/bin/halos.dll'
+    python -m validation.halos $halos
+    python -m validation.today_check --native $lib --halos $halos --ramses $exe --store ../scratch/today --threads 4
+    python -m validation.today_view --maps ../scratch/today/n256_m512_s0.02_z19_r42.npz
+
+The recorded run was made on Linux, where the libraries end in `.so`. There RAMSES was built with GNU Fortran 13.3.0 from the same source files.
+
 ## Refine the grid, time step and seed comparison
 
 The first two runs isolate spatial and temporal changes for seed 42 in the full background. The remaining pairs extend the matched comparison to three seeds. The final command writes [extended_128.json](runs/extended_128.json).

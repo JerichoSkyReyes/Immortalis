@@ -35,7 +35,7 @@ def export(file):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--source",type=Path,default=Path("runs/volume/full_128.json"))
+    p.add_argument("--source",type=Path,default=Path("runs/today_run.json"))
     p.add_argument("--out",type=Path,default=Path("runs/universe.json"))
     args=p.parse_args()
     if args.out.resolve()==args.source.resolve():

@@ -10,7 +10,7 @@ from zipfile import ZipFile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"Exchange"),str(ROOT/"UniverseSim")]
 import sim_context
-from validation import early_view
+from validation import early_view, today_view
 
 
 def digest(path):
@@ -46,7 +46,7 @@ def contexts():
     locations=["UniverseSim","WorldSim","Exchange"]
     require(len({digest(ROOT/p/"sim_context.py") for p in locations})==1,"Incompatible bridge versions")
     pair=sim_context.pair(
-        sim_context.read(ROOT/"Exchange/universe.json",ROOT/"UniverseSim/runs/volume/full_128.json"),
+        sim_context.read(ROOT/"Exchange/universe.json",ROOT/"UniverseSim/runs/today_run.json"),
         sim_context.read(ROOT/"Exchange/world.json",ROOT/"WorldSim/outputs/summary.json"))
     require(pair==record("Exchange/pair.json") and pair["dynamics_enabled"] is False,
             "Unexpected context or dynamics")
@@ -112,6 +112,14 @@ def early():
           f"({rows.count('disagrees')} of {len(rows)} comparisons with measurements disagree).")
 
 
+def today():
+    """Rebuild the CSV files and the page of the run to today from its record."""
+    data=today_view.replay(ROOT/"UniverseSim/runs")
+    rows=data["tables"]["comparisons"]["values"]["verdict"]
+    print(f"Page of the run to today, its maps and {len(data['tables'])} data files match the record "
+          f"({rows.count('disagrees')} of {len(rows)} comparisons with measurements disagree).")
+
+
 def archives(directory):
     for name,info in record("data_index.json").items():
         path=directory/name
@@ -135,5 +143,6 @@ if __name__=="__main__":
     contexts()
     measurements()
     early()
+    today()
     if args.archives:
         archives(args.archives)

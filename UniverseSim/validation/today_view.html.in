@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>The universe up to today · UniverseSim</title>
+<style>
+__STYLE__
+.sky { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: 0 26px; margin-top: 0 }
+.stage { position: relative; aspect-ratio: 1; background: #05080f; border-radius: 8px; overflow: hidden; touch-action: pan-y }
+.stage canvas, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.stage svg circle { fill: none; stroke: #ffffffc4; stroke-width: 1.3; vector-effect: non-scaling-stroke }
+.stage svg circle.near { stroke: #ffbb63; stroke-width: 2 }
+.stage .status { position: absolute; inset: auto 0 14px; text-align: center; color: #d3dfe8; font-size: .9rem; padding: 0 12px }
+.stage .bar { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: .78rem; line-height: 1.3; text-shadow: 0 0 4px #000; pointer-events: none }
+.stage .bar i { display: block; height: 5px; border: 1.5px solid #fff; border-top: 0; margin-bottom: 3px }
+.stage .bar[hidden], .stage .status[hidden] { display: none }
+.clock { font: 400 1.02rem/1.35 "Segoe UI", system-ui, sans-serif; color: var(--sub) }
+.clock b { display: block; font: 400 clamp(2.1rem, 4.4vw, 2.9rem)/1.1 var(--title); color: var(--ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums }
+.facts { grid-template-columns: auto minmax(0, 1fr); gap: 5px 16px; margin-top: 14px; font-size: .92rem }
+.facts dt { font-weight: 400; color: var(--sub) }
+.facts dd { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; margin: 0 }
+.events { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line) }
+.events button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: 10px; width: 100%; padding: 8px 6px 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; font-size: .92rem; line-height: 1.35 }
+.events button span { color: var(--sub); font-variant-numeric: tabular-nums }
+.events button:hover { color: var(--accent) }
+.events button:focus-visible, .play:focus-visible, .time input:focus-visible { outline: 3px solid #ffbb63; outline-offset: 2px; border-radius: 4px }
+.events button[aria-current=true] { box-shadow: inset 3px 0 var(--accent); padding-left: 10px; font-weight: 600 }
+.controls { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; margin-top: 14px }
+.play { font: inherit; font-weight: 600; font-size: .94rem; color: var(--surface); background: var(--accent); border: 0; border-radius: 7px; padding: 9px 16px; cursor: pointer; min-width: 10.5rem }
+.time { flex: 1 1 260px; position: relative; padding-bottom: 13px }
+.time input { width: 100%; margin: 0; accent-color: var(--accent); display: block }
+.time i { position: absolute; bottom: 0; width: 2px; height: 9px; background: var(--axis); transform: translateX(-1px) }
+.controls label { display: inline-flex; align-items: center; gap: 7px; font-size: .9rem; color: var(--sub); cursor: pointer }
+.controls input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; margin: 0 }
+.ramp { grid-column: 1 / -1; margin-top: 12px; color: var(--sub); font-size: .84rem; max-width: 27rem }
+.ramp canvas { display: block; width: 100%; height: 10px; border-radius: 3px }
+.ramp div { display: flex; justify-content: space-between; margin-top: 3px }
+.sky figcaption { grid-column: 1 / -1; margin-top: 12px }
+.both { margin-top: 12px }
+.both td:first-child { min-width: 11rem }
+.steps { margin: 18px 0 0; padding: 0; list-style: none; max-width: 46rem }
+.steps li { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 2px 24px; padding: 13px 0; border-top: 1px solid var(--line) }
+.steps b { font-weight: 600 }
+.steps span { color: var(--sub) }
+@media (max-width: 860px) {
+  .sky { grid-template-columns: minmax(0, 1fr) }
+  .side { margin-top: 16px }
+  .facts { grid-template-columns: auto minmax(0, 1fr); gap: 5px 16px }
+  .facts dd { margin: 0 }
+  .controls { grid-row: 2 }
+  .steps li { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 560px) {
+  .both thead { display: none }
+  .both tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+  .both td, .both td:first-child { border: 0; padding: 0; min-width: 0 }
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="https://jerichoskyreyes.github.io/Immortalis/" aria-label="Immortalis, all simulations">
+    <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="20" cy="20" r="15.6"/><ellipse rx="19" ry="7.6" cx="20" cy="20" transform="rotate(-35 20 20)"/><ellipse rx="19" ry="7.6" cx="20" cy="20" transform="rotate(35 20 20)"/></g><circle cx="20" cy="20" r="3.2" fill="currentColor"/></svg>
+    IMMORTALIS
+  </a>
+  <span>UniverseSim 8.5 dev</span>
+</header>
+<main>
+  <div class="intro">
+    <h1>The universe up to today</h1>
+    <p>The simulated universe used to stop {{age_before_gyr:.1f}} billion years after the Big Bang. Now it runs through the missing {{gap_gyr:.1f}} billion years. <b>Gravity moves {{particles_million:.1f}} million particles of matter</b> in a box that is {{box_mly:.0f}} million light-years wide today. The Milky Way, the Sun and the Moon <a href="#missing">are still not in it</a>.</p>
+  </div>
+
+  <figure class="chart sky" id="sky">
+    <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><svg id="marks" role="img" aria-label="Map of the matter in a slice of the box"></svg><p class="bar" id="scale" hidden><i></i><span></span></p><p class="status" id="status" role="status">Unpacking the maps…</p><div class="tip" id="map-tip" hidden></div></div>
+    <div class="side">
+      <p class="clock"><b id="age"></b> after the Big Bang</p>
+      <dl class="facts" id="facts"></dl>
+      <ol class="events" id="events"></ol>
+    </div>
+    <div class="controls">
+      <button class="play" id="play" type="button" disabled>Play</button>
+      <div class="time" id="time"><input type="range" id="when" step="any" aria-label="Time since the Big Bang" disabled></div>
+      <label><input type="checkbox" id="show" checked> Mark galaxy clusters</label>
+    </div>
+    <div class="ramp"><canvas id="ramp" width="256" height="1" aria-hidden="true"></canvas><div aria-hidden="true"><span>Nearly empty</span><span>Average</span><span>100 times the average</span></div></div>
+    <figcaption><p>Matter in a slice {{slice_mly:.0f}} million light-years thick, the one that holds the heaviest cluster of the box. Space itself grew twentyfold during the run. The map takes that out, so that only the motion of the matter shows. It is an example of a universe like ours, not a map of the real sky.</p></figcaption>
+  </figure>
+
+  <section id="sky-check" class="part">
+    <p class="when"><b>Against telescopes</b> the last 9 billion years</p>
+    <div>
+      <h2>Does the box look like the real sky?</h2>
+      <p class="lead">Two things can be compared without knowing where the Milky Way would be: how fast structure grows, and how many heavy clusters of galaxies there are. Nothing in the run was tuned to either. One box is small enough for chance to matter, so six boxes with an eighth of the particles were run as well, each from its own random start.</p>
+      <div class="pair">
+        <figure class="chart" id="c-growth">
+          <figcaption><h3>How fast structure grows</h3><p>The rate of growth times the size of the density differences. Surveys read it from the motions of galaxies.</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-clusters">
+          <figcaption><h3>Clusters heavier than about 100 trillion suns</h3><p>How many a volume as large as the box holds. The dashed line is a published formula. The telescopes do not agree with each other. Masses that come from the motions of a few galaxies are the least certain.</p></figcaption>
+        </figure>
+      </div>
+      <ul class="verdicts">
+        <li><b>Structure grows as fast as measured.</b> All three surveys agree with theory and with the mean of the boxes. The box of the map grows faster than that today, because chance gave it high waves.</li>
+        <li><b>One of four counts of clusters agrees, the newest.</b> What eROSITA sees in X-rays implies {{clusters_erosita:.0f}} clusters in such a volume, the formula {{clusters_formula:.0f}} and the six boxes {{clusters_boxes:.0f}}. REFLEX II, also with X-rays, finds {{clusters_reflex:.0f}}. Two surveys that weigh clusters by the motions of their galaxies find {{clusters_sdss:.0f}} and {{clusters_gama:.0f}}. Their authors see agreement with theory, but the line of theory in their figure lies about twice as high as the formula used here. Telescopes that differ this much cannot decide whether the box has the right number.</li>
+      </ul>
+      __COMPARISONS__
+    </div>
+  </section>
+
+  <section id="halos" class="part">
+    <p class="when"><b>Halos</b> clumps of dark matter in which galaxies sit</p>
+    <div>
+      <h2>How the clumps of matter grew</h2>
+      <p class="lead">A galaxy sits inside a much heavier clump of dark matter, its halo. The box holds {{halos_today:,.0f}} of them today, down to {{least_billion:.0f}} billion suns.</p>
+      <div class="pair">
+        <figure class="chart" id="c-counts">
+          <figcaption><h3>Halos in the box today</h3><p>In steps of 1.8 in mass. The lines are a formula that others fitted to much larger simulations, once for an average place and once for the waves that this box was given.</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-families">
+          <figcaption><h3>When the halos of today gathered their mass</h3><p>Mass of the main ancestor over the mass today, for the middle halo of each kind. The dashed lines are a formula worked out for this kind of matter. The shading reaches to a second one, fitted to simulations with a little more structure.</p></figcaption>
+        </figure>
+      </div>
+      <ul class="verdicts">
+        <li><b>Small things came first.</b> The middle halo as heavy as the Milky Way's had half of its present mass {{milky_half_gyr:.1f}} billion years ago, the middle group of galaxies {{group_half_gyr:.1f}} and the middle cluster {{cluster_half_gyr:.1f}}. Two published formulas give {{milky_low_gyr:.1f}} to {{milky_high_gyr:.1f}}, {{group_low_gyr:.1f}} to {{group_high_gyr:.1f}} and {{cluster_low_gyr:.1f}} to {{cluster_high_gyr:.1f}}. The clusters of this box are late partly by chance. In the six smaller boxes their date lies between {{cluster_last_gyr:.1f}} and {{cluster_first_gyr:.1f}} billion years ago.</li>
+        <li><b>Light halos are too few.</b> The formula expects more than the box has: {{light_missing_percent:.0f}}% of those below a trillion suns are missing, and {{middle_missing_percent:.0f}}% of those between one and three trillion. The mesh is too coarse to hold them together. RAMSES, whose mesh gets finer in halos, stays within {{ramses_formula_percent:.0f}}% of the formula in a smaller test. From ten trillion suns on the box has {{heavier_ratio:.2f}} times the number of the formula.</li>
+        <li><b>This box is a busy place by chance.</b> Its longest waves started higher than average. It holds {{giants_box}} clusters heavier than {{giants_heavier_trillion:.0f}} trillion suns, where the formula expects {{giants_formula:.0f}}. The mean of the six smaller boxes is {{giants_boxes:.0f}}.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="codes" class="part">
+    <p class="when"><b>Against another code</b> RAMSES</p>
+    <div>
+      <h2>Does an independent code get the same universe?</h2>
+      <p class="lead">RAMSES is a public code of astronomers that works differently: its mesh gets finer where matter gathers. Both codes carried the same smaller starts up to today.</p>
+      <div class="pair">
+        <figure class="chart" id="c-ramses">
+          <figcaption><h3>Difference to RAMSES, dark matter</h3><p>Size of the difference over the size of the waves themselves, for waves of three lengths.</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-gas">
+          <figcaption><h3>The same with gas</h3><p>For the longest waves, in a box with gas that is only squeezed and shocked, without starlight, cooling or stars.</p></figcaption>
+        </figure>
+      </div>
+      <ul class="verdicts">
+        <li><b>The same halos in the same places.</b> Of the {{ramses_halos}} halos that hold at least 100 particles in RAMSES, {{ramses_found}} are here too, less than 3.3 million light-years away. The middle one has {{ramses_lighter_percent:.0f}}% less mass.</li>
+        <li><b>Their centers are too thin here.</b> The mesh of this code cannot follow the matter into them. Its inner sphere holds {{ramses_inner_percent:.0f}}% of the mass that RAMSES finds. So no inner mass is used on this page.</li>
+        <li><b>The gas is not ready.</b> Without cooling and stars it is not realistic, and RAMSES ends up with cells that have no pressure left, {{gas_empty_percent:.0f}}% of them today. The run to today therefore has no gas.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="missing" class="part">
+    <p class="when"><b>What is missing</b></p>
+    <div>
+      <h2>The gap in time is closed. The gap in size is not.</h2>
+      <p class="lead">The run now ends where the model of the Moon starts: today. But its smallest cell is {{cell_mly:.1f}} million light-years wide and its lightest particle weighs {{particle_billion:.1f}} billion suns. Everything smaller needs models of its own.</p>
+      <ul class="steps">
+        <li><b>The Milky Way</b><span>A halo of its mass is about {{milky_particles:.0f}} particles here. Its disk, stars and gas need a finer simulation of one such halo, with cooling gas, stars and supernovae.</span></li>
+        <li><b>Our neighborhood</b><span>The box starts from random waves. Its clusters are not the real Virgo or Coma. For that the start has to be chosen so that the known galaxies around us come out.</span></li>
+        <li><b>The Sun and its planets</b><span>They formed {{sun_ago_gyr:.2f}} billion years ago from a cloud far smaller than one cell. That needs a model of a single star-forming cloud and disk.</span></li>
+        <li><b>The Moon</b><span>The other half of this project models the Moon of today. How it formed and cooled since is not modeled yet.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="files">
+    <h2>Data files</h2>
+    <p class="lead">Every number on this page, as plain tables. The <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/runs/today/README.md">description of the files</a> explains each column, and the <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/TODAY.md">report</a> explains how they were made.</p>
+    __FILES__
+  </section>
+</main>
+<footer>
+  <span>Gravity only, without gas or stars. The boxes that end earlier and hold gas are in the <a href="https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html">universe replay</a>.</span>
+  <span><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/GUIDE.md">Guide to all results and viewers</a></span>
+</footer>
+<script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="csv-files">__CSV__</script>
+<script type="application/json" id="maps">__MAPS__</script>
+<script>
+(() => {
+"use strict";
+const rawData = document.getElementById("data").textContent;
+const D = JSON.parse(rawData);
+// A local copy may have no access to its folder. The hosted viewer keeps
+// direct URLs and the all-in-one launcher supplies its own download links.
+if (window.top === window && !["http:", "https:"].includes(location.protocol)) {
+  const files = JSON.parse(document.getElementById("csv-files").textContent);
+  files["data.json"] = rawData.replaceAll("<\\/", "</") + "\n";
+  const urls = new Map();
+  for (const a of document.querySelectorAll('a[href^="today/"]')) {
+    const name = a.getAttribute("href").slice("today/".length);
+    if (!Object.hasOwn(files, name)) continue;
+    if (!urls.has(name)) {
+      const type = name.endsWith(".csv") ? "text/csv" : "application/json";
+      urls.set(name, URL.createObjectURL(new Blob([files[name]], {type})));
+    }
+    a.download = name;
+    a.href = urls.get(name);
+  }
+}
+const T = name => D.tables[name].values, N = D.numbers;
+__CHARTS__
+const E = T("epochs"), TODAY = N.age_today_gyr, FIRST = E.age_gyr[0];
+const zOf = t => { const v = at(E.age_gyr, E.z.map(z => Math.log(1 + z)), t, false, true); return v == null ? 0 : Math.exp(v) - 1; };
+const ageOf = z => Math.exp(at(E.z.map(v => Math.log(1 + v)), E.age_gyr.map(Math.log), Math.log(1 + z)));
+const years = t => t < 1 ? `${group(1000 * t)} million years` : `${t.toFixed(t < 10 ? 2 : 1)} billion years`;
+const suns = m => { const e = Math.floor(Math.log10(m) / 3 + 1e-9) * 3, w = { 9: "billion", 12: "trillion", 15: "quadrillion" }[e]; return w ? `${group(Number((m / 10 ** e).toPrecision(2)), m / 10 ** e < 9.95 ? 1 : 0)} ${w} suns` : `${sig(m, 2)} suns`; };
+const HEAVY = 14;                            // log10 suns, from which a halo is marked as a cluster
+const decades = (from, to) => { const out = []; for (let e = from; e <= to; e++) out.push([10 ** e, power(e)]); return out; };
+
+// ---- the map ----
+{
+  const M = D.map, P = M.pixels, L = N.box_mpc, el = id => document.getElementById(id);
+  const stage = el("stage"), canvas = stage.querySelector("canvas"), marks = el("marks"), slider = el("when"), play = el("play"), show = el("show"), tip = el("map-tip");
+  // dark blue through green to cream, brighter where there is more matter
+  const STOPS = [[0, 5, 8, 15], [.2, 9, 24, 40], [.36, 14, 58, 76], [.52, 30, 116, 116], [.68, 104, 190, 160], [.84, 226, 226, 168], [1, 255, 252, 240]];
+  const SHADES = 1024, lut = new Uint32Array(SHADES);
+  for (let i = 0; i < SHADES; i++) {
+    const v = i / (SHADES - 1), k = Math.max(1, STOPS.findIndex(s => s[0] >= v)), a = STOPS[k - 1], b = STOPS[k], w = (v - a[0]) / (b[0] - a[0]);
+    const c = j => Math.round(a[j] + w * (b[j] - a[j]));
+    lut[i] = (255 << 24 | c(3) << 16 | c(2) << 8 | c(1)) >>> 0;
+  }
+  {
+    const r = el("ramp"), g = r.getContext("2d"), im = g.createImageData(256, 1), px = new Uint32Array(im.data.buffer);
+    for (let i = 0; i < 256; i++) px[i] = lut[Math.round(i / 255 * (SHADES - 1))];
+    g.putImageData(im, 0, 0);
+  }
+  canvas.width = canvas.height = P;
+  const pen = canvas.getContext("2d"), image = pen.createImageData(P, P), pixels = new Uint32Array(image.data.buffer);
+  marks.setAttribute("viewBox", `0 0 ${L} ${L}`);
+  const frames = [];
+  let now = TODAY, playing = 0, drawn = -1;
+
+  const events = [
+    [FIRST, "The run starts. Matter is spread almost evenly."],
+    [N.hydrogen_gyr, "Starlight has ionized the hydrogen between the galaxies."],
+    [N.helium_gyr, "Quasars have done the same to the helium."],
+    [N.age_before_gyr, "Every earlier run stopped here."],
+    [N.faster_gyr, "From here on space grows faster and faster."],
+    [N.sun_gyr, "The Sun and its planets form."],
+    [TODAY, "Today."]];
+  const buttons = events.map(([t, text]) => {
+    const b = html("button", "", html("li", "", el("events")));
+    b.type = "button";
+    html("span", "", b, `${t.toFixed(1)}`);
+    html("div", "", b, text);
+    b.addEventListener("click", () => { stop(); go(t); });
+    const tick = html("i", "", el("time"));
+    tick.style.left = `calc(8px + (100% - 16px) * ${(t - FIRST) / (TODAY - FIRST)})`;
+    return b;
+  });
+  const between = t => {
+    let i = E.age_gyr.findIndex(v => v >= t - 1e-9);
+    i = i < 0 ? E.age_gyr.length - 1 : Math.max(i, 1);
+    return [i, Math.min(1, Math.max(0, (t - E.age_gyr[i - 1]) / (E.age_gyr[i] - E.age_gyr[i - 1])))];
+  };
+  const mix = (name, i, w, log) => { const a = E[name][i - 1], b = E[name][i]; return log && a > 0 && b > 0 ? a * (b / a) ** w : a + w * (b - a); };
+
+  function go(t) {
+    now = Math.min(TODAY, Math.max(FIRST, t));
+    const [i, w] = between(now), z = zOf(now), near = w < .5 ? i - 1 : i;
+    slider.value = now;
+    slider.setAttribute("aria-valuetext", `${years(now)} after the Big Bang`);
+    el("age").textContent = years(now);
+    const facts = [["Before today", TODAY - now < .005 ? "Now" : years(TODAY - now)], ["Redshift", z < .005 ? "0" : z.toFixed(z < 10 ? 2 : 1)],
+      ["Width of the box then", `${group(Number((mix("box_mpc", i, w) * N.box_mly / L).toPrecision(3)))} million ly`],
+      ["Halos", group(Math.round(E.halos[near]))], ["Matter in halos", percent(mix("in_halos_percent", i, w) / 100)],
+      ["Heaviest halo", E.heaviest_suns[near] ? suns(E.heaviest_suns[near]) : "None yet"]];
+    const dl = el("facts");
+    dl.replaceChildren();
+    for (const [a, b] of facts) { html("dt", "", dl, a); html("dd", "", dl, b); }
+    events.forEach(([v], k) => buttons[k].setAttribute("aria-current", String(Math.abs(v - now) < .02)));
+    paint(i, w);
+    if (near !== drawn) mark(near);
+  }
+  function paint(i, w) {
+    const a = frames[i - 1], b = frames[i];
+    if (!a || !b) return;
+    const f = (SHADES - 1) / (M.levels - 1), u = (1 - w) * f, v = w * f;
+    for (let k = 0; k < pixels.length; k++) pixels[k] = lut[u * a[k] + v * b[k] | 0];
+    pen.putImageData(image, 0, 0);
+  }
+  function mark(i) {
+    drawn = i;
+    marks.replaceChildren();
+    if (!show.checked) return;
+    for (const [x, y, m] of M.marks[i]) if (m >= HEAVY) make("circle", { cx: x, cy: L - y, r: Math.max(2.2, 2.4 * 10 ** ((m - 15) / 3)) }, marks);
+  }
+  function stop() { cancelAnimationFrame(playing); playing = 0; play.textContent = now >= TODAY - .01 ? "Play from the start" : "Play"; }
+  function start() {
+    if (now >= TODAY - .01) go(FIRST);
+    const from = now, t0 = performance.now();
+    play.textContent = "Pause";
+    const step = t => {
+      const to = from + (t - t0) / 1000 * (TODAY - FIRST) / 18;
+      go(to);
+      if (to >= TODAY) stop(); else playing = requestAnimationFrame(step);
+    };
+    playing = requestAnimationFrame(step);
+  }
+  play.addEventListener("click", () => playing ? stop() : start());
+  slider.min = FIRST; slider.max = TODAY;
+  slider.addEventListener("input", () => { if (playing) stop(); go(Number(slider.value)); play.textContent = now >= TODAY - .01 ? "Play from the start" : "Play"; });
+  slider.addEventListener("keydown", e => {
+    const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    stop(); go(now + d * .1);
+  });
+  show.addEventListener("change", () => mark(drawn));
+
+  // what lies under the pointer
+  function look(px, py) {
+    if (!frames.length) return;
+    const W = stage.clientWidth, x = px / W * L, y = L - py / W * L, [i, w] = between(now);
+    let best = null, far = 14 / W * L;
+    for (const h of M.marks[drawn]) { const d = Math.hypot(h[0] - x, h[1] - y); if (d < Math.max(far, 0) && (!best || h[2] > best[2])) best = h; }
+    marks.querySelectorAll(".near").forEach(c => c.remove());
+    if (best) make("circle", { class: "near", cx: best[0], cy: L - best[1], r: Math.max(2.8, 3 * 10 ** ((best[2] - 15) / 3)) }, marks);
+    const k = Math.min(P - 1, Math.floor(py / W * P)) * P + Math.min(P - 1, Math.floor(px / W * P));
+    const q = ((1 - w) * frames[i - 1][k] + w * frames[i][k] + .5) / M.levels, dense = 10 ** (M.dark + q * (M.bright - M.dark));
+    tip.replaceChildren();
+    if (best) html("b", "", html("div", "", tip), `${best[2] >= HEAVY ? "Cluster" : best[2] >= 13 ? "Group" : "Halo"} of ${suns(10 ** best[2])}`);
+    html("div", "", tip, `Matter here: ${dense < 1 ? sig(dense, 1) : sig(dense, 2)} times the average`);
+    tip.hidden = false;
+    const wide = tip.offsetWidth, high = tip.offsetHeight, left = px + 16 + wide < W ? px + 16 : px - 16 - wide;
+    tip.style.transform = `translate(${Math.max(4, left)}px,${Math.min(Math.max(4, py - high / 2), W - high - 4)}px)`;
+  }
+  const away = () => { tip.hidden = true; marks.querySelectorAll(".near").forEach(c => c.remove()); };
+  stage.addEventListener("pointermove", e => { const r = stage.getBoundingClientRect(); look(e.clientX - r.left, e.clientY - r.top); });
+  stage.addEventListener("pointerdown", e => { const r = stage.getBoundingClientRect(); look(e.clientX - r.left, e.clientY - r.top); });
+  stage.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") away(); });
+  document.addEventListener("pointerdown", e => { if (!stage.contains(e.target)) away(); });
+
+  const bar = el("scale"), long = 50;                    // million light-years, at the size of today
+  bar.querySelector("i").style.width = "100%";
+  bar.style.width = `${100 * long / N.box_mly}%`;
+  bar.querySelector("span").textContent = `${long} million light-years today`;
+  bar.querySelector("span").style.whiteSpace = "nowrap";
+  bar.hidden = false;
+
+  async function unpack(text) {
+    const s = atob(text), packed = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) packed[i] = s.charCodeAt(i);
+    const d = new Uint8Array(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+    if (d.length !== P * P) throw Error("Unexpected size of a map");
+    // stored as the difference to the neighbours on the left and above
+    for (let r = 0, k = 0; r < P; r++) for (let c = 0, sum = 0; c < P; c++, k++) { sum += d[k]; d[k] = sum + (r ? d[k - P] : 0); }
+    return d;
+  }
+  async function load() {
+    if (typeof DecompressionStream !== "function") {
+      el("status").textContent = "This browser cannot unpack the maps. Use a current Chrome, Edge, Firefox or Safari.";
+      return;
+    }
+    const texts = JSON.parse(document.getElementById("maps").textContent);
+    for (let i = texts.length - 1; i >= 0; i--) {
+      frames[i] = await unpack(texts[i]);
+      if (i === texts.length - 2) go(now);
+    }
+    el("status").hidden = true;
+    slider.disabled = play.disabled = false;
+    go(now);
+    stop();
+    stage.dataset.ready = "1";
+  }
+  go(TODAY);
+  load().catch(e => { el("status").textContent = `The maps could not be read (${e.message}).`; });
+}
+
+// ---- the charts ----
+const zAxis = (domain, ticks, rows, narrow) => ({
+  domain, narrow, rows, sub: true, name: "Redshift and age",
+  ticks: ticks.map((z, i) => [z, i ? String(z) : `z = ${z}`, z ? `${ageOf(z).toFixed(1)} Gyr` : "today"])
+});
+const when = z => `z = ${z.toFixed(2)}, ${z < .005 ? "today" : years(ageOf(z))}`;
+const of = (name, column, value) => { const t = T(name); return t[column].map((v, i) => [v, i]).filter(p => p[0] === value).map(p => p[1]); };
+{
+  const g = T("growth"), m = T("growth_measured"), two = v => v.toFixed(2);
+  chart("c-growth", {
+    left: 34, heading: when, x: zAxis([2, 0], [2, 1.5, 1, .5, 0], [2, 1.5, 1, .8, .6, .4, .2, 0], [2, 1, .5, 0]),
+    y: { domain: [.2, .75], ticks: [[.2, "0.2"], [.3, "0.3"], [.4, "0.4"], [.5, "0.5"], [.6, "0.6"], [.7, "0.7"]], title: "", format: two },
+    bands: [{ x: g.z, lo: g.boxes.map((v, i) => v - g.boxes_error[i]), hi: g.boxes.map((v, i) => v + g.boxes_error[i]) }],
+    lines: [{ label: "Theory", color: C("blue"), x: g.z, y: g.theory }, { label: `Mean of ${N.boxes} boxes`, color: C("orange"), band: true, x: g.z, y: g.boxes, range: [g.boxes.map((v, i) => v - g.boxes_error[i]), g.boxes.map((v, i) => v + g.boxes_error[i])] }],
+    points: Object.entries({ "6dFGS": "diamond", SDSS: "square", DESI: "circle" }).map(([name, shape]) => ({
+      label: `${name}, measured`, shape, open: name === "SDSS",
+      rows: of("growth_measured", "survey", name).map(i => ({ x: m.z[i], y: m.value[i], up: m.error_up[i], down: m.error_down[i] })) }))
+  });
+}
+{
+  const t = T("clusters"), heavy = N.clusters_heavier_trillion * 1e12, k = t.heavier_than_suns.map((v, i) => i).filter(i => Math.abs(t.heavier_than_suns[i] / heavy - 1) < 1e-4);
+  const name = { "the box of the maps": "The box above", eROSITA: "eROSITA, by X-rays", "REFLEX II": "REFLEX II, by X-rays", SDSS: "SDSS, by motions of galaxies", GAMA: "GAMA, by motions of galaxies" };
+  const whole = v => group(v), top = Math.max(...k.map(i => t.high[i] ?? t.number[i]));
+  rowsChart("c-clusters", {
+    ref: N.clusters_formula, domain: [0, Math.ceil(top / 25) * 25], ticks: [0, 25, 50, 75, 100, 125, 150, 175, 200].filter(v => v <= Math.ceil(top / 25) * 25).map(v => [v, String(v)]),
+    rows: k.filter(i => t.who[i] !== "formula, average place").map(i => ({
+      label: name[t.who[i]] ?? `Mean of ${N.boxes} boxes`, v: t.number[i], lo: t.low[i], hi: t.high[i], color: t.kind[i] === "calculation" ? C("orange") : C("ink"),
+      text: t.low[i] == null ? whole(t.number[i]) : `${whole(t.number[i])} (${whole(t.low[i])} to ${whole(t.high[i])})` }))
+  });
+}
+{
+  const t = T("halo_counts"), k = of("halo_counts", "z", 0), mid = k.map(i => (t.mass_from[i] + t.mass_to[i]) / 2), whole = v => group(v, v < 10 && v % 1 ? 1 : 0);
+  chart("c-counts", {
+    left: 50, heading: n => `Halos of about ${suns(10 ** n)}`,
+    x: { domain: [mid[0] - .1, 15.7], name: "Mass", ticks: [[12, "10¹² suns"], [13, "10¹³"], [14, "10¹⁴"], [15, "10¹⁵"]], rows: mid, point: n => suns(10 ** n) },
+    y: { log: true, domain: [.5, 5e4], ticks: decades(0, 4), title: "Number in the box", format: whole },
+    lines: [{ label: "Formula, average place", color: C("blue"), x: mid, y: k.map(i => t.formula[i]) }, { label: "Formula, waves of this box", color: C("aqua"), x: mid, y: k.map(i => t.formula_waves[i]) }],
+    points: [{ label: "Counted in the box", shape: "circle", rows: k.map((i, j) => ({ x: mid[j], y: t.counted[i], up: Math.sqrt(t.counted[i]), down: Math.sqrt(t.counted[i]) * (t.counted[i] > 1 ? 1 : .7) })).filter(p => p.y > 0) }]
+  });
+}
+{
+  const t = T("halo_growth"), lines = [], bands = [], color = { "Milky Way": "blue", group: "aqua", cluster: "orange" }, label = { "Milky Way": "Like the Milky Way's", group: "Group of galaxies", cluster: "Cluster" };
+  for (const kind of Object.keys(color)) {
+    const k = of("halo_growth", "kind", kind).filter(i => t.z[i] <= 4);
+    if (!k.length) continue;
+    lines.push({ label: label[kind], color: C(color[kind]), x: k.map(i => t.age_gyr[i]), y: k.map(i => t.middle[i] || null) });
+    lines.push({ label: "formula", name: `formula, ${label[kind].toLowerCase()}`, legend: false, dash: "5 4", color: C(color[kind]), x: k.map(i => t.age_gyr[i]), y: k.map(i => t.correa[i]) });
+    bands.push({ x: k.map(i => t.age_gyr[i]), lo: k.map(i => t.fakhouri[i]), hi: k.map(i => t.correa[i]) });
+  }
+  chart("c-families", {
+    left: 42, heading: v => `${years(v)} after the Big Bang`,
+    x: { domain: [1.5, TODAY], name: "Age", ticks: [[2, "2"], [4, "4"], [6, "6"], [8, "8"], [10, "10"], [12, "12 billion years"]], rows: [2, 3, 4, 6, 8, 10, 12, TODAY], narrow: [2, 6, 12] },
+    y: { domain: [0, 1.05], ticks: [[0, "0%"], [.25, "25%"], [.5, "50%"], [.75, "75%"], [1, "100%"]], title: "", format: percent }, bands, lines
+  });
+}
+{
+  const t = T("ramses"), three = v => `${sig(v, 2)}%`;
+  const pick = (run, quantity, colors, n) => {
+    const k = t.run.map((r, i) => i).filter(i => t.run[i] === run && t.quantity[i] === quantity && t.particles[i] === n), ranges = [...new Set(k.map(i => t.wavelength_from[i]))].sort((a, b) => b - a).slice(0, colors.length);
+    return ranges.map((from, j) => { const q = k.filter(i => t.wavelength_from[i] === from); return { label: `${group(from * 3.2616)} to ${group(t.wavelength_to[q[0]] * 3.2616)} million light-years`, color: C(colors[j]), x: q.map(i => t.z[i]), y: q.map(i => t.difference_percent[i]) }; });
+  };
+  const x = zAxis([2, 0], [2, 1.5, 1, .5, 0], [2, 1, .5, 0], [2, 1, .5, 0]), y = { log: true, domain: [.02, 20], ticks: [[.1, "0.1%"], [1, "1%"], [10, "10%"]], title: "", format: three };
+  chart("c-ramses", { left: 40, heading: when, x, y, lines: pick("dark matter alone", "cold matter", ["blue", "aqua", "orange"], Math.max(...t.particles.filter((_, i) => t.run[i] === "dark matter alone"))) });
+  const n = Math.max(...t.particles.filter((_, i) => t.run[i] !== "dark matter alone")), first = (q, color, label) => ({ ...pick("dark matter and gas", q, [color], n)[0], label });
+  chart("c-gas", { left: 40, heading: when, x, y, lines: [first("cold matter", "blue", "Dark matter"), first("gas", "orange", "Gas"), first("pressure", "violet", "Pressure of the gas")] });
+}
+})();
+</script>
+</body>
+</html>

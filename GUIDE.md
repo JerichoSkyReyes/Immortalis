@@ -6,6 +6,7 @@ Immortalis has two separate models. **UniverseSim** computes the history of the 
 - [What each viewer shows](#what-each-viewer-shows)
 - [What the early-universe results mean](#what-the-early-universe-results-mean)
 - [What the structure replay means](#what-the-structure-replay-means)
+- [What the run to today means](#what-the-run-to-today-means)
 - [What the Moon and Earth results mean](#what-the-moon-and-earth-results-mean)
 - [Get the numbers](#get-the-numbers)
 - [Run it yourself](#run-it-yourself)
@@ -17,7 +18,7 @@ Immortalis has two separate models. **UniverseSim** computes the history of the 
 |---|---|
 | Look at it now, on a phone or computer | Open **[the website](https://jerichoskyreyes.github.io/Immortalis/)**. Nothing to install. |
 | Use it offline on a computer | [Download the ZIP](https://github.com/JerichoSkyReyes/Immortalis/archive/refs/heads/main.zip), extract all of it, then double-click `START_HERE.html`. |
-| Carry everything in one file | From the project folder run `python tools/single_file.py ../Immortalis-Offline.html`. The result is one 70 MB page with every viewer and its data inside. |
+| Carry everything in one file | From the project folder run `python tools/single_file.py ../Immortalis-Offline.html`. The result is one 77 MB page with every viewer and its data inside. |
 | Open it on Jericho's PC | Double-click `START_HERE.html` in `Documents\Codex\Immortalis`. |
 | Check or rerun the calculations | See [Run it yourself](#run-it-yourself). |
 
@@ -31,6 +32,7 @@ If a page opens blank from a phone's file manager, use the website. Previews oft
 |---|---|---|---|
 | **The first three billion years** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) | [EarlyUniverse.html](UniverseSim/runs/EarlyUniverse.html) | Move along any chart to read values. Press "disagree" above the table of comparisons to see only what fails. |
 | **Gas and cold matter** (40 MB) | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) | [Immortalis.html](UniverseSim/runs/Immortalis.html) | Press Replay. Switch to Difference to see where gas and dark matter part. Solver check compares the same slice with RAMSES, an independent simulation code. |
+| **The universe up to today** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html) | [Today.html](UniverseSim/runs/Today.html) | Press Play, or select an event in the list. Touch a circle to see how heavy that cluster of galaxies is. |
 | **Moon map** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Map.html) | [Map.html](WorldSim/outputs/Map.html) | Press South pole, then zoom in with the wheel or a pinch. Select a coloured square for a landing region, or any spot for its height, slope, sunlight and what the ground is made of. |
 | **Lunar surface** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) | [Surface.html](WorldSim/outputs/Surface.html) | Drag the globe. Type a latitude and longitude for its height. |
 | **Lunar crust** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) | [Crust.html](WorldSim/outputs/Crust.html) | Switch between the four models at one spot to see how uncertain the thickness is. |
@@ -177,6 +179,23 @@ Nothing in the box is a real galaxy or a real place. [Measured results](Universe
 
 The [three-seed comparison](UniverseSim/FORCE_STUDY.md) points to different causes for two errors. A finer gravity grid helps the dark matter most. The way gas moves between cells matters more for gas density. [A tilted wave](UniverseSim/OBLIQUE.md) should travel at constant pressure even with sideways motion. It still develops pressure errors. This is one reason to avoid reading gas temperatures from the structure replay.
 
+## What the run to today means
+
+The simulated universe used to stop 3.3 billion years after the Big Bang. The Moon in this project's other model is the Moon of today, 10.5 billion years later. Since 31 December 2026 the same box runs through that gap. Gravity moves 16.8 million particles of matter, each as heavy as 9.6 billion suns, in a box that is 522 million light-years wide today. [The page](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html) plays it.
+
+**What happened in that time.** Matter kept falling together. At the start of the gap 13% of it sat in clumps of more than 190 billion suns, today 41% does. Astronomers call such clumps halos. Galaxies sit in them. The box has 28,099 of them today, and the heaviest weighs 1.9 quadrillion suns. For the last 6.1 billion years space has been growing faster and faster, which slows the gathering down.
+
+| Question | Answer |
+|---|---|
+| Does another code get the same universe? | For the large things, yes. [RAMSES](UniverseSim/TODAY.md#does-an-independent-code-get-the-same) agrees within 0.2% for the longest waves, and halos of 100 particles or more sit in the same places with about 5% less mass. The centers of halos come out far too thin. |
+| Does it match theory? | Yes, within about 10%, for halos of three trillion suns and more and for waves longer than about 20 million light-years. Lighter halos are too few, because the grid is too coarse for them. |
+| Does it match telescopes? | The speed at which structure grows agrees with all three surveys. The number of heavy clusters agrees with one count of four, the newest by X-rays. The four differ from each other by up to a factor of four. |
+| Can I find the Milky Way in it? | No. The box starts from random waves, so no halo in it is a known one. And one cell is a million light-years wide, more than the radius of the Milky Way's whole halo. |
+
+**The gap in time is closed. The gap in size is not.** To get from this box to the Milky Way, the Sun and the Moon takes models of their own, each with far finer detail. [The report](UniverseSim/TODAY.md#what-is-still-missing-between-this-box-and-the-moon) lists these steps and who has done them.
+
+[Report](UniverseSim/TODAY.md) · [All data files](UniverseSim/runs/today/README.md) · [halos_today.csv](UniverseSim/runs/today/halos_today.csv) · [epochs.csv](UniverseSim/runs/today/epochs.csv) · [comparisons.csv](UniverseSim/runs/today/comparisons.csv)
+
 ## What the Moon and Earth results mean
 
 The site is **CR1** on Connecting Ridge, 17 km from the south pole. Each heading in the [WorldSim README](WorldSim/README.md) has the method, the checks and the sources.
@@ -205,6 +224,8 @@ In Excel or Google Sheets, open the CSV directly. In Python:
     with open("UniverseSim/runs/early_universe/gas_temperature.csv", newline="") as f:
         rows = list(csv.DictReader(f))
     print(rows[60]["z"], rows[60]["t0_published_uv_K"])      # 3.0 16478.1
+
+**The run to today.** Twelve files in [UniverseSim/runs/today](UniverseSim/runs/today): 11 CSV tables and `data.json`, which holds all of them, with [their own data dictionary](UniverseSim/runs/today/README.md).
 
 **Check records.** Each early-universe report has a `UniverseSim/runs/*_check.json` with full precision, the comparison with other codes and the numerical tests.
 
@@ -243,8 +264,10 @@ The WorldSim tests take under a minute, and 17 of them skip if the NASA maps are
 |---|---|---|
 | Early-universe viewer and CSV files | From `UniverseSim`: `python -m validation.early_view` | 1 minute |
 | The same, only checking | From `UniverseSim`: `python -m validation.early_view --check` | 1 minute |
+| Page and files of the run to today | From `UniverseSim`: `python -m validation.today_view` | seconds |
 | Earth and Moon report, offline | From `WorldSim`: `python start.py --quick --no-download --no-open`. Without the NASA maps it replaces the saved report with a shorter one, so use a copy of the folder. | under a minute |
 | Earth and Moon report with the NASA maps | From `WorldSim`: `python start.py` | 6–12 minutes, 370 MB of downloads the first time |
+| The run to today itself | Needs RAMSES and 10 GB of memory. See [REPRODUCE.md](UniverseSim/REPRODUCE.md#run-the-box-on-to-today). | 3 hours |
 | Structure replay | Needs the large arrays. See [REPRODUCE.md](UniverseSim/REPRODUCE.md). | hours |
 | Website | Steps in [AGENTS.md](AGENTS.md#website), after merging | minutes |
 
@@ -254,6 +277,7 @@ Run `validation.early_view` again whenever one of the early-universe solvers or 
 
 - **No construction, mission-safety or site-selection decisions.** The lunar numbers are for study and planning questions.
 - **No temperatures from the structure replay.** It has no heating by light, no cooling and no stars.
-- **No claim that the two models are joined.** UniverseSim's replay stops 10.5 billion years before the present-day Moon. [Exchange](Exchange/README.md) compares only units and dates.
+- **No real places in the run to today.** Its clusters are not Virgo or Coma, and it has no Milky Way. Do not read anything from the inside of its halos.
+- **No claim that the two models are joined.** Both now reach today, but the smallest cell of the simulated universe is a million light-years wide. [Exchange](Exchange/README.md) compares only units and dates.
 
 What still fails is listed in [STATUS.md](STATUS.md), and the open questions are in [UniverseSim/OPEN_QUESTIONS.md](UniverseSim/OPEN_QUESTIONS.md) and [WorldSim/TASKS.md](WorldSim/TASKS.md).

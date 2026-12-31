@@ -151,7 +151,8 @@ def pair(universe, world):
                 cell_width_in_world_diameters=dx_m/(2*w["radius_m"]),
                 site_mapping=None, world_state_changed=False,
                 limitations=["No shared spatial origin or resolved host system",
-                             "Present background age is a model evaluation, not an evolved snapshot",
+                             "The last snapshot shows matter today, but nothing smaller than its cells" if final["a"]==1.
+                             else "Present background age is a model evaluation, not an evolved snapshot",
                              "No forces, temperatures, densities, positions or orbits are applied"])
 
 

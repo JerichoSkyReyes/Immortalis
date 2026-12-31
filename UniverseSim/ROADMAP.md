@@ -1,6 +1,6 @@
 # UniverseSim research roadmap
 
-This development snapshot covers a periodic box from redshift 19 to 2. The immediate goal is to determine which spatial scales and gas quantities the numerical methods can resolve. [Measured results](RESULTS.md) describe the current limits. The steps below are proposed work.
+This development snapshot covers a periodic box from redshift 19 to 2 with gas, and [to today with gravity alone](TODAY.md). The immediate goal is to determine which spatial scales and gas quantities the numerical methods can resolve. [Measured results](RESULTS.md) describe the current limits. The steps below are proposed work.
 
 ## 1. Separate gravity resolution from particle sampling
 
@@ -35,8 +35,17 @@ Keep total energy as the baseline. The [oblique test](OBLIQUE.md) now activates 
 - Find out whether the measured forest temperatures that lie below the Puchwein et al. background's (the model is 20–44% hotter) point to weaker heating or to a systematic in the methods. Add the spread of temperatures that patchy reionization leaves before z ≈ 5.
 - Bring photoheating and cooling into the gas of the volume runs only after the cold-pressure work in item 4 passes, and compare their late gas temperatures with [IGM.md](IGM.md) first.
 
+## 6. From the box of today to one galaxy
+
+[The run to today](TODAY.md) reaches the present with cells of a million light-years. Its halos have the right places and masses, but nothing inside them is resolved.
+
+- Pick a halo with the mass and the quiet history of the Milky Way's from the box and run its matter again with much lighter particles, with RAMSES, whose mesh refines itself. Gravity alone comes first and can be checked against published profiles and counts of smaller halos. This needs no new data and is the proposed next step. Gas that cools, stars and supernovae follow.
+- Give the centers of halos their real density. The fixed mesh leaves them [a third as heavy as in RAMSES](TODAY.md#does-an-independent-code-get-the-same).
+- Carry gas in the box to today only after the pressure work in item 4 passes. In the runs of today RAMSES itself has cells without pressure from redshift 1 on.
+- Repeat the run with a start that is chosen to give the galaxies and clusters around us, as [SIBELIUS-DARK](https://arxiv.org/abs/2202.04099) and [Manticore-Local](https://arxiv.org/abs/2505.10682) do. The box then holds the real Virgo and Coma clusters, and a place for the Milky Way. This needs published starting fields or a catalogue of galaxies and is the step that ties the box to the real sky.
+
 ## Eventual link with WorldSim
 
-Keep each project independently runnable. The [exchange](../Exchange/README.md) compares epochs, units and source identities. A physical link would require intervening evolution to the same epoch, a justified mapping across spatial scales and tests of the transferred quantities. There is no present-day Earth or Moon trajectory in this box.
+Keep each project independently runnable. The [exchange](../Exchange/README.md) compares epochs, units and source identities. Both now describe the same date. A physical link would require a justified mapping across spatial scales, from cells of a million light-years down to the Moon, and tests of the transferred quantities. There is no present-day Earth or Moon trajectory in this box.
 
 See [current questions](OPEN_QUESTIONS.md), the [reproduction guide](REPRODUCE.md) and the [historical roadmap](history/8.4/ROADMAP.md).

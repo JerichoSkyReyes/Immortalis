@@ -10,8 +10,8 @@ from check_start import PAGES, SITE
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = "WorldSim/outputs/"
-EARLY = "UniverseSim/runs/early_universe/"
-DOWNLOADS = {"report": (WORLD, 35), "earlyuniverse": (EARLY, 35)}
+EARLY, TODAY = "UniverseSim/runs/early_universe/", "UniverseSim/runs/today/"
+DOWNLOADS = {"report": (WORLD, 35), "earlyuniverse": (EARLY, 35), "today": (TODAY, 12)}
 
 
 def routes():
