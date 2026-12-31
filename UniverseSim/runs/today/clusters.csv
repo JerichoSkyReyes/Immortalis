@@ -1,0 +1,23 @@
+heavier_than_suns,kind,who,number,low,high,source
+10345800000000.0,calculation,"formula, average place",629.74,,,"Watson et al. 2013, arXiv:1212.0095"
+10345800000000.0,calculation,the box of the maps,613,,,TODAY.md
+10345800000000.0,calculation,mean of 6 boxes,619.33,604.63,634.03,TODAY.md
+10345800000000.0,telescope,eROSITA,585.13,580.28,589.43,"Ghirardini et al. 2024, arXiv:2402.08458, abstract"
+10345800000000.0,telescope,REFLEX II,541.13,487.017,595.243,"Böhringer, Chon & Fukugita 2017, arXiv:1708.02449, Table 1"
+31037500000000.0,calculation,"formula, average place",194.12,,,"Watson et al. 2013, arXiv:1212.0095"
+31037500000000.0,calculation,the box of the maps,183,,,TODAY.md
+31037500000000.0,calculation,mean of 6 boxes,196.17,189.933,202.407,TODAY.md
+31037500000000.0,telescope,eROSITA,185.7,182.11,189.0,"Ghirardini et al. 2024, arXiv:2402.08458, abstract"
+31037500000000.0,telescope,REFLEX II,156.59,140.931,172.249,"Böhringer, Chon & Fukugita 2017, arXiv:1708.02449, Table 1"
+103458000000000.0,calculation,"formula, average place",42.368,,,"Watson et al. 2013, arXiv:1212.0095"
+103458000000000.0,calculation,the box of the maps,43,,,TODAY.md
+103458000000000.0,calculation,mean of 6 boxes,47.5,45.555,49.445,TODAY.md
+103458000000000.0,telescope,eROSITA,43.239,41.438,44.963,"Ghirardini et al. 2024, arXiv:2402.08458, abstract"
+103458000000000.0,telescope,REFLEX II,30.307,27.2763,33.3377,"Böhringer, Chon & Fukugita 2017, arXiv:1708.02449, Table 1"
+103458000000000.0,telescope,SDSS,57.145,52.0524,62.2376,"Driver et al. 2022, arXiv:2203.08540, Table 3"
+103458000000000.0,telescope,GAMA,130.38,114.622,146.138,"Driver et al. 2022, arXiv:2203.08540, Table 2"
+310375000000000.0,calculation,"formula, average place",6.8628,,,"Watson et al. 2013, arXiv:1212.0095"
+310375000000000.0,calculation,the box of the maps,17,,,TODAY.md
+310375000000000.0,calculation,mean of 6 boxes,9.1667,7.5877,10.7457,TODAY.md
+310375000000000.0,telescope,eROSITA,7.8839,7.2658,8.5031,"Ghirardini et al. 2024, arXiv:2402.08458, abstract"
+310375000000000.0,telescope,REFLEX II,4.0063,3.60567,4.40693,"Böhringer, Chon & Fukugita 2017, arXiv:1708.02449, Table 1"
