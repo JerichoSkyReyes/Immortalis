@@ -174,13 +174,18 @@ class TestStoredFiles(unittest.TestCase):
         self.assertLess(own["T0"]["5"], gas["own_gas"]["T0"]["5"] - 300.0)                 # "an earlier version had"
         s = mix["steps"]                                                                   # "partly because it let quasars heat"
         self.assertLess(s["bubbles as counted"]["T0"]["5"], s["all light on the helium"]["T0"]["5"] - 300.0)
-        self.assertEqual(ep["fit"]["fixed"]["front_temperature"], 2.0)                     # "assumes 20,000 K"
+        heat = [q["T"] for q in ep["final"]["heat"]]                                       # "does not come out lower than assumed"
+        self.assertTrue(18000.0 < min(heat) and sum(heat) / len(heat) > 2e4 == 1e4 * rec[ev.SPECTRA]["fit"]["fixed"]["front_temperature"])
+        late = rates["early"]["davies2024"]                                                # "too much light at redshift 4.75 and from 5.7"
+        self.assertTrue(all(r > 1.1 for z, r in zip(late["z"], late["model_over_measured"]) if z > 5.75))
+        self.assertTrue(all(1.0 < r < 1.21 for z, r in zip(late["z"], late["model_over_measured"]) if z > 5.65))
+        self.assertGreater(rates["model_over_measured"][-1], 1.1)
         self.assertLess(ep["sets"]["Hiss2018"]["mean_ratio_T0"], 0.9)                      # "cooler than", "hotter than"
         self.assertGreater(ep["sets"]["Walther2019"]["mean_ratio_T0"], 1.1)
         self.assertLess(abs(ep["sets"]["Gaikwad2021"]["mean_ratio_T0"] - 1.0), 0.05)       # "no longer gets too hot"
         first = rec[ev.END]["ladder"]["last study"]                                        # before the helium was counted
         self.assertGreater(first["temperatures"]["Gaikwad2021"]["mean_ratio_T0"], 1.25)
-        left, wide = ({q["z"]: q for q in rows} for rows in (ep["final"]["left"], ep["scan"]["allowed"]["past"]))
+        left, wide = ({q["z"]: q for q in rows} for rows in (ep["final"]["left"], rec[ev.SPECTRA]["scan"]["allowed"]["past"]))
         read = {z: q["as_given"] for z, q in wide.items()}
         self.assertLess(read[3.16]["3.84"][1], left[3.16]["value"])                        # "the spectra do not say so"
         self.assertTrue(read[3.16]["1"][0] < left[3.16]["model"] < read[3.16]["1"][1])

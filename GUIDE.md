@@ -6,6 +6,7 @@ Immortalis has two separate models. **UniverseSim** computes the history of the 
 - [What each viewer shows](#what-each-viewer-shows)
 - [What the early-universe results mean](#what-the-early-universe-results-mean)
 - [What the structure replay means](#what-the-structure-replay-means)
+- [What the run to today means](#what-the-run-to-today-means)
 - [What the Moon and Earth results mean](#what-the-moon-and-earth-results-mean)
 - [Get the numbers](#get-the-numbers)
 - [Run it yourself](#run-it-yourself)
@@ -17,7 +18,7 @@ Immortalis has two separate models. **UniverseSim** computes the history of the 
 |---|---|
 | Look at it now, on a phone or computer | Open **[the website](https://jerichoskyreyes.github.io/Immortalis/)**. Nothing to install. |
 | Use it offline on a computer | [Download the ZIP](https://github.com/JerichoSkyReyes/Immortalis/archive/refs/heads/main.zip), extract all of it, then double-click `START_HERE.html`. |
-| Carry everything in one file | From the project folder run `python tools/single_file.py ../Immortalis-Offline.html`. The result is one 70 MB page with every viewer and its data inside. |
+| Carry everything in one file | From the project folder run `python tools/single_file.py ../Immortalis-Offline.html`. The result is one 77 MB page with every viewer and its data inside. |
 | Open it on Jericho's PC | Double-click `START_HERE.html` in `Documents\Codex\Immortalis`. |
 | Check or rerun the calculations | See [Run it yourself](#run-it-yourself). |
 
@@ -31,6 +32,7 @@ If a page opens blank from a phone's file manager, use the website. Previews oft
 |---|---|---|---|
 | **The first three billion years** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) | [EarlyUniverse.html](UniverseSim/runs/EarlyUniverse.html) | Move along any chart to read values. Press "disagree" above the table of comparisons to see only what fails. |
 | **Gas and cold matter** (40 MB) | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) | [Immortalis.html](UniverseSim/runs/Immortalis.html) | Press Replay. Switch to Difference to see where gas and dark matter part. Solver check compares the same slice with RAMSES, an independent simulation code. |
+| **The universe up to today** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html) | [Today.html](UniverseSim/runs/Today.html) | Press Play, or select an event in the list. Touch a circle to see how heavy that cluster of galaxies is. |
 | **Moon map** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Map.html) | [Map.html](WorldSim/outputs/Map.html) | Press South pole, then zoom in with the wheel or a pinch. Select a coloured square for a landing region, or any spot for its height, slope, sunlight and what the ground is made of. |
 | **Lunar surface** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) | [Surface.html](WorldSim/outputs/Surface.html) | Drag the globe. Type a latitude and longitude for its height. |
 | **Lunar crust** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) | [Crust.html](WorldSim/outputs/Crust.html) | Switch between the four models at one spot to see how uncertain the thickness is. |
@@ -62,7 +64,7 @@ The universe was once hot enough to fuse nuclei everywhere. The solver starts fr
 
 Electrons settled into atoms and light could travel freely. That light is now the cosmic microwave background. The solver gives the redshift at which it was released, 1089.80, and the apparent size of the ripples in it, 100θ\* = 1.04119. The Planck satellite's analysis gives 1089.80 ± 0.21 and 1.04119 ± 0.00029.
 
-**What it means.** The calculation is right. It is not a test of the physics: the amounts of matter and the expansion rate are Planck's own best values, fitted to this same light, and Planck used the same atomic model. For that reason these values are not counted among the 104 comparisons.
+**What it means.** The calculation is right. It is not a test of the physics: the amounts of matter and the expansion rate are Planck's own best values, fitted to this same light, and Planck used the same atomic model. For that reason these values are not counted among the 103 comparisons.
 
 [Report](UniverseSim/RECOMBINATION.md) · [recombination.csv](UniverseSim/runs/early_universe/recombination.csv) · [planck_scales.csv](UniverseSim/runs/early_universe/planck_scales.csv)
 
@@ -141,13 +143,17 @@ The spectra alone cannot tell. At z = 3.16 the light is gone as soon as 3% of th
 
 At z = 2.88 both ways find very little, 2% to 4%, and there the model did have too much. Now the spectra themselves are in the fit, and 7% is left there. The box also has the light that helium gives off when it catches an electron again, which it lacked before. The last helium goes at z = 2.6, still about 2.5 billion years after the Big Bang. The fit matches 121 measurements (χ² 99.7). [The viewer draws it](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html#fit) beside the measurements, with the light that Hubble saw, slices through both boxes and [a map of the gas that is still warm](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html#temperature).
 
+**How much heat the first light leaves.** All these fits had assumed that light heats gas to 20,000 K as it ionizes it, and the measurements would have liked about 15,000 K. So that heat was calculated. Each photon frees one electron and leaves the rest of its energy as heat. Before the gas is fully ionized, the atoms that are left shine and carry some of the heat away again. The brighter the light, the sooner they are gone, and the hotter the gas stays. The calculation matches a published one within half a percent. How bright the light is where it meets neutral gas comes from the model's own box: about a quarter of the average, because most light is near its sources.
+
+The result is about 20,000 K for most of the time and 24,500 K near the end. So the assumption was about right, and nothing else in the fit moves (χ² 101.9 for the same 121 measurements). But the wish for less heat does not go away. The measurements would like about a third less than calculated, by 3 times the error. Two thirds of that come from how often hydrogen is ionized. There the model has 10% more light than measured at z = 4.75 and 10% to 21% more at z = 5.7 to 6.1. What is measured is how much of the light the gas absorbs, and cool gas absorbs more. So either the gas was cooler than calculated or there was less light.
+
 **What is still open.** At z = 2.88 the spectra would like even less helium than the fit has, by about 2 times the error. More quasars seen with Hubble would tell whether that is chance.
 
-The gas at z = 5 is still a little warmer than the coldest set of measurements, by 0.9 to 1.6 times their error. That depends on how hot the passing light makes it, which the fit assumes and does not calculate yet. At z = 2 to 4 two other sets of temperatures were not used. One finds the gas hotter than the model and the other finds it colder, so no model can match both. And the light of the model's quasars is bluer than measured, by 2.6 times the error.
+The gas at z = 5 is still a little warmer than the coldest set of measurements, by 1.0 to 1.6 times their error, and just before that the model seems to have a little too much light. A measured temperature from z = 5.4 to 6 would tell which of the two is wrong. At z = 2 to 4 two other sets of temperatures were not used. One finds the gas hotter than the model and the other finds it colder, so no model can match both. And the light of the model's quasars is bluer than measured, by 2.7 times the error.
 
 Other things are open as well. How large the last pieces of neutral gas are depends on which galaxies give the light. In a test in which only the larger ones did, the pieces were a third larger and the end came later, at z = 5.0 instead of 5.1. At z = 5.6, just before the end, the model has 4.5% of space neutral, where a 2024 study finds 19% ± 7%.
 
-[Report](UniverseSim/UV_BACKGROUND.md) · [Fit](UniverseSim/SOURCE_FIT.md) · [Helium fit](UniverseSim/HELIUM_FIT.md) · [Quasar light](UniverseSim/QUASAR_LIGHT.md) · [Hydrogen rate](UniverseSim/RATE_SHAPE.md) · [Gas clouds](UniverseSim/GAS_CLOUDS.md) · [Small clouds](UniverseSim/SMALL_CLOUDS.md) · [Clouds through time](UniverseSim/EARLY_CLOUDS.md) · [Early light](UniverseSim/EARLY_PATHS.md) · [Last neutral hydrogen](UniverseSim/PHOTON_COUNT.md) · [Its last pieces](UniverseSim/ISLAND_SIZES.md) · [Too little light](UniverseSim/RATE_GAP.md) · [Gas temperature](UniverseSim/RATE_TEMPERATURE.md) · [Gas patch by patch](UniverseSim/GAS_MIX.md) · [How helium ends](UniverseSim/HELIUM_END.md) · [The spectra of helium](UniverseSim/HELIUM_SPECTRA.md) · [cloud_sizes.csv](UniverseSim/runs/early_universe/cloud_sizes.csv) · [uv_background.csv](UniverseSim/runs/early_universe/uv_background.csv) · [forest_fit.csv](UniverseSim/runs/early_universe/forest_fit.csv) · [late_neutral_measured.csv](UniverseSim/runs/early_universe/late_neutral_measured.csv) · [neutral_islands.csv](UniverseSim/runs/early_universe/neutral_islands.csv) · [helium_left_measured.csv](UniverseSim/runs/early_universe/helium_left_measured.csv) · [helium_light_measured.csv](UniverseSim/runs/early_universe/helium_light_measured.csv) · [helium_light.csv](UniverseSim/runs/early_universe/helium_light.csv) · [helium_reading.csv](UniverseSim/runs/early_universe/helium_reading.csv) · [quasar_bubbles.csv](UniverseSim/runs/early_universe/quasar_bubbles.csv)
+[Report](UniverseSim/UV_BACKGROUND.md) · [Fit](UniverseSim/SOURCE_FIT.md) · [Helium fit](UniverseSim/HELIUM_FIT.md) · [Quasar light](UniverseSim/QUASAR_LIGHT.md) · [Hydrogen rate](UniverseSim/RATE_SHAPE.md) · [Gas clouds](UniverseSim/GAS_CLOUDS.md) · [Small clouds](UniverseSim/SMALL_CLOUDS.md) · [Clouds through time](UniverseSim/EARLY_CLOUDS.md) · [Early light](UniverseSim/EARLY_PATHS.md) · [Last neutral hydrogen](UniverseSim/PHOTON_COUNT.md) · [Its last pieces](UniverseSim/ISLAND_SIZES.md) · [Too little light](UniverseSim/RATE_GAP.md) · [Gas temperature](UniverseSim/RATE_TEMPERATURE.md) · [Gas patch by patch](UniverseSim/GAS_MIX.md) · [How helium ends](UniverseSim/HELIUM_END.md) · [The spectra of helium](UniverseSim/HELIUM_SPECTRA.md) · [The heat of the first light](UniverseSim/FRONT_HEAT.md) · [cloud_sizes.csv](UniverseSim/runs/early_universe/cloud_sizes.csv) · [uv_background.csv](UniverseSim/runs/early_universe/uv_background.csv) · [forest_fit.csv](UniverseSim/runs/early_universe/forest_fit.csv) · [late_neutral_measured.csv](UniverseSim/runs/early_universe/late_neutral_measured.csv) · [neutral_islands.csv](UniverseSim/runs/early_universe/neutral_islands.csv) · [helium_left_measured.csv](UniverseSim/runs/early_universe/helium_left_measured.csv) · [helium_light_measured.csv](UniverseSim/runs/early_universe/helium_light_measured.csv) · [helium_light.csv](UniverseSim/runs/early_universe/helium_light.csv) · [helium_reading.csv](UniverseSim/runs/early_universe/helium_reading.csv) · [quasar_bubbles.csv](UniverseSim/runs/early_universe/quasar_bubbles.csv)
 
 ### The gas temperature
 
@@ -155,9 +161,9 @@ Ionizing light also heats the gas between galaxies. With a published background 
 
 **What it means.** Two of five measured sets agree. The other three find gas that is cooler: the calculation is 20–44% hotter. The five sets also disagree with one another by up to a factor of two, so this comparison cannot yet say which is right. The result is for gas at average density. It is not a temperature for the structure replay.
 
-This calculation follows one parcel of gas. [The fit described above](UniverseSim/HELIUM_SPECTRA.md) follows every patch from the time it was ionized. The viewer shows both, with the spread between the patches.
+This calculation follows one parcel of gas. [The fit described above](UniverseSim/FRONT_HEAT.md) follows every patch from the time it was ionized. The viewer shows both, with the spread between the patches.
 
-[Report](UniverseSim/IGM.md) · [Patch by patch](UniverseSim/GAS_MIX.md) · [With the helium put right](UniverseSim/HELIUM_END.md) · [gas_temperature.csv](UniverseSim/runs/early_universe/gas_temperature.csv) · [gas_by_patch.csv](UniverseSim/runs/early_universe/gas_by_patch.csv) · [gas_map.csv](UniverseSim/runs/early_universe/gas_map.csv)
+[Report](UniverseSim/IGM.md) · [Patch by patch](UniverseSim/GAS_MIX.md) · [With the helium put right](UniverseSim/HELIUM_END.md) · [How hot light leaves it](UniverseSim/FRONT_HEAT.md) · [front_heat.csv](UniverseSim/runs/early_universe/front_heat.csv) · [gas_temperature.csv](UniverseSim/runs/early_universe/gas_temperature.csv) · [gas_by_patch.csv](UniverseSim/runs/early_universe/gas_by_patch.csv) · [gas_map.csv](UniverseSim/runs/early_universe/gas_map.csv)
 
 ## What the structure replay means
 
@@ -172,6 +178,23 @@ The replay shows gravity pulling slightly uneven matter into filaments inside a 
 Nothing in the box is a real galaxy or a real place. [Measured results](UniverseSim/RESULTS.md) · [Independent checks](UniverseSim/CROSSCHECK.md) · [Status of every part](STATUS.md)
 
 The [three-seed comparison](UniverseSim/FORCE_STUDY.md) points to different causes for two errors. A finer gravity grid helps the dark matter most. The way gas moves between cells matters more for gas density. [A tilted wave](UniverseSim/OBLIQUE.md) should travel at constant pressure even with sideways motion. It still develops pressure errors. This is one reason to avoid reading gas temperatures from the structure replay.
+
+## What the run to today means
+
+The simulated universe used to stop 3.3 billion years after the Big Bang. The Moon in this project's other model is the Moon of today, 10.5 billion years later. Since 31 December 2026 the same box runs through that gap. Gravity moves 16.8 million particles of matter, each as heavy as 9.6 billion suns, in a box that is 522 million light-years wide today. [The page](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html) plays it.
+
+**What happened in that time.** Matter kept falling together. At the start of the gap 13% of it sat in clumps of more than 190 billion suns, today 41% does. Astronomers call such clumps halos. Galaxies sit in them. The box has 28,099 of them today, and the heaviest weighs 1.9 quadrillion suns. For the last 6.1 billion years space has been growing faster and faster, which slows the gathering down.
+
+| Question | Answer |
+|---|---|
+| Does another code get the same universe? | For the large things, yes. [RAMSES](UniverseSim/TODAY.md#does-an-independent-code-get-the-same) agrees within 0.2% for the longest waves, and halos of 100 particles or more sit in the same places with about 5% less mass. The centers of halos come out far too thin. |
+| Does it match theory? | Yes, within about 10%, for halos of three trillion suns and more and for waves longer than about 20 million light-years. Lighter halos are too few, because the grid is too coarse for them. |
+| Does it match telescopes? | The speed at which structure grows agrees with all three surveys. The number of heavy clusters agrees with one count of four, the newest by X-rays. The four differ from each other by up to a factor of four. |
+| Can I find the Milky Way in it? | No. The box starts from random waves, so no halo in it is a known one. And one cell is a million light-years wide, more than the radius of the Milky Way's whole halo. |
+
+**The gap in time is closed. The gap in size is not.** To get from this box to the Milky Way, the Sun and the Moon takes models of their own, each with far finer detail. [The report](UniverseSim/TODAY.md#what-is-still-missing-between-this-box-and-the-moon) lists these steps and who has done them.
+
+[Report](UniverseSim/TODAY.md) · [All data files](UniverseSim/runs/today/README.md) · [halos_today.csv](UniverseSim/runs/today/halos_today.csv) · [epochs.csv](UniverseSim/runs/today/epochs.csv) · [comparisons.csv](UniverseSim/runs/today/comparisons.csv)
 
 ## What the Moon and Earth results mean
 
@@ -193,7 +216,7 @@ In the [lunar tide follow-up](WorldSim/LUNAR_TIDES.md), 38 of the 39 candidate i
 
 ## Get the numbers
 
-**Early universe.** Thirty-four files in [UniverseSim/runs/early_universe](UniverseSim/runs/early_universe): 33 CSV tables and `data.json`, which holds all of them. The [data dictionary](UniverseSim/runs/early_universe/README.md) gives the unit and meaning of every column. Files ending in `_measured` hold the published measurements with their errors and sources. `comparisons.csv` lists every comparison and its verdict.
+**Early universe.** Thirty-five files in [UniverseSim/runs/early_universe](UniverseSim/runs/early_universe): 34 CSV tables and `data.json`, which holds all of them. The [data dictionary](UniverseSim/runs/early_universe/README.md) gives the unit and meaning of every column. Files ending in `_measured` hold the published measurements with their errors and sources. `comparisons.csv` lists every comparison and its verdict.
 
 In Excel or Google Sheets, open the CSV directly. In Python:
 
@@ -201,6 +224,8 @@ In Excel or Google Sheets, open the CSV directly. In Python:
     with open("UniverseSim/runs/early_universe/gas_temperature.csv", newline="") as f:
         rows = list(csv.DictReader(f))
     print(rows[60]["z"], rows[60]["t0_published_uv_K"])      # 3.0 16478.1
+
+**The run to today.** Twelve files in [UniverseSim/runs/today](UniverseSim/runs/today): 11 CSV tables and `data.json`, which holds all of them, with [their own data dictionary](UniverseSim/runs/today/README.md).
 
 **Check records.** Each early-universe report has a `UniverseSim/runs/*_check.json` with full precision, the comparison with other codes and the numerical tests.
 
@@ -239,8 +264,10 @@ The WorldSim tests take under a minute, and 17 of them skip if the NASA maps are
 |---|---|---|
 | Early-universe viewer and CSV files | From `UniverseSim`: `python -m validation.early_view` | 1 minute |
 | The same, only checking | From `UniverseSim`: `python -m validation.early_view --check` | 1 minute |
+| Page and files of the run to today | From `UniverseSim`: `python -m validation.today_view` | seconds |
 | Earth and Moon report, offline | From `WorldSim`: `python start.py --quick --no-download --no-open`. Without the NASA maps it replaces the saved report with a shorter one, so use a copy of the folder. | under a minute |
 | Earth and Moon report with the NASA maps | From `WorldSim`: `python start.py` | 6–12 minutes, 370 MB of downloads the first time |
+| The run to today itself | Needs RAMSES and 10 GB of memory. See [REPRODUCE.md](UniverseSim/REPRODUCE.md#run-the-box-on-to-today). | 3 hours |
 | Structure replay | Needs the large arrays. See [REPRODUCE.md](UniverseSim/REPRODUCE.md). | hours |
 | Website | Steps in [AGENTS.md](AGENTS.md#website), after merging | minutes |
 
@@ -250,6 +277,7 @@ Run `validation.early_view` again whenever one of the early-universe solvers or 
 
 - **No construction, mission-safety or site-selection decisions.** The lunar numbers are for study and planning questions.
 - **No temperatures from the structure replay.** It has no heating by light, no cooling and no stars.
-- **No claim that the two models are joined.** UniverseSim's replay stops 10.5 billion years before the present-day Moon. [Exchange](Exchange/README.md) compares only units and dates.
+- **No real places in the run to today.** Its clusters are not Virgo or Coma, and it has no Milky Way. Do not read anything from the inside of its halos.
+- **No claim that the two models are joined.** Both now reach today, but the smallest cell of the simulated universe is a million light-years wide. [Exchange](Exchange/README.md) compares only units and dates.
 
 What still fails is listed in [STATUS.md](STATUS.md), and the open questions are in [UniverseSim/OPEN_QUESTIONS.md](UniverseSim/OPEN_QUESTIONS.md) and [WorldSim/TASKS.md](WorldSim/TASKS.md).

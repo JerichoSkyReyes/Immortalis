@@ -1,0 +1,15 @@
+quantity,model,against,chi2,points,probability,sigma,verdict,source,report
+Speed at which structure grows,linear theory,6dFGS,0.108,1,0.742433,0.328634,agrees,"Beutler et al. 2012, arXiv:1204.4725",TODAY.md
+Speed at which structure grows,mean of 6 boxes,6dFGS,0.455,1,0.49997,0.674537,agrees,"Beutler et al. 2012, arXiv:1204.4725",TODAY.md
+Speed at which structure grows,linear theory,SDSS,6.302,6,0.390224,0.859211,agrees,"Alam et al. 2021, arXiv:2007.08991, Table 3",TODAY.md
+Speed at which structure grows,mean of 6 boxes,SDSS,6.185,6,0.402789,0.836651,agrees,"Alam et al. 2021, arXiv:2007.08991, Table 3",TODAY.md
+Speed at which structure grows,linear theory,DESI,4.446,6,0.616553,0.500741,agrees,"DESI Collaboration 2024, arXiv:2411.12021, Tables 9 and 13",TODAY.md
+Speed at which structure grows,mean of 6 boxes,DESI,3.811,6,0.702235,0.382305,agrees,"DESI Collaboration 2024, arXiv:2411.12021, Tables 9 and 13",TODAY.md
+Number of clusters,formula of Watson et al. 2013,eROSITA,0.244218,1,0.621176,0.494184,agrees,"Ghirardini et al. 2024, arXiv:2402.08458, abstract",TODAY.md
+Number of clusters,mean of 6 boxes,eROSITA,2.63536,1,0.104508,1.62338,agrees,"Ghirardini et al. 2024, arXiv:2402.08458, abstract",TODAY.md
+Number of clusters,formula of Watson et al. 2013,REFLEX II,15.8373,1,6.90288e-05,3.97961,disagrees,"Böhringer, Chon & Fukugita 2017, arXiv:1708.02449, Table 1",TODAY.md
+Number of clusters,mean of 6 boxes,REFLEX II,22.7942,1,1.80307e-06,4.77433,disagrees,"Böhringer, Chon & Fukugita 2017, arXiv:1708.02449, Table 1",TODAY.md
+Number of groups by mass,formula of Watson et al. 2013,GAMA,186.9,14,2.56928e-32,11.8351,disagrees,"Driver et al. 2022, arXiv:2203.08540, Table 2",TODAY.md
+Number of groups by mass,the box of the maps,GAMA,89.77,13,1.54648e-13,7.3831,disagrees,"Driver et al. 2022, arXiv:2203.08540, Table 2",TODAY.md
+Number of groups by mass,formula of Watson et al. 2013,SDSS,340.8,22,5.98759e-59,16.1894,disagrees,"Driver et al. 2022, arXiv:2203.08540, Table 3",TODAY.md
+Number of groups by mass,the box of the maps,SDSS,198.9,21,5.9625e-31,11.5683,disagrees,"Driver et al. 2022, arXiv:2203.08540, Table 3",TODAY.md

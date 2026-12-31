@@ -1,0 +1,146 @@
+run,particles,quantity,z,age_gyr,wavelength_from,wavelength_to,difference_percent
+dark matter alone,64,cold matter,2.0,3.27696,80.0,160.0,0.08604
+dark matter alone,64,cold matter,2.0,3.27696,40.0,80.0,0.2773
+dark matter alone,64,cold matter,2.0,3.27696,20.0,40.0,0.8839
+dark matter alone,64,cold matter,2.0,3.27696,10.0,20.0,2.828
+dark matter alone,64,cold matter,2.0,3.27696,5.0,10.0,7.596
+dark matter alone,64,cold matter,1.0,5.85155,80.0,160.0,0.07826
+dark matter alone,64,cold matter,1.0,5.85155,40.0,80.0,0.3091
+dark matter alone,64,cold matter,1.0,5.85155,20.0,40.0,0.9436
+dark matter alone,64,cold matter,1.0,5.85155,10.0,20.0,3.389
+dark matter alone,64,cold matter,1.0,5.85155,5.0,10.0,11.25
+dark matter alone,64,cold matter,0.5,8.59091,80.0,160.0,0.09623
+dark matter alone,64,cold matter,0.5,8.59091,40.0,80.0,0.3896
+dark matter alone,64,cold matter,0.5,8.59091,20.0,40.0,1.106
+dark matter alone,64,cold matter,0.5,8.59091,10.0,20.0,4.156
+dark matter alone,64,cold matter,0.5,8.59091,5.0,10.0,14.54
+dark matter alone,64,cold matter,0.1,12.442,80.0,160.0,0.1313
+dark matter alone,64,cold matter,0.1,12.442,40.0,80.0,0.5548
+dark matter alone,64,cold matter,0.1,12.442,20.0,40.0,1.587
+dark matter alone,64,cold matter,0.1,12.442,10.0,20.0,5.62
+dark matter alone,64,cold matter,0.1,12.442,5.0,10.0,20.19
+dark matter alone,64,cold matter,0.0,13.7872,80.0,160.0,0.144
+dark matter alone,64,cold matter,0.0,13.7872,40.0,80.0,0.6175
+dark matter alone,64,cold matter,0.0,13.7872,20.0,40.0,1.779
+dark matter alone,64,cold matter,0.0,13.7872,10.0,20.0,6.338
+dark matter alone,64,cold matter,0.0,13.7872,5.0,10.0,21.6
+dark matter and gas,64,gas,2.0,3.27696,80.0,160.0,0.9407
+dark matter and gas,64,cold matter,2.0,3.27696,80.0,160.0,0.1185
+dark matter and gas,64,gas velocity,2.0,3.27696,80.0,160.0,0.3753
+dark matter and gas,64,flow of cold matter,2.0,3.27696,80.0,160.0,0.2519
+dark matter and gas,64,pressure,2.0,3.27696,80.0,160.0,2.276
+dark matter and gas,64,gas,2.0,3.27696,40.0,80.0,1.794
+dark matter and gas,64,cold matter,2.0,3.27696,40.0,80.0,0.3708
+dark matter and gas,64,gas velocity,2.0,3.27696,40.0,80.0,0.9939
+dark matter and gas,64,flow of cold matter,2.0,3.27696,40.0,80.0,0.6753
+dark matter and gas,64,pressure,2.0,3.27696,40.0,80.0,2.997
+dark matter and gas,64,gas,2.0,3.27696,20.0,40.0,5.544
+dark matter and gas,64,cold matter,2.0,3.27696,20.0,40.0,1.43
+dark matter and gas,64,gas velocity,2.0,3.27696,20.0,40.0,3.712
+dark matter and gas,64,flow of cold matter,2.0,3.27696,20.0,40.0,1.989
+dark matter and gas,64,pressure,2.0,3.27696,20.0,40.0,7.218
+dark matter and gas,64,gas,1.0,5.85155,80.0,160.0,1.24
+dark matter and gas,64,cold matter,1.0,5.85155,80.0,160.0,0.1962
+dark matter and gas,64,gas velocity,1.0,5.85155,80.0,160.0,0.5087
+dark matter and gas,64,flow of cold matter,1.0,5.85155,80.0,160.0,0.3124
+dark matter and gas,64,pressure,1.0,5.85155,80.0,160.0,6.039
+dark matter and gas,64,gas,1.0,5.85155,40.0,80.0,2.586
+dark matter and gas,64,cold matter,1.0,5.85155,40.0,80.0,0.4684
+dark matter and gas,64,gas velocity,1.0,5.85155,40.0,80.0,1.364
+dark matter and gas,64,flow of cold matter,1.0,5.85155,40.0,80.0,0.8594
+dark matter and gas,64,pressure,1.0,5.85155,40.0,80.0,8.11
+dark matter and gas,64,gas,1.0,5.85155,20.0,40.0,7.686
+dark matter and gas,64,cold matter,1.0,5.85155,20.0,40.0,1.608
+dark matter and gas,64,gas velocity,1.0,5.85155,20.0,40.0,5.115
+dark matter and gas,64,flow of cold matter,1.0,5.85155,20.0,40.0,2.193
+dark matter and gas,64,pressure,1.0,5.85155,20.0,40.0,14.67
+dark matter and gas,64,gas,0.5,8.59091,80.0,160.0,1.454
+dark matter and gas,64,cold matter,0.5,8.59091,80.0,160.0,0.2365
+dark matter and gas,64,gas velocity,0.5,8.59091,80.0,160.0,0.6547
+dark matter and gas,64,flow of cold matter,0.5,8.59091,80.0,160.0,0.3289
+dark matter and gas,64,pressure,0.5,8.59091,80.0,160.0,5.717
+dark matter and gas,64,gas,0.5,8.59091,40.0,80.0,3.221
+dark matter and gas,64,cold matter,0.5,8.59091,40.0,80.0,0.5416
+dark matter and gas,64,gas velocity,0.5,8.59091,40.0,80.0,1.869
+dark matter and gas,64,flow of cold matter,0.5,8.59091,40.0,80.0,0.8647
+dark matter and gas,64,pressure,0.5,8.59091,40.0,80.0,7.076
+dark matter and gas,64,gas,0.5,8.59091,20.0,40.0,9.036
+dark matter and gas,64,cold matter,0.5,8.59091,20.0,40.0,1.58
+dark matter and gas,64,gas velocity,0.5,8.59091,20.0,40.0,6.837
+dark matter and gas,64,flow of cold matter,0.5,8.59091,20.0,40.0,2.154
+dark matter and gas,64,pressure,0.5,8.59091,20.0,40.0,12.63
+dark matter and gas,64,gas,0.0,13.7872,80.0,160.0,1.635
+dark matter and gas,64,cold matter,0.0,13.7872,80.0,160.0,0.2657
+dark matter and gas,64,gas velocity,0.0,13.7872,80.0,160.0,0.781
+dark matter and gas,64,flow of cold matter,0.0,13.7872,80.0,160.0,0.3636
+dark matter and gas,64,pressure,0.0,13.7872,80.0,160.0,3.602
+dark matter and gas,64,gas,0.0,13.7872,40.0,80.0,4.002
+dark matter and gas,64,cold matter,0.0,13.7872,40.0,80.0,0.6003
+dark matter and gas,64,gas velocity,0.0,13.7872,40.0,80.0,2.421
+dark matter and gas,64,flow of cold matter,0.0,13.7872,40.0,80.0,0.9299
+dark matter and gas,64,pressure,0.0,13.7872,40.0,80.0,4.92
+dark matter and gas,64,gas,0.0,13.7872,20.0,40.0,10.4
+dark matter and gas,64,cold matter,0.0,13.7872,20.0,40.0,1.493
+dark matter and gas,64,gas velocity,0.0,13.7872,20.0,40.0,8.669
+dark matter and gas,64,flow of cold matter,0.0,13.7872,20.0,40.0,2.043
+dark matter and gas,64,pressure,0.0,13.7872,20.0,40.0,10.5
+dark matter and gas,128,gas,2.0,3.27696,80.0,160.0,0.2976
+dark matter and gas,128,cold matter,2.0,3.27696,80.0,160.0,0.03331
+dark matter and gas,128,gas velocity,2.0,3.27696,80.0,160.0,0.115
+dark matter and gas,128,flow of cold matter,2.0,3.27696,80.0,160.0,0.07414
+dark matter and gas,128,pressure,2.0,3.27696,80.0,160.0,1.573
+dark matter and gas,128,gas,2.0,3.27696,40.0,80.0,0.585
+dark matter and gas,128,cold matter,2.0,3.27696,40.0,80.0,0.099
+dark matter and gas,128,gas velocity,2.0,3.27696,40.0,80.0,0.3018
+dark matter and gas,128,flow of cold matter,2.0,3.27696,40.0,80.0,0.2047
+dark matter and gas,128,pressure,2.0,3.27696,40.0,80.0,1.613
+dark matter and gas,128,gas,2.0,3.27696,20.0,40.0,1.786
+dark matter and gas,128,cold matter,2.0,3.27696,20.0,40.0,0.404
+dark matter and gas,128,gas velocity,2.0,3.27696,20.0,40.0,1.123
+dark matter and gas,128,flow of cold matter,2.0,3.27696,20.0,40.0,0.6187
+dark matter and gas,128,pressure,2.0,3.27696,20.0,40.0,2.97
+dark matter and gas,128,gas,1.0,5.85155,80.0,160.0,0.4879
+dark matter and gas,128,cold matter,1.0,5.85155,80.0,160.0,0.06027
+dark matter and gas,128,gas velocity,1.0,5.85155,80.0,160.0,0.2202
+dark matter and gas,128,flow of cold matter,1.0,5.85155,80.0,160.0,0.1185
+dark matter and gas,128,pressure,1.0,5.85155,80.0,160.0,2.536
+dark matter and gas,128,gas,1.0,5.85155,40.0,80.0,1.015
+dark matter and gas,128,cold matter,1.0,5.85155,40.0,80.0,0.1399
+dark matter and gas,128,gas velocity,1.0,5.85155,40.0,80.0,0.6056
+dark matter and gas,128,flow of cold matter,1.0,5.85155,40.0,80.0,0.332
+dark matter and gas,128,pressure,1.0,5.85155,40.0,80.0,2.808
+dark matter and gas,128,gas,1.0,5.85155,20.0,40.0,2.841
+dark matter and gas,128,cold matter,1.0,5.85155,20.0,40.0,0.4729
+dark matter and gas,128,gas velocity,1.0,5.85155,20.0,40.0,1.958
+dark matter and gas,128,flow of cold matter,1.0,5.85155,20.0,40.0,0.747
+dark matter and gas,128,pressure,1.0,5.85155,20.0,40.0,4.453
+dark matter and gas,128,gas,0.5,8.59091,80.0,160.0,0.5969
+dark matter and gas,128,cold matter,0.5,8.59091,80.0,160.0,0.08072
+dark matter and gas,128,gas velocity,0.5,8.59091,80.0,160.0,0.2747
+dark matter and gas,128,flow of cold matter,0.5,8.59091,80.0,160.0,0.1505
+dark matter and gas,128,pressure,0.5,8.59091,80.0,160.0,2.392
+dark matter and gas,128,gas,0.5,8.59091,40.0,80.0,1.319
+dark matter and gas,128,cold matter,0.5,8.59091,40.0,80.0,0.1865
+dark matter and gas,128,gas velocity,0.5,8.59091,40.0,80.0,0.8069
+dark matter and gas,128,flow of cold matter,0.5,8.59091,40.0,80.0,0.375
+dark matter and gas,128,pressure,0.5,8.59091,40.0,80.0,3.031
+dark matter and gas,128,gas,0.5,8.59091,20.0,40.0,3.452
+dark matter and gas,128,cold matter,0.5,8.59091,20.0,40.0,0.5022
+dark matter and gas,128,gas velocity,0.5,8.59091,20.0,40.0,2.643
+dark matter and gas,128,flow of cold matter,0.5,8.59091,20.0,40.0,0.8304
+dark matter and gas,128,pressure,0.5,8.59091,20.0,40.0,3.881
+dark matter and gas,128,gas,0.0,13.7872,80.0,160.0,0.6821
+dark matter and gas,128,cold matter,0.0,13.7872,80.0,160.0,0.106
+dark matter and gas,128,gas velocity,0.0,13.7872,80.0,160.0,0.3415
+dark matter and gas,128,flow of cold matter,0.0,13.7872,80.0,160.0,0.2031
+dark matter and gas,128,pressure,0.0,13.7872,80.0,160.0,3.189
+dark matter and gas,128,gas,0.0,13.7872,40.0,80.0,1.727
+dark matter and gas,128,cold matter,0.0,13.7872,40.0,80.0,0.2506
+dark matter and gas,128,gas velocity,0.0,13.7872,40.0,80.0,1.225
+dark matter and gas,128,flow of cold matter,0.0,13.7872,40.0,80.0,0.5155
+dark matter and gas,128,pressure,0.0,13.7872,40.0,80.0,3.321
+dark matter and gas,128,gas,0.0,13.7872,20.0,40.0,4.417
+dark matter and gas,128,cold matter,0.0,13.7872,20.0,40.0,0.6089
+dark matter and gas,128,gas velocity,0.0,13.7872,20.0,40.0,4.734
+dark matter and gas,128,flow of cold matter,0.0,13.7872,20.0,40.0,1.028
+dark matter and gas,128,pressure,0.0,13.7872,20.0,40.0,3.709

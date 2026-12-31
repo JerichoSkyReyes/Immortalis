@@ -163,8 +163,9 @@ def _real(data,n):
     return values
 
 
-def snapshot(folder,length):
-    """Read the compiled configuration only. Reject AMR, parallel, non-3D."""
+def snapshot(folder,length,strict=True):
+    """Read the compiled configuration only. Reject AMR, parallel, non-3D and, if strict,
+    cells whose pressure is not positive."""
     folder=Path(folder)
     ID=folder.name.split("_")[-1]
     info={}
@@ -218,6 +219,6 @@ def snapshot(folder,length):
         raise ValueError("Expected a single equal-mass cold component")
     x=np.stack([_real(r,n**3) for r in part[8:11]])
     u=np.stack([_real(r,n**3) for r in part[11:14]])*length
-    if np.min(w[0])<=0 or np.min(w[4])<=0:
+    if np.min(w[0])<=0 or strict and np.min(w[4])<=0:
         raise ValueError("Nonphysical gas snapshot")
     return info,(x*length-.5*length/n)%length,u,w

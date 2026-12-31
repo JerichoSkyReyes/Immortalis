@@ -83,7 +83,7 @@ Read order for each part:
     python tools/verify.py
     python tools/check_start.py
 
-`verify.py` checks the file inventory, the stored evidence, the Exchange pair and that the early-universe viewer still matches its records. `check_start.py` checks START_HERE.html and its links offline.
+`verify.py` checks the file inventory, the stored evidence, the Exchange pair and that the early-universe viewer and the page of the run to today still match their records. `check_start.py` checks START_HERE.html and its links offline.
 
 **WorldSim.** Python 3.10 or newer, standard library only. From `WorldSim/`:
 
@@ -99,7 +99,7 @@ The tests finish in under a minute. Without the NASA cache 20 of them skip. The 
     python -m validation.verify_release
     python -m unittest discover -s tests -t .
 
-The two native-kernel tests skip without that library. After any change to the early-universe solvers or their `runs/*_check.json`, run `python -m validation.early_view` (one minute). It rewrites [runs/early_universe](UniverseSim/runs/early_universe) and [runs/EarlyUniverse.html](UniverseSim/runs/EarlyUniverse.html), and `verify.py` fails until it has run whenever a check record changed. `--check` runs the solvers again and compares without writing, which also catches a solver change that no record shows. Building RAMSES, CLASS and the native kernels and running the large volumes are described in [UniverseSim/REPRODUCE.md](UniverseSim/REPRODUCE.md). Those runs use PowerShell and MSYS2 GCC and need much more CPU time, memory and disk than the offline checks. So far they have run on Jericho's PC.
+The two native-kernel tests skip without that library. After any change to the early-universe solvers or their `runs/*_check.json`, run `python -m validation.early_view` (one minute). It rewrites [runs/early_universe](UniverseSim/runs/early_universe) and [runs/EarlyUniverse.html](UniverseSim/runs/EarlyUniverse.html), and `verify.py` fails until it has run whenever a check record changed. `--check` runs the solvers again and compares without writing, which also catches a solver change that no record shows. `python -m validation.today_view` rebuilds [runs/Today.html](UniverseSim/runs/Today.html) and [its files](UniverseSim/runs/today) in a second. The two pages share `view_style.css` and `view_charts.js`, so run both commands after a change to either file. Building RAMSES, CLASS and the native kernels and running the large volumes are described in [UniverseSim/REPRODUCE.md](UniverseSim/REPRODUCE.md). Those runs use PowerShell and MSYS2 GCC and need much more CPU time, memory and disk than the offline checks. So far they have run on Jericho's PC.
 
 **Windows.** In a PowerShell window on Jericho's PC, type `py` wherever this file says `python`. There `python` opens the Microsoft Store shortcut instead of Python 3.15. Git is not on PATH either, and `tools/checksums.py` calls `git`, so run this line first in each new window. It adds GitHub Desktop's bundled Git for that window only and changes nothing permanently.
 
@@ -121,7 +121,7 @@ The last command must print "Checked N staged files and the inventory". `checksu
 
 ## Website
 
-The `gh-pages` branch holds only the nine viewers, the report and early-universe downloads, `index.html` (a copy of START_HERE.html) and `.nojekyll`. `tools/build_site.py` writes exactly that set from the current checkout into a gh-pages worktree and checks the pages and links. From the root of an up-to-date `main`:
+The `gh-pages` branch holds only the ten viewers, the downloads of the report, of the early universe and of the run to today, `index.html` (a copy of START_HERE.html) and `.nojekyll`. `tools/build_site.py` writes exactly that set from the current checkout into a gh-pages worktree and checks the pages and links. From the root of an up-to-date `main`:
 
     git fetch origin gh-pages
     git worktree add -B gh-pages ../Immortalis-site origin/gh-pages

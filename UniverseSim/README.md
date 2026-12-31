@@ -2,9 +2,9 @@
 
 [Open the replay in your browser](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html). For local use, open [START_HERE.html](../START_HERE.html) or [the complete offline replay](runs/Immortalis.html) after extracting the project. Files ending in `.html.in` are templates. The replay includes 25 simulated epochs of a 160 comoving Mpc box, from redshift 19 to 2. The highest resolution shown is 128³. The separate 192³ calculation contributes numerical comparisons only.
 
-[The first three billion years](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) ([offline page](runs/EarlyUniverse.html)) draws the early-universe solvers against measurements. Its curves are in [CSV files](runs/early_universe/README.md). [The guide](../GUIDE.md) explains each result in plain words.
+[The first three billion years](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) ([offline page](runs/EarlyUniverse.html)) draws the early-universe solvers against measurements. Its curves are in [CSV files](runs/early_universe/README.md). [The universe up to today](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html) ([offline page](runs/Today.html)) plays a box of 256³ particles that gravity alone carries from redshift 19 to the present. [The guide](../GUIDE.md) explains each result in plain words.
 
-The two components are collisionless cold particles and an adiabatic ideal gas. They source one gravitational potential. The full background includes additional smooth components. The common expansion used for RAMSES comparisons includes only matter and a cosmological constant. The initial 400 km/s sound speed in the main comparison is artificial. The results do not establish a real gas temperature, resolve galaxies or track the Solar System.
+The two components are collisionless cold particles and an adiabatic ideal gas. They source one gravitational potential. The full background includes additional smooth components. The common expansion used for RAMSES comparisons includes only matter and a cosmological constant. The initial 400 km/s sound speed in the main comparison is artificial. The run to today holds matter without gas. The results do not establish a real gas temperature, resolve galaxies or track the Solar System.
 
 ## Start with the evidence
 
@@ -35,13 +35,15 @@ The two components are collisionless cold particles and an adiabatic ideal gas. 
 | [Gas ionized at different times](GAS_MIX.md) | The gas of the model's own reionization, patch by patch, in the fit: its temperature from z = 6 to 2, why it was estimated too hot before, and what is still too hot |
 | [How quasars finish the helium](HELIUM_END.md) | Why helium reionization ended too early and left the gas 35% too hot: photons that gas clouds take, measured X-rays of quasars, a box of quasar bubbles 400 Mpc wide, He II rates for the model's own gas, and a new fit with 22 versions, checked against the helium that is left, other He II rates and other temperatures |
 | [Does helium run out abruptly?](HELIUM_SPECTRA.md) | Why Gaikwad et al. 2025 read a sharper end from the He II forest than the model has: mock spectra through the box of quasar bubbles beside 185 measured depths, the share of helium that they allow, a stand-in for the study's kind of model tested on spectra with a known answer, and a new fit to the spectra themselves with 23 versions |
+| [How hot does the first light make the gas?](FRONT_HEAT.md) | The heat behind the edges of ionized regions, assumed to be 20,000 K before, now calculated from the light that reaches the edges in the project's own box: a solver checked against D'Aloisio et al. 2019, boxes with cells down to 0.52 Mpc, a new fit with 26 versions, and why the measurements would still like a third less |
+| [The universe up to today](TODAY.md) | The 10.51 billion years between redshift 2 and the present: 16.8 million particles under gravity, against RAMSES with a refining mesh, linear theory, HMCode2020, published counts and growth of halos, three galaxy surveys and four counts of clusters, and what is still missing between this box and the Moon |
 | [Gas clouds](GAS_CLOUDS.md) | Thin and thick absorbing clouds that evolve separately, fitted to DESI's paths and to counts of Lyman-limit systems, and Becker & Bolton's H I rates worked out again with DESI's Lyman-alpha absorption and with the model's own gas temperature |
 | [Gas temperature after reionization](IGM.md) | Hydrogen and helium reionization and the temperature of the gas between galaxies under a published ultraviolet background, against the authors' own calculation, five sets of Lyman-alpha forest temperatures, measured neutral fractions and Planck's optical depth |
 | [Independent checks](CROSSCHECK.md) | Which code tested which quantity, plus rejected runs |
 | [Reproduction](REPRODUCE.md) | Test environment, offline checks, optional raw archives and solver commands |
 | [Roadmap](ROADMAP.md) | Priorities and open numerical questions |
 
-The main Python package is [immortalis](immortalis). Its [validation utilities](validation) and [tests](tests) run independently of WorldSim. Windows was used for the measured runs. From this directory, in an environment with the pinned scientific packages, the following commands read the saved numerical evidence and run the unit tests.
+The main Python package is [immortalis](immortalis). Its [validation utilities](validation) and [tests](tests) run independently of WorldSim. Windows was used for the measured volumes with gas, and Linux for the run to today. From this directory, in an environment with the pinned scientific packages, the following commands read the saved numerical evidence and run the unit tests.
 
     python -m pip install -r requirements-field.txt
     python -m validation.verify_release
@@ -53,4 +55,4 @@ The numerical verifier uses the checked-in compact measurements. The optional fu
 
 [8.4 gravity and gas](RESULTS.v8.4.md), [8.4 external comparisons](CROSSCHECK.v8.4.md), [the earlier gravity report](GRAVITY_REPORT.md), and the older background and constant audits remain available. Historical scripts and reports use their original run names. [The legacy snapshots](history/8.4/runs) are separate from the current [8.5 evidence](runs). Original user-provided inputs are recorded in the parent repository.
 
-The optional metadata exporter uses the measured full-background run. It never reads a Moon or Earth model and cannot modify one.
+The optional metadata exporter uses the run to today. It never reads a Moon or Earth model and cannot modify one.

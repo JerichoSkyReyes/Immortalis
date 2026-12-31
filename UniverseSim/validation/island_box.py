@@ -225,10 +225,12 @@ def cloud_factor(answer, light, xi):
 
 
 def run(model, matter, size, *, seed=1, step=STEP, share=SHARE, rays=DIRECTIONS,
-        sources=1.0, x_last=2e-4, z_last=4.5, log=None, watch=None):
+        sources=1.0, x_last=2e-4, z_last=4.5, log=None, watch=None, edges=None):
     """March the box from Z_START until almost no neutral gas is left. Each row
     holds the state at z and the rates of the step that starts there. watch is
-    called with (z, neutral share of space, neutral cells) at each step."""
+    called with (z, neutral share of space, neutral cells) at each step, edges
+    with the row, the neutral cells, the light in the cells, the photons that
+    neutral cells take from outside and those given off in them, all per second."""
     density = matter.density
     cells = density.shape[0]
     cell = size / cells
@@ -291,6 +293,8 @@ def run(model, matter, size, *, seed=1, step=STEP, share=SHARE, rays=DIRECTIONS,
                         beside |= lit & np.roll(neutral, s, ax)
                 row.update(light_beside=float(j[beside].mean()) / dt / j_mean,
                            density_neutral=float(density[neutral].mean()))
+        if edges:
+            edges(row, neutral, j / dt, (got + np.minimum(inside - extra, 0.0)) / dt, np.maximum(inside - extra, 0.0) / dt)
         need = np.where(neutral, np.maximum(left, 0.0), 0.0).astype(np.float32)
         rows.append(row)
         clock += dt

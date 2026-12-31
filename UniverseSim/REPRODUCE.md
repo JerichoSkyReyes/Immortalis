@@ -78,6 +78,7 @@ Run the sections in order and stop on an unexpected error. The reducer records t
     python -m validation.gas_mix_check --cache ../scratch/gas_mix.jsonl
     python -m validation.helium_end_check --cache ../scratch/helium_end.jsonl
     python -m validation.helium_spectra_check --cache ../scratch/helium_spectra.jsonl
+    python -m validation.front_heat_check --cache ../scratch/front_heat.jsonl
     python -m validation.jwst_sources
     python -m validation.hyrec_check
     python -m validation.early_view
@@ -108,6 +109,17 @@ The primary run starts at redshift 19 with an artificial 400 km/s sound speed an
     python -m validation.energy
 
 The sensitivity command reuses the existing archived matched run. Including `matched` in the rerun would replace its 64³ record without the array hashes. Keep the archive and corresponding metadata together.
+
+## Run the box on to today
+
+[The run to today](TODAY.md) moves 256³ particles under gravity from redshift 19 to the present, with twelve smaller runs beside it. It needs the native library, a second small library that finds halos, the RAMSES executable from above and 10 GB of memory, and takes about three hours with four threads. `--store` keeps every finished part, and the state of a running box every 20 steps, so that a stopped run goes on from there. The last command builds [the page](runs/Today.html) and [its files](runs/today/README.md) with the maps from that folder. Without `--maps` it takes them from the page that is there.
+
+    $halos = '../scratch/bin/halos.dll'
+    python -m validation.halos $halos
+    python -m validation.today_check --native $lib --halos $halos --ramses $exe --store ../scratch/today --threads 4
+    python -m validation.today_view --maps ../scratch/today/n256_m512_s0.02_z19_r42.npz
+
+The recorded run was made on Linux, where the libraries end in `.so`. There RAMSES was built with GNU Fortran 13.3.0 from the same source files.
 
 ## Refine the grid, time step and seed comparison
 

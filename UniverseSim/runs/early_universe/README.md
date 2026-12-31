@@ -107,7 +107,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [forest_fit.csv](forest_fit.csv)
 
-**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 121 measurements of hydrogen, helium, the optical depth, quasars, the gas temperature and the clouds that absorb their light. Hydrogen and helium are ionized by the light that they absorb, in patches and bubbles with the sizes of simulated boxes. Report: [HELIUM_SPECTRA.md](../../HELIUM_SPECTRA.md).
+**Galaxies and quasars fitted to both forests**, 301 rows. The measured galaxies and quasars with less of their light escaping, fitted to 121 measurements of hydrogen, helium, the optical depth, quasars, the gas temperature and the clouds that absorb their light. Hydrogen and helium are ionized by the light that they absorb, in patches and bubbles with the sizes of simulated boxes. Report: [FRONT_HEAT.md](../../FRONT_HEAT.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -134,7 +134,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [cloud_sizes.csv](cloud_sizes.csv)
 
-**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [HELIUM_SPECTRA.md](../../HELIUM_SPECTRA.md).
+**Gas clouds by size at redshift 2.4**, 91 rows. Clouds on a line of sight per hydrogen column density and per absorption distance: the published distribution and the one of the fit. Report: [FRONT_HEAT.md](../../FRONT_HEAT.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -325,7 +325,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [neutral_islands.csv](neutral_islands.csv)
 
-**Where the last neutral gas is**, 5105 rows. One plane through a simulated box of 300 Mpc at four times. It is one cell thick, and a cell is 1.5625 Mpc wide. Each row is a run of neutral cells in it. An example with the fitted sources, not a map of the real sky. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
+**Where the last neutral gas is**, 5249 rows. One plane through a simulated box of 300 Mpc at four times. It is one cell thick, and a cell is 1.5625 Mpc wide. Each row is a run of neutral cells in it. An example with the fitted sources, not a map of the real sky. Report: [ISLAND_SIZES.md](../../ISLAND_SIZES.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -337,7 +337,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [quasar_bubbles.csv](quasar_bubbles.csv)
 
-**Where helium still waits for a quasar**, 1635 rows. One plane through a simulated box of 400 Mpc at four times. It is one cell thick, and a cell is 4.17 Mpc wide. Each row is a run of cells in it that no quasar's light between 54.4 and 150 eV has reached. An example with quasars like those of the fit, not a map of the real sky. Report: [HELIUM_SPECTRA.md](../../HELIUM_SPECTRA.md).
+**Where helium still waits for a quasar**, 1635 rows. One plane through a simulated box of 400 Mpc at four times. It is one cell thick, and a cell is 4.17 Mpc wide. Each row is a run of cells in it that no quasar's light between 54.4 and 150 eV has reached. An example with the quasars of the fit before, not a map of the real sky. Report: [HELIUM_SPECTRA.md](../../HELIUM_SPECTRA.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -437,9 +437,26 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 | `method` |  | How it was measured |
 | `source` |  | Reference |
 
+## [front_heat.csv](front_heat.csv)
+
+**How hot light leaves the gas**, 13 rows. Temperature of gas just after hydrogen has lost its electrons, for the light of the fit at each time. The light at the edges of ionized gas comes from simulated boxes. Two thirds of the gas lie between low and high. Report: [FRONT_HEAT.md](../../FRONT_HEAT.md).
+
+| Column | Unit | Meaning |
+|---|---|---|
+| `z` |  | Redshift |
+| `neutral` | fraction | Share of space that is still neutral |
+| `light_mean_km_s` | km/s | Mean light in the ionized gas, as the speed with which it could move an edge |
+| `light_edge_km_s` | km/s | The same light at the edges |
+| `light_slope` |  | Slope of the light there between 13.6 and 54.4 eV: photons per unit of frequency fall as nu to minus this |
+| `t_K` | K | Calculated temperature, the mean of its logarithm |
+| `t_low_K` | K | 16% of the gas is cooler |
+| `t_high_K` | K | 16% of the gas is hotter |
+| `t_assumed_K` | K | Assumed in earlier fits |
+| `t_preferred_K` | K | What the measurements would like, if the fit may multiply the calculated one |
+
 ## [gas_by_patch.csv](gas_by_patch.csv)
 
-**Gas temperature, patch by patch**, 41 rows. Gas at average density in the fit. Every patch of space is heated when the fit ionizes it and cools from then on. In between only photons above 150 eV reach its helium, until a quasar's own bubble does. Report: [HELIUM_SPECTRA.md](../../HELIUM_SPECTRA.md).
+**Gas temperature, patch by patch**, 41 rows. Gas at average density in the fit. Every patch of space is heated when the fit ionizes it and cools from then on. In between only photons above 150 eV reach its helium, until a quasar's own bubble does. Report: [FRONT_HEAT.md](../../FRONT_HEAT.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -451,7 +468,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [gas_map.csv](gas_map.csv)
 
-**Where the gas is still warm**, 4900 rows. The middle plane of a simulated box of 300 Mpc. A cell is 3.125 Mpc wide. Each row is a run of cells whose gas, taken at average density, lies in the same range of temperature at two times. The ranges start at 0 and at 8000, 10000, 12000, 14000 and 16000 K. An example with the sources of an earlier fit, not a map of the real sky. Report: [GAS_MIX.md](../../GAS_MIX.md).
+**Where the gas is still warm**, 5521 rows. The middle plane of a simulated box of 300 Mpc. A cell is 3.125 Mpc wide. Each row is a run of cells whose gas, taken at average density, lies in the same range of temperature at two times. The ranges start at 0 and at 8000, 10000, 12000, 14000 and 16000 K. An example with the sources of an earlier fit, not a map of the real sky. Report: [GAS_MIX.md](../../GAS_MIX.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -478,7 +495,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [helium_light.csv](helium_light.csv)
 
-**Light that gets through the helium in the fit**, 24 rows. The same share for lines through simulated boxes with the quasars of the fit, before any noise. Two thirds of the lines lie between low and high. Report: [HELIUM_SPECTRA.md](../../HELIUM_SPECTRA.md).
+**Light that gets through the helium in simulated boxes**, 24 rows. The same share for lines through boxes with the quasars of the fit before, whose numbers are nearly the same, before any noise. Two thirds of the lines lie between low and high. Report: [HELIUM_SPECTRA.md](../../HELIUM_SPECTRA.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
@@ -491,7 +508,7 @@ Written by `python -m validation.early_view` from `UniverseSim`. Do not edit by 
 
 ## [helium_reading.csv](helium_reading.csv)
 
-**What the published way to read the helium makes of spectra whose answer is known**, 7 rows. Mock spectra from the simulated boxes of the fit, with the noise and the number of the measured ones, read by a stand-in for the model of Gaikwad et al. 2025. Its light comes from many steady sources. It reads them twice: with light that gets less far in dense gas (read), and with light that gets farther there, as the paper prints it (printed). Two thirds of the readings lie between low and high. Report: [HELIUM_SPECTRA.md](../../HELIUM_SPECTRA.md).
+**What the published way to read the helium makes of spectra whose answer is known**, 7 rows. Mock spectra from the same simulated boxes, with the noise and the number of the measured ones, read by a stand-in for the model of Gaikwad et al. 2025. Its light comes from many steady sources. It reads them twice: with light that gets less far in dense gas (read), and with light that gets farther there, as the paper prints it (printed). Two thirds of the readings lie between low and high. Report: [HELIUM_SPECTRA.md](../../HELIUM_SPECTRA.md).
 
 | Column | Unit | Meaning |
 |---|---|---|
