@@ -128,8 +128,9 @@ def mean_rows(base, Y, x, kw):
 KEYS = ("z",) + ib.Model.KEYS
 
 
-def _box(task):
-    """One box: what the solver needs at each level, and its sizes."""
+def _box(task, edges=None):
+    """One box: what the solver needs at each level, and its sizes. edges(matter, cell) gives
+    what island_box.run calls at each step with the light at the edges."""
     parameter_set, Y, rows, _, o = task
     _, p = sf._context(parameter_set)
     model = ib.Model([dict(zip(KEYS, r)) for r in rows], 1.0 + Y / (4.0 * (1.0 - Y)), o.get("xi", XI))
@@ -144,7 +145,8 @@ def _box(task):
             left.pop(0)
             planes.append(dict(z=z, neutral=x, rows=_plane(neutral)))
     out = ib.run(model, matter, o["size"], seed=o["seed"], step=o.get("step", ib.STEP),
-                 share=o.get("share", ib.SHARE), rays=o.get("rays", ib.DIRECTIONS), watch=watch)
+                 share=o.get("share", ib.SHARE), rays=o.get("rays", ib.DIRECTIONS), watch=watch,
+                 edges=edges and edges(matter, o["size"] / o["cells"]))
     ln = [math.log(max(r["x"], 1e-9)) for r in out[::-1]]
     z = [r["z"] for r in out[::-1]]
     made = sum(r["made"] for r in out)

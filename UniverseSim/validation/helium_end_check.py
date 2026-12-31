@@ -106,7 +106,8 @@ class Gas:
         else:
             self.outside = u.outside
         self.patches = patch_gas.PatchGas(u.bg, u.n_H0, u.chi, patch_gas.light(u, edge),
-                                          front=1e4 * (x[I_FRONT] if front is None else front), z_min=Z_MIN)
+                                          front=front(u) if callable(front) else 1e4 * (x[I_FRONT] if front is None else front),
+                                          z_min=Z_MIN)
         self.w = self.patches.shares(u.x_HI)
 
     def at(self, zs, bubbles=False):
@@ -236,16 +237,17 @@ def remaining(study):
 
 
 def residuals(base, Y, p, x, *, paths=None, uneven=None, split=SPLIT, xray=qx.LIGHT, shape=None, forest="worseck2019",
-              move=True, low=("Gaikwad2021",), temperatures=rt.TEMPERATURES, keep=None, **kw):
+              move=True, low=("Gaikwad2021",), temperatures=rt.TEMPERATURES, front=None, keep=None, **kw):
     """Pulls by data set, as gas_mix_check.residuals, with the gas in the model's own light,
     the helium forest as forest_rows has it and the X-ray light xray = (log10, error),
     None for one power law up to 1 keV. low names the temperatures measured below z = 4.
     Without paths helium is ionized as before, by all photons above 54.4 eV; without
-    move its measured rates stay as published. keep(u, gas) gets the solved model."""
+    move its measured rates stay as published. front(u) gives the temperature behind the
+    edges of a solved model at a redshift (front_heat). keep(u, gas) gets the solved model."""
     x = tuple(map(float, x))
 
     def more(rei, u, out):
-        own = Gas(u, x, split)
+        own = Gas(u, x, split, front)
         gas = own.at(rt.Z_AT + tuple(z for z, _, _ in T0_DATA["Gaikwad2021"]["rows"]))
         diff = [math.log10(1e12 * u.rates(z)["Gamma_HI"]) - lg for z, lg, _, _ in BB13_GAMMA]
         out["BeckerBolton2013"], s = rt.bb13_pulls(diff, gas)

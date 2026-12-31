@@ -43,17 +43,19 @@ from immortalis.uv_background import E_HI, cross_section, from_sources
 
 FORMAT = "immortalis.early_universe/1"
 TEMPLATE = Path(__file__).with_name("early_view.html.in")
+SHARED = (("__STYLE__\n", "view_style.css"), ("__CHARTS__\n", "view_charts.js"))      # what the pages have in common
 PAGE = "EarlyUniverse.html"
 FOLDER = "early_universe"
 REPORTS = "https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/"
 RECORDS = ("recombination", "bbn", "reionization", "igm", "ionizing_sources", "uv_background",
            "source_fit", "helium_fit", "quasar_light", "rate_shape", "gas_cloud", "small_cloud", "early_cloud",
            "early_path", "photon_count", "island_size", "rate_gap", "rate_temperature", "gas_mix",
-           "helium_end", "helium_spectra")
-FITTED = "helium_spectra"                             # the record of the fit drawn,
-BEST = "both"                                         # its full solution there
-REPORT = "HELIUM_SPECTRA.md"                          # and its report
-END, END_REPORT = "helium_end", "HELIUM_END.md"       # the fit before, which counts the photons of helium
+           "helium_end", "helium_spectra", "front_heat")
+FITTED = "front_heat"                                 # the record of the fit drawn,
+BEST = "calculated"                                   # its full solution there
+REPORT = "FRONT_HEAT.md"                              # and its report
+SPECTRA, SPECTRA_REPORT = "helium_spectra", "HELIUM_SPECTRA.md"     # the fit before, which reads the spectra of helium
+END, END_REPORT = "helium_end", "HELIUM_END.md"       # the one before it, which counts the photons of helium
 MIX, MIX_BEST = "gas_mix", "own mix"                  # the fit before it, whose box holds the dates of the
 MIX_REPORT = "GAS_MIX.md"                             # gas, its solution and its report
 ONE_GAS = "rate_temperature"                          # the fit before it, with one gas behind all rates
@@ -600,7 +602,7 @@ def measurements(rec):
     for r in rec[FITTED]["final"]["left"]:
         limit = "above" in r
         left.append([r["z"], r["above" if limit else "value"], r.get("plus"), r.get("minus"), limit, short(source), source])
-    for r in rec[FITTED]["scan"]["allowed"]["past"]:
+    for r in rec[SPECTRA]["scan"]["allowed"]["past"]:
         r = dict(r["as_given"], z=r["z"])
         lo, hi, beyond = r["1"][:3]                      # beyond: with less light than in any box, even more may be left
         left.append([r["z"], *((lo, None, None) if beyond else (r["best"], hi - r["best"], r["best"] - lo)), beyond, READ_AGAIN,
@@ -613,7 +615,7 @@ def measurements(rec):
                  [("z", "", "Redshift"), ("left", "fraction", "Helium with one electron left"),
                   ("error_up", "fraction", "One sigma upward; blank for limits"),
                   ("error_down", "fraction", "One sigma downward; blank for limits"),
-                  ("lower_limit", "", "True for a lower limit")] + err[2:], left, REPORT)
+                  ("lower_limit", "", "True for a lower limit")] + err[2:], left, SPECTRA_REPORT)
     fp = table("Measured mean free paths", "Scaled to this project's expansion rate.",
                [("z", "", "Redshift"), ("free_path_912_mpc", "proper Mpc", "Mean free path at 912 A")] + err,
                fp, "UV_BACKGROUND.md")
@@ -654,16 +656,16 @@ def measurements(rec):
                   [("neutral_percent", "%", "Neutral share of space in the box"), ("z", "", "Redshift"),
                    ("row", "cells", "Row of the plane"), ("from_cell", "cells", "Where the neutral gas starts"),
                    ("to_cell", "cells", "Where it ends")], slices(drawn, "neutral"), PATCHES)
-    drawn = rec[FITTED]["planes"]
+    drawn = rec[SPECTRA]["planes"]
     width = drawn["size"] / drawn["cells"]
     bubbles = table("Where helium still waits for a quasar",
                     f"One plane through a simulated box of {drawn['size']:g} Mpc at four times. It is one cell thick, "
                     f"and a cell is {width:.3g} Mpc wide. Each row is a run of cells in it that no quasar's light "
-                    "between 54.4 and 150 eV has reached. An example with quasars like those of the fit, not a map of "
+                    "between 54.4 and 150 eV has reached. An example with the quasars of the fit before, not a map of "
                     "the real sky.",
                     [("waiting_percent", "%", "Share of space in the box that this light has not reached"),
                      ("z", "", "Redshift"), ("row", "cells", "Row of the plane"), ("from_cell", "cells", "Where the run starts"),
-                     ("to_cell", "cells", "Where it ends")], slices(drawn, "outside"), REPORT)
+                     ("to_cell", "cells", "Where it ends")], slices(drawn, "outside"), SPECTRA_REPORT)
     cl = [[z, v, up, down, True, short(CLOUD_SOURCES[who]), CLOUD_SOURCES[who]]
           for z, v, up, down, who in rec["gas_cloud"]["data"]["counts"]]
     cl += [[z, v, up, down, False, short(source), source] for z, v, up, down in rec["gas_cloud"]["data"]["low_counts"]
@@ -755,9 +757,9 @@ HUBBLE = {2016: "Worseck, Prochaska, Hennawi & McQuinn 2016, ApJ 825, 144, arXiv
 
 
 def helium_light(rec):
-    """The light that gets through the helium, measured and in the box of the fit, and what the
-    published way to read it makes of light whose helium is known."""
-    r, rows = rec[FITTED], []
+    """The light that gets through the helium, measured and in the box of the fit before, and what
+    the published way to read it makes of light whose helium is known."""
+    r, rows = rec[SPECTRA], []
     for q in sorted(r["depths"], key=lambda q: (q["z"], q["quasar"])):
         v, limit = math.exp(-q["depth"]), q["up"] is None
         rows.append([q["z"], v, None if limit else math.exp(q["down"] - q["depth"]) - v,
@@ -770,16 +772,16 @@ def helium_light(rec):
                       ("error_up", "fraction", "One sigma upward; blank for limits"),
                       ("error_down", "fraction", "One sigma downward; blank for limits"),
                       ("upper_limit", "", "True where the spectrum shows no light. The share is then one sigma of its noise"),
-                      ("quasar", "", "Name of the quasar"), ("paper", "", "Short name"), ("source", "", "Reference")], rows, REPORT)
-    drawn = table("Light that gets through the helium in the fit",
-                  "The same share for lines through simulated boxes with the quasars of the fit, before any noise. Two thirds of "
-                  "the lines lie between low and high.",
+                      ("quasar", "", "Name of the quasar"), ("paper", "", "Short name"), ("source", "", "Reference")], rows, SPECTRA_REPORT)
+    drawn = table("Light that gets through the helium in simulated boxes",
+                  "The same share for lines through boxes with the quasars of the fit before, whose numbers are nearly the same, "
+                  "before any noise. Two thirds of the lines lie between low and high.",
                   [("z", "", "Redshift of the helium"), ("lowest", "fraction", "2.5% of the lines have less"),
                    ("low", "fraction", "16% of the lines have less"), ("middle", "fraction", "Half of the lines have less"),
                    ("high", "fraction", "16% of the lines have more"), ("highest", "fraction", "2.5% of the lines have more")],
-                  [[q["z"], *q["below"]] for q in r["through"]], REPORT)
+                  [[q["z"], *q["below"]] for q in r["through"]], SPECTRA_REPORT)
     known = table("What the published way to read the helium makes of spectra whose answer is known",
-                  "Mock spectra from the simulated boxes of the fit, with the noise and the number of the measured ones, read by a "
+                  "Mock spectra from the same simulated boxes, with the noise and the number of the measured ones, read by a "
                   "stand-in for the model of Gaikwad et al. 2025. Its light comes from many steady sources. It reads them twice: "
                   "with light that gets less far in dense gas (read), and with light that gets farther there, as the paper prints it "
                   "(printed). Two thirds of the readings lie between low and high.",
@@ -790,11 +792,12 @@ def helium_light(rec):
                    ("published", "fraction", "What Gaikwad et al. 2025 give, or their lower limit")],
                   [[q["z"], q["truth"], *(v for k in (q, w) for v in (*k["best"], k["measured"]["left"][0])), p.get("value", p.get("above"))]
                    for q, w, p in zip(r["study"]["study"], r["study"][PRINTED], sorted(r["final"]["left"], key=lambda q: q["z"]),
-                                      strict=True)], REPORT)
+                                      strict=True)], SPECTRA_REPORT)
     return dict(helium_light_measured=measured, helium_light=drawn, helium_reading=known)
 
 
 HOTTER = (8000, 10000, 12000, 14000, 16000)           # K, where the map of the gas changes color
+FRONT_Z = (5.4, 7.0, 9.0)                             # where the page quotes the heat that light leaves: late, midway, early
 
 
 def gas_patches(rec):
@@ -832,7 +835,24 @@ def gas_patches(rec):
                   [("row", "cells", "Row of the plane"), ("from_cell", "cells", "Where the run starts"),
                    ("to_cell", "cells", "Where it ends"), ("above_z5_K", "K", "Start of the range at redshift 5"),
                    ("above_z4p2_K", "K", "Start of the range at redshift 4.2")], runs, MIX_REPORT)
-    return dict(gas_by_patch=curve, gas_map=where)
+    return dict(front_heat=front_heat(rec), gas_by_patch=curve, gas_map=where)
+
+
+def front_heat(rec):
+    """What the light at the edges of ionized gas makes of its temperature."""
+    r, assumed = rec[FITTED], 1e4 * rec[SPECTRA]["fit"]["x"]["front_temperature"]
+    rows = [[q["z"], q["neutral"], q["mean"], q["edge"], q["slope"], q["T"], q["T"] * math.exp(-q["spread"]), q["T"] * math.exp(q["spread"]),
+             assumed, r["factor"]["best"] * q["T"]] for q in r["final"]["heat"]]
+    return table("How hot light leaves the gas",
+                 "Temperature of gas just after hydrogen has lost its electrons, for the light of the fit at each time. The light "
+                 "at the edges of ionized gas comes from simulated boxes. Two thirds of the gas lie between low and high.",
+                 [("z", "", "Redshift"), ("neutral", "fraction", "Share of space that is still neutral"),
+                  ("light_mean_km_s", "km/s", "Mean light in the ionized gas, as the speed with which it could move an edge"),
+                  ("light_edge_km_s", "km/s", "The same light at the edges"),
+                  ("light_slope", "", "Slope of the light there between 13.6 and 54.4 eV: photons per unit of frequency fall as nu to minus this"),
+                  ("t_K", "K", "Calculated temperature, the mean of its logarithm"), ("t_low_K", "K", "16% of the gas is cooler"),
+                  ("t_high_K", "K", "16% of the gas is hotter"), ("t_assumed_K", "K", "Assumed in earlier fits"),
+                  ("t_preferred_K", "K", "What the measurements would like, if the fit may multiply the calculated one")], sorted(rows), REPORT)
 
 
 CLOUD_SOURCES = {
@@ -1145,7 +1165,7 @@ def record_numbers(rec, compared):
     before = [math.log(q) for z, q in late.items() if z < 6]
     ql = rec["quasar_light"]
     rs, gc, sc = rec["rate_shape"], rec["gas_cloud"], rec["small_cloud"]
-    ep, one, pc, isl = rec["early_path"], rec[BEFORE[0]], rec[FITTED], rec[ISLANDS]
+    ep, one, pc, rd, isl = rec["early_path"], rec[BEFORE[0]], rec[FITTED], rec[SPECTRA], rec[ISLANDS]
     planes, variants, heavy = pc["box"]["planes"], isl["box"]["variants"], "sources in halos above 1e10 suns"
     patch = lambda x: next(bf["island_radius_cmpc"] * r[1] for r in pc["histories"]["box"]["history"] if r[0] == x)
     best, bf = pc["models"][BEST], pc["fit"]
@@ -1172,7 +1192,7 @@ def record_numbers(rec, compared):
     left = {f"{q['z']:g}": q for q in pc["final"]["left"]}
     he, tail, wait = left["3.16"], left["2.88"], [q for q in left.values() if "above" in q]
     again, again_tail, known, printed = (next(q for q in rows if q["z"] == r["z"]) for rows, r in (
-        (pc["scan"]["allowed"]["past"], he), (pc["scan"]["allowed"]["past"], tail), (pc["study"]["study"], he), (pc["study"][PRINTED], he)))
+        (rd["scan"]["allowed"]["past"], he), (rd["scan"]["allowed"]["past"], tail), (rd["study"]["study"], he), (rd["study"][PRINTED], he)))
     mix = rec[MIX]
     old = mix["fit"]["x"]
     # light at 2 keV over the measured one, had the earlier spectrum gone on so far
@@ -1184,6 +1204,7 @@ def record_numbers(rec, compared):
     far_path = next(r for r in early["paths"]["gaikwad2026"]["rows"] if r["z"] == 5.31)
     older_path = next(r for r in ep["previous_fit"]["early"]["paths"] if r["z"] == far_path["z"])
     at = early["table"]["z"].index(5.3)
+    front = [next(q for q in pc["final"]["heat"] if q["z"] == z) for z in FRONT_Z]
     num = dict(
         tau_planck=planck["tau"], tau_planck_error=planck["tau_sigma"],
         helium_percent=100 * d["Y_p_bbn"]["ours"], helium_sigma=abs(d["Y_p_bbn"]["pull"]),
@@ -1241,7 +1262,7 @@ def record_numbers(rec, compared):
         helium_photons=pc["final"]["photons_per_helium"]["end"],
         helium_photons_before=rec[END]["ladder"]["last study"]["photons_per_helium"]["end"],
         fit_helium_wait_percent=100 * wait[-1]["model"], helium_wait_percent=100 * wait[-1]["above"], helium_wait_z=wait[-1]["z"],
-        spectra_places=len(pc["depths"]), spectra_quasars=len({q["quasar"] for q in pc["depths"]}),
+        spectra_places=len(rd["depths"]), spectra_quasars=len({q["quasar"] for q in rd["depths"]}),
         reading_sets=known["mocks"], known_left_percent=100 * known["truth"],
         known_read_low_percent=100 * known["best"][0], known_read_high_percent=100 * known["best"][2],
         known_printed_low_percent=100 * printed["best"][0], known_printed_high_percent=100 * printed["best"][2],
@@ -1249,8 +1270,8 @@ def record_numbers(rec, compared):
         **{f"{name}{k}_percent": 100 * v for name, q in (("again_left", again["as_given"]), ("again_tail", again_tail["as_given"]))
            for k, v in (("", q["best"]), ("_from", q["1"][0]), ("_to", q["1"][1]))},
         any_light_from_percent=100 * again["1"][0], any_light_to_percent=100 * again["1"][1],
-        dark_from_percent=100 * next(q["share"] for q in pc["dark_from"] if q["z"] == he["z"]),
-        bubble_box_mpc=pc["planes"]["size"], bubble_cell_mpc=pc["planes"]["size"] / pc["planes"]["cells"],
+        dark_from_percent=100 * next(q["share"] for q in rd["dark_from"] if q["z"] == he["z"]),
+        bubble_box_mpc=rd["planes"]["size"], bubble_cell_mpc=rd["planes"]["size"] / rd["planes"]["cells"],
         xray_before_times=10 ** xray,
         shape_chi2_before=rates(rs["fit"]), shape_chi2_older=rates(gc["ladder"]["two factors"]),
         shape_low_percent=100 * (1 - low["mean_ratio"]), shape_chi2=rates(bf),
@@ -1263,7 +1284,12 @@ def record_numbers(rec, compared):
         own_gas_K=own["T0"]["5"], own_gas_low_K=own["spread"]["5"][0], own_gas_high_K=own["spread"]["5"][2],
         own_gas_before_K=gas["own_gas"]["T0"]["5"],
         gas_from_z6_K=still(6.0), gas_from_z8_K=still(8.0),
-        front_best_K=1e4 * pc["variants"]["front temperature free"]["x"]["front_temperature"],
+        front_assumed_K=1e4 * rd["fit"]["x"]["front_temperature"], front_assumed_chi2=pc["variants"]["20,000 K"]["chi2_total"],
+        front_best_K=1e4 * pc["variants"]["20,000 K times a free number"]["x"]["front_temperature"],
+        front_early_z=front[-1]["z"], front_early_K=front[-1]["T"], front_half_z=front[1]["z"], front_half_K=front[1]["T"],
+        front_end_z=front[0]["z"], front_end_K=front[0]["T"], front_best_percent=100 * pc["factor"]["best"],
+        front_best_error_percent=100 * pc["factor"]["error"], front_best_chi2=pc["factor"]["chi2_total"],
+        front_best_sigma=math.sqrt(bf["chi2_total"] - pc["factor"]["chi2_total"]),
         variant_fits=len(ends), end_low_z=min(ends), end_high_z=max(ends),
         helium_end_low_z=min(helium_ends), helium_end_high_z=max(helium_ends),
         late_peak_K=hot["T0"], late_peak_z=hot["z"], late_peak_before_K=hot_before["T0"], late_peak_before_z=hot_before["z"],
@@ -1372,14 +1398,20 @@ def dictionary(data):
              "quantity does not exist there. [data.json](data.json) holds the same tables with these descriptions, "
              "and [EarlyUniverse.html](../EarlyUniverse.html) draws them. [GUIDE.md](../../../GUIDE.md) explains "
              "the results.", ""]
-    for name, t in data["tables"].items():
+    return "\n".join(lines + described(data["tables"])) + "\n"
+
+
+def described(tables):
+    """What each file and column holds, as lines of a README."""
+    lines = []
+    for name, t in tables.items():
         n = len(next(iter(t["values"].values())))
         link = f"../../{t['report']}"
         lines += [f"## [{name}.csv]({name}.csv)", "", f"**{t['title']}**, {n} rows. {t['about']} "
                   f"Report: [{t['report']}]({link}).", "", "| Column | Unit | Meaning |", "|---|---|---|"]
         lines += [f"| `{c['key']}` | {c['unit']} | {c['about']} |" for c in t["columns"]]
         lines.append("")
-    return "\n".join(lines[:-1]) + "\n"
+    return lines[:-1]
 
 
 def rows_of(t):
@@ -1434,18 +1466,33 @@ def planck_table(data):
     return "\n".join(out) + "\n</tbody></table></div>"
 
 
-def file_table(data):
+def file_table(data, folder=FOLDER):
     out = ['<div class="scroll"><table class="words"><thead><tr><th>File</th><th>What it holds</th><th>Rows</th></tr></thead><tbody>']
     for name, t in data["tables"].items():
         n = len(next(iter(t["values"].values())))
-        out.append(f'<tr><td><a href="{FOLDER}/{name}.csv">{name}.csv</a></td><td>{escape(t["title"])}</td><td>{n}</td></tr>')
-    out.append(f'<tr><td><a href="{FOLDER}/data.json">data.json</a></td><td>All of the above, with units and descriptions</td><td></td></tr>')
+        out.append(f'<tr><td><a href="{folder}/{name}.csv">{name}.csv</a></td><td>{escape(t["title"])}</td><td>{n}</td></tr>')
+    out.append(f'<tr><td><a href="{folder}/data.json">data.json</a></td><td>All of the above, with units and descriptions</td><td></td></tr>')
     return "\n".join(out) + "\n</tbody></table></div>"
 
 
+def template(path):
+    """A page's template with the style and the charts that all pages share."""
+    html = path.read_text(encoding="utf8")
+    for slot, name in SHARED:
+        if html.count(slot) != 1:
+            raise ValueError(f"Expected one {slot.strip()} in {path.name}")
+        html = html.replace(slot, path.with_name(name).read_text(encoding="utf8"))
+    return html
+
+
 def render(data):
-    """Fill {{name}} and {{name:format}} with stored numbers. The format 3s means
-    three significant digits with thousands separators."""
+    return filled(TEMPLATE, data, dict(PLANCK=planck_table(data), COMPARISONS=comparison_table(data), FILES=file_table(data)))
+
+
+def filled(path, data, parts):
+    """A page: its template with the stored numbers in {{name}} and {{name:format}}, the texts `parts`
+    in their slots, and the data. The format 3s means three significant digits with
+    thousands separators."""
     num = data["numbers"]
 
     def fill(match):
@@ -1454,22 +1501,18 @@ def render(data):
         if spec == "3s":
             v, spec = float(f"{v:.3g}"), ",.0f"
         return escape(format(v, spec)) if spec else escape(str(v))
-    html = TEMPLATE.read_text(encoding="utf8")
+    html = template(path)
     html = re.sub(r"\{\{(\w+(?::[^{}]+)?)\}\}", fill, html)
     if "{{" in html:
         raise ValueError("Unfilled number in the template")
-    for slot, text in (("__PLANCK__", planck_table(data)), ("__COMPARISONS__", comparison_table(data)),
-                       ("__FILES__", file_table(data))):
-        if html.count(slot) != 1:
-            raise ValueError(f"Expected one {slot} in the template")
-        html = html.replace(slot, text)
     # A phone may let the browser open the HTML alone. Keep the exact CSV
     # spellings here instead of converting rounded floats to strings in JS.
     csv_files = {f"{name}.csv": as_csv(t) for name, t in data["tables"].items()}
-    for slot, content in (("__CSV__", csv_files), ("__DATA__", data)):
-        if html.count(slot) != 1:
-            raise ValueError(f"Expected one {slot} in the template")
-        html = html.replace(slot, dump(content).replace("</", "<\\/"))
+    parts = dict(parts, **{slot: dump(content).replace("</", "<\\/") for slot, content in (("CSV", csv_files), ("DATA", data))})
+    for slot, text in parts.items():
+        if html.count(f"__{slot}__") != 1:
+            raise ValueError(f"Expected one __{slot}__ in {path.name}")
+        html = html.replace(f"__{slot}__", text)
     return html
 
 

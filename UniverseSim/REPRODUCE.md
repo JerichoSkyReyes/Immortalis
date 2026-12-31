@@ -78,6 +78,7 @@ Run the sections in order and stop on an unexpected error. The reducer records t
     python -m validation.gas_mix_check --cache ../scratch/gas_mix.jsonl
     python -m validation.helium_end_check --cache ../scratch/helium_end.jsonl
     python -m validation.helium_spectra_check --cache ../scratch/helium_spectra.jsonl
+    python -m validation.front_heat_check --cache ../scratch/front_heat.jsonl
     python -m validation.jwst_sources
     python -m validation.hyrec_check
     python -m validation.early_view

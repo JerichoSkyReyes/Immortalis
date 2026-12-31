@@ -1,0 +1,115 @@
+:root {
+  color-scheme: light;
+  --bg: #f4f3ee; --surface: #ffffff; --ink: #14262c; --sub: #51646a; --line: #d3dad7; --grid: #e7ebe9;
+  --axis: #b4c0bf; --accent: #056b67; --band: #14262c1f;
+  --blue: #257de0; --orange: #f47230; --aqua: #00b894; --yellow: #f2a600; --magenta: #ee7fac; --green: #008a17; --violet: #6a4ce2;
+  --good: #0aac23; --warn: #fbb315; --bad: #dc3c3d;
+  --title: Georgia, "Times New Roman", serif; --mono: Consolas, "SFMono-Regular", "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #090e16; --surface: #101823; --ink: #ebeff4; --sub: #9eafc1; --line: #29333f; --grid: #1e2936;
+    --axis: #46566a; --accent: #7edcc4; --band: #ebeff422;
+    --blue: #338ced; --orange: #e76624; --aqua: #00a888; --yellow: #d28e05; --magenta: #e24d8b; --green: #0aac23; --violet: #9887ef;
+  }
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 "Segoe UI", system-ui, sans-serif }
+h1, h2, h3, p, figure, dl, dd { margin: 0 }
+a { color: var(--accent); text-underline-offset: .18em }
+a:focus-visible, button:focus-visible, summary:focus-visible, svg:focus-visible { outline: 3px solid #ffbb63; outline-offset: 3px; border-radius: 4px }
+header, main, footer { width: min(1120px, 91%); margin: 0 auto }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: .875rem; color: var(--sub) }
+header a { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font-size: .93rem; font-weight: 650; letter-spacing: .21em }
+header a svg { color: var(--accent) }
+h1 { font: 400 clamp(2.1rem, 5vw, 3.5rem)/1.1 var(--title); letter-spacing: -.03em; text-wrap: balance }
+.intro { padding: clamp(28px, 5vh, 52px) 0 26px; max-width: 46rem }
+.intro p { margin-top: 14px; color: var(--sub); font-size: 1.06rem }
+.intro p b { color: var(--ink); font-weight: 600 }
+.eras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none }
+.eras a { display: block; height: 100%; padding: 13px 15px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; background: var(--surface) }
+.eras a:hover { border-color: var(--accent) }
+.eras strong { display: block; font-weight: 600; line-height: 1.3 }
+.eras span { display: block; color: var(--sub); font-size: .875rem; line-height: 1.4; margin-top: 2px }
+section { padding: clamp(40px, 7vh, 72px) 0 0 }
+.part { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 0 30px }
+.when { color: var(--sub); font-size: .94rem; line-height: 1.4; padding-top: .62rem }
+.when b { display: block; color: var(--ink); font-weight: 600 }
+h2 { font: 400 clamp(1.55rem, 3vw, 2.1rem)/1.2 var(--title); letter-spacing: -.02em; text-wrap: balance }
+.lead { margin-top: 10px; max-width: 43rem }
+.chart { margin-top: 24px; padding: 18px 20px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0 }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px }
+.maps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 14px }
+.maps svg { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6px }
+.maps p { margin-top: 6px; font-size: .86rem; line-height: 1.4 }
+.maps b { display: block; font-weight: 600 }
+.maps.two { grid-template-columns: repeat(2, minmax(0, 22rem)) }
+h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.35 }
+figcaption p { color: var(--sub); font-size: .9rem; line-height: 1.5; margin-top: 3px; max-width: 44rem }
+.legend { display: flex; flex-wrap: wrap; gap: 5px 18px; margin: 12px 0 2px; padding: 0; list-style: none; font-size: .84rem; line-height: 1.4; color: var(--sub) }
+.legend li { display: inline-flex; align-items: center; gap: 7px }
+.legend svg { flex: none }
+.plot { position: relative; margin-top: 8px; touch-action: pan-y }
+.plot svg { display: block; width: 100%; overflow: visible }
+.plot text { fill: var(--sub); font: 12px "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums }
+.plot text.name { fill: var(--ink) }
+.plot text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round }
+.tip { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 6px 22px #0000002e; font-size: .82rem; line-height: 1.45; max-width: min(320px, 92%); width: max-content }
+.tip[hidden] { display: none }
+.plot > svg:focus:not(:focus-visible) { outline: none }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.tip .at { color: var(--sub); margin-bottom: 3px }
+.tip div.row { display: grid; grid-template-columns: 16px auto; gap: 0 8px; align-items: center }
+.tip b { font-weight: 600; font-variant-numeric: tabular-nums }
+.tip i { font-style: normal; color: var(--sub) }
+details { margin-top: 8px; font-size: .88rem }
+summary { cursor: pointer; color: var(--accent); width: fit-content; padding: 4px 0 }
+.scroll { overflow-x: auto; margin-top: 6px }
+table { border-collapse: collapse; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums }
+th, td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; line-height: 1.4 }
+th { font-weight: 500; color: var(--sub) }
+th:first-child, td:first-child, .words td, .words th { text-align: left }
+td small { display: block; color: var(--sub); font-size: .93em }
+.verdicts { margin: 22px 0 0; max-width: 43rem }
+.verdicts li { margin: 9px 0; padding-left: 3px }
+.verdicts { padding-left: 1.2rem }
+.more { margin-top: 14px; font-size: .92rem; display: flex; flex-wrap: wrap; gap: 4px 22px }
+.filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px }
+.filter button { font: inherit; font-size: .88rem; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 15px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center }
+.filter button[aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent) }
+.mark { display: inline-flex; gap: 7px; align-items: center; white-space: nowrap }
+.mark svg, .filter svg { flex: none }
+.group th { color: var(--ink); font-weight: 600; text-align: left; padding-top: 20px }
+dl { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 12px 30px; margin-top: 16px }
+dt { font-weight: 600 }
+dd { color: var(--sub); max-width: 43rem }
+footer { margin-top: 64px; padding: 20px 0 38px; border-top: 1px solid var(--line); color: var(--sub); font-size: .875rem; display: grid; gap: 5px }
+code { font: .9em var(--mono); overflow-wrap: anywhere }
+@media (max-width: 860px) {
+  .part { grid-template-columns: minmax(0, 1fr) }
+  .when { padding: 0 0 6px }
+  .when b { display: inline }
+  .pair { grid-template-columns: minmax(0, 1fr) }
+  .eras { grid-template-columns: repeat(2, 1fr) }
+  .maps, .maps.two { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  dl { grid-template-columns: minmax(0, 1fr); gap: 2px }
+  dd { margin-bottom: 12px }
+}
+@media (max-width: 510px) {
+  .chart { padding: 14px 13px 10px }
+  .eras { gap: 9px }
+  .eras a { padding: 10px 12px }
+  header { font-size: .8rem }
+  header a { font-size: .78rem; letter-spacing: .16em; gap: 7px }
+  .compare thead { display: none }
+  .compare tbody tr:not(.group) { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; padding: 10px 0; border-bottom: 1px solid var(--line) }
+  .compare tbody tr[hidden] { display: none }
+  .compare td { border: 0; padding: 0 }
+  .compare td:nth-child(2) { grid-column: 1; text-align: left; color: var(--sub) }
+  .compare td:nth-child(3) { grid-column: 1; text-align: left; color: var(--sub) }
+  .compare td:nth-child(4) { grid-column: 2; grid-row: 1 }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+@media print { .filter, details { display: none } }

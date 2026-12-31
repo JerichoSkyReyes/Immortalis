@@ -92,7 +92,8 @@ class PatchGas:
 
     bg, n_H0 [1/cm^3 today], fHe : the background and its gas (igm.py's)
     table : light(u), or the same keys from elsewhere
-    front : temperature behind the hydrogen front [K], or one for each date
+    front : temperature behind the hydrogen front [K], one for each date, or a function
+        of the date that gives it for gas of mean density and d ln T / d ln density
     z_min : last redshift
     """
 
@@ -117,7 +118,9 @@ class PatchGas:
         self.i_h = np.arange(0, below(Z_FRONTS[1]) + 1, every)
         self.i_he = np.arange(below(Z_BUBBLES), n + 1, every)
         self.dates, self.bubble_dates = self.z[self.i_h], self.z[self.i_he]
+        front, tilt = np.array([front(float(z)) for z in self.dates]).T if callable(front) else (front, 0.0)
         self.front = np.broadcast_to(np.asarray(front, dtype=float), self.dates.shape)
+        self.tilt = np.broadcast_to(np.asarray(tilt, dtype=float), self.dates.shape)
         self._run(step)
 
     def _change(self, c, T, he, m, where):
@@ -162,6 +165,7 @@ class PatchGas:
     def _run(self, step):
         n, nh, nb = self.n, len(self.i_h), len(self.i_he)
         T, he, taken = np.repeat(self.front[None, :], 2, axis=0), np.ones((2, nh)), np.zeros(nh)
+        T[1] *= np.exp(self.tilt * self.ln_density[self.i_h])
         Tb, hb = np.zeros((2, nb, nh)), np.zeros((2, nb, nh))
         self.T_out, self.he_out = np.full((n + 1, 2, nh), np.nan), np.full((n + 1, 2, nh), np.nan)
         self.T_in = np.full((n + 1, 2, nb, nh), np.nan)
@@ -217,7 +221,9 @@ class PatchGas:
         v = np.array([1.0] + [outside(math.expm1(float(e))) for e in edges[edges > x]] + [outside(z)])
         born = np.maximum(v[:-1] - v[1:], 0.0)                           # share of the bubbles of each date
         a, g = between(self.T_out[i, :, :on], self.T_out[i + 1, :, :on])
-        s, ln, gamma = [np.append(v[-1] * w, fresh)], [np.append(a, math.log(self.front[min(on, len(self.front) - 1)]))], [np.append(g, 1.0)]
+        new = min(on, len(self.front) - 1)
+        s, ln, gamma = ([np.append(v[-1] * w, fresh)], [np.append(a, math.log(self.front[new]))],
+                        [np.append(g, 1.0 + self.tilt[new])])
         k = min(j, len(born))
         if born[:k].sum() > 0.0:
             a, g = between(self.T_in[i, :, :k, :on], self.T_in[i + 1, :, :k, :on])
