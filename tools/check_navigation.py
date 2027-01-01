@@ -11,7 +11,7 @@ from check_start import PAGES, SITE
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = "WorldSim/outputs/"
 EARLY, TODAY, HALO = (f"UniverseSim/runs/{name}/" for name in ("early_universe", "today", "milky_way"))
-DOWNLOADS = {"report": (WORLD, 35), "earlyuniverse": (EARLY, 35), "today": (TODAY, 12), "milkyway": (HALO, 13)}
+DOWNLOADS = {"report": (WORLD, 35), "earlyuniverse": (EARLY, 35), "today": (TODAY, 12), "milkyway": (HALO, 21)}
 
 
 def routes():

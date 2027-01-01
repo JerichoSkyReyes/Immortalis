@@ -121,10 +121,10 @@ def today():
 
 
 def halo():
-    """Rebuild the CSV files and the page of the halo up close from its record."""
+    """Rebuild the CSV files and the page of the halo up close and its small galaxies from their records."""
     data=milky_way_view.replay(ROOT/"UniverseSim/runs")
-    rows=[v for v in data["tables"]["comparisons"]["values"]["verdict"] if v!="chosen"]
-    print(f"Page of the halo up close, its maps and {len(data['tables'])} data files match the record "
+    rows=[v for name in ("comparisons","satellite_comparisons") for v in data["tables"][name]["values"]["verdict"] if v!="chosen"]
+    print(f"Page of the halo up close, its maps and {len(data['tables'])} data files match the records "
           f"({rows.count('disagrees')} of {len(rows)} comparisons disagree).")
 
 

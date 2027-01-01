@@ -19,7 +19,7 @@ from . import ionizing_sources_check, jwst_sources, oblique, hyrec_check
 from . import uv_background_check, early_view, source_fit_check, helium_fit_check
 from . import early_cloud_check, early_path_check, gas_cloud_check, gas_mix_check, quasar_light_check, rate_shape_check
 from . import helium_end_check, helium_spectra_check, island_size_check, photon_count_check, rate_gap_check, rate_temperature_check, small_cloud_check
-from . import front_heat_check, milky_way_check, milky_way_view, today_check, today_view
+from . import front_heat_check, milky_way_check, milky_way_view, satellites_check, today_check, today_view
 from .ramses.interface import sha
 
 
@@ -146,6 +146,8 @@ def check(out,archives=False):
     print("Rebuilt the files and viewer of the run to today",flush=True)
     milky_way_check.replay(out)
     print("Recomputed milky_way_check",flush=True)
+    satellites_check.replay(out)
+    print("Recomputed satellites_check",flush=True)
     milky_way_view.replay(out)
     print("Rebuilt the files and viewer of the halo up close",flush=True)
     if archives:
