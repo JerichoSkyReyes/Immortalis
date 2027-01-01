@@ -1,6 +1,6 @@
 # To-do list
 
-This is the hand-over list for the next assistant on this project. It was written for Grok and works for any other. Each task says why it matters, what to do, where to look, when it is done and how long the computer needs. It describes `main` at `1c002ae` on 1 January 2027, with pull request 43 merged.
+This is the hand-over list for the next assistant on this project. It was written for Grok and works for any other. Each task says why it matters, what to do, where to look, when it is done and how long the computer needs. It describes `main` at `9c67706` on 1 January 2027, with pull request 44 merged.
 
 ## What this project is
 
@@ -40,7 +40,7 @@ For another task change the number. A chat without a computer behind it can prep
 
 | | Task | What it brings | Computer time | Needs |
 |---|---|---|---|---|
-| ☐ | [1. Run all checks on Windows](#1-run-all-checks-on-windows) | Twelve pull requests have been tested on Linux only | About an hour (an estimate) | The Windows PC |
+| ☐ | [1. Run all checks on Windows](#1-run-all-checks-on-windows) | Nothing since 22 December has been tested on Windows | About an hour (an estimate) | The Windows PC |
 | ☐ | [2. Let GitHub run the checks](#2-let-github-run-the-checks) | Every later change is tested by itself | None on your side | A GitHub login that may add workflows |
 | ☐ | [3. A halo with a Large Magellanic Cloud](#3-a-halo-with-a-large-magellanic-cloud-in-the-finest-detail) | The next big step of the universe part | About 8 hours | Linux or WSL 2, 4 cores, 10 GB of memory, 20 GB of disk |
 | ☐ | [4. The pressure of cold gas](#4-the-pressure-of-cold-gas) | Opens the way to temperatures, stars and explosions | Seconds to hours for each test | A terminal |
@@ -59,7 +59,7 @@ Do 1 and 2 first, because they make everything after them safer. Then 3 is the m
 
 ## 1. Run all checks on Windows
 
-**Why.** The last full run on Windows was on 22 December 2026, for pull request 31. Pull requests 32 to 43 were tested on Linux only.
+**Why.** The last full run on Windows was on 22 December 2026, for pull request 31. Everything since then, from pull request 32 on, was tested on Linux only.
 
 **Do.** Open a new PowerShell window in the clone and run the line that puts Git on the path ([AGENTS.md](AGENTS.md#checks), under Windows). Then:
 
@@ -98,7 +98,7 @@ Do 1 and 2 first, because they make everything after them safer. Then 3 is the m
 
 **Do.**
 
-1. Set up Linux, or WSL 2 on the PC. Then make the box and the coarser run again, since their particles are not kept. This takes about 55 minutes and 25 minutes with 4 cores. Both go on where they were if they are stopped. The options with `README.md` are stand-ins for programs that these parts do not use.
+1. Set up Linux, or WSL 2 on the PC. Then make the box and the coarser run again, since their particles are not kept. This takes about 55 minutes and 30 minutes with 4 cores. The second command was tried in a fresh clone, and every number came out as in [the stored record](UniverseSim/runs/milky_way_check.json). Both go on where they were if they are stopped. The options with `README.md` are stand-ins for programs that these parts do not use.
 
         git clone https://github.com/JerichoSkyReyes/Immortalis.git && cd Immortalis
         python3 -m venv .venv && . .venv/bin/activate
@@ -192,11 +192,11 @@ Do 1 and 2 first, because they make everything after them safer. Then 3 is the m
 
 ## 10. Ground temperature at the base
 
-**Why.** At the base site the model is 39.9 K colder than NASA's Diviner instrument measured in the middle pixel, and 15.9 K colder on average over nine pixels. At the equator it agrees within 2 K. So something is missing that matters at the pole. This is T19b in [WorldSim/TASKS.md](WorldSim/TASKS.md), and [the README](WorldSim/README.md#ground-temperatures) has the results so far.
+**Why.** At the base site the model is 39.9 K colder than NASA's Diviner instrument measured in the middle pixel, and 15.9 K colder on average over nine pixels. At the equator it agrees within 2 K, and under the ground at the two Apollo sites within 4 K. So something is missing that matters at the pole. This is T19b in [WorldSim/TASKS.md](WorldSim/TASKS.md), and [the README](WorldSim/README.md#ground-temperatures) has the results so far.
 
 **Do.** In [thermal.py](WorldSim/worldsim/thermal.py) add, one at a time: sunlight that nearby slopes throw onto the site, heat that they give off, and roughness smaller than the 20 m map. Compare with single Diviner footprints at their own times and sizes. Then check whether the factor 0.49 between the reflection of laser light and of sunlight holds at the pole. Compare after each step with `python tools/thermal_validation.py data/nasa --diviner` (15 minutes with four processes). The measurements are in [diviner_pcp_cr1.json](WorldSim/data/diviner_pcp_cr1.json), and `python start.py` downloads the NASA files once.
 
-**Done when** the README has a table with the difference to Diviner after every step, and the equator and the Apollo sites still agree.
+**Done when** the README has a table with the difference to Diviner after every step, and the equator and the Apollo sites have not got worse. The mean at the surface of the Apollo sites is 6 to 7 K too cold already, outside the 5 K that count as agreement.
 
 **Watch out.** Do not tune a number until the site fits. Each step needs its own source.
 
