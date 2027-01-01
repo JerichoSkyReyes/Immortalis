@@ -1,6 +1,6 @@
 # UniverseSim research roadmap
 
-This development snapshot covers a periodic box from redshift 19 to 2 with gas, and [to today with gravity alone](TODAY.md). The immediate goal is to determine which spatial scales and gas quantities the numerical methods can resolve. [Measured results](RESULTS.md) describe the current limits. The steps below are proposed work.
+This development snapshot covers a periodic box from redshift 19 to 2 with gas, a box [to today with gravity alone](TODAY.md) and [one halo of it in fine detail](MILKY_WAY.md). The immediate goal is to determine which spatial scales and gas quantities the numerical methods can resolve. [Measured results](RESULTS.md) describe the current limits. The steps below are proposed work.
 
 ## 1. Separate gravity resolution from particle sampling
 
@@ -39,13 +39,15 @@ Keep total energy as the baseline. The [oblique test](OBLIQUE.md) now activates 
 
 [The run to today](TODAY.md) reaches the present with cells of a million light-years. Its halos have the right places and masses, but nothing inside them is resolved.
 
-- Pick a halo with the mass and the quiet history of the Milky Way's from the box and run its matter again with much lighter particles, with RAMSES, whose mesh refines itself. Gravity alone comes first and can be checked against published profiles and counts of smaller halos. This needs no new data and is the proposed next step. Gas that cools, stars and supernovae follow.
-- Give the centers of halos their real density. The fixed mesh leaves them [a third as heavy as in RAMSES](TODAY.md#does-an-independent-code-get-the-same).
+- Done on 1 January 2027: [one halo as heavy as the Milky Way's, with the same quiet history](MILKY_WAY.md), was run again with particles up to 4,096 times lighter and gravity alone. Its mass, its growth, its profile and its rotation agree with RAMSES, with published halos and with the Milky Way ([results](MILKY_WAY.md#does-it-hold)). It has fewer small clumps than the mean of published halos, by up to 2.2σ, and none of them has stars yet.
+- Give the small clumps of this halo stars by published rules for the history of each clump, and add the pull of the Milky Way's growing disk, which tears up clumps near the middle. Then count which clumps survive and shine, and compare their number, their light and their distances with the known satellites. This needs no new data and is the proposed next step.
+- Then follow gas that cools, stars and supernovae in this halo. This waits for the work on the pressure of cold gas.
+- Give the centers of halos in the whole box their real density. The fixed mesh leaves them [a third as heavy as in RAMSES](TODAY.md#does-an-independent-code-get-the-same). The [tree code of the halo](MILKY_WAY.md#a-code-for-it) could run the box too, if there is time for it.
 - Carry gas in the box to today only after the pressure work in item 4 passes. In the runs of today RAMSES itself has cells without pressure from redshift 1 on.
 - Repeat the run with a start that is chosen to give the galaxies and clusters around us, as [SIBELIUS-DARK](https://arxiv.org/abs/2202.04099) and [Manticore-Local](https://arxiv.org/abs/2505.10682) do. The box then holds the real Virgo and Coma clusters, and a place for the Milky Way. This needs published starting fields or a catalogue of galaxies and is the step that ties the box to the real sky.
 
 ## Eventual link with WorldSim
 
-Keep each project independently runnable. The [exchange](../Exchange/README.md) compares epochs, units and source identities. Both now describe the same date. A physical link would require a justified mapping across spatial scales, from cells of a million light-years down to the Moon, and tests of the transferred quantities. There is no present-day Earth or Moon trajectory in this box.
+Keep each project independently runnable. The [exchange](../Exchange/README.md) compares epochs, units and source identities. Both now describe the same date. A physical link would require a justified mapping across spatial scales, from cells of a million light-years, or 2,100 light-years in [the halo up close](MILKY_WAY.md), down to the Moon, and tests of the transferred quantities. There is no present-day Earth or Moon trajectory in this box.
 
 See [current questions](OPEN_QUESTIONS.md), the [reproduction guide](REPRODUCE.md) and the [historical roadmap](history/8.4/ROADMAP.md).

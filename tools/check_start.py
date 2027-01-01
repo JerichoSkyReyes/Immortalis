@@ -12,6 +12,7 @@ PAGES = {
     "UniverseSim/runs/Immortalis.html": '"replay":[[',
     "UniverseSim/runs/EarlyUniverse.html": '"thermal_history":{"title":',
     "UniverseSim/runs/Today.html": '"halos_today":{"title":',
+    "UniverseSim/runs/MilkyWay.html": '"small_clumps":{"title":',
     "WorldSim/outputs/Map.html": '"sites":[{"id":"cr1",',
     "WorldSim/outputs/Surface.html": '"grid":{"source":',
     "WorldSim/outputs/Crust.html": '"map":{"source":',

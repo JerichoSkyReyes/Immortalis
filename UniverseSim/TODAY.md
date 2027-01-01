@@ -4,7 +4,7 @@
 
 The simulated universe stopped at redshift z = 2, 3.28 billion years after the Big Bang. The model of the Moon in WorldSim describes today, 13.79 billion years after it. The 10.51 billion years in between were missing. Since 31 December 2026 [validation/today_check.py](validation/today_check.py) carries the box through them and compares it with another code, with theory and with telescopes. The results are recorded in [runs/today_check.json](runs/today_check.json).
 
-**In short.** The box now reaches today. 41% of its matter then sits in 28,099 halos, against 13% at z = 2. The heaviest weighs 1.9 × 10¹⁵ suns. The longest waves agree within 0.14% with RAMSES, an independent code, and the same halos form in the same places, 5% lighter. The mean of six smaller boxes follows published formulas for waves longer than 6 Mpc and, within about 10%, for the number of halos from 10¹³ to 3 × 10¹⁴ suns. Structure grows as fast as three galaxy surveys measure. The number of clusters agrees with the newest of four counts by telescopes. The four differ from each other by up to a factor of four. Not right yet: light halos are too few, and the centers of halos are far too thin. There is no gas in the run, so there are no galaxies in it. There is no Milky Way either: the radius of its whole halo is less than one cell.
+**In short.** The box now reaches today. 41% of its matter then sits in 28,099 halos, against 13% at z = 2. The heaviest weighs 1.9 × 10¹⁵ suns. The longest waves agree within 0.14% with RAMSES, an independent code, and the same halos form in the same places, 5% lighter. The mean of six smaller boxes follows published formulas for waves longer than 6 Mpc and, within about 10%, for the number of halos from 10¹³ to 3 × 10¹⁴ suns. Structure grows as fast as three galaxy surveys measure. The number of clusters agrees with the newest of four counts by telescopes. The four differ from each other by up to a factor of four. Not right yet: light halos are too few, and the centers of halos are far too thin. There is no gas in the run, so there are no galaxies in it. There is no Milky Way either: the radius of its whole halo is less than one cell. One halo of its mass has since been [run again in fine detail](MILKY_WAY.md).
 
 ## What was run
 
@@ -213,7 +213,7 @@ From one cell of this box to the width of the Moon, sizes shrink by a factor of 
 
 ## What would come next
 
-1. **A finer run of one halo like the Milky Way's,** picked from this box, first with gravity alone. RAMSES can refine its mesh inside one halo, and it is already built and compared here. The result can be checked against published profiles and counts of smaller halos. It needs no new data.
+1. **A finer run of one halo like the Milky Way's,** picked from this box, first with gravity alone. This was done on 1 January 2027: [the halo up close](MILKY_WAY.md).
 2. **Gas, stars and supernovae in that halo.** This waits for the work on the pressure of cold gas in [the roadmap](ROADMAP.md).
 3. **A start that holds our real neighborhood.** This needs a catalogue of galaxies or the starting fields that others have published.
 
