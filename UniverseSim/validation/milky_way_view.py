@@ -5,12 +5,13 @@
   runs/milky_way/README.md   what each file and column holds
   runs/MilkyWay.html         the page, with data.json and the maps embedded
 
-Every number comes from runs/milky_way_check.json. That record also has the digest of the maps, which are
-too large for it. They come from the store of milky_way_check the first time, and afterwards from the
-page itself.
+Every number comes from runs/milky_way_check.json, and from runs/satellites_check.json for the small galaxies
+(satellites_view.py). These records also have the digests of the maps, which are too large for them. The maps
+come from the stores of milky_way_check and satellites_check the first time, and afterwards from the page itself.
 
-    python -m validation.milky_way_view --maps STORE/maps.json    # after a new run
-    python -m validation.milky_way_view                           # rebuild from the record and the page
+    python -m validation.milky_way_view --maps STORE/maps.json          # after a new run of milky_way_check
+    python -m validation.milky_way_view --skies STORE/pictures.json     # after a new run of satellites_check
+    python -m validation.milky_way_view                                 # rebuild from the records and the page
 """
 import argparse
 import base64
@@ -20,6 +21,7 @@ import json
 import math
 from pathlib import Path
 
+from . import satellites_view as sv
 from .early_view import ICONS, as_csv, described, dump, file_table, filled, rnd, rows_of, table, verdict
 from .today_view import MPC_LY, maps_in
 
@@ -153,7 +155,7 @@ def tables(res):
         [("z", "1", "Redshift"), ("mass", "1", "Mass over the one in the run of this project"), ("radius", "1", "Radius over the one in that run")],
         [(r["z"], r["mass"], r["radius"]) for r in q["ramses"]["growth"]], REPORT)
     return dict(growth=growth, rotation=rotation, profile=profile, sun=sun, clumps_by_speed=speeds, clumps_by_mass=masses, published_halos=others_, four_halos=more, small_clumps=small, runs=runs, ramses=ramses,
-                comparisons=comparisons(res))
+                comparisons=comparisons(res["results"]["beside"]))
 
 
 def trusted(run, k):
@@ -175,14 +177,14 @@ def half(rows):
         last = r["age"]
 
 
-def comparisons(res):
+def comparisons(rows, title="Next to published halos and the Milky Way", report=REPORT):
     return table(
-        "Next to published halos and the Milky Way", "Every comparison on the page.",
+        title, "Every comparison on the page.",
         [("quantity", "", "Quantity"), ("unit", "", "Its unit"), ("with", "", "What it is compared with"), ("here", "1", "In this halo"), ("there", "1", "There"),
          ("low", "1", "One sigma lower"), ("high", "1", "One sigma higher"), ("sigma", "sigma", "Distance in sigmas of a Gaussian"),
          ("verdict", "", "agrees below two sigma, strained below three, disagrees above"), ("note", "", "What to keep in mind"), ("source", "", "Paper")],
         [(r["what"], r["unit"], r["kind"], r["here"], r["there"], r["low"], r["high"], r["sigma"], verdict(math.erfc(r["sigma"] / math.sqrt(2.0))) if r["test"] else "chosen", r["note"], r["source"])
-         for r in res["results"]["beside"]], REPORT)
+         for r in rows], report)
 
 
 # -- the numbers in the text -------------------------------------------------------------------------------
@@ -252,12 +254,16 @@ def shown(res):
                 mass=[r["critical"] if (r := rows.get(round(a, 9))) else None for a in m["a"]], marks=res["parts"][f"small clumps, {best}"]["marks"], sha256=m["sha256"])
 
 
-def compute(out, record=None):
-    out = Path(out)
-    res = record or json.loads((out / RECORD).read_text(encoding="utf8"))
-    box = json.loads((out / "today" / "data.json").read_text(encoding="utf8"))["numbers"]
-    return json.loads(dump(dict(format=FORMAT, note="Six significant digits. Built by validation/milky_way_view.py from milky_way_check.json.",
-                                numbers=numbers(res, box), runs=names(res), map=shown(res), tables=tables(res))))
+def records(out):
+    """The records of the halo and of the small galaxies around it."""
+    return [json.loads((Path(out) / name).read_text(encoding="utf8")) for name in (RECORD, sv.RECORD)]
+
+
+def compute(out, both=None):
+    res, small = both or records(out)
+    box = json.loads((Path(out) / "today" / "data.json").read_text(encoding="utf8"))["numbers"]
+    return json.loads(dump(dict(format=FORMAT, note="Six significant digits. Built by validation/milky_way_view.py from milky_way_check.json and satellites_check.json.",
+                                numbers={**numbers(res, box), **sv.numbers(small)}, runs=names(res), map=shown(res), sky=sv.shown(small), tables={**tables(res), **sv.tables(small, comparisons)})))
 
 
 # -- the files ------------------------------------------------------------------------------------------------
@@ -270,14 +276,14 @@ def dictionary(data):
     return "\n".join(lines + described(data["tables"])) + "\n"
 
 
-def comparison_table(data):
+def comparison_table(t):
     out = ['<div class="scroll"><table class="words both"><thead><tr><th>Quantity</th><th>Compared with</th><th>This halo</th><th>There</th><th>Result</th></tr></thead><tbody>']
 
     def text(v, unit):
         if unit == "suns":
             return f"{v / 1e12:.2f} trillion suns"
         return f"{v:.2f}".rstrip("0").rstrip(".") if abs(v) < 10 else f"{v:.1f}".removesuffix(".0") if abs(v) < 100 else f"{v:.0f}"
-    for r in rows_of(data["tables"]["comparisons"]):
+    for r in rows_of(t):
         unit = f" {r['unit']}" if r["unit"] not in ("", "suns") else ""
         minus = lambda s: s.replace("-", "\u2212")
         mark = (f'<span class="mark"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">{ICONS[r["verdict"]]}</svg>{r["verdict"].capitalize()} · {r["sigma"]:.1f} σ</span>'
@@ -288,22 +294,21 @@ def comparison_table(data):
     return "\n".join(out) + "\n</tbody></table></div>"
 
 
-def outputs(data, maps):
+def outputs(data, maps, skies):
     files = {f"{FOLDER}/{name}.csv": as_csv(t) for name, t in data["tables"].items()}
     files[f"{FOLDER}/data.json"] = dump(data) + "\n"
     files[f"{FOLDER}/README.md"] = dictionary(data)
-    files[PAGE] = filled(TEMPLATE, data, dict(COMPARISONS=comparison_table(data), FILES=file_table(data, FOLDER),
-                                              MAPS=json.dumps(maps, separators=(",\n", ":"))))
+    files[PAGE] = filled(TEMPLATE, data, dict(COMPARISONS=comparison_table(data["tables"]["comparisons"]), SATELLITES=comparison_table(data["tables"]["satellite_comparisons"]), FILES=file_table(data, FOLDER),
+                                              MAPS=json.dumps(maps, separators=(",\n", ":")), SKIES=json.dumps(skies, separators=(",\n", ":"))))
     return files
 
 
 def replay(out):
-    """Check the maps, the files and the page against the record."""
+    """Check the maps, the files and the page against the records."""
     out = Path(out)
-    res = json.loads((out / RECORD).read_text(encoding="utf8"))
-    data = compute(out, res)
-    maps = checked(maps_in((out / PAGE).read_text(encoding="utf8")), res["maps"])
-    files = outputs(data, maps)
+    res, small = records(out)
+    data, page = compute(out, (res, small)), (out / PAGE).read_text(encoding="utf8")
+    files = outputs(data, checked(maps_in(page), res["maps"]), sv.checked(sv.skies_in(page), small["pictures"]))
     for rel, text in files.items():
         if (out / rel).read_bytes() != text.encode("utf8"):
             raise ValueError(f"{rel} is stale; run python -m validation.milky_way_view")
@@ -317,12 +322,15 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     cli.add_argument("--out", type=Path, default=Path("runs"))
     cli.add_argument("--maps", type=Path, help="maps.json in the store of milky_way_check")
+    cli.add_argument("--skies", type=Path, help="pictures.json in the store of satellites_check")
     args = cli.parse_args()
-    res = json.loads((args.out / RECORD).read_text(encoding="utf8"))
-    maps = json.loads(args.maps.read_text(encoding="ascii")) if args.maps else maps_in((args.out / PAGE).read_text(encoding="utf8"))
+    res, small = records(args.out)
+    page = (args.out / PAGE).read_text(encoding="utf8") if (args.out / PAGE).exists() else ""
+    maps, skies = (json.loads(file.read_text(encoding="ascii")) if file else inside(page) for file, inside in ((args.maps, maps_in), (args.skies, sv.skies_in)))
     checked(maps, res["maps"])
+    sv.checked(skies, small["pictures"])
     (args.out / FOLDER).mkdir(exist_ok=True)
-    for rel, text in outputs(compute(args.out, res), maps).items():
+    for rel, text in outputs(compute(args.out, (res, small)), maps, skies).items():
         (args.out / rel).write_bytes(text.encode("utf8"))
         print(f"{len(text.encode('utf8')):>9,}  {rel}")
 

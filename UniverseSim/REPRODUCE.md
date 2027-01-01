@@ -142,6 +142,18 @@ The run takes about 8 hours with four threads, 10 GB of memory and 26 GB of disk
 
 The libraries were built and run on Linux only. They use OpenMP and the sorting of GNU C++.
 
+## Give the halo a galaxy and its clumps stars
+
+[The small galaxies in the halo](SATELLITES.md) go on from the finished runs of the last section, whose folder `--store` holds them at every date. They need the libraries for halos and for small clumps, and one more with the pull of the galaxy in it:
+
+    python -m validation.galaxy ../scratch/bin/galaxy.so
+    python -m validation.satellites_check --before ../scratch/milky_way --halos ../scratch/bin/halos.so --clumps ../scratch/bin/clumps.so --galaxy ../scratch/bin/galaxy.so --store ../scratch/satellites --threads 4
+    python -m validation.milky_way_view --skies ../scratch/satellites/pictures.json
+
+On four processor cores this took about 7 hours, up to 5 GB of memory and 9 GB of disk. The finest run alone took 3.3 hours. A stopped run goes on from its last date. Without `--skies` the last command takes the two maps of the small galaxies from the page that is there. The library was built and run on Linux only, like the others.
+
+The list of the 67 known satellites, [satellites.csv](validation/satellites.csv), is in the repository. It was made with `python -m validation.satellites_sky dwarf_mw.csv` from the file of that name in the [Local Volume Database](https://github.com/apace7/local_volume_database), release 1.1.3.
+
 ## Refine the grid, time step and seed comparison
 
 The first two runs isolate spatial and temporal changes for seed 42 in the full background. The remaining pairs extend the matched comparison to three seeds. The final command writes [extended_128.json](runs/extended_128.json).

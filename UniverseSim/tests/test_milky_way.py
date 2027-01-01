@@ -812,7 +812,7 @@ class Stored(unittest.TestCase):
     def test_what_the_page_says(self):
         from validation import milky_way_view
         from validation.early_view import rows_of
-        rows = rows_of(milky_way_view.comparisons(self.r))
+        rows = rows_of(milky_way_view.comparisons(self.q["beside"]))
         said = {v: sum(r["verdict"] == v for r in rows) for v in ("agrees", "strained", "disagrees", "chosen")}
         self.assertEqual(said, dict(agrees=10, strained=2, disagrees=0, chosen=2))
 

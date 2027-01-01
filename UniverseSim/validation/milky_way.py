@@ -584,19 +584,20 @@ def leads(core, owner, many):
     return best
 
 
-def families(run, libs, epochs=None, gap=4, say=None):
+def families(run, libs, epochs=None, gap=4, say=None, cores=False):
     """The clumps of all epochs. `before` (2, clumps) is the place in the list and the number of the
     clump that each one was: the one that held most of its most bound particles, if most of that
     clump's own ones are in it now. Where there is none at the epoch before, up to `gap` epochs
     back are searched, because a clump is easily overlooked near the middle of a large halo.
-    `after` is the clump of the next epoch that holds the most bound particles, -1 for none."""
+    `after` is the clump of the next epoch that holds the most bound particles, -1 for none.
+    cores : keep the most bound particles of each clump too, as `core` (clumps, CORE)"""
     epochs = list(range(1, len(run.a))) if epochs is None else list(epochs)
     out, past = [], []
     for i in epochs:
         begun = time.time()
         now, owner, core = catalogue(run, i, libs)
         n = len(core)
-        now.update(a=run.a[i], before=np.full((2, n), -1, np.int64), after=np.full(n, -1, np.int64))
+        now.update(a=run.a[i], before=np.full((2, n), -1, np.int64), after=np.full(n, -1, np.int64), **({"core": core} if cores else {}))
         for back, (held, its) in enumerate(reversed(past), 1):
             was, goes = leads(core, held, len(its)), leads(its, owner, n)
             if back == 1:
@@ -654,13 +655,8 @@ def dissolved(fam):
     return np.concatenate(mass), np.concatenate(when), np.concatenate(came)
 
 
-def shared(coarse, fine, libs):
-    """Clumps of today that two runs of one halo have in common. Every particle of the finer run began in the
-    cell of one of the coarser run, and a clump is the same where each of the two holds most of the other's most
-    bound matter. Returns both catalogues and, for each clump of the coarser one, the number of the same clump
-    in the finer one, or -1."""
-    last = len(coarse.a) - 1
-    (a, own_a, core_a), (b, own_b, core_b) = (catalogue(r, last, libs) for r in (coarse, fine))
+def parents(coarse, fine):
+    """For each light particle of a run the one of a coarser run in whose cell it began."""
     n = 2 ** coarse.high
     cell = lambda o: (o[0].astype(np.int64) * n + o[1]) * n + o[2]
     place, want = cell(coarse.origin), cell(fine.origin >> (fine.high - coarse.high))
@@ -668,7 +664,18 @@ def shared(coarse, fine, libs):
     parent = order[np.minimum(np.searchsorted(place, want, sorter=order), len(place) - 1)]
     if np.any(place[parent] != want):
         raise ValueError("The runs do not fill the same region")
-    child = np.empty(len(place), np.int64)
+    return parent
+
+
+def shared(coarse, fine, libs):
+    """Clumps of today that two runs of one halo have in common. Every particle of the finer run began in the
+    cell of one of the coarser run, and a clump is the same where each of the two holds most of the other's most
+    bound matter. Returns both catalogues and, for each clump of the coarser one, the number of the same clump
+    in the finer one, or -1."""
+    last = len(coarse.a) - 1
+    (a, own_a, core_a), (b, own_b, core_b) = (catalogue(r, last, libs) for r in (coarse, fine))
+    parent = parents(coarse, fine)
+    child = np.empty(coarse.origin.shape[1], np.int64)
     child[parent] = np.arange(len(parent))                            # one of them
     there = leads(np.where(core_a >= 0, child[np.maximum(core_a, 0)], -1), own_b, len(core_b))
     back = leads(core_b, own_a[parent], len(core_a))

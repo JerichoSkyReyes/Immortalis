@@ -44,6 +44,17 @@ __STYLE__
 .ramp div { display: flex; justify-content: space-between; gap: 10px; margin-top: 3px; font-variant-numeric: tabular-nums; text-align: center }
 .ramp div span:first-child, .ramp div span:last-child { white-space: nowrap }
 .sky figcaption { grid-column: 1 / -1; margin-top: 12px }
+.skies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin-top: 14px }
+.skies .stage svg circle.dot { fill: #ffbb63; stroke: #05080fa0; stroke-width: 1 }
+.skies .stage svg circle.ring { fill: none; stroke: #ffbb63; stroke-width: 1.6 }
+.skies .stage svg .plane { stroke: #ffffffd0; stroke-width: 1.6; stroke-linecap: round }
+.skies .stage svg circle.reach { fill: none; stroke: #ffffff4d; stroke-width: 1 }
+.skies .stage svg circle.near { fill: none; stroke: #fff; stroke-width: 1.6 }
+.skies .stage svg text { fill: #ffd9a6; font: 12px "Segoe UI", system-ui, sans-serif; paint-order: stroke; stroke: #05080fc0; stroke-width: 3px; stroke-linejoin: round }
+.skies p.under { margin-top: 8px; font-size: .9rem; line-height: 1.45; color: var(--sub) }
+.skies p.under b { display: block; color: var(--ink); font-weight: 600 }
+#c-skies .controls { grid-template-columns: auto minmax(0, 1fr) }
+#c-skies .controls label.check { grid-column: auto }
 .both { margin-top: 12px }
 .both td:first-child { min-width: 11rem; max-width: 20rem }
 .steps { margin: 18px 0 0; padding: 0; list-style: none; max-width: 46rem }
@@ -53,11 +64,12 @@ __STYLE__
 @media (max-width: 860px) {
   .sky { grid-template-columns: minmax(0, 1fr) }
   .side { margin-top: 16px }
-  .controls { grid-row: 2 }
+  .sky .controls { grid-row: 2 }
   .steps li { grid-template-columns: minmax(0, 1fr) }
 }
 @media (max-width: 560px) {
-  .controls { grid-template-columns: minmax(0, 1fr) }
+  .controls, #c-skies .controls { grid-template-columns: minmax(0, 1fr) }
+  .skies { grid-template-columns: minmax(0, 1fr) }
   .both thead { display: none }
   .both tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding: 12px 0; border-bottom: 1px solid var(--line) }
   .both td, .both td:first-child { border: 0; padding: 0; min-width: 0; max-width: none }
@@ -77,7 +89,7 @@ __STYLE__
 <main>
   <div class="intro">
     <h1>A halo like the Milky Way's, up close</h1>
-    <p>A galaxy like ours sits in a huge clump of dark matter, its halo. In <a href="https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html">the simulated universe</a> such a halo was a blur of {{before_particles:.0f}} particles. One of them has now been run again with <b>particles {{lighter:,.0f}} times lighter, {{inside:,.0f}} of them in the halo today</b>. It weighs as much as the Milky Way's, but it is an example, not our own. It has <a href="#missing">no stars and no gas yet</a>.</p>
+    <p>A galaxy like ours sits in a huge clump of dark matter, its halo. In <a href="https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html">the simulated universe</a> such a halo was a blur of {{before_particles:.0f}} particles. One of them has now been run again with <b>particles {{lighter:,.0f}} times lighter, {{inside:,.0f}} of them in the halo today</b>. It weighs as much as the Milky Way's, but it is an example, not our own. Published rules now <a href="#galaxies">give its small clumps stars</a>, and a galaxy pulls in its middle. It has <a href="#missing">no gas yet</a>.</p>
   </div>
 
   <figure class="chart sky" id="sky">
@@ -159,15 +171,60 @@ __STYLE__
     </div>
   </section>
 
+  <section id="galaxies" class="part">
+    <p class="when"><b>Small galaxies</b> what the clumps would look like</p>
+    <div>
+      <h2>Clumps with stars, and a galaxy in the middle</h2>
+      <p class="lead">Small galaxies live in small clumps, and published rules say how many stars a clump of some mass holds. The Milky Way itself pulls on everything around it, too: its stars and gas weigh {{galaxy_billion:.0f}} billion suns. So the halo was run once more, from 11.7 billion years ago to today, with such a galaxy in the middle that grows as ours did.</p>
+      <figure class="chart" id="c-skies">
+        <figcaption><h3>The small galaxies of this halo and those of the Milky Way</h3><p>Both views are 2 million light-years across and show the disk of the large galaxy from the side. The larger a dot, the brighter the small galaxy. Around the Milky Way only the known ones can be shown. Most of the faint ones have not been found yet.</p></figcaption>
+        <div class="skies">
+          <div><div class="stage" id="sky-here"><canvas aria-hidden="true"></canvas><svg role="img" aria-label="Map of this halo with its small galaxies"></svg><p class="bar" hidden><i></i><span></span></p><div class="tip" hidden></div></div><p class="under" id="under-here"></p></div>
+          <div><div class="stage" id="sky-ours"><svg role="img" aria-label="The known small galaxies around the Milky Way"></svg><div class="tip" hidden></div></div><p class="under" id="under-ours"></p></div>
+        </div>
+        <div class="controls"><label class="check"><input type="checkbox" id="bare"> Show the run without a galaxy in the middle</label></div>
+      </figure>
+      <div class="pair">
+        <figure class="chart" id="c-many">
+          <figcaption><h3>How many there are</h3><p>Small galaxies that are brighter than some light, in suns. The line for this halo uses a rule that was made from the small galaxies around 27 others. The shading holds all five rules.</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-hold">
+          <figcaption><h3>How much matter holds them</h3><p>Speed of a circular orbit at the radius that holds half of the stars. Here only for the clumps that the run still has.</p></figcaption>
+        </figure>
+      </div>
+      <div class="pair">
+        <figure class="chart" id="c-where">
+          <figcaption><h3>Where they are</h3><p>Share of the small galaxies within a distance from the middle.</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-near">
+          <figcaption><h3>How close they come</h3><p>Share of them whose orbit leads at least that close to the middle.</p></figcaption>
+        </figure>
+      </div>
+      <figure class="chart" id="c-shells">
+        <figcaption><h3>What the pull of the galaxy leaves</h3><p>Small clumps with a galaxy in the middle, as a share of those without it. Here all {{sat_halos:.0f}} pairs of runs together, next to the mean of <a href="https://arxiv.org/abs/1811.12413">12 published halos</a> and its scatter.</p></figcaption>
+      </figure>
+      <ul class="verdicts">
+        <li><b>There are about as many.</b> Four halos as heavy as the Milky Way's have {{sat_halo_1:.0f}}, {{sat_halo_2:.0f}}, {{sat_halo_3:.0f}} and {{sat_halo_4:.0f}} small galaxies with the light of more than {{sat_bright_suns:,.0f}} suns. The Milky Way has {{sat_bright_known:.0f}}. This halo is the first of the four, and it had fewer small clumps than the others from the start. With the light of more than {{sat_middle_suns:,.0f}} suns it has {{sat_middle:.0f}}, where {{sat_middle_expected:.0f}} are expected around the Milky Way.</li>
+        <li><b>The rules differ more than the halos.</b> Four other published rules give this halo {{sat_bright_low:.0f}} to {{sat_bright_high:.0f}} bright ones. The rule used here was made from the small galaxies around 27 others like ours, so it knows nothing of the ones it is compared with.</li>
+        <li><b>The galaxy clears the middle.</b> Its pull tears at every clump that comes close. Within {{shell_kly:.0f}},000 light-years {{left_100:.0f}}% of the clumps are left, and {{left_100_published:.0f}}% in published runs. It also draws the dark matter in, and makes the halo rounder: its shortest axis was {{round_without:.2f}} times as long as its longest one and is now {{round_with:.2f}}.</li>
+        <li><b>{{sat_bright_lost_percent:.0f}}% of the bright ones sit in clumps that the run has lost.</b> In a run a clump of few particles falls apart too easily. So <a href="https://arxiv.org/abs/2011.07077">a published formula</a> works out what the pull of the halo leaves of each clump on its own orbit, and of its stars. In a test it kept {{formula_left:.0f}} of {{formula_lost:.0f}} clumps that a coarser run had lost. A finer run still has {{formula_there:.0f}} of the {{formula_lost:.0f}}, all of them among those {{formula_left:.0f}}. Runs of {{single_of:.0f}} such clumps one by one, in the pull of the halo and its disk as they grow, leave as many bright small galaxies as the formula, {{single_grown:.1f}} per halo.</li>
+        <li><b>These lost ones fill the middle.</b> With them {{within_100:.0f}}% of the small galaxies are within {{shell_kly:.0f}},000 light-years. Around the Milky Way {{within_100_expected:.0f}}% are expected there. In the clumps that the run still has it is {{within_100_there:.0f}}%.</li>
+        <li><b>The real ones lie flatter.</b> The {{flat_of:.0f}} brightest around the Milky Way lie near one plane, {{flat_known:.2f}} times as thick as it is wide. Around the four halos here it is {{flat_least:.2f}} to {{flat_most:.2f}}. Of places in random directions {{flat_random_percent:.1f}}% are as flat. Why ours are is <a href="https://arxiv.org/abs/2205.02860">debated</a>.</li>
+        <li><b>The faintest ones are an open question.</b> Gas falls together and forms stars only in clumps that are heavy enough. By <a href="https://arxiv.org/abs/2004.06124">a published limit</a> only {{sat_lit:.0f}} of the clumps that are left here ever were. If the first light came late, it is up to {{sat_lit_most:.0f}}. Around the Milky Way about {{sat_total:.0f}} small galaxies are expected. So lighter clumps should hold some, too, as <a href="https://arxiv.org/abs/1808.03654">others found before</a>.</li>
+      </ul>
+      __SATELLITES__
+    </div>
+  </section>
+
   <section id="missing" class="part">
     <p class="when"><b>What is missing</b></p>
     <div>
       <h2>A halo is not a galaxy yet</h2>
       <p class="lead">This is the stage on which the Milky Way was built, without the actors. Four things are missing, and each needs a model of its own.</p>
       <ul class="steps">
-        <li><b>Gas and stars</b><span>Gas has to cool, sink to the middle and form stars, and supernovae have to blow some of it out again. A <a href="https://arxiv.org/abs/1602.05957">published run</a> of one such galaxy took 720,000 processor hours. This halo took {{processor_hours:.0f}}.</span></li>
+        <li><b>Gas and stars</b><span>Here the stars are put in by rules. In a real galaxy gas has to cool, sink to the middle and form them, and supernovae have to blow some of it out again. A <a href="https://arxiv.org/abs/1602.05957">published run</a> of one such galaxy took 720,000 processor hours. This halo took {{processor_hours:.0f}}.</span></li>
         <li><b>Our own neighborhood</b><span>The start was drawn at random. To get our Milky Way with Andromeda beside it, the start has to be chosen so that the known galaxies come out.</span></li>
-        <li><b>The Large Magellanic Cloud</b><span>A heavy satellite is falling into the Milky Way right now. This halo has been quiet for billions of years.</span></li>
+        <li><b>The Large Magellanic Cloud</b><span>A heavy satellite is falling into the Milky Way right now, and it has brought small galaxies of its own. This halo has been quiet for billions of years. Into one of the three others such a clump is just falling now.</span></li>
         <li><b>The Sun and its planets</b><span>The smallest distance that counts here is about {{softening_ly:,.0f}} light-years. A model of a single cloud of gas has to take over from there.</span></li>
       </ul>
     </div>
@@ -175,17 +232,18 @@ __STYLE__
 
   <section id="files">
     <h2>Data files</h2>
-    <p class="lead">Every number on this page, as plain tables. The <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/runs/milky_way/README.md">description of the files</a> explains each column, and the <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/MILKY_WAY.md">report</a> explains how they were made.</p>
+    <p class="lead">Every number on this page, as plain tables. The <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/runs/milky_way/README.md">description of the files</a> explains each column, and two reports explain how they were made: <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/MILKY_WAY.md">the halo</a> and <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/SATELLITES.md">its small galaxies</a>.</p>
     __FILES__
   </section>
 </main>
 <footer>
-  <span>Gravity only, without gas or stars. The box that this halo comes from is on the page <a href="https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html">The universe up to today</a>.</span>
+  <span>Gravity only. The galaxy in the middle and the stars in the clumps follow measurements and published rules, and there is no gas. The box that this halo comes from is on the page <a href="https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html">The universe up to today</a>.</span>
   <span><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/GUIDE.md">Guide to all results and viewers</a></span>
 </footer>
 <script type="application/json" id="data">__DATA__</script>
 <script type="application/json" id="csv-files">__CSV__</script>
 <script type="application/json" id="maps">__MAPS__</script>
+<script type="application/json" id="skies">__SKIES__</script>
 <script>
 (() => {
 "use strict";
@@ -215,18 +273,34 @@ const years = t => t < 1 ? `${group(1000 * t)} million years` : `${t.toFixed(t <
 const suns = (m, digits = 2) => { const e = Math.floor(Math.log10(m) / 3 + 1e-9) * 3, w = { 6: "million", 9: "billion", 12: "trillion", 15: "quadrillion" }[e], v = Number((m / 10 ** e).toPrecision(digits)); return w ? `${group(v, Math.max(0, digits - 1 - Math.floor(Math.log10(v) + 1e-9)))} ${w} suns` : `${sig(m, digits)} suns`; };
 const far = mpc => { const v = mpc * LY; return v < .9995 ? `${group(Number((1000 * v).toPrecision(2)))},000 light-years`.replace(",000,000", " million") : `${group(Number(v.toPrecision(v < 10 ? 2 : 3)), v < 9.95 ? 1 : 0)} million light-years`; };
 
+// ---- the maps ----
+// dark blue through green to cream, brighter where there is more matter
+const STOPS = [[0, 5, 8, 15], [.2, 9, 24, 40], [.36, 14, 58, 76], [.52, 30, 116, 116], [.68, 104, 190, 160], [.84, 226, 226, 168], [1, 255, 252, 240]];
+const SHADES = 1024, red = new Uint8Array(SHADES), green = new Uint8Array(SHADES), blue = new Uint8Array(SHADES);
+for (let i = 0; i < SHADES; i++) {
+  const v = i / (SHADES - 1), k = Math.max(1, STOPS.findIndex(s => s[0] >= v)), a = STOPS[k - 1], b = STOPS[k], w = (v - a[0]) / (b[0] - a[0]);
+  const c = j => Math.round(a[j] + w * (b[j] - a[j]));
+  red[i] = c(1); green[i] = c(2); blue[i] = c(3);
+}
+const page = document.createElement("canvas");
+const reader = page.getContext("2d", { willReadFrequently: true });
+async function unpack(text, P) {
+  const s = atob(text), bytes = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+  const picture = await createImageBitmap(new Blob([bytes], { type: "image/webp" }));
+  if (picture.width !== P || picture.height !== P) throw Error("Unexpected size of a map");
+  if (page.width !== P) page.width = page.height = P;
+  reader.drawImage(picture, 0, 0);
+  picture.close();
+  const d = reader.getImageData(0, 0, P, P).data, out = new Uint8Array(P * P);
+  for (let k = 0, j = 0; k < out.length; k++, j += 4) out[k] = d[j];
+  return out;
+}
+
 // ---- the flight into the halo ----
 {
   const M = D.map, L = N.box_mpc, LAST = M.age.length - 1, el = id => document.getElementById(id);
   const stage = el("stage"), canvas = stage.querySelector("canvas"), marks = el("marks"), zoom = el("zoom"), slider = el("when"), play = el("play"), fly = el("fly"), show = el("show"), tip = el("map-tip");
-  // dark blue through green to cream, brighter where there is more matter
-  const STOPS = [[0, 5, 8, 15], [.2, 9, 24, 40], [.36, 14, 58, 76], [.52, 30, 116, 116], [.68, 104, 190, 160], [.84, 226, 226, 168], [1, 255, 252, 240]];
-  const SHADES = 1024, red = new Uint8Array(SHADES), green = new Uint8Array(SHADES), blue = new Uint8Array(SHADES);
-  for (let i = 0; i < SHADES; i++) {
-    const v = i / (SHADES - 1), k = Math.max(1, STOPS.findIndex(s => s[0] >= v)), a = STOPS[k - 1], b = STOPS[k], w = (v - a[0]) / (b[0] - a[0]);
-    const c = j => Math.round(a[j] + w * (b[j] - a[j]));
-    red[i] = c(1); green[i] = c(2); blue[i] = c(3);
-  }
   {
     const g = el("ramp").getContext("2d"), im = g.createImageData(256, 1);
     for (let i = 0; i < 256; i++) { const k = Math.round(i / 255 * (SHADES - 1)); im.data.set([red[k], green[k], blue[k], 255], 4 * i); }
@@ -420,20 +494,6 @@ const far = mpc => { const v = mpc * LY; return v < .9995 ? `${group(Number((100
   document.addEventListener("pointerdown", e => { if (!stage.contains(e.target)) away(); });
   new ResizeObserver(() => go(now, depth)).observe(stage);
 
-  const page = document.createElement("canvas");
-  const reader = page.getContext("2d", { willReadFrequently: true });
-  async function unpack(text, P) {
-    const s = atob(text), bytes = new Uint8Array(s.length);
-    for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
-    const picture = await createImageBitmap(new Blob([bytes], { type: "image/webp" }));
-    if (picture.width !== P || picture.height !== P) throw Error("Unexpected size of a map");
-    if (page.width !== P) page.width = page.height = P;
-    reader.drawImage(picture, 0, 0);
-    picture.close();
-    const d = reader.getImageData(0, 0, P, P).data, out = new Uint8Array(P * P);
-    for (let k = 0, j = 0; k < out.length; k++, j += 4) out[k] = d[j];
-    return out;
-  }
   async function load() {
     const texts = JSON.parse(document.getElementById("maps").textContent);
     // today first, at every magnification
@@ -456,7 +516,7 @@ const ly = kpc => kpc * LY * 1e3;            // light-years
 const away = v => `${v < 1e4 ? group(Number(v.toPrecision(2))) : group(Number(v.toPrecision(3)))} light-years from the middle`;
 const of = (name, column, value) => { const t = T(name); return t[column].map((v, i) => [v, i]).filter(p => p[0] === value).map(p => p[1]); };
 const [FIRST, SECOND, BEST] = D.runs;
-// ---- one dot per halo ----
+// ---- one dot per halo or small galaxy ----
 function cloud(id, o) {
   const fig = document.getElementById(id), ul = html("ul", "legend", fig);
   const key = (g, parent) => { const s = make("svg", { width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true" }, parent); make("circle", { cx: 7, cy: 7, r: g.r, fill: g.color }, s); };
@@ -465,7 +525,7 @@ function cloud(id, o) {
   svg.setAttribute("aria-label", `${fig.querySelector("h3").textContent}. Use the left and right arrow keys to go from dot to dot, or open the table below.`);
   live.setAttribute("role", "status");
   tip.hidden = true;
-  const all = o.groups.flatMap(g => g.rows.map(([x, y]) => ({ g, x, y }))).sort((a, b) => a.x - b.x);
+  const all = o.groups.flatMap(g => g.rows.map(([x, y, more]) => ({ g, x, y, ...more }))).sort((a, b) => a.x - b.x);
   let dots = [], ring, now = -1, W;
   function draw() {
     W = Math.round(box.clientWidth);
@@ -486,6 +546,7 @@ function cloud(id, o) {
     }
     make("text", { x: W - r, y: H - b + 40, "text-anchor": "end" }, svg, o.x.title);
     dots = all.map(d => ({ ...d, px: X(d.x), py: Y(d.y) }));
+    for (const d of dots) if (d.up) make("path", { d: `M${d.px} ${Y(Math.max(d.y - d.down, o.y.domain[0]))}V${Y(d.y + d.up)}`, stroke: d.g.color, "stroke-width": 1.3, opacity: .7 }, svg);
     for (const d of [...dots].sort((p, q) => p.g.r - q.g.r)) make("circle", { cx: d.px, cy: d.py, r: d.g.r, fill: d.g.color, stroke: C("surface"), "stroke-width": 1.5 }, svg);
     ring = make("circle", { r: 9, fill: "none", stroke: C("ink"), "stroke-width": 1.2, visibility: "hidden" }, svg);
     if (now >= 0) show(now);
@@ -494,12 +555,12 @@ function cloud(id, o) {
     const d = dots[now = i];
     for (const [k, v] of [["cx", d.px], ["cy", d.py], ["visibility", "visible"]]) ring.setAttribute(k, v);
     tip.replaceChildren();
-    html("div", "at", tip, d.g.label);
+    html("div", "at", tip, d.name || d.g.label);
     const row = html("div", "row", tip), text = html("span", "");
     key(d.g, row);
     row.append(text);
-    html("b", "", text, `${d.y} ${o.y.name}`);
-    html("i", "", text, `  ${o.x.name.toLowerCase()} ${d.x.toFixed(1)}`);
+    html("b", "", text, o.y.tell ? o.y.tell(d) : `${d.y} ${o.y.name}`);
+    html("i", "", text, `  ${o.x.tell ? o.x.tell(d.x) : `${o.x.name.toLowerCase()} ${d.x.toFixed(1)}`}`);
     tip.hidden = false;
     if (speak) live.textContent = `${d.g.label}: ${row.textContent.replace(/\s+/g, " ")}`;
     const w = tip.offsetWidth, h = tip.offsetHeight, left = d.px + 14 + w <= W ? d.px + 14 : Math.max(0, d.px - 14 - w);
@@ -527,14 +588,14 @@ function cloud(id, o) {
   more.addEventListener("toggle", () => {
     if (!more.open || more.childElementCount > 1) return;
     const t = html("table", "", html("div", "scroll", more)), head = html("tr", "", html("thead", "", t)), body = html("tbody", "", t);
-    for (const h of ["Halo", o.x.name, o.y.title]) html("th", "", head, h);
-    for (const d of all) { const tr = html("tr", "", body); for (const v of [d.g.label, d.x.toFixed(1), d.y]) html("td", "", tr, v); }
+    for (const h of [o.first || "Halo", o.x.name, o.y.title]) html("th", "", head, h);
+    for (const d of all) { const tr = html("tr", "", body); for (const v of [d.name || d.g.label, o.x.tell ? o.x.tell(d.x) : d.x.toFixed(1), o.y.tell ? o.y.tell(d) : d.y]) html("td", "", tr, v); }
   });
   new ResizeObserver(draw).observe(box);
   draw();
 }
 const LOOK = { [FIRST]: { color: C("violet") }, [SECOND]: { color: C("aqua") }, [BEST]: { color: C("orange") }, RAMSES: { color: C("sub"), dash: "5 4" } };
-const whole = v => group(v);
+const whole = v => group(v), round = v => group(Number(v.toPrecision(2)));
 {
   const t = T("rotation"), line = name => {
     const k = of("rotation", "run", name), first = k.findIndex(i => t.certain[i]);
@@ -594,6 +655,129 @@ const whole = v => group(v);
     lines: [{ label: "This halo with the Milky Way's stars and gas", name: "all together", color: C("orange"), x, y: t.model }, { label: "Its dark matter alone", name: "dark matter alone", color: C("violet"), x, y: t.dark }, { label: "The stars alone", name: "stars alone", color: C("aqua"), x, y: t.stars }],
     points: [{ label: "The Milky Way, measured", shape: "circle", r: 3.2, rows: x.map((v, i) => ({ x: v, y: t.measured[i], up: t.error[i], down: t.error[i] })) }]
   });
+}
+// ---- the small galaxies ----
+const lights = m => m < 9.95e5 ? group(Number(m.toPrecision(2))) : suns(m).replace(/ suns$/, "");       // as so many suns
+{
+  const S = D.sky, el = id => document.getElementById(id), HALF = 1e3 * S.half, FAINT = -2, mine = T("small_galaxies"), theirs = T("known_satellites"), P = S.pixels;
+  const size = m => 1.7 + .42 * Math.max(0, FAINT - m), round = v => group(Number(v.toPrecision(3))), some = v => v < .01 ? `${Number((100 * v).toPrecision(1))}%` : percent(v);
+  const canvas = el("sky-here").querySelector("canvas"), pen = canvas.getContext("2d"), bare = el("bare"), pictures = [];
+  // names beside the dots of the brightest: place of the text
+  const NAMES = { LMC: ["Large Magellanic Cloud", -12, 22, "end"], SMC: ["Small Magellanic Cloud", 12, 18, "start"], Fornax: ["Fornax", 10, 4, "start"], "Leo I": ["Leo I", -9, 4, "end"], Sagittarius: ["Sagittarius", -9, 14, "end"], Sculptor: ["Sculptor", -9, 16, "end"], "Leo II": ["Leo II", 9, 4, "start"], Draco: ["Draco", 8, -6, "start"], Sextans: ["Sextans", -9, -6, "end"] };
+  const ours = theirs.name.map((name, i) => ({ x: theirs.x_kpc[i], z: theirs.z_kpc[i], r: size(theirs.magnitude[i]), label: NAMES[name],
+    tell: [name === "LMC" ? "Large Magellanic Cloud" : name === "SMC" ? "Small Magellanic Cloud" : name, `Light of ${lights(theirs.light_suns[i])} suns`, `${round(ly(theirs.far_kpc[i]))} light-years from the centre`] }));
+  // those between 10 and 300 kpc whose stars are bright enough today, also in clumps that the run has lost
+  const list = mine.there.flatMap((there, i) => mine.magnitude[i] == null || mine.magnitude[i] > FAINT || mine.far_kpc[i] < 10 || mine.far_kpc[i] > 300 ? [] : [{ x: mine.x_kpc[i], z: mine.z_kpc[i], r: size(mine.magnitude[i]), ring: !there,
+    tell: [`Light of ${lights(mine.light_suns[i])} suns`, `${round(ly(mine.far_kpc[i]))} light-years from the middle`, `Came in ${group(mine.came_gyr[i], 1)} billion years ago`,
+      there ? "The run still has its clump" : `The run has lost its clump. By its orbit ${some(mine.mass_left[i])} of the mass and ${some(mine.stars_left[i])} of the stars are left`] }]);
+  function sky(stage) {
+    const svg = stage.querySelector("svg"), tip = stage.querySelector(".tip");
+    let list = [], W = 0;
+    const px = v => W / 2 + v / HALF * W / 2;
+    function draw() {
+      W = stage.clientWidth;
+      if (!W) return;
+      svg.setAttribute("viewBox", `0 0 ${W} ${W}`);
+      svg.replaceChildren();
+      const f = W / 2 / HALF;
+      make("circle", { class: "reach", cx: W / 2, cy: W / 2, r: 300 * f - 1 }, svg);
+      if (!(stage.id === "sky-here" && bare.checked)) make("path", { class: "plane", d: `M${px(-N.disk_kpc)} ${W / 2}H${px(N.disk_kpc)}` }, svg);
+      for (const d of [...list].sort((a, b) => b.r - a.r)) make("circle", { class: d.ring ? "ring" : "dot", cx: px(d.x), cy: px(-d.z), r: d.ring ? Math.max(1.6, d.r - .4) : d.r }, svg);
+      for (const d of list) if (d.label && W > 330) make("text", { x: px(d.x) + d.label[1], y: px(-d.z) + d.label[2], "text-anchor": d.label[3] }, svg, d.label[0]);
+    }
+    const hide = () => { tip.hidden = true; svg.querySelector(".near")?.remove(); };
+    function look(e) {
+      const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, far = list.map(d => Math.hypot(px(d.x) - x, px(-d.z) - y) - d.r), least = Math.min(...far);
+      hide();
+      if (!(least < 14)) return;
+      const d = list[far.indexOf(least)];
+      make("circle", { class: "near", cx: px(d.x), cy: px(-d.z), r: d.r + 4 }, svg);
+      tip.replaceChildren();
+      d.tell.forEach((text, i) => html(i ? "div" : "b", "", i ? tip : html("div", "", tip), text));
+      tip.hidden = false;
+      const w = tip.offsetWidth, h = tip.offsetHeight, left = x + 16 + w < W ? x + 16 : x - 16 - w;
+      tip.style.transform = `translate(${Math.max(4, left)}px,${Math.min(Math.max(4, y - h / 2), W - h - 4)}px)`;
+    }
+    for (const kind of ["pointermove", "pointerdown"]) stage.addEventListener(kind, look);
+    stage.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") hide(); });
+    document.addEventListener("pointerdown", e => { if (!stage.contains(e.target)) hide(); });
+    new ResizeObserver(() => { draw(); scaleBar(); }).observe(stage);
+    return some => { hide(); list = some; draw(); };
+  }
+  function scaleBar() {
+    const b = el("sky-here").querySelector(".bar"), W = el("sky-here").clientWidth;
+    b.querySelector("i").style.width = `${500 / (2 * HALF * LY) * W}px`;
+    b.querySelector("span").textContent = "500,000 light-years";
+    b.hidden = false;
+  }
+  const here = sky(el("sky-here")), there = sky(el("sky-ours"));
+  function paint() {
+    const a = pictures[bare.checked ? 0 : 1];
+    if (!a) return;
+    if (canvas.width !== P) canvas.width = canvas.height = P;
+    const im = pen.createImageData(P, P), px = im.data;
+    for (let k = 0, j = 0; k < a.length; k++, j += 4) { const s = Math.round(a[k] / 255 * (SHADES - 1)); px[j] = red[s]; px[j + 1] = green[s]; px[j + 2] = blue[s]; px[j + 3] = 255; }
+    pen.putImageData(im, 0, 0);
+  }
+  function renew() {
+    const kept = list.filter(d => !d.ring).length, a = el("under-here"), b = el("under-ours");
+    here(bare.checked ? [] : list);
+    there(ours);
+    paint();
+    a.replaceChildren();
+    html("b", "", a, bare.checked ? "This halo without a galaxy" : "This halo with its small galaxies");
+    a.append(bare.checked ? "Gravity of the dark matter alone. More small clumps are left near the middle, and the halo is less round." : `${list.length} small galaxies brighter than ${lights(N.sat_faint_suns)} suns are drawn. ${kept} are in clumps that the run still has (dots). The other ${list.length - kept} are in clumps that it has lost, but of which something should be left on such an orbit (rings).`);
+    b.replaceChildren();
+    html("b", "", b, "The Milky Way, as it is known");
+    b.append(`${ours.length} small galaxies, at their measured places.`);
+  }
+  bare.addEventListener("change", renew);
+  renew();
+  (async () => {
+    for (const text of JSON.parse(document.getElementById("skies").textContent)) pictures.push(await unpack(text, P));
+    paint();
+    el("sky-here").dataset.ready = "1";
+  })().catch(e => { el("under-here").textContent = `The map could not be read (${e.message}).`; });
+}
+{
+  const t = T("galaxies_by_brightness"), rules = ["nadler", "manwadkar", "garrison", "danieli", "moster"], sure = t.complete.map(v => v > .9), only = (v, i) => sure[i] && v > 0 ? v : null;
+  const low = t.magnitude.map((_, i) => Math.min(...rules.map(r => t[r][i]))), high = t.magnitude.map((_, i) => Math.max(...rules.map(r => t[r][i]))), x = t.light_suns, keep = t.magnitude.map((_, i) => i).filter(i => sure[i] && high[i] > 0);
+  chart("c-many", {
+    left: 34, heading: v => `Brighter than ${lights(v)} suns`,
+    x: { log: true, domain: [N.sat_faint_suns * .999, 2.4e9], name: "Light in suns", ticks: [[1e3, "1,000"], [1e5, "100,000"], [1e7, "10 million"], [1e9, "1 billion suns"]], rows: [1e9, 1e8, 1e7, 1e6, 1e5, 1e4, 1e3, 600], narrow: [1e3, 1e5, 1e7] },
+    y: { log: true, domain: [.7, 400], ticks: [[1, "1"], [3, "3"], [10, "10"], [30, "30"], [100, "100"], [300, "300"]], title: "Small galaxies", format: v => v < 9.95 && v % 1 ? group(v, 1) : whole(v) },
+    bands: [{ x: keep.map(i => x[i]), lo: keep.map(i => Math.max(low[i], .05)), hi: keep.map(i => high[i]) }],
+    lines: [{ label: "This halo, with the spread of five rules", name: "this halo", color: C("orange"), band: true, x, y: t.danieli.map(only), range: [low, high] }, { label: "Milky Way, known", name: "Milky Way, known", color: C("aqua"), x, y: t.known.map((v, i) => v > 0 ? v : null) },
+      { label: "Milky Way, with those not found yet", name: "Milky Way, with those not found yet", color: C("sub"), dash: "6 4", x, y: t.expected.map(v => v > .05 ? v : null) }]
+  });
+}
+{
+  const a = T("small_galaxies"), b = T("known_satellites"), speed = v => `${group(v, v < 9.95 ? 1 : 0)} km/s`;
+  const real = b.name.flatMap((name, i) => b.turn_km_s[i] == null || b.magnitude[i] > -2 ? [] : [[b.light_suns[i], b.turn_km_s[i], { name, up: b.turn_up[i] || 0, down: b.turn_down[i] || 0 }]]);
+  const here = a.turn_km_s.flatMap((v, i) => v == null || a.far_kpc[i] < 10 || a.far_kpc[i] > 300 || a.magnitude[i] > -2 ? [] : [[a.light_suns[i], v]]), least = .85 * Math.min(2.6, ...real.map(d => d[1]), ...here.map(d => d[1]));
+  cloud("c-hold", {
+    first: "Small galaxy",
+    x: { domain: [N.sat_faint_suns * .9, 6e7], name: "Light", title: "Light in suns", ticks: [[1e3, "1,000"], [1e4, "10,000"], [1e5, "100,000"], [1e6, "1 million"], [1e7, "10 million"]], tell: v => `light of ${lights(v)} suns` },
+    y: { domain: [least, 50], ticks: [1, 2, 3, 5, 10, 20, 40].filter(v => v > least), title: "Speed of a circular orbit in km/s", tell: d => d.up ? `${speed(d.y)} (+${group(d.up, 1)}, ${MINUS}${group(d.down, 1)})` : speed(d.y) },
+    groups: [{ label: "Milky Way, measured", color: C("sub"), r: 4, rows: real },
+      { label: "This halo", color: C("orange"), r: 5, rows: here }]
+  });
+}
+{
+  const t = T("galaxies_by_distance"), x = t.radius_kpc.map(ly), share = v => percent(v), axis = { domain: [0, 9.85e5], name: "Distance from the middle", ticks: [[0, "0"], [2e5, "200,000"], [4e5, "400,000"], [6e5, "600,000"], [8e5, "800,000 light-years"]], rows: [5e4, 1e5, 2e5, 3e5, 4e5, 6e5, 8e5], narrow: [0, 4e5, 8e5] };
+  const y = { domain: [0, 1], ticks: [0, .25, .5, .75, 1].map(v => [v, `${100 * v}%`]), title: "", format: share }, lines = kind => [{ label: "This halo", name: "this halo", color: C("orange"), x, y: t[`${kind}_orbit`] },
+    { label: "This halo, only clumps that the run still has", name: "only clumps that the run still has", color: C("violet"), x, y: t[`${kind}_there`] }, { label: "Milky Way, the brightest", name: "Milky Way, the brightest", color: C("aqua"), x, y: t[`${kind}_known`] }];
+  chart("c-where", { left: 44, heading: v => `Within ${round(v)} light-years`, x: axis, y, lines: [...lines("far"), { label: "Milky Way, with those not found yet", name: "Milky Way, with those not found yet", color: C("sub"), dash: "6 4", x, y: t.far_expected }] });
+  chart("c-near", { left: 44, heading: v => `Closer than ${round(v)} light-years`, x: axis, y, lines: lines("low") });
+}
+{
+  const t = T("effect_of_galaxy"), rows = [];
+  t.halo.forEach((name, i) => {
+    if (name !== "all together" || t.ratio[i] == null) return;
+    const at = `Within ${round(ly(t.within_kpc[i]))} light-years`, v = t.ratio[i], e = t.error[i] || 0, p = t.published[i], d = t.published_scatter[i], text = (a, b) => `${group(100 * a)} ± ${group(100 * b)}%`;
+    rows.push({ label: `${at}, here`, v, lo: Math.max(0, v - e), hi: v + e, text: e ? text(v, e) : `none of ${t.without[i]}`, color: C("orange") }, { label: `${at}, published`, v: p, lo: p - d, hi: p + d, text: text(p, d) });
+  });
+  rowsChart("c-shells", { ref: 1, domain: [0, 1.25], ticks: [0, .25, .5, .75, 1].map(v => [v, percent(v)]), rows });
 }
 })();
 </script>

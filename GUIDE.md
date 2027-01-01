@@ -33,7 +33,7 @@ If a page opens blank from a phone's file manager, use the website. Previews oft
 | **The first three billion years** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) | [EarlyUniverse.html](UniverseSim/runs/EarlyUniverse.html) | Move along any chart to read values. Press "disagree" above the table of comparisons to see only what fails. |
 | **Gas and cold matter** (40 MB) | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) | [Immortalis.html](UniverseSim/runs/Immortalis.html) | Press Replay. Switch to Difference to see where gas and dark matter part. Solver check compares the same slice with RAMSES, an independent simulation code. |
 | **The universe up to today** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html) | [Today.html](UniverseSim/runs/Today.html) | Press Play, or select an event in the list. Touch a circle to see how heavy that cluster of galaxies is. |
-| **A halo like the Milky Way's** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/MilkyWay.html) | [MilkyWay.html](UniverseSim/runs/MilkyWay.html) | Press Fly in, then Play its history. Tick the box under the picture to mark the small clumps that could hold a galaxy. |
+| **A halo like the Milky Way's** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/MilkyWay.html) | [MilkyWay.html](UniverseSim/runs/MilkyWay.html) | Press Fly in, then Play its history. Tick the box under the picture to mark the small clumps that could hold a galaxy. Further down its small galaxies stand next to those of the Milky Way. |
 | **Moon map** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Map.html) | [Map.html](WorldSim/outputs/Map.html) | Press South pole, then zoom in with the wheel or a pinch. Select a coloured square for a landing region, or any spot for its height, slope, sunlight and what the ground is made of. |
 | **Lunar surface** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) | [Surface.html](WorldSim/outputs/Surface.html) | Drag the globe. Type a latitude and longitude for its height. |
 | **Lunar crust** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) | [Crust.html](WorldSim/outputs/Crust.html) | Switch between the four models at one spot to see how uncertain the thickness is. |
@@ -210,11 +210,28 @@ A galaxy like ours sits in a clump of dark matter about 1.4 million light-years 
 | Do other codes get the same halo? | Yes, [two of them](UniverseSim/MILKY_WAY.md#does-it-hold). RAMSES gets its mass within 0.1% and its rotation within 5%, beyond 65,000 light-years from the middle. GIZMO gets them within 1.3% and 2%, beyond 26,000 light-years. Both ran it with heavier particles than the finest version. |
 | Could the Milky Way sit in it? | By its rotation, yes. With the measured stars and gas in the middle the disk turns at 236 km/s at the place of the Sun. Measured are 229. |
 | Does it have as many small clumps as other halos? | No, fewer. Tests with other programs show that the method is right, and three more halos of the box, run in the same way, have the usual number. This one formed early, so its clumps had longer to dissolve. The rest is chance. |
-| Are there enough small clumps for the galaxies around the Milky Way? | Not among those that this run can follow. 64 clumps that once weighed more than 320 million suns are left, and 126 have dissolved. Around the Milky Way 220 to 265 galaxies are expected. So its faintest ones must sit in lighter clumps. |
+| Are there enough small clumps for the galaxies around the Milky Way? | Not among those that this run can follow. 64 clumps that once weighed more than 320 million suns are left, and 126 have dissolved. Around the Milky Way 220 to 265 galaxies are expected. So its faintest ones must sit in lighter clumps. [The next section](#what-the-small-galaxies-mean) gives the clumps stars and counts again. |
 
-**What is missing.** Gas and stars, Andromeda beside it, and the Large Magellanic Cloud, which is falling into the real Milky Way right now. The smallest distance that counts in the run is 2,123 light-years, so there is no Sun in it either. [The report](UniverseSim/MILKY_WAY.md#what-is-still-missing) lists what each would take.
+**What is missing.** Gas, stars that form by themselves, Andromeda beside it, and the Large Magellanic Cloud, which is falling into the real Milky Way right now. The smallest distance that counts in the run is 2,123 light-years, so there is no Sun in it either. [The report](UniverseSim/MILKY_WAY.md#what-is-still-missing) lists what each would take.
 
 [Report](UniverseSim/MILKY_WAY.md) · [All data files](UniverseSim/runs/milky_way/README.md) · [small_clumps.csv](UniverseSim/runs/milky_way/small_clumps.csv) · [rotation.csv](UniverseSim/runs/milky_way/rotation.csv) · [comparisons.csv](UniverseSim/runs/milky_way/comparisons.csv)
+
+## What the small galaxies mean
+
+Small galaxies circle the Milky Way. 67 are known, and many faint ones have not been found yet. Each should sit in a small clump of dark matter. So the halo up close was run once more from 11.7 billion years ago to today, this time with a galaxy in its middle that is as heavy as ours and grows as ours did. Then published rules gave its small clumps stars. [Further down on the same page](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/MilkyWay.html#galaxies) they stand next to the real ones.
+
+| Question | Answer |
+|---|---|
+| Are there as many as around the Milky Way? | About. Four halos as heavy as ours have 8, 19, 16 and 18 small galaxies brighter than 130,000 suns. The Milky Way has 14. |
+| Do all rules say so? | They differ by a factor of about 3. For this halo five of them give 8 to 23. The main one was made from galaxies around 27 others like ours and knows nothing of our own. |
+| What does the large galaxy do? | It tears small clumps apart that come close. Within 330,000 light-years 54% of them are left, as in published runs (51%). It also draws the dark matter in and makes the halo rounder. |
+| Are they at the right distances? | Nearly. If the clumps that the run has lost count with what should be left of them, 34% are within 330,000 light-years, where 42% are expected around the Milky Way. Without them it would be 29%. |
+| What does not fit? | The 14 brightest real ones lie near one plane. Those of the four simulated halos do so less, as in most other simulations. |
+| What stays open? | Where the faintest ones sit. Gas falls together and forms stars only in clumps that are heavy enough. By a published limit 99 of the clumps here ever were, or up to 151 if the first light came late. About 265 small galaxies are expected around the Milky Way. So lighter clumps should hold some, too. |
+
+**What to keep in mind.** The run has too few particles to keep small clumps whole near the middle. 36% of the bright small galaxies here sit in clumps that it has lost, and a published formula says what the pull of the halo has left of each of those on its orbit. Runs with heavier and with lighter particles then agree on the number of clumps, but the masses are right only within a factor of two to three. Nothing was fitted to the Milky Way here, but the halos were picked because they weigh as much. And no small galaxy here stands for a real one.
+
+[Report](UniverseSim/SATELLITES.md) · [small_galaxies.csv](UniverseSim/runs/milky_way/small_galaxies.csv) · [known_satellites.csv](UniverseSim/runs/milky_way/known_satellites.csv) · [galaxies_by_brightness.csv](UniverseSim/runs/milky_way/galaxies_by_brightness.csv) · [satellite_comparisons.csv](UniverseSim/runs/milky_way/satellite_comparisons.csv)
 
 ## What the Moon and Earth results mean
 
@@ -247,7 +264,7 @@ In Excel or Google Sheets, open the CSV directly. In Python:
 
 **The run to today.** Twelve files in [UniverseSim/runs/today](UniverseSim/runs/today): 11 CSV tables and `data.json`, which holds all of them, with [their own data dictionary](UniverseSim/runs/today/README.md).
 
-**The halo up close.** Thirteen files in [UniverseSim/runs/milky_way](UniverseSim/runs/milky_way): twelve CSV tables and `data.json`, with [their data dictionary](UniverseSim/runs/milky_way/README.md). `small_clumps.csv` lists the small clumps one by one.
+**The halo up close.** Twenty-one files in [UniverseSim/runs/milky_way](UniverseSim/runs/milky_way): twenty CSV tables and `data.json`, with [their data dictionary](UniverseSim/runs/milky_way/README.md). `small_clumps.csv` lists the small clumps one by one, `small_galaxies.csv` the galaxies in them, and `known_satellites.csv` the real ones.
 
 **Check records.** Each early-universe report has a `UniverseSim/runs/*_check.json` with full precision, the comparison with other codes and the numerical tests.
 
@@ -292,6 +309,7 @@ The WorldSim tests take under a minute, and 17 of them skip if the NASA maps are
 | Earth and Moon report with the NASA maps | From `WorldSim`: `python start.py` | 6–12 minutes, 370 MB of downloads the first time |
 | The run to today itself | Needs RAMSES and 10 GB of memory. See [REPRODUCE.md](UniverseSim/REPRODUCE.md#run-the-box-on-to-today). | 3 hours |
 | The halo up close itself | Needs the run to today, RAMSES, Rockstar and GIZMO. See [REPRODUCE.md](UniverseSim/REPRODUCE.md#run-one-halo-again-in-fine-detail). | About 8 hours |
+| The small galaxies themselves | Needs the runs of the halo up close. See [REPRODUCE.md](UniverseSim/REPRODUCE.md#give-the-halo-a-galaxy-and-its-clumps-stars). | About 7 hours |
 | Structure replay | Needs the large arrays. See [REPRODUCE.md](UniverseSim/REPRODUCE.md). | hours |
 | Website | Steps in [AGENTS.md](AGENTS.md#website), after merging | minutes |
 
@@ -302,7 +320,7 @@ Run `validation.early_view` again whenever one of the early-universe solvers or 
 - **No construction, mission-safety or site-selection decisions.** The lunar numbers are for study and planning questions.
 - **No temperatures from the structure replay.** It has no heating by light, no cooling and no stars.
 - **No real places in the run to today.** Its clusters are not Virgo or Coma, and it has no Milky Way. Do not read anything from the inside of its halos.
-- **No statements about our own galaxy from the halo up close.** It weighs as much as the Milky Way's halo and was picked for that. Its clumps are not known satellites, and it has no gas and no stars.
+- **No statements about our own galaxy from the halo up close.** It weighs as much as the Milky Way's halo and was picked for that. Its small galaxies are not the known satellites. Their stars and the galaxy in the middle were put in and did not form there, and there is no gas.
 - **No claim that the two models are joined.** Both now reach today, but the smallest cell of the simulated universe is a million light-years wide, and the halo up close ends at 2,100 light-years. [Exchange](Exchange/README.md) compares only units and dates.
 
 What still fails is listed in [STATUS.md](STATUS.md), and the open questions are in [UniverseSim/OPEN_QUESTIONS.md](UniverseSim/OPEN_QUESTIONS.md) and [WorldSim/TASKS.md](WorldSim/TASKS.md).

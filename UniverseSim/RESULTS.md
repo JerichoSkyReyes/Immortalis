@@ -130,6 +130,24 @@ The large box alone has more structure than average by chance. Its fσ₈ is 0.5
 
 The halo has fewer small clumps than the mean of published halos at every cut, by up to 2.2σ. The search is right, because the public program Rockstar finds 97 of the 98 larger clumps too. The gravity is right, because the public code GIZMO keeps hardly more of them from the same start (28 out to 50 times the critical density and 12 within the edge, against 25 and 8 here, and 31 and 11 with steps half as long). Three more halos of the box, run in the same way, have the usual number (37, 57 and 39 clumps out to 50 times the critical density, where 38, 46 and 46 are expected). The short waves of the start are as strong as theory says, and as many clumps fell in as into other halos of this mass (173, 168 expected). The halo formed early and is dense in the middle, and such halos have fewer clumps. Of 68 published halos ([Ishiyama et al. 2009](https://arxiv.org/abs/0812.0683)) the densest third has 29 on average and all have 41. This one has 15, counted their way, and 2 of the 68 have as few. [The report](MILKY_WAY.md#next-to-published-halos) has the tables.
 
+## Small galaxies in the halo
+
+[The halo and three others](SATELLITES.md) were run on from redshift 3 with a galaxy in the middle that weighs 62 billion suns today and grows as measured. Five published rules give the small clumps stars. The main one was made from the satellites of 27 other galaxies.
+
+| Compared with | Result |
+|---|---|
+| The 14 satellites of the Milky Way brighter than 130,000 suns | 8, 19, 16 and 18 in the four halos. The other four rules give 11 to 23 for the first of them |
+| Satellites brighter than 520 suns, 127 with those not found yet ([Tan et al. 2025](https://arxiv.org/abs/2509.12313)) | 163 in the first halo |
+| All satellites with those not found yet, 265 (218 to 344, the same source) | By the limit of [Benitez-Llambay & Frenk 2020](https://arxiv.org/abs/2004.06124) 99 clumps of the first halo were ever heavy enough to light up, and 69 to 151 if the first light came earlier or later. So lighter clumps should hold some of the faintest ones |
+| Clumps left by a galaxy in 12 published halos ([Kelley et al. 2019](https://arxiv.org/abs/1811.12413)) | 0.54 ± 0.15 within 100 kpc and 0.77 ± 0.07 within 300 kpc in five pairs of runs, where 0.51 ± 0.06 and 0.69 ± 0.04 are published |
+| The formula for how a galaxy draws matter in ([Cautun et al. 2020](https://arxiv.org/abs/1911.04557)) | 1.80 times the matter at the place of the Sun, 1.71 by the formula. Two of the other halos stay 16 and 19% below it since each merged with one about as heavy as itself, which has no galaxy of its own in these runs. Everything turns at 231 km/s there, 229 measured |
+| Distances of the satellites | 34% within 100 of 300 kpc, 42% expected. Without the clumps that the run has lost 29% |
+| The same halo with particles eight times lighter | 30 large clumps for the heavier particles and 31 for the lighter ones without a galaxy, and 26 and 23 with one, if a published formula says what is left of those that a run has lost |
+| Speed that holds their stars | 10.0 km/s in the five bright ones that the run still has, 12.8 km/s in 11 known ones |
+| How flat the 14 brightest lie, shortest over longest axis | 0.34 to 0.56 in the four halos, 0.24 around the Milky Way |
+
+36% of the bright small galaxies of the finest run sit in clumps that it has lost. What is left of each of these on its orbit follows from the formulas of [Errani & Navarro 2021](https://arxiv.org/abs/2011.07077) and [Errani et al. 2022](https://arxiv.org/abs/2111.05866). Runs of such clumps one by one leave about half as much of them in the middle case, and the same 15.5 bright satellites per halo on average. [The report](SATELLITES.md) has the tests, the other counts and the limits.
+
 ## Why cold pressure remains open
 
 The ordinary production closure transports total energy. Two optional entropy transports record their signed and absolute energy changes. They can preserve a cold phase by construction. That makes it important to check their heating, shock width, entropy changes and corrections independently.
