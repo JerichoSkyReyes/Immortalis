@@ -13,8 +13,8 @@ Sources (DATA_SOURCES.md):
                           with ground-motion equations made for Earth (Icarus 383, 115056; NTRS copy)
   S-PATINO-2023           Response of a regolith-covered sulfur-concrete habitat to S-RUIZ-2022 spectra
                           (Acta Astronautica; NTRS copy)
-  S-WATTERS-2024          South polar faults and the 1973 N9 moonquake (PSJ 5, 22). Only the abstract
-                          and press summaries could be read; the publisher's site blocks automated access.
+  S-WATTERS-2024          South polar faults and the 1973 N9 moonquake (PSJ 5, 22). Read in the publisher's
+                          copy on 1 January 2027, after the site had stopped blocking automated access.
 
 Accelerations are horizontal, in m/s^2 unless a name says otherwise. "k" is an acceleration as a
 fraction of local lunar gravity, the usual pseudo-static seismic coefficient.
@@ -87,15 +87,22 @@ PATINO_FIRST_MODE_HZ = 1.20
 APOLLO_RECORDED_PGA_M_S2 = (2.80e-8, 3.96e-7)
 APOLLO_RECORDED_DISTANCE_KM = (490.0, 2930.0)
 
-# --- S-WATTERS-2024 (abstract and press summaries only) ------------------------------------------
+# --- S-WATTERS-2024 (Sects. 2 to 5, Table 1, Figs. 7 and 12) ------------------------------------
 WATTERS_2024 = {
     "source_event": "N9 (1973 day 72), plausibly on the de Gerlache lobate scarp",
+    "scarp_lat_lon": (-88.02, 300.95),  # the largest scarp of the cluster (deg, east)
+    "scarp_length_m": 4030.0,           # with the next three from Table 1
+    "scarp_dip_deg": 30.0,
+    "scarp_depth_m": 1000.0,            # of the fault's lower end
+    "scarp_slip_m": 160.0,              # all of it in one event, so the moment is an upper limit
+    "scarp_shear_modulus_pa": 1.0e8,    # of near-surface regolith
+    "scarp_moment_nm": 1.29e17,
     "scarp_mw": 5.3,                    # moonquake that could form the de Gerlache scarp
-    "n9_mb_range": (5.0, 5.6),          # press summary
+    "n9_mb_range": (5.0, 5.6),          # body-wave magnitudes that they quote for N9
     "strong_shaking_km": 40.0,          # strong to moderate shaking at least this far from the source
     "light_shaking_km": 50.0,           # moderate to light beyond about this
     "landslide_cohesion_pa": 100.0,     # regolith cohesion "on the order of 0.1 kPa"
-    "press_k_1m_slab_over_30deg": 0.023,
+    "k_1m_slab_over_30deg": 0.023,      # "~2.3% g", friction angle 30 deg
     "scarp_distance_from_pole_km": 60.0,  # "less than 60 km from the pole"
 }
 
@@ -239,8 +246,15 @@ def checks(rows=None):
         "follows the largest events and lies above the incomplete small-event data, so the two disagree")
     k = slope_yield_k(31.0, 1.0, "low", WATTERS_2024["landslide_cohesion_pa"], 30.0)
     add("1 m regolith slab on a 31 deg slope, c 0.1 kPa, phi 30 deg: yield k", f"{k:.3f}",
-        f"about {WATTERS_2024['press_k_1m_slab_over_30deg']} (Watters 2024, press summary)",
-        0.5 <= k / WATTERS_2024["press_k_1m_slab_over_30deg"] <= 2.0, "friction angle assumed; the paper was not readable")
+        f"about {WATTERS_2024['k_1m_slab_over_30deg']} on slopes above 30 deg (Watters 2024)",
+        0.5 <= k / WATTERS_2024["k_1m_slab_over_30deg"] <= 2.0,
+        "their Eq. (4) gives 0.037 at 30 deg and 0.017 at 31 deg")
+    q = WATTERS_2024
+    m0 = (q["scarp_shear_modulus_pa"] * q["scarp_slip_m"] * q["scarp_length_m"] * q["scarp_depth_m"]
+          / math.sin(math.radians(q["scarp_dip_deg"])))
+    add("Moment and Mw of one slip that forms the de Gerlache scarp (Watters 2024, Table 1)",
+        f"{m0:.2e} N m, Mw {moment_magnitude(m0):.1f}", f"{q['scarp_moment_nm']:.2e} N m, Mw about {q['scarp_mw']}",
+        abs(m0 / q["scarp_moment_nm"] - 1.0) < 0.01 and abs(moment_magnitude(m0) - q["scarp_mw"]) <= 0.1)
     return out
 
 
@@ -275,6 +289,7 @@ def report():
                 "n9_mw_from_moment": n9["mw"], "n9_nakamura_mag": n9["nakamura_mag"],
                 "next_nearest_km": nearest[1][0],
                 "distance_to_pole_km": surface_distance_km(*CR1, -90.0, 0.0),
+                "de_gerlache_scarp_km": surface_distance_km(*CR1, *WATTERS_2024["scarp_lat_lon"]),
                 "watters_2024": WATTERS_2024},
         "ruiz_2022": RUIZ,
         "patino_2023": {"return_years": PATINO_RETURN_YEARS, "tensile_mpa": PATINO_TENSILE_MPA,

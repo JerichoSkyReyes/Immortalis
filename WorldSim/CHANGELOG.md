@@ -2,6 +2,7 @@
 
 ## In development
 
+- Corrected the distance to the nearest known fault ([T21](README.md#moonquake-loads)). CR1 is 59 km from the de Gerlache scarp, beyond the 40 km within which Watters et al. 2024 expect strong to moderate shaking. The README had put it inside. The paper itself could be read for the first time. Its numbers for the fault, the shaking and the slopes are in [DATA_SOURCES.md](DATA_SOURCES.md), and a new check works out the moment of the fault from them.
 - Read NASA-STD-3001 Volume 1 Revision C directly ([T20f](README.md#nasas-limits)). It confirms the 600 mSv career limit, until now quoted from memory, and the four 30-day limits. The [radiation module](worldsim/radiation.py) also holds NASA's design limits for cosmic rays (0.9 mSv/day on a planetary surface) and for the reference solar storm (250 mSv), and compares the cosmic-ray rates with the first. In outputs/radiation.json `career_msv_unverified` is now `career_msv`. 2 new tests.
 - Recalculated the long-period lunar tidal losses at the periods used by Williams and Boggs. Of 39 candidates, 38 meet both approximate limits and one is borderline. [T15h and T15j](LUNAR_TIDES.md) also compare how the tide responds to changes in mantle and inner-core rigidity.
 

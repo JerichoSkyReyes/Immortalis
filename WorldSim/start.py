@@ -513,8 +513,9 @@ def seismic_section(sd):
                  f"located near it is N9 (1973 day 72), placed by Nakamura at {_latlon(*cr1['n9_epicentre_nakamura'])}, "
                  f"{cr1['n9_distance_km']:.0f} km from CR1; the next is "
                  f"{cr1['next_nearest_km']:.0f} km away. Watters et al. (2024) link N9 to the de Gerlache lobate scarp, "
-                 "less than 60 km from the pole, and predict strong to moderate shaking at least 40 km from such a source. "
-                 f"Its moment gives Mw {cr1['n9_mw_from_moment']:.1f}, but their scarp model needs about Mw 5.3: magnitude "
+                 f"{cr1['de_gerlache_scarp_km']:.0f} km from CR1. For a moonquake of Mw 5.3 there they predict strong to moderate "
+                 "shaking out to at least 40 km and moderate to light shaking beyond 50 km, so CR1 lies in the outer part. "
+                 f"N9's moment gives Mw {cr1['n9_mw_from_moment']:.1f}, but their scarp model needs about Mw 5.3: magnitude "
                  "scales for moonquakes differ by more than one unit.</p>")
     parts.append("<table>" + _row(["If moonquakes were spread evenly over the Moon", "Within 50 km of CR1",
                                    "Within 100 km of CR1"], True))
@@ -538,7 +539,7 @@ def seismic_section(sd):
         parts.append("<table>" + _row(["Regolith slope, 1 m slab: yield acceleration (fraction of lunar g)"]
                                       + [f"{d}°" for d in sl[0]["slopes_deg"]], True))
         names = {"reference": "NASA reference soil", "low": "Weak soil (c 0.43 kPa, 30°)",
-                 "watters": "Watters 2024 cohesion (0.1 kPa; 30° assumed)"}
+                 "watters": "Watters 2024 (0.1 kPa, 30°)"}
         for r in sl:
             parts.append(_row([names[r["profile"]]] + ["fails" if k <= 0 else f"{k:.2f}" for k in r["yield_k"]]))
         parts.append("</table>")

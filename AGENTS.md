@@ -1,6 +1,6 @@
 # Working on Immortalis
 
-These are the shared instructions for every AI assistant that works on this repository, whether Claude, ChatGPT (Codex) or another one, and for people. Codex reads this file by itself. Claude Code reads it through [CLAUDE.md](CLAUDE.md). With any other assistant, ask it to read this file first.
+These are the shared instructions for every AI assistant that works on this repository, whether Claude, ChatGPT (Codex) or another one, and for people. Codex reads this file by itself, and by xAI's account so does Grok Build. Claude Code reads it through [CLAUDE.md](CLAUDE.md). With any other assistant, ask it to read this file first.
 
 Work moves between assistants. Anything left only in a chat or in an uncommitted folder is lost to the next one, so the repository is the only shared memory. [HANDOFF.md](HANDOFF.md) says where the work stands and what the last sessions did.
 
@@ -9,6 +9,8 @@ Work moves between assistants. Anything left only in a chat or in an uncommitted
 Open the clone that tracks GitHub `main` and give the new assistant this message:
 
 > Read AGENTS.md and HANDOFF.md, pull the latest main, then continue with the next step in HANDOFF.md.
+
+For one particular job, name a task of [TODO.md](TODO.md) instead. That list is for an assistant that knows nothing else about the project. It has the messages to give to Grok.
 
 On Jericho's Windows PC the clone is `Documents\Codex\Immortalis`. Older Immortalis copies elsewhere under `Documents\Codex` are snapshots of earlier commits. Do not work in them.
 
@@ -24,7 +26,7 @@ On Jericho's Windows PC the clone is `Documents\Codex\Immortalis`. Older Immorta
 
 1. Run the checks for what you changed (see [Checks](#checks)). Report only tests that actually ran, with the machine, operating system, Python version and command.
 2. Rebuild the checksum inventory (see [Checksums](#checksums)).
-3. Add a dated entry at the top of the log in [HANDOFF.md](HANDOFF.md) and update its "Where things stand" section. Tick or add tasks in [WorldSim/TASKS.md](WorldSim/TASKS.md), [UniverseSim/ROADMAP.md](UniverseSim/ROADMAP.md) or [UniverseSim/OPEN_QUESTIONS.md](UniverseSim/OPEN_QUESTIONS.md).
+3. Add a dated entry at the top of the log in [HANDOFF.md](HANDOFF.md) and update its "Where things stand" section. Tick or add tasks in [TODO.md](TODO.md), [WorldSim/TASKS.md](WorldSim/TASKS.md), [UniverseSim/ROADMAP.md](UniverseSim/ROADMAP.md) or [UniverseSim/OPEN_QUESTIONS.md](UniverseSim/OPEN_QUESTIONS.md).
 4. Commit and push to GitHub. Do not end a session with unpushed commits or uncommitted files on any machine. If a long run is still going, say so in HANDOFF.md, with the command and where its output will land.
 
 If the last session ended without a HANDOFF.md entry, rebuild it from `git log`, `git status` and the person's notes, and write it before you start new work.
@@ -34,6 +36,7 @@ If the last session ended without a HANDOFF.md entry, rebuild it from `git log`,
 | Path | What it is | Plans and open tasks |
 |---|---|---|
 | [README.md](README.md), [STATUS.md](STATUS.md) | Public overview and the research status table | The "Remaining limit" column of STATUS.md |
+| [TODO.md](TODO.md) | The next tasks, each with commands, computer time and how to tell that it is done | Tick a task when its pull request is merged |
 | [GUIDE.md](GUIDE.md) | Plain-language guide to every result, viewer and data file | Update it when a headline number, viewer or command changes |
 | [UniverseSim](UniverseSim/README.md) | Cosmological gravity, particles and gas (8.5 development), checked against RAMSES, CLASS, CAMB, pmwd and JaxPM | [ROADMAP.md](UniverseSim/ROADMAP.md), [OPEN_QUESTIONS.md](UniverseSim/OPEN_QUESTIONS.md) |
 | [WorldSim](WorldSim/README.md) | Earth, the Moon and the lunar south-pole site CR1 (Connecting Ridge). Standard library only. | [TASKS.md](WorldSim/TASKS.md), [project_state.json](WorldSim/project_state.json) |
@@ -137,4 +140,5 @@ The tool refuses any folder that is not the top of a gh-pages worktree. GitHub p
 
 - **ChatGPT (Codex)** works in the PC clone and has committed straight to `main`. The RAMSES and native builds live on the PC.
 - **Claude** works in a fresh cloud clone, on a branch with a pull request, and merges after the checks pass. It can also run commands on the PC through a remote session, which it uses for Windows test runs.
-- Both pull before starting. If both changed the same file, merge the changes. Never force-push `main` or rewrite history that is already on GitHub.
+- **Grok** works like Claude, on a branch with a pull request. Grok Build runs in a clone and can run the checks there. A Grok chat only hands over files, so whoever puts them into a clone runs the checks.
+- All of them pull before starting. If two changed the same file, merge the changes. Never force-push `main` or rewrite history that is already on GitHub.

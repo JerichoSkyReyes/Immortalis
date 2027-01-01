@@ -104,7 +104,7 @@ On 18 December UniverseSim passed [375 tests](UniverseSim/TESTS_EARLY.txt) on Wi
 
 ## Project records
 
-- **Working on the project with an AI assistant?** Start with [AGENTS.md](AGENTS.md) for the shared rules and checks, then [HANDOFF.md](HANDOFF.md) for where the work stands and what comes next. Claude and ChatGPT both follow them.
+- **Working on the project with an AI assistant?** Start with [AGENTS.md](AGENTS.md) for the shared rules and checks, then [HANDOFF.md](HANDOFF.md) for where the work stands. [TODO.md](TODO.md) is the list of next tasks, written so that Grok or any other assistant can take one without knowing the rest. Claude and ChatGPT follow the same files.
 - [Research status](STATUS.md) records completed and interrupted work. [Universe roadmap](UniverseSim/ROADMAP.md) and [WorldSim questions](WorldSim/TASKS.md) keep the plans separate.
 - [Original inputs](Originals/README.md) retain the supplied files and prior source material for comparison. Historical instructions are documents of earlier work.
 - [Data inventory](DATA.md) explains which measurements are in Git, how to check the optional large archives and how to reproduce external inputs.
