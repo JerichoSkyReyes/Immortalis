@@ -48,8 +48,8 @@ The earlier list and completion notes are in [history/TASKS.md](history/TASKS.md
 - [ ] T20e Add the site geometry: terrain above the horizon, habitat walls and slant paths through a mound, instead of a uniform half dome.
 - [x] T20f Read NASA-STD-3001 directly for the career limit and the dose quantities it uses. See [NASA's limits](README.md#nasas-limits).
 - [x] T21 Collect the Apollo shallow-moonquake record and published lunar hazard results, check them against each other and work out what shaking means at lunar gravity. See [moonquake loads](README.md#moonquake-loads).
-- [ ] T21b Read Watters et al. 2024 (PSJ 5, 22) and Watters et al. 2019 directly: de Gerlache scarp position and length, the modelled N9 ground motion and the landslide model. The publisher blocks the build machine.
-- [ ] T21c Run a site hazard calculation for CR1 with the de Gerlache scarp as the source, instead of borrowing the Apollo 17 result.
+- [ ] T21b Read Watters et al. 2019 directly, for the relocated epicentres of N9. Watters et al. 2024 was read on 1 January 2027: position, length and slip of the de Gerlache scarp, its modelled shaking and the landslide model are in [S-WATTERS-2024](DATA_SOURCES.md).
+- [ ] T21c Run a site hazard calculation for CR1 with the de Gerlache scarp as the source, 59 km away, instead of borrowing the Apollo 17 result.
 - [ ] T21d Replace Earth ground-motion equations with lunar ones: synthetic moonquake motions with lunar scattering, low attenuation and hour-long duration (Mohanty et al. 2020; Schleicher et al. 2020).
 - [ ] T21e Map regolith slopes around CR1 from the NASA terrain and mark where shaking of a given size triggers landslides.
 - [ ] T21f Settle the magnitude scales: N9 is 3.2 on Nakamura's scale, Mw 3.8 from its moment and about mb 5-5.6 from its energy. Read Oberst 1987 for the moments and stress drops.

@@ -88,6 +88,9 @@ class ReportTests(unittest.TestCase):
         # The only known disagreement is inside the 1992 paper itself (its Eq. 1 vs its text).
         self.assertEqual(failed, [c["check"] for c in rep["checks"] if c["check"].startswith("Oberst-Nakamura")])
         self.assertAlmostEqual(rep["cr1"]["n9_distance_km"], 165.0, delta=0.5)
+        # CR1 is beyond the 40 km of strong to moderate shaking that Watters et al. 2024 expect
+        self.assertAlmostEqual(rep["cr1"]["de_gerlache_scarp_km"], 58.9, delta=0.1)
+        self.assertGreater(rep["cr1"]["de_gerlache_scarp_km"], s.WATTERS_2024["light_shaking_km"])
         self.assertGreater(rep["lunar_gravity"]["ruiz_475yr_pga_over_g"], 0.9)
 
 

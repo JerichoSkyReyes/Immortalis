@@ -72,8 +72,19 @@
   "n9_nakamura_mag": 3.2,
   "next_nearest_km": 1244.0034778450133,
   "distance_to_pole_km": 16.999270247774664,
+  "de_gerlache_scarp_km": 58.943114354684504,
   "watters_2024": {
    "source_event": "N9 (1973 day 72), plausibly on the de Gerlache lobate scarp",
+   "scarp_lat_lon": [
+    -88.02,
+    300.95
+   ],
+   "scarp_length_m": 4030.0,
+   "scarp_dip_deg": 30.0,
+   "scarp_depth_m": 1000.0,
+   "scarp_slip_m": 160.0,
+   "scarp_shear_modulus_pa": 100000000.0,
+   "scarp_moment_nm": 1.29e+17,
    "scarp_mw": 5.3,
    "n9_mb_range": [
     5.0,
@@ -82,7 +93,7 @@
    "strong_shaking_km": 40.0,
    "light_shaking_km": 50.0,
    "landslide_cohesion_pa": 100.0,
-   "press_k_1m_slab_over_30deg": 0.023,
+   "k_1m_slab_over_30deg": 0.023,
    "scarp_distance_from_pole_km": 60.0
   }
  },
@@ -425,9 +436,16 @@
   {
    "check": "1 m regolith slab on a 31 deg slope, c 0.1 kPa, phi 30 deg: yield k",
    "value": "0.019",
-   "expected": "about 0.023 (Watters 2024, press summary)",
+   "expected": "about 0.023 on slopes above 30 deg (Watters 2024)",
    "ok": true,
-   "note": "friction angle assumed; the paper was not readable"
+   "note": "their Eq. (4) gives 0.037 at 30 deg and 0.017 at 31 deg"
+  },
+  {
+   "check": "Moment and Mw of one slip that forms the de Gerlache scarp (Watters 2024, Table 1)",
+   "value": "1.29e+17 N m, Mw 5.4",
+   "expected": "1.29e+17 N m, Mw about 5.3",
+   "ok": true,
+   "note": ""
   }
  ]
 }
