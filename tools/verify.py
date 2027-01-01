@@ -10,7 +10,7 @@ from zipfile import ZipFile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/"Exchange"),str(ROOT/"UniverseSim")]
 import sim_context
-from validation import early_view, today_view
+from validation import early_view, milky_way_view, today_view
 
 
 def digest(path):
@@ -120,6 +120,14 @@ def today():
           f"({rows.count('disagrees')} of {len(rows)} comparisons with measurements disagree).")
 
 
+def halo():
+    """Rebuild the CSV files and the page of the halo up close from its record."""
+    data=milky_way_view.replay(ROOT/"UniverseSim/runs")
+    rows=[v for v in data["tables"]["comparisons"]["values"]["verdict"] if v!="chosen"]
+    print(f"Page of the halo up close, its maps and {len(data['tables'])} data files match the record "
+          f"({rows.count('disagrees')} of {len(rows)} comparisons disagree).")
+
+
 def archives(directory):
     for name,info in record("data_index.json").items():
         path=directory/name
@@ -144,5 +152,6 @@ if __name__=="__main__":
     measurements()
     early()
     today()
+    halo()
     if args.archives:
         archives(args.archives)

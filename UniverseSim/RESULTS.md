@@ -108,6 +108,28 @@ The [JWST sensitivity calculation](JWST_SOURCES.md) substitutes the brighter gal
 
 The large box alone has more structure than average by chance. Its fσ₈ is 0.575 today, against 0.425 from theory and 0.449 ± 0.026 in the six boxes.
 
+## A halo like the Milky Way's, up close
+
+[The halo up close](MILKY_WAY.md) is one of the 7,073 halos of that box, run again from z = 99 with particles of 2.3 million suns in and around it, 488,955 of them within 200 times the critical density today. That sphere holds 1.15 × 10¹² suns and has a radius of 221 kpc. Gravity is weakened below 0.65 kpc.
+
+| Compared with | Result |
+|---|---|
+| The same halo with particles 8 times heavier | Mass −0.6%, highest speed of a circular orbit −1.2%, speeds within 2.8% beyond 8 kpc |
+| The same halo with particles 64 times heavier | Mass +0.1%, highest speed −1.6%, speeds within 2.0% beyond 20 kpc |
+| RAMSES, both with particles of 150 million suns | Mass +0.1%, highest speed +0.5%, speeds within 4.9% beyond 20 kpc |
+| GIZMO, both with particles of 19 million suns | Mass −1.3%, highest speed −0.6%, speeds within 2.1% beyond 8 kpc. It keeps 28 small clumps out to 50 times the critical density, and this code 25 |
+| Three more halos of the box, run like the start for GIZMO | 37, 57 and 39 small clumps out to 50 times the critical density, where 38, 46 and 46 are usual. This halo has 25, where 38 are |
+| Seven changed settings, one by one, with particles of 150 million suns | Mass within 1.2%, speeds within 4.6% |
+| Steps half as long with particles of 19 million suns | Mass −0.1%, highest speed +0.1%, speeds within 1.4% beyond 8 kpc |
+| Halos of Dutton & Macciò 2014 | Concentration 10.4, 8.2 expected, +0.9σ |
+| Small clumps of Wang et al. 2012, faster than 0.15 of the speed at the edge | 6 found, 10.2 (7–14) expected |
+| Small clumps of Boylan-Kolchin et al. 2010, heavier than a thousandth of the halo | 3 found, 8.6 (5–12) expected |
+| 68 halos of Ishiyama et al. 2009, clumps counted their way | 15 here. 41 on average there (14–91), 29 in the third that is densest in the middle. 2 of the 68 have as few |
+| Rotation of the Milky Way at the place of the Sun, with its stars and gas put in | 236 km/s, 229 measured. Slope −1.90 km/s per kpc, −1.74 measured |
+| Distances of the Milky Way's satellites | 30% of the clumps that could hold a galaxy are within 100 of 300 kpc, 42% (37–47) of the satellites |
+
+The halo has fewer small clumps than the mean of published halos at every cut, by up to 2.2σ. The search is right, because the public program Rockstar finds 97 of the 98 larger clumps too. The gravity is right, because the public code GIZMO keeps hardly more of them from the same start (28 out to 50 times the critical density and 12 within the edge, against 25 and 8 here, and 31 and 11 with steps half as long). Three more halos of the box, run in the same way, have the usual number (37, 57 and 39 clumps out to 50 times the critical density, where 38, 46 and 46 are expected). The short waves of the start are as strong as theory says, and as many clumps fell in as into other halos of this mass (173, 168 expected). The halo formed early and is dense in the middle, and such halos have fewer clumps. Of 68 published halos ([Ishiyama et al. 2009](https://arxiv.org/abs/0812.0683)) the densest third has 29 on average and all have 41. This one has 15, counted their way, and 2 of the 68 have as few. [The report](MILKY_WAY.md#next-to-published-halos) has the tables.
+
 ## Why cold pressure remains open
 
 The ordinary production closure transports total energy. Two optional entropy transports record their signed and absolute energy changes. They can preserve a cold phase by construction. That makes it important to check their heating, shock width, entropy changes and corrections independently.

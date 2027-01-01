@@ -18,7 +18,7 @@ Immortalis has two separate models. **UniverseSim** computes the history of the 
 |---|---|
 | Look at it now, on a phone or computer | Open **[the website](https://jerichoskyreyes.github.io/Immortalis/)**. Nothing to install. |
 | Use it offline on a computer | [Download the ZIP](https://github.com/JerichoSkyReyes/Immortalis/archive/refs/heads/main.zip), extract all of it, then double-click `START_HERE.html`. |
-| Carry everything in one file | From the project folder run `python tools/single_file.py ../Immortalis-Offline.html`. The result is one 77 MB page with every viewer and its data inside. |
+| Carry everything in one file | From the project folder run `python tools/single_file.py ../Immortalis-Offline.html`. The result is one 85 MB page with every viewer and its data inside. |
 | Open it on Jericho's PC | Double-click `START_HERE.html` in `Documents\Codex\Immortalis`. |
 | Check or rerun the calculations | See [Run it yourself](#run-it-yourself). |
 
@@ -33,6 +33,7 @@ If a page opens blank from a phone's file manager, use the website. Previews oft
 | **The first three billion years** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/EarlyUniverse.html) | [EarlyUniverse.html](UniverseSim/runs/EarlyUniverse.html) | Move along any chart to read values. Press "disagree" above the table of comparisons to see only what fails. |
 | **Gas and cold matter** (40 MB) | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Immortalis.html) | [Immortalis.html](UniverseSim/runs/Immortalis.html) | Press Replay. Switch to Difference to see where gas and dark matter part. Solver check compares the same slice with RAMSES, an independent simulation code. |
 | **The universe up to today** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html) | [Today.html](UniverseSim/runs/Today.html) | Press Play, or select an event in the list. Touch a circle to see how heavy that cluster of galaxies is. |
+| **A halo like the Milky Way's** | [open](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/MilkyWay.html) | [MilkyWay.html](UniverseSim/runs/MilkyWay.html) | Press Fly in, then Play its history. Tick the box under the picture to mark the small clumps that could hold a galaxy. |
 | **Moon map** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Map.html) | [Map.html](WorldSim/outputs/Map.html) | Press South pole, then zoom in with the wheel or a pinch. Select a coloured square for a landing region, or any spot for its height, slope, sunlight and what the ground is made of. |
 | **Lunar surface** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Surface.html) | [Surface.html](WorldSim/outputs/Surface.html) | Drag the globe. Type a latitude and longitude for its height. |
 | **Lunar crust** | [open](https://jerichoskyreyes.github.io/Immortalis/WorldSim/outputs/Crust.html) | [Crust.html](WorldSim/outputs/Crust.html) | Switch between the four models at one spot to see how uncertain the thickness is. |
@@ -190,11 +191,30 @@ The simulated universe used to stop 3.3 billion years after the Big Bang. The Mo
 | Does another code get the same universe? | For the large things, yes. [RAMSES](UniverseSim/TODAY.md#does-an-independent-code-get-the-same) agrees within 0.2% for the longest waves, and halos of 100 particles or more sit in the same places with about 5% less mass. The centers of halos come out far too thin. |
 | Does it match theory? | Yes, within about 10%, for halos of three trillion suns and more and for waves longer than about 20 million light-years. Lighter halos are too few, because the grid is too coarse for them. |
 | Does it match telescopes? | The speed at which structure grows agrees with all three surveys. The number of heavy clusters agrees with one count of four, the newest by X-rays. The four differ from each other by up to a factor of four. |
-| Can I find the Milky Way in it? | No. The box starts from random waves, so no halo in it is a known one. And one cell is a million light-years wide, more than the radius of the Milky Way's whole halo. |
+| Can I find the Milky Way in it? | No. The box starts from random waves, so no halo in it is a known one. And one cell is a million light-years wide, more than the radius of the Milky Way's whole halo. One halo that weighs as much has been [run again in fine detail](#what-the-halo-up-close-means). |
 
-**The gap in time is closed. The gap in size is not.** To get from this box to the Milky Way, the Sun and the Moon takes models of their own, each with far finer detail. [The report](UniverseSim/TODAY.md#what-is-still-missing-between-this-box-and-the-moon) lists these steps and who has done them.
+**The gap in time is closed. The gap in size is not.** To get from this box to the Milky Way, the Sun and the Moon takes models of their own, each with far finer detail. The first step is [one halo up close](#what-the-halo-up-close-means). [The report](UniverseSim/TODAY.md#what-is-still-missing-between-this-box-and-the-moon) lists these steps and who has done them.
 
 [Report](UniverseSim/TODAY.md) · [All data files](UniverseSim/runs/today/README.md) · [halos_today.csv](UniverseSim/runs/today/halos_today.csv) · [epochs.csv](UniverseSim/runs/today/epochs.csv) · [comparisons.csv](UniverseSim/runs/today/comparisons.csv)
+
+## What the halo up close means
+
+A galaxy like ours sits in a clump of dark matter about 1.4 million light-years across, its halo. In the run to today such a halo is a blur of about 119 particles. On 1 January 2027 one of them was run again with particles 4,096 times lighter, 488,955 of them in the halo today. [The page](https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/MilkyWay.html) flies from the whole box into it and plays its history.
+
+**What happened to it.** It had half of its mass 9.6 billion years ago, 1.0 to 1.6 billion years earlier than the usual halo that weighs as much. The last heavy clump, with 10% of its mass, fell in 7.9 billion years ago. Since then only lighter ones came. 126 clumps that were once heavy enough for a galaxy have dissolved in it, and 64 are still there.
+
+| Question | Answer |
+|---|---|
+| Is it the Milky Way? | No. It was picked because it weighs as much, 1.15 trillion suns, and has been left alone for as long. Its small clumps come from random waves. |
+| Does more detail change it? | Hardly. With particles eight times heavier its mass differs by 0.6% and its rotation by at most 3%. The number of small clumps does depend on the detail. |
+| Do other codes get the same halo? | Yes, [two of them](UniverseSim/MILKY_WAY.md#does-it-hold). RAMSES gets its mass within 0.1% and its rotation within 5%, beyond 65,000 light-years from the middle. GIZMO gets them within 1.3% and 2%, beyond 26,000 light-years. Both ran it with heavier particles than the finest version. |
+| Could the Milky Way sit in it? | By its rotation, yes. With the measured stars and gas in the middle the disk turns at 236 km/s at the place of the Sun. Measured are 229. |
+| Does it have as many small clumps as other halos? | No, fewer. Tests with other programs show that the method is right, and three more halos of the box, run in the same way, have the usual number. This one formed early, so its clumps had longer to dissolve. The rest is chance. |
+| Are there enough small clumps for the galaxies around the Milky Way? | Not among those that this run can follow. 64 clumps that once weighed more than 320 million suns are left, and 126 have dissolved. Around the Milky Way 220 to 265 galaxies are expected. So its faintest ones must sit in lighter clumps. |
+
+**What is missing.** Gas and stars, Andromeda beside it, and the Large Magellanic Cloud, which is falling into the real Milky Way right now. The smallest distance that counts in the run is 2,123 light-years, so there is no Sun in it either. [The report](UniverseSim/MILKY_WAY.md#what-is-still-missing) lists what each would take.
+
+[Report](UniverseSim/MILKY_WAY.md) · [All data files](UniverseSim/runs/milky_way/README.md) · [small_clumps.csv](UniverseSim/runs/milky_way/small_clumps.csv) · [rotation.csv](UniverseSim/runs/milky_way/rotation.csv) · [comparisons.csv](UniverseSim/runs/milky_way/comparisons.csv)
 
 ## What the Moon and Earth results mean
 
@@ -226,6 +246,8 @@ In Excel or Google Sheets, open the CSV directly. In Python:
     print(rows[60]["z"], rows[60]["t0_published_uv_K"])      # 3.0 16478.1
 
 **The run to today.** Twelve files in [UniverseSim/runs/today](UniverseSim/runs/today): 11 CSV tables and `data.json`, which holds all of them, with [their own data dictionary](UniverseSim/runs/today/README.md).
+
+**The halo up close.** Thirteen files in [UniverseSim/runs/milky_way](UniverseSim/runs/milky_way): twelve CSV tables and `data.json`, with [their data dictionary](UniverseSim/runs/milky_way/README.md). `small_clumps.csv` lists the small clumps one by one.
 
 **Check records.** Each early-universe report has a `UniverseSim/runs/*_check.json` with full precision, the comparison with other codes and the numerical tests.
 
@@ -265,9 +287,11 @@ The WorldSim tests take under a minute, and 17 of them skip if the NASA maps are
 | Early-universe viewer and CSV files | From `UniverseSim`: `python -m validation.early_view` | 1 minute |
 | The same, only checking | From `UniverseSim`: `python -m validation.early_view --check` | 1 minute |
 | Page and files of the run to today | From `UniverseSim`: `python -m validation.today_view` | seconds |
+| Page and files of the halo up close | From `UniverseSim`: `python -m validation.milky_way_view` | seconds |
 | Earth and Moon report, offline | From `WorldSim`: `python start.py --quick --no-download --no-open`. Without the NASA maps it replaces the saved report with a shorter one, so use a copy of the folder. | under a minute |
 | Earth and Moon report with the NASA maps | From `WorldSim`: `python start.py` | 6–12 minutes, 370 MB of downloads the first time |
 | The run to today itself | Needs RAMSES and 10 GB of memory. See [REPRODUCE.md](UniverseSim/REPRODUCE.md#run-the-box-on-to-today). | 3 hours |
+| The halo up close itself | Needs the run to today, RAMSES, Rockstar and GIZMO. See [REPRODUCE.md](UniverseSim/REPRODUCE.md#run-one-halo-again-in-fine-detail). | About 8 hours |
 | Structure replay | Needs the large arrays. See [REPRODUCE.md](UniverseSim/REPRODUCE.md). | hours |
 | Website | Steps in [AGENTS.md](AGENTS.md#website), after merging | minutes |
 
@@ -278,6 +302,7 @@ Run `validation.early_view` again whenever one of the early-universe solvers or 
 - **No construction, mission-safety or site-selection decisions.** The lunar numbers are for study and planning questions.
 - **No temperatures from the structure replay.** It has no heating by light, no cooling and no stars.
 - **No real places in the run to today.** Its clusters are not Virgo or Coma, and it has no Milky Way. Do not read anything from the inside of its halos.
-- **No claim that the two models are joined.** Both now reach today, but the smallest cell of the simulated universe is a million light-years wide. [Exchange](Exchange/README.md) compares only units and dates.
+- **No statements about our own galaxy from the halo up close.** It weighs as much as the Milky Way's halo and was picked for that. Its clumps are not known satellites, and it has no gas and no stars.
+- **No claim that the two models are joined.** Both now reach today, but the smallest cell of the simulated universe is a million light-years wide, and the halo up close ends at 2,100 light-years. [Exchange](Exchange/README.md) compares only units and dates.
 
 What still fails is listed in [STATUS.md](STATUS.md), and the open questions are in [UniverseSim/OPEN_QUESTIONS.md](UniverseSim/OPEN_QUESTIONS.md) and [WorldSim/TASKS.md](WorldSim/TASKS.md).

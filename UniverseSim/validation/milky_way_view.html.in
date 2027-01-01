@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>A halo like the Milky Way's · UniverseSim</title>
+<style>
+__STYLE__
+.sky { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: 0 26px; margin-top: 0 }
+.stage { position: relative; aspect-ratio: 1; background: #05080f; border-radius: 8px; overflow: hidden; touch-action: pan-y }
+.stage canvas, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.stage svg circle { fill: none; stroke: #ffffffb0; stroke-width: 1.2; vector-effect: non-scaling-stroke }
+.stage svg circle.edge, .stage svg circle.here { stroke: #ffbb63; stroke-width: 1.6 }
+.stage svg circle.edge { stroke-dasharray: 5 5 }
+.stage svg circle.disk { stroke: #ffbb63; stroke-width: 1.6 }
+.stage svg circle.near { stroke: #ffbb63; stroke-width: 2 }
+.stage .tag { position: absolute; transform: translate(-50%, 0); padding: 0 .45em; border-radius: 3px; background: rgba(5, 10, 18, .62); color: #ffd9a6; font-size: .78rem; line-height: 1.35; pointer-events: none; white-space: nowrap }
+.stage .status { position: absolute; inset: auto 0 14px; text-align: center; color: #d3dfe8; font-size: .9rem; padding: 0 12px }
+.stage .bar { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: .78rem; line-height: 1.3; text-shadow: 0 0 4px #000; pointer-events: none; white-space: nowrap }
+.stage .bar i { display: block; height: 5px; border: 1.5px solid #fff; border-top: 0; margin-bottom: 3px }
+.stage .bar[hidden], .stage .status[hidden], .stage .tag[hidden] { display: none }
+.clock { font: 400 1.02rem/1.35 "Segoe UI", system-ui, sans-serif; color: var(--sub) }
+.clock b { display: block; font: 400 clamp(2.1rem, 4.4vw, 2.9rem)/1.1 var(--title); color: var(--ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums }
+.facts { grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin-top: 14px; font-size: .9rem }
+.facts dt { font-weight: 400; color: var(--sub) }
+.facts dd { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; margin: 0 }
+.stops { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line) }
+.stops button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; width: 100%; padding: 8px 6px 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; font-size: .92rem; line-height: 1.35 }
+.stops button span { color: var(--sub); font-variant-numeric: tabular-nums }
+.stops button:hover { color: var(--accent) }
+.stops button:focus-visible, .play:focus-visible, .slide input:focus-visible { outline: 3px solid #ffbb63; outline-offset: 2px; border-radius: 4px }
+.stops button[aria-current=true] { box-shadow: inset 3px 0 var(--accent); padding-left: 10px; font-weight: 600 }
+.controls { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 18px; margin-top: 14px }
+.play { font: inherit; font-weight: 600; font-size: .94rem; color: var(--surface); background: var(--accent); border: 1px solid var(--accent); border-radius: 7px; padding: 8px 16px; cursor: pointer; min-width: 11rem }
+.play.quiet { color: var(--accent); background: none }
+.play:disabled { opacity: .55; cursor: default }
+.slide { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: 0 10px; align-items: center; font-size: .9rem; color: var(--sub) }
+.slide input { width: 100%; margin: 0; accent-color: var(--accent); display: block }
+.controls label.check { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 7px; font-size: .9rem; color: var(--sub); cursor: pointer; width: fit-content }
+.controls input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; margin: 0 }
+.ramp { grid-column: 1 / -1; margin-top: 12px; color: var(--sub); font-size: .84rem; max-width: 27rem }
+.ramp canvas { display: block; width: 100%; height: 10px; border-radius: 3px }
+.ramp div { display: flex; justify-content: space-between; gap: 10px; margin-top: 3px; font-variant-numeric: tabular-nums; text-align: center }
+.ramp div span:first-child, .ramp div span:last-child { white-space: nowrap }
+.sky figcaption { grid-column: 1 / -1; margin-top: 12px }
+.both { margin-top: 12px }
+.both td:first-child { min-width: 11rem; max-width: 20rem }
+.steps { margin: 18px 0 0; padding: 0; list-style: none; max-width: 46rem }
+.steps li { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 2px 24px; padding: 13px 0; border-top: 1px solid var(--line) }
+.steps b { font-weight: 600 }
+.steps span { color: var(--sub) }
+@media (max-width: 860px) {
+  .sky { grid-template-columns: minmax(0, 1fr) }
+  .side { margin-top: 16px }
+  .controls { grid-row: 2 }
+  .steps li { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 560px) {
+  .controls { grid-template-columns: minmax(0, 1fr) }
+  .both thead { display: none }
+  .both tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+  .both td, .both td:first-child { border: 0; padding: 0; min-width: 0; max-width: none }
+  .both td:nth-child(3)::before { content: "Here " }
+  .both td:nth-child(4)::before { content: "There " }
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="https://jerichoskyreyes.github.io/Immortalis/" aria-label="Immortalis, all simulations">
+    <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="20" cy="20" r="15.6"/><ellipse rx="19" ry="7.6" cx="20" cy="20" transform="rotate(-35 20 20)"/><ellipse rx="19" ry="7.6" cx="20" cy="20" transform="rotate(35 20 20)"/></g><circle cx="20" cy="20" r="3.2" fill="currentColor"/></svg>
+    IMMORTALIS
+  </a>
+  <span>UniverseSim 8.5 dev</span>
+</header>
+<main>
+  <div class="intro">
+    <h1>A halo like the Milky Way's, up close</h1>
+    <p>A galaxy like ours sits in a huge clump of dark matter, its halo. In <a href="https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html">the simulated universe</a> such a halo was a blur of {{before_particles:.0f}} particles. One of them has now been run again with <b>particles {{lighter:,.0f}} times lighter, {{inside:,.0f}} of them in the halo today</b>. It weighs as much as the Milky Way's, but it is an example, not our own. It has <a href="#missing">no stars and no gas yet</a>.</p>
+  </div>
+
+  <figure class="chart sky" id="sky">
+    <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><svg id="marks" role="img" aria-label="Map of the matter around the halo" preserveAspectRatio="none"></svg><span class="tag" id="edge" hidden>Edge of the halo</span><span class="tag" id="disk" hidden>Size of the Milky Way's disk</span><p class="bar" id="scale" hidden><i></i><span></span></p><p class="status" id="status" role="status">Unpacking the maps…</p><div class="tip" id="map-tip" hidden></div></div>
+    <div class="side">
+      <p class="clock"><b id="age"></b> after the Big Bang</p>
+      <dl class="facts" id="facts"></dl>
+      <ol class="stops" id="stops" aria-label="Magnification"></ol>
+    </div>
+    <div class="controls">
+      <button class="play" id="fly" type="button" disabled>Fly in</button>
+      <label class="slide"><span>Zoom</span><input type="range" id="zoom" min="0" max="4" step="any" disabled></label>
+      <button class="play quiet" id="play" type="button" disabled>Play its history</button>
+      <label class="slide"><span>Time</span><input type="range" id="when" step="any" disabled></label>
+      <label class="check"><input type="checkbox" id="show"> Mark small clumps that were once heavy enough for a galaxy</label>
+    </div>
+    <div class="ramp"><canvas id="ramp" width="256" height="1" aria-hidden="true"></canvas><div aria-hidden="true"><span id="dark"></span><span>Matter over the average of the universe</span><span id="bright"></span></div></div>
+    <figcaption><p>The widest view is the whole box, {{box_mly:.0f}} million light-years across. The two closest views show the run with particles of {{particle_million:.1f}} million suns. The two between them come from a second run, whose light particles reach much further out but weigh {{wide_million:.0f}} million suns. Space itself grew twentyfold from the first map to the last. The maps take that out.</p></figcaption>
+  </figure>
+
+  <section id="certain" class="part">
+    <p class="when"><b>Does it hold?</b> more detail, two other codes</p>
+    <div>
+      <h2>More detail does not change the halo</h2>
+      <p class="lead">A simulation is only worth something where it gives the same answer with more particles. So the halo was run three times, each time with eight times as many particles in it, and once each with the public codes RAMSES and GIZMO.</p>
+      <div class="pair">
+        <figure class="chart" id="c-rotation">
+          <figcaption><h3>Speed of a circular orbit by distance from the middle</h3><p>It shows how the mass is spread. Each line begins where enough particles lie within it.</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-growth">
+          <figcaption><h3>How the halo gathered its mass</h3><p>Mass over the mass today, by the time since the Big Bang. The dashed lines are two published formulas for the middle one of all halos of this mass.</p></figcaption>
+        </figure>
+      </div>
+      <ul class="verdicts">
+        <li><b>The halo stays the same.</b> With an eighth of the particles its mass differs by {{detail_mass_percent:.1f}}% and its highest speed by {{detail_top_percent:.1f}}%. Nowhere beyond {{middle_certain_kly:.0f}},000 light-years from the middle does the speed differ by more than {{detail_apart_percent:.0f}}%.</li>
+        <li><b>Two other codes find the same halo.</b> In RAMSES its mass differs by {{ramses_mass_percent:.1f}}%, and the speeds beyond {{ramses_from_kly:.0f}},000 light-years by at most {{ramses_apart_percent:.0f}}%. In GIZMO, from a start with lighter particles, it is {{gizmo_mass_percent:.1f}}% and {{gizmo_apart_percent:.0f}}% beyond {{gizmo_from_kly:.0f}},000 light-years.</li>
+        <li><b>It grew early.</b> It had half its mass {{half_gyr:.1f}} billion years ago. Two formulas put the middle halo of this mass at {{half_fakhouri:.1f}} and {{half_correa:.1f}}. It was picked among halos that were already heavy {{pick_gyr:.0f}} billion years ago, because the Milky Way has also been left alone for long.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="small" class="part">
+    <p class="when"><b>Small clumps</b> what is left of what fell in</p>
+    <div>
+      <h2>The halo is full of smaller ones</h2>
+      <p class="lead">A halo grows by swallowing smaller halos. Their outer parts are torn off, but the dense middles survive for billions of years. Some of them hold small galaxies.</p>
+      <div class="pair">
+        <figure class="chart" id="c-speeds">
+          <figcaption><h3>Small clumps by their speed of rotation</h3><p>How many have a highest speed above a share of the speed at the edge of the halo. The shading holds two of three published halos. The line ends where no clump is left.</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-galaxies">
+          <figcaption><h3>Clumps that could hold a galaxy</h3><p>Small clumps within {{within_kly:.0f}},000 light-years that once weighed more than {{could_million:.0f}} million suns, next to the number of galaxies around the Milky Way. The dashed line marks the first of the two studies.</p></figcaption>
+        </figure>
+      </div>
+      <figure class="chart" id="c-crowd">
+        <figcaption><h3>Dense halos have fewer clumps</h3><p>Each dot is a halo, {{crowd:.0f}} of them from <a href="https://arxiv.org/abs/0812.0683">one published run</a>. Further right the middle is denser. Further up there are more clumps that turn faster than a tenth of the halo's own highest speed.</p></figcaption>
+      </figure>
+      <ul class="verdicts">
+        <li><b>As many fell in as elsewhere.</b> {{came:.0f}} clumps that once weighed more than {{could_million:.0f}} million suns came within the edge. A published count gives {{came_expected:.0f}} for a halo of this mass.</li>
+        <li><b>Fewer are left than in most published halos.</b> {{speed_counted:.0f}} small clumps turn faster than 15% of the speed at the edge, where the mean of published halos is {{speed_expected:.0f}}. Halos that formed early are dense in the middle, and their clumps had longer to dissolve. In the densest third of the halos in the chart above {{crowd_third:.0f}} are left on average, in all of them {{crowd_mean:.0f}}, and in this one {{crowd_here:.0f}}. That is unusual: {{crowd_as_few:.0f}} of the {{crowd:.0f}} have as few.</li>
+        <li><b>The method is not the cause.</b> The public code GIZMO carried on a start with particles of 19 million suns. It keeps hardly more clumps than the code of this project, {{gizmo_clumps:.0f}} against {{gizmo_clumps_here:.0f}}, counted to a little beyond the edge. With steps half as long this code keeps {{short_clumps:.0f}}. Three more halos of the box, run in the same way, have the usual number there: {{other_1:.0f}}, {{other_2:.0f}} and {{other_3:.0f}}, where {{usual_low:.0f}} to {{usual_high:.0f}} are expected.</li>
+        <li><b>The Milky Way has more galaxies than that.</b> {{could:.0f}} clumps here once weighed more than {{could_million:.0f}} million suns, and {{could_gone:.0f}} more have dissolved. Around the Milky Way {{satellites_nadler:.0f}} to {{satellites_tan:.0f}} galaxies are expected. Published halos of this mass have about {{once_expected:.0f}} such clumps, which is not enough either. So the faintest galaxies must sit in clumps that were lighter still. This run has too few particles to follow those.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="ours" class="part">
+    <p class="when"><b>Next to ours</b> what is measured for the Milky Way</p>
+    <div>
+      <h2>Could the Milky Way sit in it?</h2>
+      <p class="lead">Put the measured stars and gas of the Milky Way into the middle of this halo, and let their weight draw the dark matter in. Then the disk has to turn as fast as the real one does.</p>
+      <figure class="chart" id="c-sun">
+        <figcaption><h3>Rotation of the Milky Way and of this halo with the same stars</h3><p>The points are measured with the satellite Gaia and other telescopes. As a whole they are uncertain by 2 to 5%.</p></figcaption>
+      </figure>
+      <ul class="verdicts">
+        <li><b>The stars fit.</b> At the place of the Sun the disk would turn at {{sun_model:.0f}} km/s, measured are {{sun_measured:.0f}}.</li>
+      </ul>
+      __COMPARISONS__
+    </div>
+  </section>
+
+  <section id="missing" class="part">
+    <p class="when"><b>What is missing</b></p>
+    <div>
+      <h2>A halo is not a galaxy yet</h2>
+      <p class="lead">This is the stage on which the Milky Way was built, without the actors. Four things are missing, and each needs a model of its own.</p>
+      <ul class="steps">
+        <li><b>Gas and stars</b><span>Gas has to cool, sink to the middle and form stars, and supernovae have to blow some of it out again. A <a href="https://arxiv.org/abs/1602.05957">published run</a> of one such galaxy took 720,000 processor hours. This halo took {{processor_hours:.0f}}.</span></li>
+        <li><b>Our own neighborhood</b><span>The start was drawn at random. To get our Milky Way with Andromeda beside it, the start has to be chosen so that the known galaxies come out.</span></li>
+        <li><b>The Large Magellanic Cloud</b><span>A heavy satellite is falling into the Milky Way right now. This halo has been quiet for billions of years.</span></li>
+        <li><b>The Sun and its planets</b><span>The smallest distance that counts here is about {{softening_ly:,.0f}} light-years. A model of a single cloud of gas has to take over from there.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="files">
+    <h2>Data files</h2>
+    <p class="lead">Every number on this page, as plain tables. The <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/runs/milky_way/README.md">description of the files</a> explains each column, and the <a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/UniverseSim/MILKY_WAY.md">report</a> explains how they were made.</p>
+    __FILES__
+  </section>
+</main>
+<footer>
+  <span>Gravity only, without gas or stars. The box that this halo comes from is on the page <a href="https://jerichoskyreyes.github.io/Immortalis/UniverseSim/runs/Today.html">The universe up to today</a>.</span>
+  <span><a href="https://github.com/JerichoSkyReyes/Immortalis/blob/main/GUIDE.md">Guide to all results and viewers</a></span>
+</footer>
+<script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="csv-files">__CSV__</script>
+<script type="application/json" id="maps">__MAPS__</script>
+<script>
+(() => {
+"use strict";
+const rawData = document.getElementById("data").textContent;
+const D = JSON.parse(rawData);
+// A local copy may have no access to its folder. The hosted viewer keeps
+// direct URLs and the all-in-one launcher supplies its own download links.
+if (window.top === window && !["http:", "https:"].includes(location.protocol)) {
+  const files = JSON.parse(document.getElementById("csv-files").textContent);
+  files["data.json"] = rawData.replaceAll("<\\/", "</") + "\n";
+  const urls = new Map();
+  for (const a of document.querySelectorAll('a[href^="milky_way/"]')) {
+    const name = a.getAttribute("href").slice("milky_way/".length);
+    if (!Object.hasOwn(files, name)) continue;
+    if (!urls.has(name)) {
+      const type = name.endsWith(".csv") ? "text/csv" : "application/json";
+      urls.set(name, URL.createObjectURL(new Blob([files[name]], {type})));
+    }
+    a.download = name;
+    a.href = urls.get(name);
+  }
+}
+const T = name => D.tables[name].values, N = D.numbers;
+__CHARTS__
+const TODAY = N.age_today_gyr, LY = N.box_mly / N.box_mpc;                  // light-years in a parsec
+const years = t => t < 1 ? `${group(1000 * t)} million years` : `${t.toFixed(t < 10 ? 2 : 1)} billion years`;
+const suns = (m, digits = 2) => { const e = Math.floor(Math.log10(m) / 3 + 1e-9) * 3, w = { 6: "million", 9: "billion", 12: "trillion", 15: "quadrillion" }[e], v = Number((m / 10 ** e).toPrecision(digits)); return w ? `${group(v, Math.max(0, digits - 1 - Math.floor(Math.log10(v) + 1e-9)))} ${w} suns` : `${sig(m, digits)} suns`; };
+const far = mpc => { const v = mpc * LY; return v < .9995 ? `${group(Number((1000 * v).toPrecision(2)))},000 light-years`.replace(",000,000", " million") : `${group(Number(v.toPrecision(v < 10 ? 2 : 3)), v < 9.95 ? 1 : 0)} million light-years`; };
+
+// ---- the flight into the halo ----
+{
+  const M = D.map, L = N.box_mpc, LAST = M.age.length - 1, el = id => document.getElementById(id);
+  const stage = el("stage"), canvas = stage.querySelector("canvas"), marks = el("marks"), zoom = el("zoom"), slider = el("when"), play = el("play"), fly = el("fly"), show = el("show"), tip = el("map-tip");
+  // dark blue through green to cream, brighter where there is more matter
+  const STOPS = [[0, 5, 8, 15], [.2, 9, 24, 40], [.36, 14, 58, 76], [.52, 30, 116, 116], [.68, 104, 190, 160], [.84, 226, 226, 168], [1, 255, 252, 240]];
+  const SHADES = 1024, red = new Uint8Array(SHADES), green = new Uint8Array(SHADES), blue = new Uint8Array(SHADES);
+  for (let i = 0; i < SHADES; i++) {
+    const v = i / (SHADES - 1), k = Math.max(1, STOPS.findIndex(s => s[0] >= v)), a = STOPS[k - 1], b = STOPS[k], w = (v - a[0]) / (b[0] - a[0]);
+    const c = j => Math.round(a[j] + w * (b[j] - a[j]));
+    red[i] = c(1); green[i] = c(2); blue[i] = c(3);
+  }
+  {
+    const g = el("ramp").getContext("2d"), im = g.createImageData(256, 1);
+    for (let i = 0; i < 256; i++) { const k = Math.round(i / 255 * (SHADES - 1)); im.data.set([red[k], green[k], blue[k], 255], 4 * i); }
+    g.putImageData(im, 0, 0);
+  }
+  const halfAt = z => M.views[0].half * 4 ** -z;                       // half the width of the view [Mpc]
+  const pen = canvas.getContext("2d");
+  const layers = M.views.map(v => { const c = document.createElement("canvas"); c.width = c.height = v.pixels; return { ...v, canvas: c, pen: c.getContext("2d"), frames: [], was: "" }; });
+  // an inner map fades out towards its rim. All but the map of the whole box have one size
+  const Q = M.views[1].pixels, mask = new Float32Array(Q * Q);
+  for (let r = 0, k = 0; r < Q; r++) for (let c = 0; c < Q; c++, k++) {
+    const d = Math.min(r, c, Q - 1 - r, Q - 1 - c) / (.16 * Q), q = Math.min(1, d);
+    mask[k] = q * q * (3 - 2 * q);
+  }
+  let now = TODAY, depth = 0, moving = 0, drawn = -1, size = 0;
+
+  const stops = [["The whole box", 0], ["Its surroundings", 1], ["The thread it sits on", 2], ["What falls in", 3], ["The halo", 4]];
+  const buttons = stops.map(([text, z]) => {
+    const b = html("button", "", html("li", "", el("stops")));
+    b.type = "button";
+    html("div", "", b, text);
+    html("span", "", b, `${far(2 * halfAt(z)).replace(" light-years", " ly")}`);
+    b.addEventListener("click", () => glide(z));
+    return b;
+  });
+  const between = (list, t) => {
+    // places in list, numbers of epochs, around the time t
+    let i = list.findIndex(e => M.age[e] >= t - 1e-9);
+    i = i < 0 ? list.length - 1 : Math.max(i, 1);
+    return [i, Math.min(1, Math.max(0, (t - M.age[list[i - 1]]) / (M.age[list[i]] - M.age[list[i - 1]])))];
+  };
+  const all = M.age.map((_, i) => i);
+  const mix = (name, t, log) => { const [i, w] = between(all, t), a = M[name][i - 1], b = M[name][i]; return a == null || b == null ? null : log ? a * (b / a) ** w : a + w * (b - a); };
+  const place = (t, d) => { const [i, w] = between(all, t); return M.centre[i - 1][d] + w * (M.centre[i][d] - M.centre[i - 1][d]); };
+
+  // where the epochs of a view stand at the time `now`, and its darkest and brightest shade there
+  const level = v => { const [i, w] = between(v.epochs, now); return [i, w, v.low[i - 1] + w * (v.low[i] - v.low[i - 1]), v.high[i - 1] + w * (v.high[i] - v.high[i - 1])]; };
+  // one scale for both maps of a picture, so that the inner one goes over into the outer one: darkest and brightest shade, and depth of the layer
+  function scale(k, f) {
+    const a = layers[k], b = layers[k + 1], p = level(a), q = level(b), mid = (x, y) => x + f * (y - x);
+    return [mid(p[2], q[2]), mid(p[3], q[3]), mid(Math.log10(a.deep), Math.log10(b.deep))];
+  }
+  function colour(v, inset, [dark, bright, deep]) {
+    // the map of one view at the time `now`
+    const [i, w, low, high] = level(v), a = v.frames[i - 1], b = v.frames[i];
+    if (!a || !b) return false;
+    const name = [i, w, inset, dark, bright, deep].map(q => Number(q).toFixed(3)).join(" ");
+    if (v.was === name) return true;
+    v.was = name;
+    const im = v.image ||= v.pen.createImageData(v.pixels, v.pixels), px = im.data, TOP = SHADES - 1, unit = TOP / (bright - dark), f = (high - low) / 255 * unit, p = (1 - w) * f, q = w * f, o = (low + Math.log10(v.deep) - deep - dark) * unit;
+    for (let k = 0, j = 0; k < a.length; k++, j += 4) {
+      let s = o + p * a[k] + q * b[k];
+      s = s < 0 ? 0 : s > TOP ? TOP : s | 0;
+      px[j] = red[s]; px[j + 1] = green[s]; px[j + 2] = blue[s]; px[j + 3] = inset ? 255 * mask[k] : 255;
+    }
+    v.pen.putImageData(im, 0, 0);
+    return true;
+  }
+  const over = z => { const k = Math.min(Math.floor(z + 1e-9), layers.length - 2), f = z - k, q = Math.min(1, Math.max(0, (f - .12) / .76)); return [k, f, q * q * (3 - 2 * q)]; };
+
+  function paint() {
+    const W = stage.clientWidth, R = Math.min(window.devicePixelRatio || 1, 2);
+    if (!W) return;
+    if (size !== Math.round(W * R)) { size = Math.round(W * R); canvas.width = canvas.height = size; }
+    const [k, f, strong] = over(depth), base = layers[k], next = layers[k + 1], s = size * 4 ** f, shades = scale(k, f);
+    pen.imageSmoothingQuality = "high";
+    pen.globalAlpha = 1;
+    if (strong < .999 && colour(base, false, shades)) {
+      if (k) pen.drawImage(base.canvas, (size - s) / 2, (size - s) / 2, s, s);
+      else {
+        // the whole box repeats itself at its edges
+        const x = size / 2 - place(now, 0) / L * s, y = size / 2 - (1 - place(now, 1) / L) * s;
+        for (let m = -1; m <= 1; m++) for (let n = -1; n <= 1; n++) if (x + m * s < size && x + (m + 1) * s > 0 && y + n * s < size && y + (n + 1) * s > 0) pen.drawImage(base.canvas, x + m * s, y + n * s, s + .5, s + .5);
+      }
+    }
+    const full = f > .999;
+    if (strong > 0 && colour(next, !full, shades)) { pen.globalAlpha = strong; const q = s / 4; pen.drawImage(next.canvas, (size - q) / 2, (size - q) / 2, q, q); pen.globalAlpha = 1; }
+  }
+  const times = v => { const d = 10 ** v; return `${d < 1 ? sig(d, 1) : group(Number(d.toPrecision(d < 10 ? 1 : 2)))} ×`; };
+
+  function go(t, z) {
+    now = Math.min(TODAY, Math.max(M.age[0], t));
+    depth = Math.min(4, Math.max(0, z));
+    const half = halfAt(depth), a = Math.exp(Math.log(mix("a", now))), radius = mix("radius", now), mass = mix("mass", now, true), W = stage.clientWidth, near = between(all, now), epoch = near[1] < .5 ? near[0] - 1 : near[0];
+    slider.value = now;
+    zoom.value = depth;
+    slider.setAttribute("aria-valuetext", `${years(now)} after the Big Bang`);
+    zoom.setAttribute("aria-valuetext", `${far(2 * half)} across`);
+    el("age").textContent = years(now);
+    const facts = [["Before today", TODAY - now < .005 ? "Now" : years(TODAY - now)], ["Width of view then", far(2 * half * a)], ["Mass of the halo", mass ? suns(mass, 3) : "Not yet a halo"],
+      ["From edge to edge", radius ? far(2 * radius * a) : "–"]];
+    const dl = el("facts");
+    dl.replaceChildren();
+    for (const [p, q] of facts) { html("dt", "", dl, p); html("dd", "", dl, q); }
+    stops.forEach(([, v], k) => buttons[k].setAttribute("aria-current", String(Math.abs(v - depth) < .02)));
+    const [low, high] = scale(...over(depth));
+    el("dark").textContent = times(low);
+    el("bright").textContent = times(high);
+    paint();
+    if (!W) return;                                                     // no place on the screen yet
+    // circles in Mpc around the middle
+    marks.setAttribute("viewBox", `${-half} ${-half} ${2 * half} ${2 * half}`);
+    if (epoch !== drawn) mark(epoch);
+    ring("edge", radius, half, W);
+    ring("disk", now > TODAY - 1.5 ? N.disk_kpc / 1e3 / a : null, half, W);
+    const here = marks.querySelector(".here") || make("circle", { class: "here", cx: 0, cy: 0 }, marks);
+    here.setAttribute("r", 11 / W * 2 * half);
+    here.style.display = radius && radius / half * W / 2 > 11 ? "none" : "";
+    bar(half, W);
+  }
+  function ring(name, radius, half, W) {
+    const c = marks.querySelector(`.${name}`) || make("circle", { class: name, cx: 0, cy: 0 }, marks), tag = el(name), r = radius ? radius / half * W / 2 : 0;
+    const on = name === "edge" ? r > 11 && r < W * .62 : r > 9 && r < W * .5;
+    c.style.display = on ? "" : "none";
+    tag.hidden = !(on && r > (name === "edge" ? 40 : 14) && r < W * .46);
+    if (on) c.setAttribute("r", radius);
+    if (!tag.hidden) { tag.style.left = "50%"; tag.style.top = `${W / 2 + (name === "edge" ? -r - 20 : r + 5)}px`; }
+  }
+  function mark(i) {
+    drawn = i;
+    marks.querySelectorAll(".clump").forEach(c => c.remove());
+    if (show.checked) for (const [x, y, m] of M.marks[i]) make("circle", { class: "clump", cx: x, cy: -y, r: .011 * 10 ** ((m - 9) / 3) }, marks);
+  }
+  function bar(half, W) {
+    const width = 2 * half * LY * 1e6, want = .24 * width, e = 10 ** Math.floor(Math.log10(want)), long = [5, 2, 1].map(v => v * e).find(v => v <= want), b = el("scale");
+    b.querySelector("i").style.width = `${100 * long / width / 100 * W}px`;
+    b.querySelector("span").textContent = `${long >= 1e6 ? `${long / 1e6} million` : group(long)} light-years${TODAY - now < .005 ? "" : " at today's size"}`;
+    b.hidden = false;
+  }
+  const names = () => { play.textContent = moving === "time" ? "Pause" : "Play its history"; fly.textContent = moving === "zoom" ? "Pause" : depth > 3.98 ? "Fly out" : "Fly in"; };
+  let handle = 0;
+  function stop() { cancelAnimationFrame(handle); moving = 0; names(); }
+  function run(kind, seconds, each) {
+    stop();
+    moving = kind;
+    names();
+    const t0 = performance.now();
+    const step = t => { const q = Math.min(1, (t - t0) / 1000 / seconds); each(q); if (q >= 1) stop(); else handle = requestAnimationFrame(step); };
+    handle = requestAnimationFrame(step);
+  }
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const soft = q => q * q * (3 - 2 * q);
+  function glide(to) {
+    const from = depth;
+    if (calm.matches || Math.abs(to - from) < .01) { stop(); go(now, to); names(); return; }
+    run("zoom", Math.max(.8, 2.4 * Math.abs(to - from)), q => go(now, from + (to - from) * soft(q)));
+  }
+  fly.addEventListener("click", () => moving === "zoom" ? stop() : glide(depth > 3.98 ? 0 : 4));
+  play.addEventListener("click", () => {
+    if (moving === "time") return stop();
+    const from = now >= TODAY - .01 ? M.age[0] : now;
+    if (depth < 1.5) go(from, 3);
+    run("time", 20 * (TODAY - from) / (TODAY - M.age[0]), q => go(from + (TODAY - from) * q, depth));
+  });
+  slider.min = M.age[0]; slider.max = TODAY;
+  slider.addEventListener("input", () => { stop(); go(Number(slider.value), depth); names(); });
+  zoom.addEventListener("input", () => { if (moving === "zoom") stop(); go(now, Number(zoom.value)); names(); });
+  for (const [input, by] of [[slider, .1], [zoom, .1]]) input.addEventListener("keydown", e => {
+    const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    stop();
+    if (input === slider) go(now + d * by, depth); else go(now, depth + d * by);
+    names();
+  });
+  show.addEventListener("change", () => { mark(drawn); if (show.checked && depth < 2.5) glide(4); });
+
+  // what lies under the pointer
+  function look(px, py) {
+    const W = stage.clientWidth, half = halfAt(depth), x = (px / W - .5) * 2 * half, y = (.5 - py / W) * 2 * half;
+    const [deep, , strong] = over(depth), v = layers[strong > .5 ? deep + 1 : deep], [i, w, low, high] = level(v), a = v.frames[i - 1], b = v.frames[i];
+    if (!a || !b) return;
+    let best = null;
+    if (show.checked && half < 2) for (const m of M.marks[drawn]) { const d = Math.hypot(m[0] - x, m[1] - y); if (d < 14 / W * 2 * half && (!best || m[2] > best[2])) best = m; }
+    marks.querySelectorAll(".near").forEach(c => c.remove());
+    if (best) make("circle", { class: "near", cx: best[0], cy: -best[1], r: .013 * 10 ** ((best[2] - 9) / 3) }, marks);
+    const whole = v === layers[0], u = whole ? ((place(now, 0) + x) / L % 1 + 1) % 1 : x / (2 * v.half) + .5, t = whole ? 1 - ((place(now, 1) + y) / L % 1 + 1) % 1 : .5 - y / (2 * v.half);
+    if (u < 0 || u >= 1 || t < 0 || t >= 1) return;
+    const k = Math.floor(t * v.pixels) * v.pixels + Math.floor(u * v.pixels), dense = 10 ** (low + ((1 - w) * a[k] + w * b[k]) / 255 * (high - low));
+    tip.replaceChildren();
+    if (best) html("b", "", html("div", "", tip), `Small clump, once ${suns(10 ** best[2])}`);
+    html("div", "", tip, `Matter here: ${dense < 1 ? sig(dense, 1) : group(Number(dense.toPrecision(2)), dense < 9.5 ? 1 : 0)} times the average`);
+    html("div", "", tip, `${far(Math.hypot(x, y) * mix("a", now))} from the middle`);
+    tip.hidden = false;
+    const wide = tip.offsetWidth, tall = tip.offsetHeight, left = px + 16 + wide < W ? px + 16 : px - 16 - wide;
+    tip.style.transform = `translate(${Math.max(4, left)}px,${Math.min(Math.max(4, py - tall / 2), W - tall - 4)}px)`;
+  }
+  const away = () => { tip.hidden = true; marks.querySelectorAll(".near").forEach(c => c.remove()); };
+  for (const kind of ["pointermove", "pointerdown"]) stage.addEventListener(kind, e => { const r = stage.getBoundingClientRect(); look(e.clientX - r.left, e.clientY - r.top); });
+  stage.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") away(); });
+  document.addEventListener("pointerdown", e => { if (!stage.contains(e.target)) away(); });
+  new ResizeObserver(() => go(now, depth)).observe(stage);
+
+  const page = document.createElement("canvas");
+  const reader = page.getContext("2d", { willReadFrequently: true });
+  async function unpack(text, P) {
+    const s = atob(text), bytes = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+    const picture = await createImageBitmap(new Blob([bytes], { type: "image/webp" }));
+    if (picture.width !== P || picture.height !== P) throw Error("Unexpected size of a map");
+    if (page.width !== P) page.width = page.height = P;
+    reader.drawImage(picture, 0, 0);
+    picture.close();
+    const d = reader.getImageData(0, 0, P, P).data, out = new Uint8Array(P * P);
+    for (let k = 0, j = 0; k < out.length; k++, j += 4) out[k] = d[j];
+    return out;
+  }
+  async function load() {
+    const texts = JSON.parse(document.getElementById("maps").textContent);
+    // today first, at every magnification
+    for (const last of [1, 2]) for (const [k, v] of layers.entries()) v.frames[v.epochs.length - last] = await unpack(texts[k][v.epochs.length - last], v.pixels);
+    zoom.disabled = fly.disabled = false;
+    go(now, depth);
+    names();
+    for (const k of [4, 3, 2, 1, 0]) for (let i = layers[k].epochs.length - 3; i >= 0; i--) layers[k].frames[i] = await unpack(texts[k][i], layers[k].pixels);
+    el("status").hidden = true;
+    slider.disabled = play.disabled = false;
+    go(now, depth);
+    stage.dataset.ready = "1";
+  }
+  go(TODAY, 0);
+  load().catch(e => { el("status").textContent = `The maps could not be read (${e.message}).`; });
+}
+
+// ---- the charts ----
+const ly = kpc => kpc * LY * 1e3;            // light-years
+const away = v => `${v < 1e4 ? group(Number(v.toPrecision(2))) : group(Number(v.toPrecision(3)))} light-years from the middle`;
+const of = (name, column, value) => { const t = T(name); return t[column].map((v, i) => [v, i]).filter(p => p[0] === value).map(p => p[1]); };
+const [FIRST, SECOND, BEST] = D.runs;
+// ---- one dot per halo ----
+function cloud(id, o) {
+  const fig = document.getElementById(id), ul = html("ul", "legend", fig);
+  const key = (g, parent) => { const s = make("svg", { width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true" }, parent); make("circle", { cx: 7, cy: 7, r: g.r, fill: g.color }, s); };
+  for (const g of o.groups) { const li = html("li", "", ul); key(g, li); li.append(g.label); }
+  const box = html("div", "plot", fig), svg = make("svg", { tabindex: 0, role: "img" }, box), tip = html("div", "tip", box), live = html("div", "sr", box);
+  svg.setAttribute("aria-label", `${fig.querySelector("h3").textContent}. Use the left and right arrow keys to go from dot to dot, or open the table below.`);
+  live.setAttribute("role", "status");
+  tip.hidden = true;
+  const all = o.groups.flatMap(g => g.rows.map(([x, y]) => ({ g, x, y }))).sort((a, b) => a.x - b.x);
+  let dots = [], ring, now = -1, W;
+  function draw() {
+    W = Math.round(box.clientWidth);
+    if (!W) return;
+    const H = W < 520 ? 300 : 340, l = 34, r = 12, t = 22, b = 50, X = scale(o.x.domain, [l, W - r], true), Y = scale(o.y.domain, [H - b, t], true);
+    svg.replaceChildren();
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.style.height = H + "px";
+    for (const v of o.y.ticks) {
+      make("path", { d: `M${l} ${Y(v)}H${W - r}`, stroke: C("grid") }, svg);
+      make("text", { x: l - 8, y: Y(v) + 4, "text-anchor": "end" }, svg, String(v));
+    }
+    make("path", { d: `M${l} ${H - b}H${W - r}`, stroke: C("axis") }, svg);
+    make("text", { x: 0, y: 11 }, svg, o.y.title);
+    for (const [v, label] of o.x.ticks) {
+      make("path", { d: `M${X(v)} ${H - b}v5`, stroke: C("axis") }, svg);
+      make("text", { x: X(v), y: H - b + 19, "text-anchor": "middle" }, svg, label);
+    }
+    make("text", { x: W - r, y: H - b + 40, "text-anchor": "end" }, svg, o.x.title);
+    dots = all.map(d => ({ ...d, px: X(d.x), py: Y(d.y) }));
+    for (const d of [...dots].sort((p, q) => p.g.r - q.g.r)) make("circle", { cx: d.px, cy: d.py, r: d.g.r, fill: d.g.color, stroke: C("surface"), "stroke-width": 1.5 }, svg);
+    ring = make("circle", { r: 9, fill: "none", stroke: C("ink"), "stroke-width": 1.2, visibility: "hidden" }, svg);
+    if (now >= 0) show(now);
+  }
+  function show(i, speak) {
+    const d = dots[now = i];
+    for (const [k, v] of [["cx", d.px], ["cy", d.py], ["visibility", "visible"]]) ring.setAttribute(k, v);
+    tip.replaceChildren();
+    html("div", "at", tip, d.g.label);
+    const row = html("div", "row", tip), text = html("span", "");
+    key(d.g, row);
+    row.append(text);
+    html("b", "", text, `${d.y} ${o.y.name}`);
+    html("i", "", text, `  ${o.x.name.toLowerCase()} ${d.x.toFixed(1)}`);
+    tip.hidden = false;
+    if (speak) live.textContent = `${d.g.label}: ${row.textContent.replace(/\s+/g, " ")}`;
+    const w = tip.offsetWidth, h = tip.offsetHeight, left = d.px + 14 + w <= W ? d.px + 14 : Math.max(0, d.px - 14 - w);
+    tip.style.transform = `translate(${Math.round(Math.min(left, Math.max(0, W - w)))}px,${Math.round(Math.max(0, d.py - h / 2))}px)`;
+  }
+  const hide = () => { now = -1; tip.hidden = true; if (ring) ring.setAttribute("visibility", "hidden"); };
+  const near = e => {
+    const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, far = dots.map(d => Math.hypot(d.px - x, d.py - y)), least = Math.min(...far);
+    least < 28 ? show(far.indexOf(least)) : hide();
+  };
+  svg.addEventListener("pointermove", near);
+  svg.addEventListener("pointerdown", near);
+  svg.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") hide(); });
+  document.addEventListener("pointerdown", e => { if (!box.contains(e.target)) hide(); });
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", e => {
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (e.key === "Escape") hide();
+    if (!move) return;
+    e.preventDefault();
+    show(now < 0 ? (move > 0 ? 0 : dots.length - 1) : Math.min(dots.length - 1, Math.max(0, now + move)), true);
+  });
+  const more = html("details", "", fig);
+  html("summary", "", more, "Show as a table");
+  more.addEventListener("toggle", () => {
+    if (!more.open || more.childElementCount > 1) return;
+    const t = html("table", "", html("div", "scroll", more)), head = html("tr", "", html("thead", "", t)), body = html("tbody", "", t);
+    for (const h of ["Halo", o.x.name, o.y.title]) html("th", "", head, h);
+    for (const d of all) { const tr = html("tr", "", body); for (const v of [d.g.label, d.x.toFixed(1), d.y]) html("td", "", tr, v); }
+  });
+  new ResizeObserver(draw).observe(box);
+  draw();
+}
+const LOOK = { [FIRST]: { color: C("violet") }, [SECOND]: { color: C("aqua") }, [BEST]: { color: C("orange") }, RAMSES: { color: C("sub"), dash: "5 4" } };
+const whole = v => group(v);
+{
+  const t = T("rotation"), line = name => {
+    const k = of("rotation", "run", name), first = k.findIndex(i => t.certain[i]);
+    return { label: name === "RAMSES" ? "RAMSES, particles of 150 million suns" : `Particles of ${name}`, name: name === "RAMSES" ? "RAMSES" : name, ...LOOK[name], x: k.map(i => ly(t.radius_kpc[i])), y: k.map((i, j) => j < first ? null : t.speed_km_s[i]) };
+  };
+  chart("c-rotation", {
+    left: 34, heading: away,
+    x: { log: true, domain: [3e3, 9e5], name: "Distance from the middle", ticks: [[1e4, "10,000"], [1e5, "100,000 light-years"]], rows: [5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 7e5] },
+    y: { domain: [0, 200], ticks: [0, 50, 100, 150, 200].map(v => [v, String(v)]), title: "km/s", format: v => `${group(v)} km/s` },
+    lines: [line(FIRST), line(SECOND), line(BEST), line("RAMSES"), { label: "The box it was picked from", name: "the box", color: C("sub"), dash: "2 4", ...(k => ({ x: k.map(i => ly(t.radius_kpc[i])), y: k.map(i => t.speed_km_s[i]) }))(of("rotation", "run", "box")) }]
+  });
+}
+{
+  const t = T("growth"), share = v => percent(v);
+  chart("c-growth", {
+    left: 44, heading: a => `${years(a)} after the Big Bang`,
+    x: { domain: [0, TODAY], name: "Time since the Big Bang", ticks: [[0, "0"], [2, "2"], [4, "4"], [6, "6"], [8, "8"], [10, "10"], [12, "12 billion years"]], rows: [1, 2, 3, 4, 5, 6, 8, 10, 12, TODAY - .001], narrow: [0, 4, 8, 12] },
+    y: { domain: [0, 1.1], ticks: [0, .25, .5, .75, 1].map(v => [v, `${100 * v}%`]), title: "", format: share },
+    lines: [{ label: "Formula of Correa and others", color: C("sub"), dash: "6 4", x: t.age_gyr, y: t.correa }, { label: "Formula of Fakhouri and others", color: C("sub"), dash: "2 4", x: t.age_gyr, y: t.fakhouri },
+      { label: "This halo", color: C("orange"), x: t.age_gyr, y: t.share }]
+  });
+}
+{
+  const t = T("clumps_by_speed"), run = (i, name) => ({ label: `Particles of ${name}`, name, ...LOOK[name], x: t.above, y: t[`counted_${i}`].map(v => v === 0 ? null : v) });
+  chart("c-speeds", {
+    left: 40, heading: v => `Faster than ${percent(v)} of the speed at the edge`,
+    x: { log: true, domain: [.096, .37], name: "Highest speed over the speed at the edge", ticks: [[.1, "10%"], [.15, "15%"], [.2, "20%"], [.3, "30%"]], rows: t.above },
+    y: { log: true, domain: [.6, 70], ticks: [[1, "1"], [3, "3"], [10, "10"], [30, "30"]], title: "Number in the halo", format: v => v < 9.95 && v % 1 ? group(v, 1) : whole(v) },
+    bands: [{ x: t.above, lo: t.low.map(v => Math.max(v, .1)), hi: t.high }],
+    lines: [{ label: "Mean of published halos", color: C("sub"), dash: "5 4", band: true, x: t.above, y: t.published, range: [t.low, t.high] }, run(1, FIRST), run(2, SECOND), run(3, BEST)].filter(s => s.y.some(v => v != null))
+  });
+}
+{
+  const top = Math.ceil(Math.max(N.could, N.could_gone, N.satellites_tan_high) / 50) * 50;
+  rowsChart("c-galaxies", {
+    ref: N.satellites_nadler, domain: [0, top], ticks: Array.from({ length: Math.floor(top / 100) + 1 }, (_, i) => [100 * i, String(100 * i)]),
+    rows: [{ label: "This halo today", v: N.could, text: whole(N.could), color: C("orange") }, { label: "With a galaxy in it", v: N.could_left, text: `about ${whole(N.could_left)}`, color: C("orange") },
+      { label: "Fell in and dissolved", v: N.could_gone, text: whole(N.could_gone), color: C("orange") },
+      { label: "Milky Way, Nadler 2020", v: N.satellites_nadler, lo: N.satellites_nadler_low, hi: N.satellites_nadler_high, text: `${whole(N.satellites_nadler)} (${whole(N.satellites_nadler_low)} to ${whole(N.satellites_nadler_high)})` },
+      { label: "Milky Way, Tan 2025", v: N.satellites_tan, lo: N.satellites_tan_low, hi: N.satellites_tan_high, text: `${whole(N.satellites_tan)} (${whole(N.satellites_tan_low)} to ${whole(N.satellites_tan_high)})` }]
+  });
+}
+{
+  const t = T("published_halos"), some = name => t.halo.flatMap((h, i) => h === name ? [[t.concentration[i], t.clumps[i]]] : []);
+  cloud("c-crowd", {
+    x: { domain: [1.2, 11], name: "Concentration", title: "Concentration of the halo", ticks: [2, 3, 5, 7, 10].map(v => [v, String(v)]) },
+    y: { domain: [11, 110], ticks: [20, 50, 100], title: "Clumps in the halo", name: "clumps" },
+    groups: [{ label: "Published halo", color: C("sub"), r: 4, rows: some("published") }, { label: "This halo", color: C("orange"), r: 6, rows: some("this one") }]
+  });
+}
+{
+  const t = T("sun"), x = t.radius_kpc.map(ly), speed = v => `${group(v)} km/s`;
+  chart("c-sun", {
+    left: 34, height: 340, heading: away,
+    x: { domain: [1.5e4, 8.2e4], name: "Distance from the middle", ticks: [[2e4, "20,000"], [3e4, "30,000"], [4e4, "40,000"], [5e4, "50,000"], [6e4, "60,000"], [7e4, "70,000 light-years"]], rows: [1.8e4, 2.65e4, 3e4, 4e4, 5e4, 6e4, 7e4, 8e4], narrow: [2e4, 4e4, 6e4], point: v => `at ${group(Number(v.toPrecision(3)))} light-years` },
+    y: { domain: [0, 260], ticks: [0, 50, 100, 150, 200, 250].map(v => [v, String(v)]), title: "km/s", format: speed },
+    lines: [{ label: "This halo with the Milky Way's stars and gas", name: "all together", color: C("orange"), x, y: t.model }, { label: "Its dark matter alone", name: "dark matter alone", color: C("violet"), x, y: t.dark }, { label: "The stars alone", name: "stars alone", color: C("aqua"), x, y: t.stars }],
+    points: [{ label: "The Milky Way, measured", shape: "circle", r: 3.2, rows: x.map((v, i) => ({ x: v, y: t.measured[i], up: t.error[i], down: t.error[i] })) }]
+  });
+}
+})();
+</script>
+</body>
+</html>

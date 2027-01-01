@@ -121,6 +121,27 @@ The sensitivity command reuses the existing archived matched run. Including `mat
 
 The recorded run was made on Linux, where the libraries end in `.so`. There RAMSES was built with GNU Fortran 13.3.0 from the same source files.
 
+## Run one halo again in fine detail
+
+[The halo up close](MILKY_WAY.md) starts from the finished run to today, whose folder `--store` from the last section holds the particles and the halos of the box. It needs the library that finds halos, two more small libraries for the gravity and for the small clumps, RAMSES built for several processes, [Rockstar](https://bitbucket.org/gfcstanford/rockstar), which searches for the small clumps a second time, and [GIZMO](https://bitbucket.org/phopkins/gizmo-public), which carries one start on with gravity of its own. On Linux:
+
+    python -m validation.halos ../scratch/bin/halos.so
+    python -m validation.tree ../scratch/bin/tree.so
+    python -m validation.clumps ../scratch/bin/clumps.so
+    python -m validation.ramses.build --mpi ../scratch/ramses ../scratch/ramses-mpi
+    git clone https://bitbucket.org/gfcstanford/rockstar.git ../scratch/rockstar
+    git -C ../scratch/rockstar checkout 36ce9eea36eeda4c333acf56f8bb0d40ff0df2a1
+    python -m validation.rockstar ../scratch/rockstar ../scratch/bin/rockstar
+    git clone --branch FIRE3_production_runs_Sept2021code https://bitbucket.org/phopkins/gizmo-public.git ../scratch/gizmo
+    git -C ../scratch/gizmo checkout 7182434ce2b0266f2941e28befad3dcdaa914091
+    python -m validation.gizmo ../scratch/gizmo ../scratch/bin/gizmo
+    python -m validation.milky_way_check --box ../scratch/today --halos ../scratch/bin/halos.so --tree ../scratch/bin/tree.so --clumps ../scratch/bin/clumps.so --ramses ../scratch/ramses-mpi/ramses3d --rockstar ../scratch/bin/rockstar --gizmo ../scratch/bin/gizmo --store ../scratch/milky_way --threads 4
+    python -m validation.milky_way_view --maps ../scratch/milky_way/maps.json
+
+The run takes about 8 hours with four threads, 10 GB of memory and 26 GB of disk. The store keeps every start, every finished part and each run at every date, so that a stopped run goes on from there. RAMSES and GIZMO cannot go on. If one of them was stopped, remove its folder from the store (`ramses` or `runs/GIZMO/gizmo`) and it starts again. `--only PART ...` works out single parts, such as `--only "150 million suns" plain`. Drawing the maps needs [Pillow](https://pypi.org/project/pillow/) (13.0 was used), which no other command does. RAMSES was built with GNU Fortran 13.3.0 and Open MPI 4.1.6, and GIZMO with that, the GNU Scientific Library 2.7.1 and FFTW 3.3.10. Without `--maps` the last command takes the maps from the page that is there.
+
+The libraries were built and run on Linux only. They use OpenMP and the sorting of GNU C++.
+
 ## Refine the grid, time step and seed comparison
 
 The first two runs isolate spatial and temporal changes for seed 42 in the full background. The remaining pairs extend the matched comparison to three seeds. The final command writes [extended_128.json](runs/extended_128.json).
