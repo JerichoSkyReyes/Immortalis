@@ -617,7 +617,8 @@ def lives(fam, rows, particle):
       peak     largest mass so far [suns], and peaked, its epoch
       entered  epoch at which it first was within 200 times the critical density of the main ancestor, -1 before
       goes_on  whether a later clump continues it
-      far      distance to the main ancestor [kpc], and main, the number of that one itself"""
+      far      distance to the main ancestor [kpc], and main, the number of that one itself
+    main is the heaviest clump within that radius that is the first one of its group, unless the row names it as `number`"""
     main = {round(r["a"], 9): r for r in rows}
     for t, now in enumerate(fam):
         n, r = len(now["n"]), main.get(round(now["a"], 9))
@@ -634,7 +635,7 @@ def lives(fam, rows, particle):
         if r is not None and n:
             now["far"] = 1e3 * now["a"] * np.sqrt(((now["centre"] - np.array(r["centre"])[:, None]) ** 2).sum(axis=0))
             near_ = np.flatnonzero((now["far"] < r["radius_kpc"]) & now["first"])
-            now["main"] = int(near_[np.argmax(now["n"][near_])]) if len(near_) else -1
+            now["main"] = r["number"] if "number" in r else int(near_[np.argmax(now["n"][near_])]) if len(near_) else -1
             inside = (now["far"] < r["radius_kpc"]) & (entered < 0)
             inside[now["main"]] &= now["main"] < 0
             entered[inside] = t

@@ -56,20 +56,22 @@ class Small:
     Arrays over the clumps, those that are still there first, the heaviest first among them and among the others:
     there       whether the run still has it
     peak        largest mass, and z_peak, its redshift
-    a_in        scale factor at which it came into the halo, 1 if it is around it and never was inside
+    a_in        scale factor at which it came into the halo, that of the last epoch if it is around it and never was inside
     lit         whether it was ever heavy enough for stars by the rule of Benitez-Llambay & Frenk
     mass, top, at, half      mass, highest speed of rotation and its radius, radius of half the mass today, or where it was seen last
     a_last      scale factor at which it was seen last
     torn        whether it was the galaxy that tore it apart: the same run without a galaxy still has it. None here,
                 satellites_check.py finds them
-    place, speed             (3, clumps) from the middle of the halo and its speed"""
+    place, speed             (3, clumps) from the middle of the halo and its speed
 
-    def __init__(self, run, fam, rows, *, keep=KEEP, reach=REACH):
-        last, end = fam[-1], rows[-1]
+    `Today` is the last epoch of the run, whenever that is. gone : the clumps that count as lost, if not those of `lost`"""
+
+    def __init__(self, run, fam, rows, *, keep=KEEP, reach=REACH, gone=None):
+        last, end, now = fam[-1], rows[-1], run.a[-1]
         main = last["main"]
         ok = np.flatnonzero((last["peak"] >= keep * run.particle) & (last["far"] < reach) & (np.arange(len(last["n"])) != main))
         ok = ok[np.argsort(-last["peak"][ok], kind="stable")]
-        t, k = lost(fam)
+        t, k = lost(fam) if gone is None else gone
         peak = np.array([fam[i]["peak"][j] for i, j in zip(t, k)])
         some = np.flatnonzero(peak >= keep * run.particle)
         some = some[np.argsort(-peak[some], kind="stable")]
@@ -79,20 +81,20 @@ class Small:
         a = np.array([q["a"] for q in fam])
         self.peak, self.z_peak = pick("peak"), 1.0 / a[pick("peaked").astype(int)] - 1.0
         entered = pick("entered").astype(int)
-        self.a_in = np.where(entered >= 0, a[entered], np.where(self.there, 1.0, a[t]))
+        self.a_in = np.where(entered >= 0, a[entered], np.where(self.there, now, a[t]))
         self.lit, self.a_last = pick("lit").astype(bool), a[t]
         self.mass, self.top, self.at, self.half = pick("n") * run.particle, pick("top"), 1e3 * pick("at"), 1e3 * pick("half")
-        # the middle of the halo moves with its innermost matter
+        # the middle of the halo moves with its innermost matter, if its row does not say how
         x, v = run.load(len(run.a) - 1, fine=True)
         centre = np.array(end["centre"])
-        inner = ((x - centre[:, None]) ** 2).sum(axis=0) < (0.01 * end["radius_kpc"] / 1e3) ** 2
-        flow = v[:, inner].mean(axis=1)
+        inner = ((x - centre[:, None]) ** 2).sum(axis=0) < (0.01 * end["radius_kpc"] / 1e3 / now) ** 2
+        flow = np.array(end["speed"]) if "speed" in end else v[:, inner].mean(axis=1)
         place, speed = pick("centre").T, pick("v").T
         deep = np.array([fam[i]["core"][j][0] for i, j in zip(t, k)])
         gone = ~self.there
         place[:, gone], speed[:, gone] = x[:, deep[gone]], v[:, deep[gone]]
-        self.place = 1e3 * (place - centre[:, None])
-        self.speed = speed - flow[:, None] + float(mw.hubble(run.bg, 1.0)) * 1e-3 * self.place
+        self.place = 1e3 * now * (place - centre[:, None])
+        self.speed = speed - flow[:, None] + float(mw.hubble(run.bg, now)) * 1e-3 * self.place
         self.far = np.sqrt((self.place ** 2).sum(axis=0))
         self.core = np.array([fam[i]["core"][j] for i, j in zip(t, k)], np.int32).reshape(-1, mw.CORE)
         self.number = np.where(self.there, k, -1)                         # in the list of today

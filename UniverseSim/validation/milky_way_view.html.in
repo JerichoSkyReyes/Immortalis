@@ -53,6 +53,13 @@ __STYLE__
 .skies .stage svg text { fill: #ffd9a6; font: 12px "Segoe UI", system-ui, sans-serif; paint-order: stroke; stroke: #05080fc0; stroke-width: 3px; stroke-linejoin: round }
 .skies p.under { margin-top: 8px; font-size: .9rem; line-height: 1.45; color: var(--sub) }
 .skies p.under b { display: block; color: var(--ink); font-weight: 600 }
+.fall .stage svg circle.dot { fill: #ffffffd0; stroke: #05080fa0; stroke-width: 1 }
+.fall .stage svg circle.came { fill: #ffbb63; stroke: #05080fa0; stroke-width: 1 }
+.fall .stage svg circle.reach { fill: none; stroke: #ffffff4d; stroke-width: 1 }
+.fall .stage svg circle.near { fill: none; stroke: #fff; stroke-width: 1.6 }
+.fall .stage svg path { fill: none; stroke: #ffbb63; stroke-width: 1.8; stroke-linecap: round }
+.fall .stage svg path.ahead { stroke-dasharray: 2 6; opacity: .75 }
+.fall .stage svg text { fill: #ffd9a6; font: 12px "Segoe UI", system-ui, sans-serif; paint-order: stroke; stroke: #05080fc0; stroke-width: 3px; stroke-linejoin: round }
 #c-skies .controls { grid-template-columns: auto minmax(0, 1fr) }
 #c-skies .controls label.check { grid-column: auto }
 .both { margin-top: 12px }
@@ -216,6 +223,47 @@ __STYLE__
     </div>
   </section>
 
+  <section id="heavy" class="part">
+    <p class="when"><b>A heavy visitor</b> what a clump like that of the Large Magellanic Cloud does</p>
+    <div>
+      <h2>HEAVY_TITLE</h2>
+      <p class="lead">HEAVY_LEAD</p>
+      <figure class="chart sky fall" id="c-fall">
+        <div class="stage" id="fall"><canvas aria-hidden="true"></canvas><svg role="img" aria-label="Map of the halo with the way of the heavy clump"></svg><p class="status" id="fall-status">Reading the maps …</p><p class="bar" hidden><i></i><span></span></p><div class="tip" hidden></div></div>
+        <div class="side">
+          <p class="clock"><b id="fall-when"></b><span id="fall-after"></span></p>
+          <dl class="facts" id="fall-facts"></dl>
+        </div>
+        <div class="controls">
+          <button class="play" id="fall-play" type="button" disabled>Let it fall</button>
+          <label class="slide"><span>Time</span><input type="range" id="fall-time" step="any" disabled></label>
+          <label class="check"><input type="checkbox" id="fall-show" checked> Mark the small galaxies</label>
+        </div>
+        <figcaption><h3>HEAVY_MAP</h3><p>HEAVY_MAP_TEXT</p></figcaption>
+      </figure>
+      <div class="pair">
+        <figure class="chart" id="c-fall-far">
+          <figcaption><h3>Its distance from the galaxy</h3><p>HEAVY_FAR</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-fall-many">
+          <figcaption><h3>Small galaxies near the middle</h3><p>HEAVY_MANY</p></figcaption>
+        </figure>
+      </div>
+      <div class="pair">
+        <figure class="chart" id="c-fall-flat">
+          <figcaption><h3>How flat the brightest lie</h3><p>HEAVY_FLAT</p></figcaption>
+        </figure>
+        <figure class="chart" id="c-fall-sway">
+          <figcaption><h3>The galaxy is pulled along</h3><p>HEAVY_SWAY</p></figcaption>
+        </figure>
+      </div>
+      <ul class="verdicts">
+        HEAVY_VERDICTS
+      </ul>
+      __HEAVY__
+    </div>
+  </section>
+
   <section id="missing" class="part">
     <p class="when"><b>What is missing</b></p>
     <div>
@@ -244,6 +292,7 @@ __STYLE__
 <script type="application/json" id="csv-files">__CSV__</script>
 <script type="application/json" id="maps">__MAPS__</script>
 <script type="application/json" id="skies">__SKIES__</script>
+<script type="application/json" id="falls">__FALLS__</script>
 <script>
 (() => {
 "use strict";
@@ -778,6 +827,123 @@ const lights = m => m < 9.95e5 ? group(Number(m.toPrecision(2))) : suns(m).repla
     rows.push({ label: `${at}, here`, v, lo: Math.max(0, v - e), hi: v + e, text: e ? text(v, e) : `none of ${t.without[i]}`, color: C("orange") }, { label: `${at}, published`, v: p, lo: p - d, hi: p + d, text: text(p, d) });
   });
   rowsChart("c-shells", { ref: 1, domain: [0, 1.25], ticks: [0, .25, .5, .75, 1].map(v => [v, percent(v)]), rows });
+}
+// ---- the heavy clump ----
+const since = t => Math.abs(t) < .005 ? "Today" : Math.abs(t) < .9995 ? `${group(Number((1000 * Math.abs(t)).toPrecision(2)))} million years ${t < 0 ? "ago" : "from now"}` : `${group(Math.abs(t), 1)} billion years ${t < 0 ? "ago" : "from now"}`;
+const during = name => { const t = T(name), k = run => t.run.map((r, i) => [r, i]).filter(p => p[0] === run).map(p => p[1]); return [t, k("finest"), k("coarser")]; };
+{
+  const F = D.fall, E = F.epochs, el = id => document.getElementById(id), P = F.pixels, HALF = F.half, stage = el("fall"), canvas = stage.querySelector("canvas"), svg = stage.querySelector("svg"), pen = canvas.getContext("2d"), tip = stage.querySelector(".tip");
+  const slider = el("fall-time"), play = el("fall-play"), show = el("fall-show"), FAINT = -2, FIRST_ = E[0].after, END = E[E.length - 1].after, maps = [], [t, fine] = during("heavy_clump_dates");
+  const size = m => 1.7 + .42 * Math.max(0, FAINT - m), round = v => group(Number(v.toPrecision(3)));
+  const along = { x: fine.map(i => t.after_gyr[i]), of: name => fine.map(i => t[name][i]) }, value = (name, v) => at(along.x, along.of(name), v);
+  let now = 0, W = 0, here = [], handle = 0, was = "";
+  const epoch = v => { let i = E.findIndex(e => e.after >= v - 1e-9); i = i < 0 ? E.length - 1 : Math.max(i, 1); return [i, Math.min(1, Math.max(0, (v - E[i - 1].after) / (E[i].after - E[i - 1].after)))]; };
+  function shade() {
+    const [i, w] = epoch(now), a = maps[i - 1], b = maps[i], name = `${i} ${w.toFixed(3)}`;
+    if (!a || !b || was === name) return;
+    was = name;
+    if (canvas.width !== P) canvas.width = canvas.height = P;
+    const im = pen.createImageData(P, P), px = im.data, f = (SHADES - 1) / 255;
+    for (let k = 0, j = 0; k < a.length; k++, j += 4) { const s = Math.round(((1 - w) * a[k] + w * b[k]) * f); px[j] = red[s]; px[j + 1] = green[s]; px[j + 2] = blue[s]; px[j + 3] = 255; }
+    pen.putImageData(im, 0, 0);
+  }
+  // a small galaxy that is on the maps before and after a time lies between its places there
+  function places() {
+    const [i, w] = epoch(now), a = new Map(E[i - 1].marks.map(m => [m[0], m])), b = new Map(E[i].marks.map(m => [m[0], m])), out = [];
+    for (const [id, p] of a) {
+      const q = b.get(id);
+      if (q) out.push([1, 2, 3, 4].map(k => p[k] + w * (q[k] - p[k])).concat(Math.max(p[5], q[5]))); else if (w < .5) out.push(p.slice(1));
+    }
+    for (const [id, q] of b) if (!a.has(id) && w >= .5) out.push(q.slice(1));
+    return out;
+  }
+  const px = v => W / 2 + v / HALF * W / 2;
+  function draw() {
+    W = stage.clientWidth;
+    if (!W) return;
+    svg.setAttribute("viewBox", `0 0 ${W} ${W}`);
+    svg.replaceChildren();
+    make("circle", { class: "reach", cx: W / 2, cy: W / 2, r: W / 2 - 1 }, svg);
+    const line = ok => F.trail.filter(ok).map(([, x, y]) => `${px(x).toFixed(1)} ${px(-y).toFixed(1)}`).join("L"), behind = line(p => p[0] <= now), ahead = line(p => p[0] >= now);
+    if (behind) make("path", { d: `M${behind}` }, svg);
+    if (ahead) make("path", { class: "ahead", d: `M${ahead}` }, svg);
+    here = show.checked ? places() : places().filter(p => p[4] === 2);
+    for (const [x, y, , m, kind] of [...here].sort((a, b) => a[3] - b[3])) make("circle", { class: kind ? "came" : "dot", cx: px(x), cy: px(-y), r: kind === 2 ? Math.max(6, size(m)) : size(m) }, svg);
+    make("circle", { class: "dot", cx: W / 2, cy: W / 2, r: 3 }, svg);
+    make("text", { x: W / 2 + 8, y: W / 2 + 16 }, svg, "galaxy");
+  }
+  function go(v) {
+    now = Math.min(END, Math.max(FIRST_, v));
+    slider.value = now;
+    slider.setAttribute("aria-valuetext", since(now));
+    const text = since(now), far = value("heavy_kpc", now);
+    el("fall-when").textContent = text === "Today" ? text : text.replace(/ (ago|from now)$/, "");
+    el("fall-after").textContent = text === "Today" ? "" : text.match(/(ago|from now)$/)[0];
+    const facts = [["Heavy clump away", far == null ? "–" : `${round(ly(far))} ly`], [`Small galaxies within ${round(ly(300))} ly`, whole(value("brighter_4", now))], [`within ${round(ly(100))} ly`, whole(value("within_100", now))],
+      ["Came with the heavy clump", whole(value("came_4", now))], ["Flatness of the brightest", group(value("flat", now), 2)], ["Speed of the galaxy against the halo", `${whole(value("sway_km_s", now))} km/s`]];
+    const dl = el("fall-facts");
+    dl.replaceChildren();
+    for (const [p, q] of facts) { html("dt", "", dl, p); html("dd", "", dl, q); }
+    shade();
+    draw();
+    const b = stage.querySelector(".bar");
+    b.querySelector("i").style.width = `${500 / (2 * HALF * LY) * W}px`;
+    b.querySelector("span").textContent = "500,000 light-years";
+    b.hidden = !W;
+  }
+  function stop() { cancelAnimationFrame(handle); handle = 0; play.textContent = "Let it fall"; }
+  play.addEventListener("click", () => {
+    if (handle) return stop();
+    const from = now >= END - .01 ? FIRST_ : now, t0 = performance.now(), seconds = 16 * (END - from) / (END - FIRST_);
+    play.textContent = "Pause";
+    const step = s => { const q = Math.min(1, (s - t0) / 1000 / seconds); go(from + q * (END - from)); if (q >= 1) stop(); else handle = requestAnimationFrame(step); };
+    handle = requestAnimationFrame(step);
+  });
+  slider.min = FIRST_; slider.max = END;
+  slider.addEventListener("input", () => { stop(); go(Number(slider.value)); });
+  slider.addEventListener("keydown", e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!d) return; e.preventDefault(); stop(); go(now + .05 * d); });
+  show.addEventListener("change", draw);
+  const hide = () => { tip.hidden = true; svg.querySelector(".near")?.remove(); };
+  function look(e) {
+    const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, far = here.map(d => Math.hypot(px(d[0]) - x, px(-d[1]) - y) - size(d[3])), least = Math.min(...far);
+    hide();
+    if (!(least < 14)) return;
+    const d = here[far.indexOf(least)];
+    make("circle", { class: "near", cx: px(d[0]), cy: px(-d[1]), r: size(d[3]) + 5 }, svg);
+    tip.replaceChildren();
+    html("b", "", html("div", "", tip), d[4] === 2 ? "The heavy clump" : d[4] ? "Came with the heavy clump" : "Small galaxy");
+    html("div", "", tip, `Light of ${lights(10 ** (.4 * (4.8 - d[3])))} suns`);
+    html("div", "", tip, `${round(ly(Math.hypot(d[0], d[1], d[2])))} light-years from the galaxy`);
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight, left = x + 16 + w < W ? x + 16 : x - 16 - w;
+    tip.style.transform = `translate(${Math.max(4, left)}px,${Math.min(Math.max(4, y - h / 2), W - h - 4)}px)`;
+  }
+  for (const kind of ["pointermove", "pointerdown"]) stage.addEventListener(kind, look);
+  stage.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") hide(); });
+  document.addEventListener("pointerdown", e => { if (!stage.contains(e.target)) hide(); });
+  new ResizeObserver(() => go(now)).observe(stage);
+  go(0);
+  (async () => {
+    for (const text of JSON.parse(document.getElementById("falls").textContent)) maps.push(await unpack(text, P));
+    el("fall-status").hidden = true;
+    slider.disabled = play.disabled = false;
+    go(now);
+    stage.dataset.ready = "1";
+  })().catch(e => { el("fall-status").textContent = `The maps could not be read (${e.message}).`; });
+  const ticks = [[-3, "3 ago"], [-2, "2"], [-1, "1 billion years ago"], [0, "today"], [1, "1 from now"]], x = { domain: [-3, 1.5], name: "Time", ticks, narrow: [-2, -1, 0, 1], rows: [-3, -2, -1, -.5, 0, .5, .8, 1, 1.2, 1.5] };
+  const line = (rows, name, color, label, more) => ({ label, name: label, color, x: rows.map(i => t.after_gyr[i]), y: rows.map(i => t[name][i]), ...more }), [, , rough] = during("heavy_clump_dates"), [w, wf, wc] = during("heavy_clump_way");
+  chart("c-fall-far", { left: 52, heading: since, x, refs: [{ y: ly(N.cloud_kpc) }], y: { domain: [0, 1.6e6], ticks: [0, 4e5, 8e5, 1.2e6, 1.6e6].map(v => [v, v ? group(v) : "0"]), title: "light-years", format: v => `${round(v)} light-years` },
+    lines: [{ label: "Finest run", color: C("orange"), x: wf.map(i => w.after_gyr[i]), y: wf.map(i => ly(w.far_kpc[i])) }, { label: "Coarser run", color: C("violet"), x: wc.map(i => w.after_gyr[i]), y: wc.map(i => ly(w.far_kpc[i])) }] });
+  chart("c-fall-many", { left: 34, heading: since, x, y: { domain: [0, 60], ticks: [0, 20, 40, 60].map(v => [v, String(v)]), title: `Within ${round(ly(100))} light-years`, format: v => group(v, v < 9.95 ? 1 : 0) },
+    lines: [line(fine, "within_100", C("orange"), "Finest run"), line(rough, "within_100", C("violet"), "Coarser run"), line(fine, "came_within_100", C("aqua"), "Those that came with the heavy clump, finest run")] });
+  chart("c-fall-flat", { left: 34, heading: since, x, refs: [{ y: N.flat_known }], y: { domain: [0, 1], ticks: [0, .25, .5, .75, 1].map(v => [v, String(v)]), title: "Shortest over longest axis", format: v => group(v, 2) },
+    bands: [{ x: fine.map(i => t.after_gyr[i]), lo: fine.map(i => t.flat_low[i]), hi: fine.map(i => t.flat_high[i]) }],
+    lines: [line(fine, "flat", C("orange"), "Finest run", { band: true, range: [fine.map(i => t.flat_low[i]), fine.map(i => t.flat_high[i])] }), line(rough, "flat", C("violet"), "Coarser run")] });
+  const s = T("galaxy_sway"), mid = s.from_kpc.map((v, i) => ly(.5 * (v + s.to_kpc[i]))), speed = v => `${group(v)} km/s`;
+  chart("c-fall-sway", { left: 34, heading: away, x: { domain: [0, 7.2e5], name: "Distance from the galaxy", ticks: [[0, "0"], [2e5, "200,000"], [4e5, "400,000"], [6e5, "600,000 light-years"]], narrow: [0, 2e5, 4e5, 6e5], rows: mid, point: v => `at ${round(v)} light-years` },
+    y: { domain: [0, 100], ticks: [0, 25, 50, 75, 100].map(v => [v, String(v)]), title: "km/s", format: speed },
+    lines: [{ label: "When the clump is nearest", color: C("orange"), x: mid, y: s.nearest_km_s }, { label: "Today", color: C("violet"), x: mid, y: s.today_km_s }, ...(s.before_km_s ? [{ label: "Before it came in", color: C("sub"), dash: "5 4", x: mid, y: s.before_km_s }] : [])],
+    points: [{ label: "The Milky Way, measured", shape: "circle", rows: N.sway_points.map(([kpc, v, e]) => ({ x: ly(kpc), y: v, up: e, down: e })) }] });
 }
 })();
 </script>

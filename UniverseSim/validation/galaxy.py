@@ -139,11 +139,12 @@ class Held:
 
     x, u : place [comoving Mpc] and a v / H0 [Mpc] of the galaxy at the scale factor a
     soft : softening [comoving Mpc], as the length of a Plummer sphere
+    until : scale factor up to which its growth is tabulated. After that it keeps its mass and its comoving size
     file : its place at every step of the mesh is written there whenever the particles are read out"""
 
-    def __init__(self, lib, galaxy, x, u, a, soft, bg, *, length=td.LENGTH, file=None, track=()):
+    def __init__(self, lib, galaxy, x, u, a, soft, bg, *, length=td.LENGTH, file=None, track=(), until=1.0):
         self.lib, self.a, self.file, self.track, self.moved = lib, a, file, [list(r) for r in track], False
-        om, rows = bg.Omega_b + bg.Omega_cdm, np.linspace(math.log(a), 0.0, ROWS)
+        om, rows = bg.Omega_b + bg.Omega_cdm, np.linspace(math.log(a), math.log(until), ROWS)
         share = galaxy.mass(np.exp(rows)) / (tc.density_of(bg) * length ** 3)
         self.b = lib.body(np.array(x, float), np.array(u, float), np.array(galaxy.axis, float), len(galaxy.pieces),
                           galaxy.pieces.ravel().copy(), soft, ROWS, float(rows[0]), float(rows[1] - rows[0]),
@@ -199,7 +200,8 @@ def follow(folder, other, number, place, epochs, bg, lib, galaxy, *, near=1.5, s
     is a whole run for milky_way.Run: what came before is linked, not copied. A run that was stopped goes on.
 
     place : the middle of the halo then. near : the galaxy begins with the mean speed of the matter within so many kpc
-    galaxy : None for a run that only begins again. epochs : scale factors of all epochs after the start, as in milky_way.follow"""
+    galaxy : None for a run that only begins again. epochs : scale factors of all epochs after the start, as in milky_way.follow. They may
+    lead beyond today. The galaxy then grows on by the same formula"""
     folder, other = Path(folder), Path(other)
     folder.mkdir(parents=True, exist_ok=True)
     for i in [None, *range(number + 1)]:
@@ -233,7 +235,7 @@ def follow(folder, other, number, place, epochs, bg, lib, galaxy, *, near=1.5, s
         middle = mw.heart(x[:, light], place, 3e-3 * near / a)
         who = ((mw.near(x - middle[:, None])) ** 2).sum(axis=0) < (1e-3 * near / a) ** 2
         begin = middle, u[:, who].mean(axis=1)
-    held = Held(lib, galaxy, *begin, a, soft, bg, file=file, track=track)
+    held = Held(lib, galaxy, *begin, a, soft, bg, file=file, track=track, until=max(1.0, float(epochs[-1])))
     return mw.follow(folder, epochs, bg, held, share=share, **options)
 
 

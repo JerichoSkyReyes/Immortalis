@@ -92,7 +92,7 @@ def small(s):
 
 class Stored:
     """A finished run out of the record: its list with the names of satellites.Small, and what follows for each clump from its orbit
-    in the steady pull of the matter and of the galaxy today.
+    in the steady pull of the matter and of the galaxy today. `Today` is another date if the run was measured at the scale factor part["a"].
 
     alone : for each clump where the same run without a galaxy has it (Work.again). galaxy : the one in its middle. bulk : Work.bulk
     more        largest mass as the rules for stars count it, that within the virial density, over that of the bound particles
@@ -113,11 +113,11 @@ class Stored:
         self.torn = ~self.there & (np.array([v is not None for v in alone["far"]]) if alone else False)
         self.particle, self.soft, self.every = part["particle"], part["softening_kpc"], np.array(part["all"]["far"], float)
         self.radii, self.within = (np.array(part["today"][n], float) for n in ("edges_kpc", "within"))
-        bg = tc.setting()
+        bg, self.now = tc.setting(), part.get("a", 1.0)
         critical, self.more = (np.interp(self.z_peak, [b["z"] for b in bulk], [b[k] for b in bulk]) if bulk else 1.0 for k in ("critical", "virial"))
-        self.pull = self.radii, self.within + (galaxy.within(self.radii) if galaxy else 0.0)
+        self.pull = self.radii, self.within + (galaxy.within(self.radii, self.now) if galaxy else 0.0)
         self.low, self.high = sa.turns(*sa.split(self.place, self.speed), *self.pull)
-        self.years = mw.age(bg, 1.0) - mw.age(bg, self.a_in)
+        self.years = mw.age(bg, self.now) - mw.age(bg, self.a_in)
         self.orbits = self.years / sa.period(self.low, self.high, *self.pull)
         self.wide, self.swift, dense = tides.built(self.peak * critical, self.z_peak, bg.params.H0 / 100.0, bg.Omega_b + bg.Omega_cdm, denser)
         self.turn = 2.0 * math.pi * self.low / np.sqrt(ms.G * np.exp(np.interp(np.log(self.low), np.log(self.radii), np.log(np.maximum(self.pull[1], 1.0)))) / self.low)
