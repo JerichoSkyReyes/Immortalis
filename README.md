@@ -102,6 +102,8 @@ Each project can also be used separately. See [WorldSim setup](WorldSim/README.m
 
 On 18 December UniverseSim passed [375 tests](UniverseSim/TESTS_EARLY.txt) on Windows with native kernels enabled, and WorldSim passed all 301 of its tests there with the full site cache. WorldSim also passed 301 tests on Linux with Python 3.13. The merged 15 December version passed all 216 of its tests on Windows with Python 3.15, and its ground temperature and radiation results matched Linux exactly. Without the NASA cache, 17 WorldSim tests skip. These are software checks. Their scope is narrower than the physical questions above.
 
+Since 2 January 2027 [GitHub runs the tests of both projects](https://github.com/JerichoSkyReyes/Immortalis/actions/workflows/checks.yml) on Linux and on Windows for every change. [AGENTS.md](AGENTS.md#checks) says what that covers.
+
 ## Project records
 
 - **Working on the project with an AI assistant?** Start with [AGENTS.md](AGENTS.md) for the shared rules and checks, then [HANDOFF.md](HANDOFF.md) for where the work stands. [TODO.md](TODO.md) is the list of next tasks, written so that Grok or any other assistant can take one without knowing the rest. Claude and ChatGPT follow the same files.

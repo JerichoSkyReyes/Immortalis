@@ -1,5 +1,11 @@
 # UniverseSim changes
 
+## 8.5.0-dev · 2 January 2027
+
+- The libraries `halos`, `tree`, `clumps` and `galaxy` can now be used on Windows. They were built there but did not open, because Windows does not look on the search path for the compiler's own libraries. `immortalis/native.py` has a function `load` for that, and all five libraries use it. No C++ file and no stored number changed.
+- The compiled halo finder has its first test. It finds the same groups as SciPy, puts the same sums on a mesh, and its spheres hold 200 times the mean density.
+- [GitHub runs all tests](../.github/workflows/checks.yml) for every pull request, on Linux and on Windows.
+
 ## 8.5.0-dev · 1 January 2027
 
 - Added [small galaxies to the halo up close](SATELLITES.md). The halo and three others are run on from redshift 3 with a galaxy in the middle, a body of 62 billion suns that grows as the stars of such galaxies did, pulls the particles and is pulled by them. Every small clump that once had 64 particles is followed, also those that a run has lost, loses mass and stars by published formulas for its orbit, and gets its stars by five published rules. By the main one the four halos have 8, 19, 16 and 18 satellites brighter than 130,000 suns, where 14 are known around the Milky Way. The galaxy leaves 54% of the clumps within 100 kpc, as in published runs. Added `validation/galaxy.py` and `galaxy.cpp` (the pull of the galaxy), `satellites.py` (clumps through time, their stars and orbits), `tides.py` (published formulas for what the pull of a halo leaves of a clump), `single.py` (one clump by itself on its orbit, as a test of these formulas), `satellites_sky.py` and `satellites.csv` (published rules, and the 67 known satellites), `satellites_check.py` (all runs and comparisons), `satellites_view.py`, [runs/satellites_check.json](runs/satellites_check.json), 57 tests and an offline replay in `verify_release`.

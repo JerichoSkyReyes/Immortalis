@@ -81,6 +81,17 @@ Read order for each part:
 
 ## Checks
 
+**What GitHub runs.** [checks.yml](.github/workflows/checks.yml) starts for every pull request and every push to `main`, on Linux and on Windows with Python 3.13. Its twelve parts take about six minutes and appear at the bottom of the pull request. They cover the three root commands, the WorldSim tests and its offline launcher, `verify_release`, `early_view --check` and all UniverseSim tests with the native library. [tools/test_part.py](tools/test_part.py) splits those tests into four parts, and a new test file joins one of them by itself. Do not merge while a part is red. GitHub's result counts as a test that ran if you name the run.
+
+**What still has to be run by hand.** GitHub has neither the NASA files nor RAMSES and CLASS. These remain:
+
+- the 20 WorldSim tests that need the NASA files, and the full launcher (the PC has the files),
+- `today_view` and `milky_way_view` after a change to their records,
+- `tools/check_navigation.py` after a change to a page,
+- every run that makes a stored record.
+
+Run the tests of what you changed yourself before you push. The whole suite can be left to GitHub.
+
 **Root.** Any operating system, Python 3.11 or newer, standard library only.
 
     python tools/verify.py
@@ -109,6 +120,8 @@ The two native-kernel tests skip without that library. After any change to the e
     $env:PATH = (Get-Item "$env:LOCALAPPDATA\GitHubDesktop\app-*\resources\app\git\cmd" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName + ";$env:PATH"
 
 Committing and pushing from GitHub Desktop also works. The clone sets `core.autocrlf=false`. Keep it that way. Set `$env:PYTHONUTF8 = '1'` before the UniverseSim commands.
+
+`g++` is not on PATH either. Without it the tests of the compiled libraries skip. The copy of the December builds (MSYS2, 16.2.0) is under `Documents\Codex\2026-12-12\github-plugin-github-openai-curated-remote\work\src85\ucrt64\bin`. Put that folder in front of `$env:PATH` for the window and leave the rest of `src85` alone.
 
 ## Checksums
 

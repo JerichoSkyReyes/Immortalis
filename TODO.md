@@ -40,8 +40,8 @@ For another task change the number. A chat without a computer behind it can prep
 
 | | Task | What it brings | Computer time | Needs |
 |---|---|---|---|---|
-| ☐ | [1. Run all checks on Windows](#1-run-all-checks-on-windows) | Nothing since 22 December has been tested on Windows | About an hour (an estimate) | The Windows PC |
-| ☐ | [2. Let GitHub run the checks](#2-let-github-run-the-checks) | Every later change is tested by itself | None on your side | A GitHub login that may add workflows |
+| ☑ | [1. Run all checks on Windows](#1-run-all-checks-on-windows) | Done on 2 January 2027, [what was found](HANDOFF.md#log) | 7 minutes with six files at a time | The Windows PC |
+| ☑ | [2. Let GitHub run the checks](#2-let-github-run-the-checks) | Done on 2 January 2027, [what GitHub runs](AGENTS.md#checks) | None on your side | A GitHub login that may add workflows |
 | ☐ | [3. A halo with a Large Magellanic Cloud](#3-a-halo-with-a-large-magellanic-cloud-in-the-finest-detail) | The next big step of the universe part | About 8 hours | Linux or WSL 2, 4 cores, 10 GB of memory, 20 GB of disk |
 | ☐ | [4. The pressure of cold gas](#4-the-pressure-of-cold-gas) | Opens the way to temperatures, stars and explosions | Seconds to hours for each test | A terminal |
 | ☐ | [5. Gas that cools, and stars](#5-gas-that-cools-and-stars) | A galaxy that forms by itself | Days | Task 4 |
@@ -55,7 +55,7 @@ For another task change the number. A chat without a computer behind it can prep
 | ☐ | [13. Keep the Moon map current](#13-keep-the-moon-map-current) | Landing sites and launch dates change | Minutes | The web |
 | ☐ | [14. Small ones](#14-small-ones) | Good first tasks | Minutes | Python alone |
 
-Do 1 and 2 first, because they make everything after them safer. Then 3 is the main line for the universe and 11 for the Moon. Task 5 waits for task 4. The others stand alone.
+1 and 2 are done, and GitHub now tests every pull request on both systems. 3 is the main line for the universe and 11 for the Moon. Task 5 waits for task 4. The others stand alone.
 
 ## 1. Run all checks on Windows
 
