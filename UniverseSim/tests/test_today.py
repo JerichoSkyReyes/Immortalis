@@ -4,6 +4,7 @@ halos.py, today_sky.py, ramses/gravity.py, and the stored evidence (runs/today_c
 import json
 import math
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -266,6 +267,34 @@ class Groups(unittest.TestCase):
         got = self.ha.deposit(self.x, what, 100.0, 8)
         self.np.testing.assert_allclose(got.sum(axis=(1, 2, 3)), what.sum(axis=1))
         self.np.testing.assert_allclose(got[0], self.ha._stencil and _module("today").counts(self.x, 8, 100.0))
+
+    def test_the_compiled_loops_find_the_same(self):
+        np, ha = self.np, self.ha
+        if not shutil.which("g++"):
+            self.skipTest("needs g++")
+        folder = TemporaryDirectory(ignore_cleanup_errors=True)   # Windows keeps a loaded library
+        self.addCleanup(folder.cleanup)
+        lib = ha.library(ha.build(Path(folder.name) / "halos.so"), 2)
+        for link in (0.01, 0.03, 0.2):
+            plain, quick = (ha.Halos(self.x, 100.0, self.x, link=link, least=5, lib=v) for v in (None, lib))
+            self.assertGreaterEqual(len(plain.n), 3)
+            np.testing.assert_array_equal(quick.n, plain.n)
+            np.testing.assert_array_equal(quick.member, plain.member)
+            np.testing.assert_allclose(quick.centre, plain.centre, rtol=1e-12)
+            np.testing.assert_allclose(quick.v, plain.v, rtol=1e-12)
+        what = np.stack([np.ones(self.x.shape[1]), self.x[0]])
+        np.testing.assert_allclose(ha.deposit(self.x, what, 100.0, 8, lib), ha.deposit(self.x, what, 100.0, 8), atol=1e-9)
+        # out to a sphere's radius the mean density is 200 times that of the box, and one particle more would be too few
+        radius, inside = ha.spheres(self.x, 100.0, self.places, lib)
+        mean = self.x.shape[1] / 100.0 ** 3 * 200.0 * 4.0 * math.pi / 3.0
+        for i, size in enumerate(self.sizes):
+            d = (self.x - self.places[:, i:i + 1] + 50.0) % 100.0 - 50.0
+            r = np.sort(np.sqrt((d ** 2).sum(axis=0)))
+            count = int(inside[i])
+            self.assertGreaterEqual(count, 0.97 * size)
+            self.assertAlmostEqual(radius[i], (count / mean) ** (1.0 / 3.0), places=12)
+            self.assertLess(r[count - 1], radius[i])
+            self.assertEqual(int((r < radius[i]).sum()), count)
 
 
 class Published(unittest.TestCase):

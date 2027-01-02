@@ -34,6 +34,16 @@ def build(file):
     print(meta)
 
 
+def load(file):
+    """Open a library that g++ has built. Windows does not look on the search path
+    for the runtime of the compiler, which the library needs."""
+    file=Path(file).resolve(strict=True)
+    if sys.platform=="win32" and shutil.which("g++"):
+        with os.add_dll_directory(str(Path(shutil.which("g++")).parent)):
+            return ct.CDLL(str(file))
+    return ct.CDLL(str(file))
+
+
 class Kernels:
     """C-contiguous double-precision wrappers for the optional native kernels."""
     def __init__(self,file,threads=4):
@@ -46,11 +56,7 @@ class Kernels:
             hashlib.sha256(Path(__file__).with_name("accelerate.cpp").read_bytes()).hexdigest()!=meta["source"]):
             raise ValueError("Rebuild CPU kernels after a source or binary change")
         self.meta=meta
-        if sys.platform=="win32" and shutil.which("g++"):
-            with os.add_dll_directory(str(Path(shutil.which("g++")).parent)):
-                self.lib=ct.CDLL(str(file))
-        else:
-            self.lib=ct.CDLL(str(file))
+        self.lib=load(file)
         self.lib.imm_rhs.argtypes=[DARRAY,DARRAY,DARRAY,I,I,I,D,I,I]
         self.lib.imm_rhs.restype=D
         self.lib.imm_count.argtypes=[DARRAY,DARRAY,L,I,D]
