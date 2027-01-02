@@ -17,6 +17,8 @@ import subprocess
 
 import numpy as np
 
+from immortalis.native import load
+
 F32 = np.ctypeslib.ndpointer(dtype=np.float32, flags="C_CONTIGUOUS")
 F64 = np.ctypeslib.ndpointer(dtype=np.float64, flags="C_CONTIGUOUS")
 I32 = np.ctypeslib.ndpointer(dtype=np.int32, flags="C_CONTIGUOUS")
@@ -36,7 +38,7 @@ def digest():
 
 
 def library(file, threads=4):
-    lib = ct.CDLL(str(Path(file).resolve(strict=True)))
+    lib = load(file)
     lib.use_threads(threads)
     i, d, n = ct.c_int, ct.c_double, ct.c_int64
     lib.clumps.argtypes = [n, F64, F64, d, d, d, i, i, i, F64, I32, F64, i, F64]

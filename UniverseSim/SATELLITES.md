@@ -347,7 +347,7 @@ Others have met the same gap. [Graus et al. 2019](https://arxiv.org/abs/1808.036
 - **Clumps are found without the pull of the galaxy.** The search asks which particles hold each other. Near the middle the galaxy pulls, too, and a clump that is just being torn apart can count as whole.
 - **Orbits in a steady pull.** The halo grew, and is not round. The closest distances are good to some ten percent for recent passages and say less about early ones.
 - **Nothing here is a known object.** No clump stands for a known satellite.
-- **Checked on Linux.** [HANDOFF.md](../HANDOFF.md) says which checks have run on Windows.
+- **Made on Linux.** All runs behind this page come from there. On Windows the tests and the replay of the stored record pass, and the runs were not made again.
 
 ## What would come next
 

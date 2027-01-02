@@ -293,7 +293,7 @@ The last clump with at least a tenth of the halo's mass came in 7.9 billion year
 - **The small waves are one draw of chance.** With other random numbers the small clumps would be others, in other places.
 - **One kind of particle.** Ordinary matter falls together with dark matter from the start. Neutrinos and radiation do not clump, and radiation does not count in the expansion of space.
 - **Nothing here is a known object.** No clump stands for a known satellite, and no merger for one that the Milky Way went through.
-- **Checked on Linux.** [HANDOFF.md](../HANDOFF.md) says which checks have run on Windows.
+- **Made on Linux.** All runs behind this page come from there. On Windows the tests and the replay of the stored record pass, and the runs were not made again.
 
 ## What would come next
 

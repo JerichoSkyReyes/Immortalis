@@ -209,7 +209,7 @@ From one cell of this box to the width of the Moon, sizes shrink by a factor of 
 - **One box, one draw of chance.** 160 Mpc is small for the heaviest clusters. For everything that chance decides the mean of the six smaller boxes is given beside the large one.
 - **Not our sky.** No halo here is a known galaxy or cluster.
 - **Dark energy is taken to be constant.** It takes over in just these 10.51 billion years. The distances that [DESI](https://doi.org/10.1103/tr6y-kpc6) published in 2025 would like it to change with time, by 2.8 to 4.2 times the error together with the cosmic microwave background and supernovae. This run does not test that.
-- **Checked on Linux.** [HANDOFF.md](../HANDOFF.md) says which checks have run on Windows.
+- **Made on Linux.** All runs behind this page come from there. On Windows the tests and the replay of the stored record pass, and the runs were not made again.
 
 ## What would come next
 

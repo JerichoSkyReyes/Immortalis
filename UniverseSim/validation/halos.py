@@ -17,6 +17,7 @@ import subprocess
 
 import numpy as np
 
+from immortalis.native import load
 from immortalis.particles import _stencil
 
 LINK = 0.2                                   # of the mean distance between particles
@@ -34,7 +35,7 @@ def build(file):
 
 
 def library(file, threads=1):
-    lib = ct.CDLL(str(Path(file).resolve(strict=True)))
+    lib = load(file)
     lib.use_threads(threads)
     lib.groups.argtypes = [F32, ct.c_int64, ct.c_double, ct.c_double, ct.c_double, I64]
     lib.spheres.argtypes = [F32, ct.c_int64, ct.c_double, ct.c_int, F64, ct.c_int64, ct.c_double, ct.c_double, F64]
